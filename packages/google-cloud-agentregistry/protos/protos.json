@@ -11,16 +11,18 @@
                     "csharp_namespace": "Google.Cloud.AgentRegistry.V1",
                     "go_package": "cloud.google.com/go/agentregistry/apiv1/agentregistrypb;agentregistrypb",
                     "java_multiple_files": true,
-                    "java_outer_classname": "ServiceProto",
+                    "java_outer_classname": "SkillEncryptionSpecProto",
                     "java_package": "com.google.cloud.agentregistry.v1",
                     "php_namespace": "Google\\Cloud\\AgentRegistry\\V1",
-                    "ruby_package": "Google::Cloud::AgentRegistry::V1"
+                    "ruby_package": "Google::Cloud::AgentRegistry::V1",
+                    "(google.api.resource_definition).type": "cloudkms.googleapis.com/CryptoKey",
+                    "(google.api.resource_definition).pattern": "projects/{project}/locations/{location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}"
                   },
                   "nested": {
                     "Agent": {
                       "options": {
                         "(google.api.resource).type": "agentregistry.googleapis.com/Agent",
-                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/agents/{agent}",
+                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/aiApplications/{ai_application}/agents/{agent}",
                         "(google.api.resource).plural": "agents",
                         "(google.api.resource).singular": "agent"
                       },
@@ -661,7 +663,504 @@
                               "(google.api.method_signature)": "parent"
                             }
                           ]
+                        },
+                        "CreateSkill": {
+                          "requestType": "CreateSkillRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).post": "/v1/{parent=projects/*/locations/*}/skills",
+                            "(google.api.http).body": "skill",
+                            "(google.api.method_signature)": "parent,skill,skill_id",
+                            "(google.longrunning.operation_info).response_type": "Skill",
+                            "(google.longrunning.operation_info).metadata_type": "OperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "post": "/v1/{parent=projects/*/locations/*}/skills",
+                                "body": "skill"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent,skill,skill_id"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "Skill",
+                                "metadata_type": "OperationMetadata"
+                              }
+                            }
+                          ]
+                        },
+                        "GetSkill": {
+                          "requestType": "GetSkillRequest",
+                          "responseType": "Skill",
+                          "options": {
+                            "(google.api.http).get": "/v1/{name=projects/*/locations/*/skills/*}",
+                            "(google.api.method_signature)": "name"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{name=projects/*/locations/*/skills/*}"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            }
+                          ]
+                        },
+                        "UpdateSkill": {
+                          "requestType": "UpdateSkillRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).patch": "/v1/{skill.name=projects/*/locations/*/skills/*}",
+                            "(google.api.http).body": "skill",
+                            "(google.api.method_signature)": "skill,update_mask",
+                            "(google.longrunning.operation_info).response_type": "Skill",
+                            "(google.longrunning.operation_info).metadata_type": "OperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "patch": "/v1/{skill.name=projects/*/locations/*/skills/*}",
+                                "body": "skill"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "skill,update_mask"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "Skill",
+                                "metadata_type": "OperationMetadata"
+                              }
+                            }
+                          ]
+                        },
+                        "DeleteSkill": {
+                          "requestType": "DeleteSkillRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).delete": "/v1/{name=projects/*/locations/*/skills/*}",
+                            "(google.api.method_signature)": "name",
+                            "(google.longrunning.operation_info).response_type": "google.protobuf.Empty",
+                            "(google.longrunning.operation_info).metadata_type": "OperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "delete": "/v1/{name=projects/*/locations/*/skills/*}"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "google.protobuf.Empty",
+                                "metadata_type": "OperationMetadata"
+                              }
+                            }
+                          ]
+                        },
+                        "ListSkills": {
+                          "requestType": "ListSkillsRequest",
+                          "responseType": "ListSkillsResponse",
+                          "options": {
+                            "(google.api.http).get": "/v1/{parent=projects/*/locations/*}/skills",
+                            "(google.api.method_signature)": "parent"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{parent=projects/*/locations/*}/skills"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent"
+                            }
+                          ]
+                        },
+                        "SearchSkills": {
+                          "requestType": "SearchSkillsRequest",
+                          "responseType": "SearchSkillsResponse",
+                          "options": {
+                            "(google.api.http).post": "/v1/{parent=projects/*/locations/*}/skills:search",
+                            "(google.api.http).body": "*",
+                            "(google.api.http).additional_bindings.get": "/v1/{parent=projects/*/locations/*}/skills:search"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "post": "/v1/{parent=projects/*/locations/*}/skills:search",
+                                "body": "*",
+                                "additional_bindings": {
+                                  "get": "/v1/{parent=projects/*/locations/*}/skills:search"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "CreateSkillRevision": {
+                          "requestType": "CreateSkillRevisionRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).post": "/v1/{parent=projects/*/locations/*/skills/*}/revisions",
+                            "(google.api.http).body": "skill_revision",
+                            "(google.api.method_signature)": "parent,skill_revision,skill_revision_id",
+                            "(google.longrunning.operation_info).response_type": "SkillRevision",
+                            "(google.longrunning.operation_info).metadata_type": "OperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "post": "/v1/{parent=projects/*/locations/*/skills/*}/revisions",
+                                "body": "skill_revision"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent,skill_revision,skill_revision_id"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "SkillRevision",
+                                "metadata_type": "OperationMetadata"
+                              }
+                            }
+                          ]
+                        },
+                        "GetSkillRevision": {
+                          "requestType": "GetSkillRevisionRequest",
+                          "responseType": "SkillRevision",
+                          "options": {
+                            "(google.api.http).get": "/v1/{name=projects/*/locations/*/skills/*/revisions/*}",
+                            "(google.api.method_signature)": "name"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{name=projects/*/locations/*/skills/*/revisions/*}"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            }
+                          ]
+                        },
+                        "DeleteSkillRevision": {
+                          "requestType": "DeleteSkillRevisionRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).delete": "/v1/{name=projects/*/locations/*/skills/*/revisions/*}",
+                            "(google.api.method_signature)": "name",
+                            "(google.longrunning.operation_info).response_type": "google.protobuf.Empty",
+                            "(google.longrunning.operation_info).metadata_type": "OperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "delete": "/v1/{name=projects/*/locations/*/skills/*/revisions/*}"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "google.protobuf.Empty",
+                                "metadata_type": "OperationMetadata"
+                              }
+                            }
+                          ]
+                        },
+                        "ListSkillRevisions": {
+                          "requestType": "ListSkillRevisionsRequest",
+                          "responseType": "ListSkillRevisionsResponse",
+                          "options": {
+                            "(google.api.http).get": "/v1/{parent=projects/*/locations/*/skills/*}/revisions",
+                            "(google.api.method_signature)": "parent"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{parent=projects/*/locations/*/skills/*}/revisions"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent"
+                            }
+                          ]
+                        },
+                        "GetPublisher": {
+                          "requestType": "GetPublisherRequest",
+                          "responseType": "Publisher",
+                          "options": {
+                            "(google.api.http).get": "/v1/{name=projects/*/locations/*/publishers/*}",
+                            "(google.api.method_signature)": "name"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{name=projects/*/locations/*/publishers/*}"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            }
+                          ]
+                        },
+                        "ListPublishers": {
+                          "requestType": "ListPublishersRequest",
+                          "responseType": "ListPublishersResponse",
+                          "options": {
+                            "(google.api.http).get": "/v1/{parent=projects/*/locations/*}/publishers",
+                            "(google.api.method_signature)": "parent"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{parent=projects/*/locations/*}/publishers"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent"
+                            }
+                          ]
+                        },
+                        "GetAiApplication": {
+                          "requestType": "GetAiApplicationRequest",
+                          "responseType": "AiApplication",
+                          "options": {
+                            "(google.api.http).get": "/v1/{name=projects/*/locations/*/aiApplications/*}",
+                            "(google.api.method_signature)": "name"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{name=projects/*/locations/*/aiApplications/*}"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            }
+                          ]
+                        },
+                        "ListAiApplications": {
+                          "requestType": "ListAiApplicationsRequest",
+                          "responseType": "ListAiApplicationsResponse",
+                          "options": {
+                            "(google.api.http).get": "/v1/{parent=projects/*/locations/*}/aiApplications",
+                            "(google.api.method_signature)": "parent"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{parent=projects/*/locations/*}/aiApplications"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent"
+                            }
+                          ]
+                        },
+                        "GetAiApplicationAgent": {
+                          "requestType": "GetAiApplicationAgentRequest",
+                          "responseType": "Agent",
+                          "options": {
+                            "(google.api.http).get": "/v1/{name=projects/*/locations/*/aiApplications/*/agents/*}",
+                            "(google.api.method_signature)": "name"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{name=projects/*/locations/*/aiApplications/*/agents/*}"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            }
+                          ]
+                        },
+                        "ListAiApplicationAgents": {
+                          "requestType": "ListAiApplicationAgentsRequest",
+                          "responseType": "ListAiApplicationAgentsResponse",
+                          "options": {
+                            "(google.api.http).get": "/v1/{parent=projects/*/locations/*/aiApplications/*}/agents",
+                            "(google.api.method_signature)": "parent"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{parent=projects/*/locations/*/aiApplications/*}/agents"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent"
+                            }
+                          ]
+                        },
+                        "GetAiApplicationMcpServer": {
+                          "requestType": "GetAiApplicationMcpServerRequest",
+                          "responseType": "McpServer",
+                          "options": {
+                            "(google.api.http).get": "/v1/{name=projects/*/locations/*/aiApplications/*/mcpServers/*}",
+                            "(google.api.method_signature)": "name"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{name=projects/*/locations/*/aiApplications/*/mcpServers/*}"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            }
+                          ]
+                        },
+                        "ListAiApplicationMcpServers": {
+                          "requestType": "ListAiApplicationMcpServersRequest",
+                          "responseType": "ListAiApplicationMcpServersResponse",
+                          "options": {
+                            "(google.api.http).get": "/v1/{parent=projects/*/locations/*/aiApplications/*}/mcpServers",
+                            "(google.api.method_signature)": "parent"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{parent=projects/*/locations/*/aiApplications/*}/mcpServers"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent"
+                            }
+                          ]
+                        },
+                        "GetFinding": {
+                          "requestType": "GetFindingRequest",
+                          "responseType": "Finding",
+                          "options": {
+                            "(google.api.http).get": "/v1/{name=projects/*/locations/*/findings/*}",
+                            "(google.api.method_signature)": "name"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{name=projects/*/locations/*/findings/*}"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            }
+                          ]
+                        },
+                        "ListFindings": {
+                          "requestType": "ListFindingsRequest",
+                          "responseType": "ListFindingsResponse",
+                          "options": {
+                            "(google.api.http).get": "/v1/{parent=projects/*/locations/*}/findings",
+                            "(google.api.method_signature)": "parent"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{parent=projects/*/locations/*}/findings"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent"
+                            }
+                          ]
+                        },
+                        "GetAiApplicationEndpoint": {
+                          "requestType": "GetAiApplicationEndpointRequest",
+                          "responseType": "Endpoint",
+                          "options": {
+                            "(google.api.http).get": "/v1/{name=projects/*/locations/*/aiApplications/*/endpoints/*}",
+                            "(google.api.method_signature)": "name"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{name=projects/*/locations/*/aiApplications/*/endpoints/*}"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            }
+                          ]
+                        },
+                        "ListAiApplicationEndpoints": {
+                          "requestType": "ListAiApplicationEndpointsRequest",
+                          "responseType": "ListAiApplicationEndpointsResponse",
+                          "options": {
+                            "(google.api.http).get": "/v1/{parent=projects/*/locations/*/aiApplications/*}/endpoints",
+                            "(google.api.method_signature)": "parent"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{parent=projects/*/locations/*/aiApplications/*}/endpoints"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "parent"
+                            }
+                          ]
+                        },
+                        "GetSkillEncryptionSpec": {
+                          "requestType": "GetSkillEncryptionSpecRequest",
+                          "responseType": "SkillEncryptionSpec",
+                          "options": {
+                            "(google.api.http).get": "/v1/{name=projects/*/locations/*/skillEncryptionSpec}",
+                            "(google.api.method_signature)": "name"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "get": "/v1/{name=projects/*/locations/*/skillEncryptionSpec}"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "name"
+                            }
+                          ]
+                        },
+                        "UpdateSkillEncryptionSpec": {
+                          "requestType": "UpdateSkillEncryptionSpecRequest",
+                          "responseType": "google.longrunning.Operation",
+                          "options": {
+                            "(google.api.http).patch": "/v1/{skill_encryption_spec.name=projects/*/locations/*/skillEncryptionSpec}",
+                            "(google.api.http).body": "skill_encryption_spec",
+                            "(google.api.method_signature)": "skill_encryption_spec,update_mask",
+                            "(google.longrunning.operation_info).response_type": "SkillEncryptionSpec",
+                            "(google.longrunning.operation_info).metadata_type": "OperationMetadata"
+                          },
+                          "parsedOptions": [
+                            {
+                              "(google.api.http)": {
+                                "patch": "/v1/{skill_encryption_spec.name=projects/*/locations/*/skillEncryptionSpec}",
+                                "body": "skill_encryption_spec"
+                              }
+                            },
+                            {
+                              "(google.api.method_signature)": "skill_encryption_spec,update_mask"
+                            },
+                            {
+                              "(google.longrunning.operation_info)": {
+                                "response_type": "SkillEncryptionSpec",
+                                "metadata_type": "OperationMetadata"
+                              }
+                            }
+                          ]
                         }
+                      }
+                    },
+                    "SearchType": {
+                      "values": {
+                        "SEARCH_TYPE_UNSPECIFIED": 0,
+                        "KEYWORD": 1,
+                        "SEMANTIC": 2
                       }
                     },
                     "ListAgentsRequest": {
@@ -671,7 +1170,7 @@
                           "id": 1,
                           "options": {
                             "(google.api.field_behavior)": "REQUIRED",
-                            "(google.api.resource_reference).child_type": "agentregistry.googleapis.com/Agent"
+                            "(google.api.resource_reference).type": "locations.googleapis.com/Location"
                           }
                         },
                         "pageSize": {
@@ -724,7 +1223,7 @@
                           "id": 1,
                           "options": {
                             "(google.api.field_behavior)": "REQUIRED",
-                            "(google.api.resource_reference).child_type": "agentregistry.googleapis.com/Agent"
+                            "(google.api.resource_reference).type": "locations.googleapis.com/Location"
                           }
                         },
                         "searchString": {
@@ -775,6 +1274,57 @@
                         }
                       }
                     },
+                    "GetAiApplicationAgentRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "agentregistry.googleapis.com/Agent"
+                          }
+                        }
+                      }
+                    },
+                    "ListAiApplicationAgentsRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "agentregistry.googleapis.com/AiApplication"
+                          }
+                        },
+                        "pageSize": {
+                          "type": "int32",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "pageToken": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "ListAiApplicationAgentsResponse": {
+                      "fields": {
+                        "agents": {
+                          "rule": "repeated",
+                          "type": "Agent",
+                          "id": 1
+                        },
+                        "nextPageToken": {
+                          "type": "string",
+                          "id": 2
+                        }
+                      }
+                    },
                     "ListEndpointsRequest": {
                       "fields": {
                         "parent": {
@@ -782,7 +1332,7 @@
                           "id": 1,
                           "options": {
                             "(google.api.field_behavior)": "REQUIRED",
-                            "(google.api.resource_reference).child_type": "agentregistry.googleapis.com/Endpoint"
+                            "(google.api.resource_reference).type": "locations.googleapis.com/Location"
                           }
                         },
                         "pageSize": {
@@ -833,6 +1383,57 @@
                         }
                       }
                     },
+                    "GetAiApplicationEndpointRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "agentregistry.googleapis.com/Endpoint"
+                          }
+                        }
+                      }
+                    },
+                    "ListAiApplicationEndpointsRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "agentregistry.googleapis.com/AiApplication"
+                          }
+                        },
+                        "pageSize": {
+                          "type": "int32",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "pageToken": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "ListAiApplicationEndpointsResponse": {
+                      "fields": {
+                        "endpoints": {
+                          "rule": "repeated",
+                          "type": "Endpoint",
+                          "id": 1
+                        },
+                        "nextPageToken": {
+                          "type": "string",
+                          "id": 2
+                        }
+                      }
+                    },
                     "ListMcpServersRequest": {
                       "fields": {
                         "parent": {
@@ -840,7 +1441,7 @@
                           "id": 1,
                           "options": {
                             "(google.api.field_behavior)": "REQUIRED",
-                            "(google.api.resource_reference).child_type": "agentregistry.googleapis.com/McpServer"
+                            "(google.api.resource_reference).type": "locations.googleapis.com/Location"
                           }
                         },
                         "pageSize": {
@@ -893,7 +1494,7 @@
                           "id": 1,
                           "options": {
                             "(google.api.field_behavior)": "REQUIRED",
-                            "(google.api.resource_reference).child_type": "agentregistry.googleapis.com/McpServer"
+                            "(google.api.resource_reference).type": "locations.googleapis.com/Location"
                           }
                         },
                         "searchString": {
@@ -941,6 +1542,57 @@
                             "(google.api.field_behavior)": "REQUIRED",
                             "(google.api.resource_reference).type": "agentregistry.googleapis.com/McpServer"
                           }
+                        }
+                      }
+                    },
+                    "GetAiApplicationMcpServerRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "agentregistry.googleapis.com/McpServer"
+                          }
+                        }
+                      }
+                    },
+                    "ListAiApplicationMcpServersRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "agentregistry.googleapis.com/AiApplication"
+                          }
+                        },
+                        "pageSize": {
+                          "type": "int32",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "pageToken": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "ListAiApplicationMcpServersResponse": {
+                      "fields": {
+                        "mcpServers": {
+                          "rule": "repeated",
+                          "type": "McpServer",
+                          "id": 1
+                        },
+                        "nextPageToken": {
+                          "type": "string",
+                          "id": 2
                         }
                       }
                     },
@@ -1342,6 +1994,631 @@
                         }
                       }
                     },
+                    "CreateSkillRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).child_type": "agentregistry.googleapis.com/Skill"
+                          }
+                        },
+                        "skillId": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "skill": {
+                          "type": "Skill",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_info).format": "UUID4",
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "GetSkillRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "agentregistry.googleapis.com/Skill"
+                          }
+                        }
+                      }
+                    },
+                    "UpdateSkillRequest": {
+                      "fields": {
+                        "skill": {
+                          "type": "Skill",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "updateMask": {
+                          "type": "google.protobuf.FieldMask",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_info).format": "UUID4",
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "DeleteSkillRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "agentregistry.googleapis.com/Skill"
+                          }
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_info).format": "UUID4",
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "force": {
+                          "type": "bool",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "ListSkillsRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).child_type": "agentregistry.googleapis.com/Skill"
+                          }
+                        },
+                        "pageSize": {
+                          "type": "int32",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "pageToken": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "filter": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "orderBy": {
+                          "type": "string",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "ListSkillsResponse": {
+                      "fields": {
+                        "skills": {
+                          "rule": "repeated",
+                          "type": "Skill",
+                          "id": 1
+                        },
+                        "nextPageToken": {
+                          "type": "string",
+                          "id": 2
+                        },
+                        "unreachable": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 3
+                        }
+                      }
+                    },
+                    "SearchSkillsRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).child_type": "agentregistry.googleapis.com/Skill"
+                          }
+                        },
+                        "searchType": {
+                          "type": "SearchType",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "searchString": {
+                          "type": "string",
+                          "id": 7,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "filter": {
+                          "type": "string",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "pageSize": {
+                          "type": "int32",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "pageToken": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "SearchSkillsResponse": {
+                      "fields": {
+                        "skills": {
+                          "rule": "repeated",
+                          "type": "Skill",
+                          "id": 1
+                        },
+                        "nextPageToken": {
+                          "type": "string",
+                          "id": 2
+                        }
+                      }
+                    },
+                    "CreateSkillRevisionRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "agentregistry.googleapis.com/Skill"
+                          }
+                        },
+                        "skillRevision": {
+                          "type": "SkillRevision",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "skillRevisionId": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_info).format": "UUID4",
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "GetSkillRevisionRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "agentregistry.googleapis.com/SkillRevision"
+                          }
+                        }
+                      }
+                    },
+                    "DeleteSkillRevisionRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "agentregistry.googleapis.com/SkillRevision"
+                          }
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_info).format": "UUID4",
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "ListSkillRevisionsRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "agentregistry.googleapis.com/Skill"
+                          }
+                        },
+                        "pageSize": {
+                          "type": "int32",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "pageToken": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "ListSkillRevisionsResponse": {
+                      "fields": {
+                        "skillRevisions": {
+                          "rule": "repeated",
+                          "type": "SkillRevision",
+                          "id": 1
+                        },
+                        "nextPageToken": {
+                          "type": "string",
+                          "id": 2
+                        }
+                      }
+                    },
+                    "GetPublisherRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "agentregistry.googleapis.com/Publisher"
+                          }
+                        }
+                      }
+                    },
+                    "ListPublishersRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).child_type": "agentregistry.googleapis.com/Publisher"
+                          }
+                        },
+                        "pageSize": {
+                          "type": "int32",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "pageToken": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "ListPublishersResponse": {
+                      "fields": {
+                        "publishers": {
+                          "rule": "repeated",
+                          "type": "Publisher",
+                          "id": 1
+                        },
+                        "nextPageToken": {
+                          "type": "string",
+                          "id": 2
+                        }
+                      }
+                    },
+                    "GetAiApplicationRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "agentregistry.googleapis.com/AiApplication"
+                          }
+                        }
+                      }
+                    },
+                    "ListAiApplicationsRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).child_type": "agentregistry.googleapis.com/AiApplication"
+                          }
+                        },
+                        "pageSize": {
+                          "type": "int32",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "pageToken": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "filter": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "orderBy": {
+                          "type": "string",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "ListAiApplicationsResponse": {
+                      "fields": {
+                        "aiApplications": {
+                          "rule": "repeated",
+                          "type": "AiApplication",
+                          "id": 1
+                        },
+                        "nextPageToken": {
+                          "type": "string",
+                          "id": 2
+                        },
+                        "unreachable": {
+                          "rule": "repeated",
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "UNORDERED_LIST"
+                          }
+                        }
+                      }
+                    },
+                    "ListFindingsRequest": {
+                      "fields": {
+                        "parent": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).child_type": "agentregistry.googleapis.com/Finding"
+                          }
+                        },
+                        "pageSize": {
+                          "type": "int32",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "pageToken": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "filter": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "orderBy": {
+                          "type": "string",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "ListFindingsResponse": {
+                      "fields": {
+                        "findings": {
+                          "rule": "repeated",
+                          "type": "Finding",
+                          "id": 1
+                        },
+                        "nextPageToken": {
+                          "type": "string",
+                          "id": 2
+                        }
+                      }
+                    },
+                    "GetFindingRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "agentregistry.googleapis.com/Finding"
+                          }
+                        }
+                      }
+                    },
+                    "GetSkillEncryptionSpecRequest": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "agentregistry.googleapis.com/SkillEncryptionSpec"
+                          }
+                        }
+                      }
+                    },
+                    "UpdateSkillEncryptionSpecRequest": {
+                      "fields": {
+                        "skillEncryptionSpec": {
+                          "type": "SkillEncryptionSpec",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "updateMask": {
+                          "type": "google.protobuf.FieldMask",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "AiApplication": {
+                      "options": {
+                        "(google.api.resource).type": "agentregistry.googleapis.com/AiApplication",
+                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/aiApplications/{ai_application}",
+                        "(google.api.resource).plural": "aiApplications",
+                        "(google.api.resource).singular": "aiApplication"
+                      },
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "IDENTIFIER"
+                          }
+                        },
+                        "displayName": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "description": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "uid": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_info).format": "UUID4",
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "createTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "updateTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "state": {
+                          "type": "State",
+                          "id": 7,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "attributes": {
+                          "type": "google.cloud.apphub.v1.Attributes",
+                          "id": 8,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "applicationProperties": {
+                          "type": "google.cloud.apphub.v1.ApplicationProperties",
+                          "id": 9,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "State": {
+                          "values": {
+                            "STATE_UNSPECIFIED": 0,
+                            "CREATING": 1,
+                            "ACTIVE": 2,
+                            "DELETING": 3
+                          }
+                        }
+                      }
+                    },
                     "Binding": {
                       "options": {
                         "(google.api.resource).type": "agentregistry.googleapis.com/Binding",
@@ -1473,7 +2750,7 @@
                     "Endpoint": {
                       "options": {
                         "(google.api.resource).type": "agentregistry.googleapis.com/Endpoint",
-                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/endpoints/{endpoint}",
+                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/aiApplications/{ai_application}/endpoints/{endpoint}",
                         "(google.api.resource).plural": "endpoints",
                         "(google.api.resource).singular": "endpoint"
                       },
@@ -1538,10 +2815,122 @@
                         }
                       }
                     },
+                    "Severity": {
+                      "values": {
+                        "SEVERITY_UNSPECIFIED": 0,
+                        "SEVERITY_CRITICAL": 1,
+                        "SEVERITY_HIGH": 2,
+                        "SEVERITY_MEDIUM": 3,
+                        "SEVERITY_LOW": 4
+                      }
+                    },
+                    "Finding": {
+                      "options": {
+                        "(google.api.resource).type": "agentregistry.googleapis.com/Finding",
+                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/findings/{finding}",
+                        "(google.api.resource).plural": "findings",
+                        "(google.api.resource).singular": "finding"
+                      },
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "IDENTIFIER"
+                          }
+                        },
+                        "uid": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_info).format": "UUID4",
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "createTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "updateTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "severity": {
+                          "type": "Severity",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "findingClass": {
+                          "type": "FindingClass",
+                          "id": 7,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "files": {
+                          "rule": "repeated",
+                          "type": "File",
+                          "id": 8,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "detail": {
+                          "type": "string",
+                          "id": 10,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "resource": {
+                          "type": "string",
+                          "id": 11,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL",
+                            "(google.api.resource_reference).type": "*"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "File": {
+                          "fields": {
+                            "path": {
+                              "type": "string",
+                              "id": 1,
+                              "options": {
+                                "(google.api.field_behavior)": "OPTIONAL"
+                              }
+                            },
+                            "lineNumber": {
+                              "type": "int64",
+                              "id": 2,
+                              "options": {
+                                "(google.api.field_behavior)": "OPTIONAL"
+                              }
+                            }
+                          }
+                        },
+                        "FindingClass": {
+                          "values": {
+                            "FINDING_CLASS_UNSPECIFIED": 0,
+                            "VULNERABILITY": 1,
+                            "SECRET": 3
+                          }
+                        }
+                      }
+                    },
                     "McpServer": {
                       "options": {
                         "(google.api.resource).type": "agentregistry.googleapis.com/McpServer",
-                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/mcpServers/{mcp_server}",
+                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/aiApplications/{ai_application}/mcpServers/{mcp_server}",
                         "(google.api.resource).plural": "mcpServers",
                         "(google.api.resource).singular": "mcpServer"
                       },
@@ -1634,6 +3023,14 @@
                               "type": "Annotations",
                               "id": 3,
                               "options": {
+                                "(google.api.field_behavior)": "OUTPUT_ONLY"
+                              }
+                            },
+                            "meta": {
+                              "type": "google.protobuf.Struct",
+                              "id": 4,
+                              "options": {
+                                "json_name": "_meta",
                                 "(google.api.field_behavior)": "OUTPUT_ONLY"
                               }
                             }
@@ -1778,7 +3175,7 @@
                               "type": "Type",
                               "id": 1,
                               "options": {
-                                "(google.api.field_behavior)": "REQUIRED"
+                                "(google.api.field_behavior)": "IMMUTABLE"
                               }
                             },
                             "content": {
@@ -1805,7 +3202,7 @@
                               "type": "Type",
                               "id": 1,
                               "options": {
-                                "(google.api.field_behavior)": "REQUIRED"
+                                "(google.api.field_behavior)": "IMMUTABLE"
                               }
                             },
                             "content": {
@@ -1832,7 +3229,7 @@
                               "type": "Type",
                               "id": 1,
                               "options": {
-                                "(google.api.field_behavior)": "REQUIRED"
+                                "(google.api.field_behavior)": "IMMUTABLE"
                               }
                             },
                             "content": {
@@ -1850,6 +3247,822 @@
                                 "NO_SPEC": 1
                               }
                             }
+                          }
+                        }
+                      }
+                    },
+                    "Skill": {
+                      "options": {
+                        "(google.api.resource).type": "agentregistry.googleapis.com/Skill",
+                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/skills/{skill}",
+                        "(google.api.resource).plural": "skills",
+                        "(google.api.resource).singular": "skill"
+                      },
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "IDENTIFIER"
+                          }
+                        },
+                        "uid": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_info).format": "UUID4",
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "displayName": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "description": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "type": {
+                          "type": "Type",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "state": {
+                          "type": "State",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "targetState": {
+                          "type": "TargetState",
+                          "id": 7,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "defaultRevision": {
+                          "type": "string",
+                          "id": 8,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL",
+                            "(google.api.resource_reference).type": "agentregistry.googleapis.com/SkillRevision"
+                          }
+                        },
+                        "frontmatter": {
+                          "type": "Frontmatter",
+                          "id": 9,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "skillId": {
+                          "type": "string",
+                          "id": 17,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "createTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 11,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "updateTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 12,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "publisher": {
+                          "type": "string",
+                          "id": 15,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL",
+                            "(google.api.resource_reference).type": "agentregistry.googleapis.com/Publisher"
+                          }
+                        },
+                        "initialRevision": {
+                          "type": "SkillRevision",
+                          "id": 14,
+                          "options": {
+                            "(google.api.field_behavior)": "INPUT_ONLY"
+                          }
+                        },
+                        "scanningConfig": {
+                          "type": "ScanningConfig",
+                          "id": 20,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "Type": {
+                          "values": {
+                            "TYPE_UNSPECIFIED": 0,
+                            "SIMPLE": 1
+                          }
+                        },
+                        "State": {
+                          "values": {
+                            "STATE_UNSPECIFIED": 0,
+                            "STATE_CREATING": 1,
+                            "STATE_DRAFT": 2,
+                            "STATE_ACTIVE": 3,
+                            "STATE_DISABLED": 4,
+                            "STATE_DEPRECATED": 5,
+                            "STATE_DECOMMISSIONED": 6,
+                            "STATE_DELETING": 7
+                          }
+                        },
+                        "TargetState": {
+                          "values": {
+                            "TARGET_STATE_UNSPECIFIED": 0,
+                            "TARGET_STATE_DRAFT": 1,
+                            "TARGET_STATE_ACTIVE": 2,
+                            "TARGET_STATE_DISABLED": 3,
+                            "TARGET_STATE_DEPRECATED": 4,
+                            "TARGET_STATE_DECOMMISSIONED": 5
+                          }
+                        }
+                      }
+                    },
+                    "ScanningConfig": {
+                      "fields": {
+                        "policy": {
+                          "type": "Policy",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "Policy": {
+                          "values": {
+                            "POLICY_UNSPECIFIED": 0,
+                            "DISABLED": 1,
+                            "ENABLED_BLOCKING": 2,
+                            "ENABLED_NONBLOCKING": 3
+                          }
+                        }
+                      }
+                    },
+                    "Frontmatter": {
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "description": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "license": {
+                          "type": "string",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "compatibility": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "metadata": {
+                          "keyType": "string",
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "ArchiveUploadSource": {
+                      "fields": {
+                        "archiveContent": {
+                          "type": "bytes",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "INPUT_ONLY"
+                          }
+                        }
+                      }
+                    },
+                    "SkillRevision": {
+                      "options": {
+                        "(google.api.resource).type": "agentregistry.googleapis.com/SkillRevision",
+                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/skills/{skill}/revisions/{revision}",
+                        "(google.api.resource).plural": "skillRevisions",
+                        "(google.api.resource).singular": "skillRevision"
+                      },
+                      "oneofs": {
+                        "source": {
+                          "oneof": [
+                            "gcsSource",
+                            "archiveUploadSource"
+                          ]
+                        }
+                      },
+                      "fields": {
+                        "gcsSource": {
+                          "type": "GcsSource",
+                          "id": 9,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "archiveUploadSource": {
+                          "type": "ArchiveUploadSource",
+                          "id": 12,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "IDENTIFIER"
+                          }
+                        },
+                        "state": {
+                          "type": "State",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "sha256Hash": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "frontmatter": {
+                          "type": "Frontmatter",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "createTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "sizeBytes": {
+                          "type": "int64",
+                          "id": 11,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "uid": {
+                          "type": "string",
+                          "id": 14,
+                          "options": {
+                            "(google.api.field_info).format": "UUID4",
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "scanResult": {
+                          "type": "ScanResult",
+                          "id": 15,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "ScanResult": {
+                          "fields": {
+                            "scanState": {
+                              "type": "ScanState",
+                              "id": 1,
+                              "options": {
+                                "(google.api.field_behavior)": "OUTPUT_ONLY"
+                              }
+                            },
+                            "scanTime": {
+                              "type": "google.protobuf.Timestamp",
+                              "id": 2,
+                              "options": {
+                                "(google.api.field_behavior)": "OUTPUT_ONLY"
+                              }
+                            },
+                            "errorMessage": {
+                              "type": "string",
+                              "id": 3,
+                              "options": {
+                                "(google.api.field_behavior)": "OUTPUT_ONLY"
+                              }
+                            },
+                            "findings": {
+                              "rule": "repeated",
+                              "type": "string",
+                              "id": 4,
+                              "options": {
+                                "(google.api.field_behavior)": "OUTPUT_ONLY",
+                                "(google.api.resource_reference).type": "agentregistry.googleapis.com/Finding"
+                              }
+                            }
+                          },
+                          "nested": {
+                            "ScanState": {
+                              "values": {
+                                "SCAN_STATE_UNSPECIFIED": 0,
+                                "FAILED": 1,
+                                "UNSUPPORTED_FORMAT": 2,
+                                "SUCCEEDED": 3,
+                                "DISABLED": 4,
+                                "RUNNING": 5
+                              }
+                            }
+                          }
+                        },
+                        "State": {
+                          "values": {
+                            "STATE_UNSPECIFIED": 0,
+                            "CREATING": 1,
+                            "ACTIVE": 2,
+                            "FAILED": 3,
+                            "DELETING": 4
+                          }
+                        }
+                      }
+                    },
+                    "GcsSource": {
+                      "fields": {
+                        "uri": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "generation": {
+                          "type": "int64",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "Publisher": {
+                      "options": {
+                        "(google.api.resource).type": "agentregistry.googleapis.com/Publisher",
+                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/publishers/{publisher}",
+                        "(google.api.resource).plural": "publishers",
+                        "(google.api.resource).singular": "publisher"
+                      },
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "IDENTIFIER"
+                          }
+                        },
+                        "verifiedPrefix": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        },
+                        "displayName": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "publisherTier": {
+                          "type": "PublisherTier",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "documentationUri": {
+                          "type": "string",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "supportUri": {
+                          "type": "string",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "PublisherTier": {
+                          "values": {
+                            "PUBLISHER_TIER_UNSPECIFIED": 0,
+                            "FIRST_PARTY": 1,
+                            "THIRD_PARTY": 2,
+                            "PRIVATE": 3
+                          }
+                        }
+                      }
+                    },
+                    "SkillEncryptionSpec": {
+                      "options": {
+                        "(google.api.resource).type": "agentregistry.googleapis.com/SkillEncryptionSpec",
+                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/skillEncryptionSpec",
+                        "(google.api.resource).plural": "skillEncryptionSpecs",
+                        "(google.api.resource).singular": "skillEncryptionSpec"
+                      },
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "IDENTIFIER"
+                          }
+                        },
+                        "cryptoKeyName": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "cloudkms.googleapis.com/CryptoKey"
+                          }
+                        },
+                        "createTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "updateTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "apphub": {
+              "nested": {
+                "v1": {
+                  "options": {
+                    "csharp_namespace": "Google.Cloud.AppHub.V1",
+                    "go_package": "cloud.google.com/go/apphub/apiv1/apphubpb;apphubpb",
+                    "java_multiple_files": true,
+                    "java_outer_classname": "PropertiesProto",
+                    "java_package": "com.google.cloud.apphub.v1",
+                    "php_namespace": "Google\\Cloud\\AppHub\\V1",
+                    "ruby_package": "Google::Cloud::AppHub::V1"
+                  },
+                  "nested": {
+                    "Application": {
+                      "options": {
+                        "(google.api.resource).type": "apphub.googleapis.com/Application",
+                        "(google.api.resource).pattern": "projects/{project}/locations/{location}/applications/{application}",
+                        "(google.api.resource).plural": "applications",
+                        "(google.api.resource).singular": "application"
+                      },
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "IDENTIFIER"
+                          }
+                        },
+                        "displayName": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "description": {
+                          "type": "string",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "attributes": {
+                          "type": "Attributes",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "createTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "updateTime": {
+                          "type": "google.protobuf.Timestamp",
+                          "id": 6,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "scope": {
+                          "type": "Scope",
+                          "id": 9,
+                          "options": {
+                            "(google.api.field_behavior)": "IMMUTABLE"
+                          }
+                        },
+                        "uid": {
+                          "type": "string",
+                          "id": 10,
+                          "options": {
+                            "(google.api.field_info).format": "UUID4",
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "state": {
+                          "type": "State",
+                          "id": 11,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "applicationProperties": {
+                          "type": "ApplicationProperties",
+                          "id": 12,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "applicationType": {
+                          "type": "ApplicationType",
+                          "id": 13,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "State": {
+                          "values": {
+                            "STATE_UNSPECIFIED": 0,
+                            "CREATING": 1,
+                            "ACTIVE": 2,
+                            "DELETING": 3
+                          }
+                        }
+                      }
+                    },
+                    "ApplicationType": {
+                      "fields": {
+                        "type": {
+                          "type": "Type",
+                          "id": 1
+                        }
+                      },
+                      "nested": {
+                        "Type": {
+                          "values": {
+                            "TYPE_UNSPECIFIED": 0,
+                            "AI_APPLICATION": 1
+                          }
+                        }
+                      }
+                    },
+                    "Scope": {
+                      "fields": {
+                        "type": {
+                          "type": "Type",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "Type": {
+                          "values": {
+                            "TYPE_UNSPECIFIED": 0,
+                            "REGIONAL": 1,
+                            "GLOBAL": 2,
+                            "MULTI_REGIONAL": 3
+                          }
+                        }
+                      }
+                    },
+                    "ApplicationProperties": {
+                      "fields": {
+                        "extendedMetadata": {
+                          "keyType": "string",
+                          "type": "ExtendedMetadata",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      }
+                    },
+                    "Attributes": {
+                      "fields": {
+                        "criticality": {
+                          "type": "Criticality",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "environment": {
+                          "type": "Environment",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "developerOwners": {
+                          "rule": "repeated",
+                          "type": "ContactInfo",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "operatorOwners": {
+                          "rule": "repeated",
+                          "type": "ContactInfo",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "businessOwners": {
+                          "rule": "repeated",
+                          "type": "ContactInfo",
+                          "id": 5,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "Criticality": {
+                      "fields": {
+                        "type": {
+                          "type": "Type",
+                          "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "Type": {
+                          "values": {
+                            "TYPE_UNSPECIFIED": 0,
+                            "MISSION_CRITICAL": 1,
+                            "HIGH": 2,
+                            "MEDIUM": 3,
+                            "LOW": 4
+                          }
+                        }
+                      }
+                    },
+                    "Environment": {
+                      "fields": {
+                        "type": {
+                          "type": "Type",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "Type": {
+                          "values": {
+                            "TYPE_UNSPECIFIED": 0,
+                            "PRODUCTION": 1,
+                            "STAGING": 2,
+                            "TEST": 3,
+                            "DEVELOPMENT": 4
+                          }
+                        }
+                      }
+                    },
+                    "ContactInfo": {
+                      "fields": {
+                        "displayName": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "email": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        }
+                      }
+                    },
+                    "FunctionalType": {
+                      "fields": {
+                        "type": {
+                          "type": "Type",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "Type": {
+                          "values": {
+                            "TYPE_UNSPECIFIED": 0,
+                            "AGENT": 1,
+                            "MCP_SERVER": 2,
+                            "ENDPOINT": 3
+                          }
+                        }
+                      }
+                    },
+                    "RegistrationType": {
+                      "fields": {
+                        "type": {
+                          "type": "Type",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "Type": {
+                          "values": {
+                            "TYPE_UNSPECIFIED": 0,
+                            "EXCLUSIVE": 1,
+                            "SHARED": 2
+                          }
+                        }
+                      }
+                    },
+                    "ExtendedMetadata": {
+                      "fields": {
+                        "metadataStruct": {
+                          "type": "google.protobuf.Struct",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      }
+                    },
+                    "Identity": {
+                      "fields": {
+                        "principal": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
                           }
                         }
                       }

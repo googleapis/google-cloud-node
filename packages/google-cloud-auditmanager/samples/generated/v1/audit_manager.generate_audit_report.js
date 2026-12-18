@@ -73,6 +73,11 @@ function main(scope, reportFormat, complianceFramework) {
    *    consuming resource quotas.
    */
   // const validateOnly = true
+  /**
+   *  Optional. Formats in which to export the audit report, in addition to the
+   *  ODF report. Each format can be listed only once.
+   */
+  // const reportExportFormats = [1,2,3,4]
 
   // Imports the Auditmanager library
   const {AuditManagerClient} = require('@google-cloud/auditmanager').v1;

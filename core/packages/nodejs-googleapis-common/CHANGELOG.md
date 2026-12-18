@@ -5,6 +5,27 @@
 
 [1]: https://www.npmjs.com/package/nodejs-googleapis-common?activeTab=versions
 
+## [9.4.2](https://github.com/googleapis/google-cloud-node/compare/googleapis-common-v9.4.1...googleapis-common-v9.4.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **googleapis-common:** Preserve rootUrl on media uploads and rewrite bare googleapis.com ([#10105](https://github.com/googleapis/google-cloud-node/issues/10105)) ([7e2fe3d](https://github.com/googleapis/google-cloud-node/commit/7e2fe3d740f1439bc4f43cb8fec5bebca3f92c49))
+
+## [9.4.1](https://github.com/googleapis/google-cloud-node/compare/googleapis-common-v9.4.0...googleapis-common-v9.4.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **googleapis-common:** Preserve constructor options in AuthPlus.getClient ([#10081](https://github.com/googleapis/google-cloud-node/issues/10081)) ([9ce33dd](https://github.com/googleapis/google-cloud-node/commit/9ce33ddbc13085c6deb5138603880e34ef1f72dc))
+
+## [9.4.0](https://github.com/googleapis/google-cloud-node/compare/googleapis-common-v9.3.1...googleapis-common-v9.4.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
 ## [9.3.1](https://github.com/googleapis/google-cloud-node/compare/googleapis-common-v9.3.0...googleapis-common-v9.3.1) (2026-10-14)
 
 

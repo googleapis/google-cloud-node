@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.35.1](https://github.com/googleapis/google-cloud-node/compare/sql-v0.35.0...sql-v0.35.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** Bump google-gax minimum version to ^6.18.1 ([#10142](https://github.com/googleapis/google-cloud-node/issues/10142)) ([c148008](https://github.com/googleapis/google-cloud-node/commit/c14800842c5fa7243b348d75bcd10656648b11c2))
+
+## [0.35.0](https://github.com/googleapis/google-cloud-node/compare/sql-v0.34.0...sql-v0.35.0) (2026-12-09)
+
+
+### Features
+
+* Update API sources and regenerate ([#10067](https://github.com/googleapis/google-cloud-node/issues/10067)) ([4fc30ee](https://github.com/googleapis/google-cloud-node/commit/4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c))
+
+## [0.34.0](https://github.com/googleapis/google-cloud-node/compare/sql-v0.33.0...sql-v0.34.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
+## [0.33.0](https://github.com/googleapis/google-cloud-node/compare/sql-v0.32.0...sql-v0.33.0) (2026-12-03)
+
+
+### Features
+
+* Update API sources and regenerate ([#9849](https://github.com/googleapis/google-cloud-node/issues/9849)) ([7144c27](https://github.com/googleapis/google-cloud-node/commit/7144c2745bb0c2bf8f19743c93e34b4bd0d50ba7))
+
 ## [0.32.0](https://github.com/googleapis/google-cloud-node/compare/sql-v0.31.0...sql-v0.32.0) (2026-11-09)
 
 

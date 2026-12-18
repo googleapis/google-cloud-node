@@ -1,6 +1,6 @@
 {
   "name": "gapic-tools",
-  "version": "2.2.2",
+  "version": "2.3.1",
   "description": "compiles, updates, and minifies protos",
   "main": "build/src/compileProtos.js",
   "files": [
@@ -30,10 +30,10 @@
   "author": "Google API Authors",
   "license": "Apache-2.0",
   "dependencies": {
-    "@babel/core": "^7.26.8",
+    "@babel/core": "^7.29.6",
     "@babel/template": "^7.26.8",
     "@babel/traverse": "^7.26.8",
-    "google-gax": "^6.12.1",
+    "google-gax": "^6.18.1",
     "google-proto-files": "^6.1.0",
     "protobufjs-cli": "^1.2.0",
     "uglify-js": "^3.19.3",

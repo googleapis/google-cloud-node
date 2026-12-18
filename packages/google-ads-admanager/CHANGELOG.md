@@ -1,5 +1,45 @@
 # Changelog
 
+## [2.0.1](https://github.com/googleapis/google-cloud-node/compare/admanager-v2.0.0...admanager-v2.0.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** Bump google-gax minimum version to ^6.18.1 ([#10142](https://github.com/googleapis/google-cloud-node/issues/10142)) ([c148008](https://github.com/googleapis/google-cloud-node/commit/c14800842c5fa7243b348d75bcd10656648b11c2))
+
+## [2.0.0](https://github.com/googleapis/google-cloud-node/compare/admanager-v1.0.0...admanager-v2.0.0) (2026-12-15)
+
+
+### ⚠ BREAKING CHANGES
+
+* **admanager:** Removes deprecated AdBreakService/LiveStreamEvent protos, *AndOverbook* and BatchRejectChildPublishers RPCs, deprecated ID fields, renames overbookingAllowed to allowOverbook, and marks TemplateCreativeDetails.creative_template as required (from #10129).
+
+### Features
+
+* **admanager:** Remove deprecated AdBreakService, *AndOverbook* methods and fields ([b3e0842](https://github.com/googleapis/google-cloud-node/commit/b3e084234a76d386d5ce1de35866ec40e2f55922))
+* Update API sources and regenerate ([#10129](https://github.com/googleapis/google-cloud-node/issues/10129)) ([8fb0eda](https://github.com/googleapis/google-cloud-node/commit/8fb0edae864917bfcf016f2477c4d27d86450c18))
+
+## [1.0.0](https://github.com/googleapis/google-cloud-node/compare/admanager-v0.17.0...admanager-v1.0.0) (2026-12-14)
+
+
+### Documentation
+
+* **google-ads-admanager:** Promote to GA ([72fa55a](https://github.com/googleapis/google-cloud-node/commit/72fa55a67efd4720e25e2d7600a1e6f49bf651b3))
+
+## [0.17.0](https://github.com/googleapis/google-cloud-node/compare/admanager-v0.16.0...admanager-v0.17.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
+## [0.16.0](https://github.com/googleapis/google-cloud-node/compare/admanager-v0.15.0...admanager-v0.16.0) (2026-12-03)
+
+
+### Features
+
+* Update API sources and regenerate ([#9849](https://github.com/googleapis/google-cloud-node/issues/9849)) ([7144c27](https://github.com/googleapis/google-cloud-node/commit/7144c2745bb0c2bf8f19743c93e34b4bd0d50ba7))
+
 ## [0.15.0](https://github.com/googleapis/google-cloud-node/compare/admanager-v0.14.1...admanager-v0.15.0) (2026-10-08)
 
 

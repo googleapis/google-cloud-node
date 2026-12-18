@@ -11,7 +11,9 @@
                     "go_package": "cloud.google.com/go/agentidentity/apiv1/agentidentitypb;agentidentitypb",
                     "java_multiple_files": true,
                     "java_outer_classname": "AuthProviderServiceProto",
-                    "java_package": "com.google.cloud.agentidentity.v1"
+                    "java_package": "com.google.cloud.agentidentity.v1",
+                    "(google.api.resource_definition).type": "secretmanager.googleapis.com/SecretVersion",
+                    "(google.api.resource_definition).pattern": "projects/{project}/locations/{location}/secrets/{secret}/versions/{secret_version}"
                   },
                   "nested": {
                     "AuthProviderService": {
@@ -426,6 +428,13 @@
                           "options": {
                             "(google.api.field_behavior)": "INPUT_ONLY"
                           }
+                        },
+                        "policyMember": {
+                          "type": "google.iam.v1.ResourcePolicyMember",
+                          "id": 13,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
                         }
                       },
                       "nested": {
@@ -518,6 +527,14 @@
                           "options": {
                             "(google.api.field_behavior)": "OPTIONAL"
                           }
+                        },
+                        "clientSecretSecretVersion": {
+                          "type": "string",
+                          "id": 8,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL",
+                            "(google.api.resource_reference).type": "secretmanager.googleapis.com/SecretVersion"
+                          }
                         }
                       }
                     },
@@ -543,6 +560,14 @@
                           "options": {
                             "(google.api.field_behavior)": "OPTIONAL"
                           }
+                        },
+                        "clientSecretSecretVersion": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL",
+                            "(google.api.resource_reference).type": "secretmanager.googleapis.com/SecretVersion"
+                          }
                         }
                       }
                     },
@@ -553,6 +578,14 @@
                           "id": 1,
                           "options": {
                             "(google.api.field_behavior)": "INPUT_ONLY"
+                          }
+                        },
+                        "apiKeySecretVersion": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL",
+                            "(google.api.resource_reference).type": "secretmanager.googleapis.com/SecretVersion"
                           }
                         }
                       }
@@ -1212,7 +1245,9 @@
                     "go_package": "cloud.google.com/go/agentidentity/apiv1beta/agentidentitypb;agentidentitypb",
                     "java_multiple_files": true,
                     "java_outer_classname": "AuthProviderServiceProto",
-                    "java_package": "com.google.cloud.agentidentity.v1beta"
+                    "java_package": "com.google.cloud.agentidentity.v1beta",
+                    "(google.api.resource_definition).type": "secretmanager.googleapis.com/SecretVersion",
+                    "(google.api.resource_definition).pattern": "projects/{project}/locations/{location}/secrets/{secret}/versions/{secret_version}"
                   },
                   "nested": {
                     "AuthProviderService": {
@@ -1627,6 +1662,13 @@
                           "options": {
                             "(google.api.field_behavior)": "INPUT_ONLY"
                           }
+                        },
+                        "policyMember": {
+                          "type": "google.iam.v1.ResourcePolicyMember",
+                          "id": 13,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
                         }
                       },
                       "nested": {
@@ -1719,6 +1761,14 @@
                           "options": {
                             "(google.api.field_behavior)": "OPTIONAL"
                           }
+                        },
+                        "clientSecretSecretVersion": {
+                          "type": "string",
+                          "id": 8,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL",
+                            "(google.api.resource_reference).type": "secretmanager.googleapis.com/SecretVersion"
+                          }
                         }
                       }
                     },
@@ -1744,6 +1794,14 @@
                           "options": {
                             "(google.api.field_behavior)": "OPTIONAL"
                           }
+                        },
+                        "clientSecretSecretVersion": {
+                          "type": "string",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL",
+                            "(google.api.resource_reference).type": "secretmanager.googleapis.com/SecretVersion"
+                          }
                         }
                       }
                     },
@@ -1754,6 +1812,14 @@
                           "id": 1,
                           "options": {
                             "(google.api.field_behavior)": "INPUT_ONLY"
+                          }
+                        },
+                        "apiKeySecretVersion": {
+                          "type": "string",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL",
+                            "(google.api.resource_reference).type": "secretmanager.googleapis.com/SecretVersion"
                           }
                         }
                       }
@@ -4625,6 +4691,40 @@
                 "nanos": {
                   "type": "int32",
                   "id": 2
+                }
+              }
+            }
+          }
+        },
+        "iam": {
+          "nested": {
+            "v1": {
+              "options": {
+                "csharp_namespace": "Google.Cloud.Iam.V1",
+                "go_package": "cloud.google.com/go/iam/apiv1/iampb;iampb",
+                "php_namespace": "Google\\Cloud\\Iam\\V1",
+                "java_multiple_files": true,
+                "java_outer_classname": "ResourcePolicyMemberProto",
+                "java_package": "com.google.iam.v1"
+              },
+              "nested": {
+                "ResourcePolicyMember": {
+                  "fields": {
+                    "iamPolicyNamePrincipal": {
+                      "type": "string",
+                      "id": 1,
+                      "options": {
+                        "(google.api.field_behavior)": "OUTPUT_ONLY"
+                      }
+                    },
+                    "iamPolicyUidPrincipal": {
+                      "type": "string",
+                      "id": 2,
+                      "options": {
+                        "(google.api.field_behavior)": "OUTPUT_ONLY"
+                      }
+                    }
+                  }
                 }
               }
             }

@@ -4,6 +4,27 @@
 
 [1]: https://www.npmjs.com/package/nodejs-translate?activeTab=versions
 
+## [10.4.2](https://github.com/googleapis/google-cloud-node/compare/translate-v10.4.1...translate-v10.4.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** Bump google-gax minimum version to ^6.18.1 ([#10142](https://github.com/googleapis/google-cloud-node/issues/10142)) ([c148008](https://github.com/googleapis/google-cloud-node/commit/c14800842c5fa7243b348d75bcd10656648b11c2))
+
+## [10.4.1](https://github.com/googleapis/google-cloud-node/compare/translate-v10.4.0...translate-v10.4.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **translate:** Resolve and forward universeDomain in v2.Translate ([5f42080](https://github.com/googleapis/google-cloud-node/commit/5f42080a93055c23cc12c79eaf3ad2cb12fec96c))
+
+## [10.4.0](https://github.com/googleapis/google-cloud-node/compare/translate-v10.3.0...translate-v10.4.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
 ## [10.3.0](https://github.com/googleapis/google-cloud-node/compare/translate-v10.2.0...translate-v10.3.0) (2026-10-08)
 
 

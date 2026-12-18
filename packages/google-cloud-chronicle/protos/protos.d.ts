@@ -26752,6 +26752,3651 @@ export namespace google {
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
+                /** CuratedRulePrecision enum. */
+                enum CuratedRulePrecision {
+                    CURATED_RULE_PRECISION_UNSPECIFIED = 0,
+                    PRECISE = 1,
+                    BROAD = 2
+                }
+
+                /** Properties of a CuratedRule. */
+                interface ICuratedRule {
+
+                    /** CuratedRule name */
+                    name?: (string|null);
+
+                    /** CuratedRule displayName */
+                    displayName?: (string|null);
+
+                    /** CuratedRule severity */
+                    severity?: (google.cloud.chronicle.v1.ISeverity|null);
+
+                    /** CuratedRule metadata */
+                    metadata?: ({ [k: string]: string }|null);
+
+                    /** CuratedRule type */
+                    type?: (google.cloud.chronicle.v1.RuleType|keyof typeof google.cloud.chronicle.v1.RuleType|null);
+
+                    /** CuratedRule precision */
+                    precision?: (google.cloud.chronicle.v1.CuratedRulePrecision|keyof typeof google.cloud.chronicle.v1.CuratedRulePrecision|null);
+
+                    /** CuratedRule tactics */
+                    tactics?: (google.cloud.chronicle.v1.IMitreTactic[]|null);
+
+                    /** CuratedRule techniques */
+                    techniques?: (google.cloud.chronicle.v1.IMitreTechnique[]|null);
+
+                    /** CuratedRule updateTime */
+                    updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** CuratedRule curatedRuleSet */
+                    curatedRuleSet?: (string|null);
+
+                    /** CuratedRule description */
+                    description?: (string|null);
+                }
+
+                /** Represents a CuratedRule. */
+                class CuratedRule implements ICuratedRule {
+
+                    /**
+                     * Constructs a new CuratedRule.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.ICuratedRule);
+
+                    /** CuratedRule name. */
+                    public name: string;
+
+                    /** CuratedRule displayName. */
+                    public displayName: string;
+
+                    /** CuratedRule severity. */
+                    public severity?: (google.cloud.chronicle.v1.ISeverity|null);
+
+                    /** CuratedRule metadata. */
+                    public metadata: { [k: string]: string };
+
+                    /** CuratedRule type. */
+                    public type: (google.cloud.chronicle.v1.RuleType|keyof typeof google.cloud.chronicle.v1.RuleType);
+
+                    /** CuratedRule precision. */
+                    public precision: (google.cloud.chronicle.v1.CuratedRulePrecision|keyof typeof google.cloud.chronicle.v1.CuratedRulePrecision);
+
+                    /** CuratedRule tactics. */
+                    public tactics: google.cloud.chronicle.v1.IMitreTactic[];
+
+                    /** CuratedRule techniques. */
+                    public techniques: google.cloud.chronicle.v1.IMitreTechnique[];
+
+                    /** CuratedRule updateTime. */
+                    public updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** CuratedRule curatedRuleSet. */
+                    public curatedRuleSet: string;
+
+                    /** CuratedRule description. */
+                    public description: string;
+
+                    /**
+                     * Creates a new CuratedRule instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns CuratedRule instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.ICuratedRule): google.cloud.chronicle.v1.CuratedRule;
+
+                    /**
+                     * Encodes the specified CuratedRule message. Does not implicitly {@link google.cloud.chronicle.v1.CuratedRule.verify|verify} messages.
+                     * @param message CuratedRule message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.ICuratedRule, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified CuratedRule message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.CuratedRule.verify|verify} messages.
+                     * @param message CuratedRule message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.ICuratedRule, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a CuratedRule message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns CuratedRule
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.CuratedRule;
+
+                    /**
+                     * Decodes a CuratedRule message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns CuratedRule
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.CuratedRule;
+
+                    /**
+                     * Verifies a CuratedRule message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a CuratedRule message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns CuratedRule
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.CuratedRule;
+
+                    /**
+                     * Creates a plain object from a CuratedRule message. Also converts values to other types if specified.
+                     * @param message CuratedRule
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.CuratedRule, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this CuratedRule to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for CuratedRule
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a MitreTactic. */
+                interface IMitreTactic {
+
+                    /** MitreTactic id */
+                    id?: (string|null);
+
+                    /** MitreTactic displayName */
+                    displayName?: (string|null);
+                }
+
+                /** Represents a MitreTactic. */
+                class MitreTactic implements IMitreTactic {
+
+                    /**
+                     * Constructs a new MitreTactic.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.IMitreTactic);
+
+                    /** MitreTactic id. */
+                    public id: string;
+
+                    /** MitreTactic displayName. */
+                    public displayName: string;
+
+                    /**
+                     * Creates a new MitreTactic instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns MitreTactic instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.IMitreTactic): google.cloud.chronicle.v1.MitreTactic;
+
+                    /**
+                     * Encodes the specified MitreTactic message. Does not implicitly {@link google.cloud.chronicle.v1.MitreTactic.verify|verify} messages.
+                     * @param message MitreTactic message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.IMitreTactic, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified MitreTactic message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.MitreTactic.verify|verify} messages.
+                     * @param message MitreTactic message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.IMitreTactic, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a MitreTactic message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns MitreTactic
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.MitreTactic;
+
+                    /**
+                     * Decodes a MitreTactic message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns MitreTactic
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.MitreTactic;
+
+                    /**
+                     * Verifies a MitreTactic message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a MitreTactic message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns MitreTactic
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.MitreTactic;
+
+                    /**
+                     * Creates a plain object from a MitreTactic message. Also converts values to other types if specified.
+                     * @param message MitreTactic
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.MitreTactic, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this MitreTactic to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for MitreTactic
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a MitreTechnique. */
+                interface IMitreTechnique {
+
+                    /** MitreTechnique id */
+                    id?: (string|null);
+
+                    /** MitreTechnique displayName */
+                    displayName?: (string|null);
+                }
+
+                /** Represents a MitreTechnique. */
+                class MitreTechnique implements IMitreTechnique {
+
+                    /**
+                     * Constructs a new MitreTechnique.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.IMitreTechnique);
+
+                    /** MitreTechnique id. */
+                    public id: string;
+
+                    /** MitreTechnique displayName. */
+                    public displayName: string;
+
+                    /**
+                     * Creates a new MitreTechnique instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns MitreTechnique instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.IMitreTechnique): google.cloud.chronicle.v1.MitreTechnique;
+
+                    /**
+                     * Encodes the specified MitreTechnique message. Does not implicitly {@link google.cloud.chronicle.v1.MitreTechnique.verify|verify} messages.
+                     * @param message MitreTechnique message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.IMitreTechnique, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified MitreTechnique message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.MitreTechnique.verify|verify} messages.
+                     * @param message MitreTechnique message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.IMitreTechnique, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a MitreTechnique message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns MitreTechnique
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.MitreTechnique;
+
+                    /**
+                     * Decodes a MitreTechnique message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns MitreTechnique
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.MitreTechnique;
+
+                    /**
+                     * Verifies a MitreTechnique message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a MitreTechnique message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns MitreTechnique
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.MitreTechnique;
+
+                    /**
+                     * Creates a plain object from a MitreTechnique message. Also converts values to other types if specified.
+                     * @param message MitreTechnique
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.MitreTechnique, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this MitreTechnique to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for MitreTechnique
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Represents a RuleService */
+                class RuleService extends $protobuf.rpc.Service {
+
+                    /**
+                     * Constructs a new RuleService service.
+                     * @param rpcImpl RPC implementation
+                     * @param [requestDelimited=false] Whether requests are length-delimited
+                     * @param [responseDelimited=false] Whether responses are length-delimited
+                     */
+                    constructor(rpcImpl: $protobuf.RPCImpl, requestDelimited?: boolean, responseDelimited?: boolean);
+
+                    /**
+                     * Creates new RuleService service using the specified rpc implementation.
+                     * @param rpcImpl RPC implementation
+                     * @param [requestDelimited=false] Whether requests are length-delimited
+                     * @param [responseDelimited=false] Whether responses are length-delimited
+                     * @returns RPC service. Useful where requests and/or responses are streamed.
+                     */
+                    public static create(rpcImpl: $protobuf.RPCImpl, requestDelimited?: boolean, responseDelimited?: boolean): RuleService;
+
+                    /**
+                     * Calls CreateRule.
+                     * @param request CreateRuleRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Rule
+                     */
+                    public createRule(request: google.cloud.chronicle.v1.ICreateRuleRequest, callback: google.cloud.chronicle.v1.RuleService.CreateRuleCallback): void;
+
+                    /**
+                     * Calls CreateRule.
+                     * @param request CreateRuleRequest message or plain object
+                     * @returns Promise
+                     */
+                    public createRule(request: google.cloud.chronicle.v1.ICreateRuleRequest): Promise<google.cloud.chronicle.v1.Rule>;
+
+                    /**
+                     * Calls GetRule.
+                     * @param request GetRuleRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Rule
+                     */
+                    public getRule(request: google.cloud.chronicle.v1.IGetRuleRequest, callback: google.cloud.chronicle.v1.RuleService.GetRuleCallback): void;
+
+                    /**
+                     * Calls GetRule.
+                     * @param request GetRuleRequest message or plain object
+                     * @returns Promise
+                     */
+                    public getRule(request: google.cloud.chronicle.v1.IGetRuleRequest): Promise<google.cloud.chronicle.v1.Rule>;
+
+                    /**
+                     * Calls ListRules.
+                     * @param request ListRulesRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ListRulesResponse
+                     */
+                    public listRules(request: google.cloud.chronicle.v1.IListRulesRequest, callback: google.cloud.chronicle.v1.RuleService.ListRulesCallback): void;
+
+                    /**
+                     * Calls ListRules.
+                     * @param request ListRulesRequest message or plain object
+                     * @returns Promise
+                     */
+                    public listRules(request: google.cloud.chronicle.v1.IListRulesRequest): Promise<google.cloud.chronicle.v1.ListRulesResponse>;
+
+                    /**
+                     * Calls UpdateRule.
+                     * @param request UpdateRuleRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Rule
+                     */
+                    public updateRule(request: google.cloud.chronicle.v1.IUpdateRuleRequest, callback: google.cloud.chronicle.v1.RuleService.UpdateRuleCallback): void;
+
+                    /**
+                     * Calls UpdateRule.
+                     * @param request UpdateRuleRequest message or plain object
+                     * @returns Promise
+                     */
+                    public updateRule(request: google.cloud.chronicle.v1.IUpdateRuleRequest): Promise<google.cloud.chronicle.v1.Rule>;
+
+                    /**
+                     * Calls DeleteRule.
+                     * @param request DeleteRuleRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Empty
+                     */
+                    public deleteRule(request: google.cloud.chronicle.v1.IDeleteRuleRequest, callback: google.cloud.chronicle.v1.RuleService.DeleteRuleCallback): void;
+
+                    /**
+                     * Calls DeleteRule.
+                     * @param request DeleteRuleRequest message or plain object
+                     * @returns Promise
+                     */
+                    public deleteRule(request: google.cloud.chronicle.v1.IDeleteRuleRequest): Promise<google.protobuf.Empty>;
+
+                    /**
+                     * Calls VerifyRuleText.
+                     * @param request VerifyRuleTextRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and VerifyRuleTextResponse
+                     */
+                    public verifyRuleText(request: google.cloud.chronicle.v1.IVerifyRuleTextRequest, callback: google.cloud.chronicle.v1.RuleService.VerifyRuleTextCallback): void;
+
+                    /**
+                     * Calls VerifyRuleText.
+                     * @param request VerifyRuleTextRequest message or plain object
+                     * @returns Promise
+                     */
+                    public verifyRuleText(request: google.cloud.chronicle.v1.IVerifyRuleTextRequest): Promise<google.cloud.chronicle.v1.VerifyRuleTextResponse>;
+
+                    /**
+                     * Calls ListRuleRevisions.
+                     * @param request ListRuleRevisionsRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ListRuleRevisionsResponse
+                     */
+                    public listRuleRevisions(request: google.cloud.chronicle.v1.IListRuleRevisionsRequest, callback: google.cloud.chronicle.v1.RuleService.ListRuleRevisionsCallback): void;
+
+                    /**
+                     * Calls ListRuleRevisions.
+                     * @param request ListRuleRevisionsRequest message or plain object
+                     * @returns Promise
+                     */
+                    public listRuleRevisions(request: google.cloud.chronicle.v1.IListRuleRevisionsRequest): Promise<google.cloud.chronicle.v1.ListRuleRevisionsResponse>;
+
+                    /**
+                     * Calls CreateRetrohunt.
+                     * @param request CreateRetrohuntRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public createRetrohunt(request: google.cloud.chronicle.v1.ICreateRetrohuntRequest, callback: google.cloud.chronicle.v1.RuleService.CreateRetrohuntCallback): void;
+
+                    /**
+                     * Calls CreateRetrohunt.
+                     * @param request CreateRetrohuntRequest message or plain object
+                     * @returns Promise
+                     */
+                    public createRetrohunt(request: google.cloud.chronicle.v1.ICreateRetrohuntRequest): Promise<google.longrunning.Operation>;
+
+                    /**
+                     * Calls GetRetrohunt.
+                     * @param request GetRetrohuntRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Retrohunt
+                     */
+                    public getRetrohunt(request: google.cloud.chronicle.v1.IGetRetrohuntRequest, callback: google.cloud.chronicle.v1.RuleService.GetRetrohuntCallback): void;
+
+                    /**
+                     * Calls GetRetrohunt.
+                     * @param request GetRetrohuntRequest message or plain object
+                     * @returns Promise
+                     */
+                    public getRetrohunt(request: google.cloud.chronicle.v1.IGetRetrohuntRequest): Promise<google.cloud.chronicle.v1.Retrohunt>;
+
+                    /**
+                     * Calls ListRetrohunts.
+                     * @param request ListRetrohuntsRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ListRetrohuntsResponse
+                     */
+                    public listRetrohunts(request: google.cloud.chronicle.v1.IListRetrohuntsRequest, callback: google.cloud.chronicle.v1.RuleService.ListRetrohuntsCallback): void;
+
+                    /**
+                     * Calls ListRetrohunts.
+                     * @param request ListRetrohuntsRequest message or plain object
+                     * @returns Promise
+                     */
+                    public listRetrohunts(request: google.cloud.chronicle.v1.IListRetrohuntsRequest): Promise<google.cloud.chronicle.v1.ListRetrohuntsResponse>;
+
+                    /**
+                     * Calls GetRuleDeployment.
+                     * @param request GetRuleDeploymentRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and RuleDeployment
+                     */
+                    public getRuleDeployment(request: google.cloud.chronicle.v1.IGetRuleDeploymentRequest, callback: google.cloud.chronicle.v1.RuleService.GetRuleDeploymentCallback): void;
+
+                    /**
+                     * Calls GetRuleDeployment.
+                     * @param request GetRuleDeploymentRequest message or plain object
+                     * @returns Promise
+                     */
+                    public getRuleDeployment(request: google.cloud.chronicle.v1.IGetRuleDeploymentRequest): Promise<google.cloud.chronicle.v1.RuleDeployment>;
+
+                    /**
+                     * Calls ListRuleDeployments.
+                     * @param request ListRuleDeploymentsRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ListRuleDeploymentsResponse
+                     */
+                    public listRuleDeployments(request: google.cloud.chronicle.v1.IListRuleDeploymentsRequest, callback: google.cloud.chronicle.v1.RuleService.ListRuleDeploymentsCallback): void;
+
+                    /**
+                     * Calls ListRuleDeployments.
+                     * @param request ListRuleDeploymentsRequest message or plain object
+                     * @returns Promise
+                     */
+                    public listRuleDeployments(request: google.cloud.chronicle.v1.IListRuleDeploymentsRequest): Promise<google.cloud.chronicle.v1.ListRuleDeploymentsResponse>;
+
+                    /**
+                     * Calls UpdateRuleDeployment.
+                     * @param request UpdateRuleDeploymentRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and RuleDeployment
+                     */
+                    public updateRuleDeployment(request: google.cloud.chronicle.v1.IUpdateRuleDeploymentRequest, callback: google.cloud.chronicle.v1.RuleService.UpdateRuleDeploymentCallback): void;
+
+                    /**
+                     * Calls UpdateRuleDeployment.
+                     * @param request UpdateRuleDeploymentRequest message or plain object
+                     * @returns Promise
+                     */
+                    public updateRuleDeployment(request: google.cloud.chronicle.v1.IUpdateRuleDeploymentRequest): Promise<google.cloud.chronicle.v1.RuleDeployment>;
+                }
+
+                namespace RuleService {
+
+                    /**
+                     * Callback as used by {@link google.cloud.chronicle.v1.RuleService|createRule}.
+                     * @param error Error, if any
+                     * @param [response] Rule
+                     */
+                    type CreateRuleCallback = (error: (Error|null), response?: google.cloud.chronicle.v1.Rule) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.chronicle.v1.RuleService|getRule}.
+                     * @param error Error, if any
+                     * @param [response] Rule
+                     */
+                    type GetRuleCallback = (error: (Error|null), response?: google.cloud.chronicle.v1.Rule) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.chronicle.v1.RuleService|listRules}.
+                     * @param error Error, if any
+                     * @param [response] ListRulesResponse
+                     */
+                    type ListRulesCallback = (error: (Error|null), response?: google.cloud.chronicle.v1.ListRulesResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.chronicle.v1.RuleService|updateRule}.
+                     * @param error Error, if any
+                     * @param [response] Rule
+                     */
+                    type UpdateRuleCallback = (error: (Error|null), response?: google.cloud.chronicle.v1.Rule) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.chronicle.v1.RuleService|deleteRule}.
+                     * @param error Error, if any
+                     * @param [response] Empty
+                     */
+                    type DeleteRuleCallback = (error: (Error|null), response?: google.protobuf.Empty) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.chronicle.v1.RuleService|verifyRuleText}.
+                     * @param error Error, if any
+                     * @param [response] VerifyRuleTextResponse
+                     */
+                    type VerifyRuleTextCallback = (error: (Error|null), response?: google.cloud.chronicle.v1.VerifyRuleTextResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.chronicle.v1.RuleService|listRuleRevisions}.
+                     * @param error Error, if any
+                     * @param [response] ListRuleRevisionsResponse
+                     */
+                    type ListRuleRevisionsCallback = (error: (Error|null), response?: google.cloud.chronicle.v1.ListRuleRevisionsResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.chronicle.v1.RuleService|createRetrohunt}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type CreateRetrohuntCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.chronicle.v1.RuleService|getRetrohunt}.
+                     * @param error Error, if any
+                     * @param [response] Retrohunt
+                     */
+                    type GetRetrohuntCallback = (error: (Error|null), response?: google.cloud.chronicle.v1.Retrohunt) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.chronicle.v1.RuleService|listRetrohunts}.
+                     * @param error Error, if any
+                     * @param [response] ListRetrohuntsResponse
+                     */
+                    type ListRetrohuntsCallback = (error: (Error|null), response?: google.cloud.chronicle.v1.ListRetrohuntsResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.chronicle.v1.RuleService|getRuleDeployment}.
+                     * @param error Error, if any
+                     * @param [response] RuleDeployment
+                     */
+                    type GetRuleDeploymentCallback = (error: (Error|null), response?: google.cloud.chronicle.v1.RuleDeployment) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.chronicle.v1.RuleService|listRuleDeployments}.
+                     * @param error Error, if any
+                     * @param [response] ListRuleDeploymentsResponse
+                     */
+                    type ListRuleDeploymentsCallback = (error: (Error|null), response?: google.cloud.chronicle.v1.ListRuleDeploymentsResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.chronicle.v1.RuleService|updateRuleDeployment}.
+                     * @param error Error, if any
+                     * @param [response] RuleDeployment
+                     */
+                    type UpdateRuleDeploymentCallback = (error: (Error|null), response?: google.cloud.chronicle.v1.RuleDeployment) => void;
+                }
+
+                /** RunFrequency enum. */
+                enum RunFrequency {
+                    RUN_FREQUENCY_UNSPECIFIED = 0,
+                    LIVE = 1,
+                    HOURLY = 2,
+                    DAILY = 3
+                }
+
+                /** RuleType enum. */
+                enum RuleType {
+                    RULE_TYPE_UNSPECIFIED = 0,
+                    SINGLE_EVENT = 1,
+                    MULTI_EVENT = 2
+                }
+
+                /** RuleView enum. */
+                enum RuleView {
+                    RULE_VIEW_UNSPECIFIED = 0,
+                    BASIC = 1,
+                    FULL = 2,
+                    REVISION_METADATA_ONLY = 3
+                }
+
+                /** Properties of a Rule. */
+                interface IRule {
+
+                    /** Rule name */
+                    name?: (string|null);
+
+                    /** Rule revisionId */
+                    revisionId?: (string|null);
+
+                    /** Rule displayName */
+                    displayName?: (string|null);
+
+                    /** Rule text */
+                    text?: (string|null);
+
+                    /** Rule author */
+                    author?: (string|null);
+
+                    /** Rule severity */
+                    severity?: (google.cloud.chronicle.v1.ISeverity|null);
+
+                    /** Rule metadata */
+                    metadata?: ({ [k: string]: string }|null);
+
+                    /** Rule createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Rule revisionCreateTime */
+                    revisionCreateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Rule compilationState */
+                    compilationState?: (google.cloud.chronicle.v1.Rule.CompilationState|keyof typeof google.cloud.chronicle.v1.Rule.CompilationState|null);
+
+                    /** Rule type */
+                    type?: (google.cloud.chronicle.v1.RuleType|keyof typeof google.cloud.chronicle.v1.RuleType|null);
+
+                    /** Rule referenceLists */
+                    referenceLists?: (string[]|null);
+
+                    /** Rule allowedRunFrequencies */
+                    allowedRunFrequencies?: (google.cloud.chronicle.v1.RunFrequency[]|null);
+
+                    /** Rule etag */
+                    etag?: (string|null);
+
+                    /** Rule scope */
+                    scope?: (string|null);
+
+                    /** Rule compilationDiagnostics */
+                    compilationDiagnostics?: (google.cloud.chronicle.v1.ICompilationDiagnostic[]|null);
+
+                    /** Rule nearRealTimeLiveRuleEligible */
+                    nearRealTimeLiveRuleEligible?: (boolean|null);
+
+                    /** Rule inputsUsed */
+                    inputsUsed?: (google.cloud.chronicle.v1.IInputsUsed|null);
+                }
+
+                /** Represents a Rule. */
+                class Rule implements IRule {
+
+                    /**
+                     * Constructs a new Rule.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.IRule);
+
+                    /** Rule name. */
+                    public name: string;
+
+                    /** Rule revisionId. */
+                    public revisionId: string;
+
+                    /** Rule displayName. */
+                    public displayName: string;
+
+                    /** Rule text. */
+                    public text: string;
+
+                    /** Rule author. */
+                    public author: string;
+
+                    /** Rule severity. */
+                    public severity?: (google.cloud.chronicle.v1.ISeverity|null);
+
+                    /** Rule metadata. */
+                    public metadata: { [k: string]: string };
+
+                    /** Rule createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Rule revisionCreateTime. */
+                    public revisionCreateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Rule compilationState. */
+                    public compilationState: (google.cloud.chronicle.v1.Rule.CompilationState|keyof typeof google.cloud.chronicle.v1.Rule.CompilationState);
+
+                    /** Rule type. */
+                    public type: (google.cloud.chronicle.v1.RuleType|keyof typeof google.cloud.chronicle.v1.RuleType);
+
+                    /** Rule referenceLists. */
+                    public referenceLists: string[];
+
+                    /** Rule allowedRunFrequencies. */
+                    public allowedRunFrequencies: google.cloud.chronicle.v1.RunFrequency[];
+
+                    /** Rule etag. */
+                    public etag: string;
+
+                    /** Rule scope. */
+                    public scope: string;
+
+                    /** Rule compilationDiagnostics. */
+                    public compilationDiagnostics: google.cloud.chronicle.v1.ICompilationDiagnostic[];
+
+                    /** Rule nearRealTimeLiveRuleEligible. */
+                    public nearRealTimeLiveRuleEligible: boolean;
+
+                    /** Rule inputsUsed. */
+                    public inputsUsed?: (google.cloud.chronicle.v1.IInputsUsed|null);
+
+                    /**
+                     * Creates a new Rule instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Rule instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.IRule): google.cloud.chronicle.v1.Rule;
+
+                    /**
+                     * Encodes the specified Rule message. Does not implicitly {@link google.cloud.chronicle.v1.Rule.verify|verify} messages.
+                     * @param message Rule message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.IRule, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Rule message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.Rule.verify|verify} messages.
+                     * @param message Rule message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.IRule, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a Rule message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Rule
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.Rule;
+
+                    /**
+                     * Decodes a Rule message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Rule
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.Rule;
+
+                    /**
+                     * Verifies a Rule message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a Rule message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Rule
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.Rule;
+
+                    /**
+                     * Creates a plain object from a Rule message. Also converts values to other types if specified.
+                     * @param message Rule
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.Rule, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Rule to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Rule
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace Rule {
+
+                    /** CompilationState enum. */
+                    enum CompilationState {
+                        COMPILATION_STATE_UNSPECIFIED = 0,
+                        SUCCEEDED = 1,
+                        FAILED = 2
+                    }
+                }
+
+                /** Properties of a RuleDeployment. */
+                interface IRuleDeployment {
+
+                    /** RuleDeployment name */
+                    name?: (string|null);
+
+                    /** RuleDeployment enabled */
+                    enabled?: (boolean|null);
+
+                    /** RuleDeployment alerting */
+                    alerting?: (boolean|null);
+
+                    /** RuleDeployment archived */
+                    archived?: (boolean|null);
+
+                    /** RuleDeployment archiveTime */
+                    archiveTime?: (google.protobuf.ITimestamp|null);
+
+                    /** RuleDeployment runFrequency */
+                    runFrequency?: (google.cloud.chronicle.v1.RunFrequency|keyof typeof google.cloud.chronicle.v1.RunFrequency|null);
+
+                    /** RuleDeployment executionState */
+                    executionState?: (google.cloud.chronicle.v1.RuleDeployment.ExecutionState|keyof typeof google.cloud.chronicle.v1.RuleDeployment.ExecutionState|null);
+
+                    /** RuleDeployment producerRules */
+                    producerRules?: (string[]|null);
+
+                    /** RuleDeployment consumerRules */
+                    consumerRules?: (string[]|null);
+
+                    /** RuleDeployment lastAlertStatusChangeTime */
+                    lastAlertStatusChangeTime?: (google.protobuf.ITimestamp|null);
+                }
+
+                /** Represents a RuleDeployment. */
+                class RuleDeployment implements IRuleDeployment {
+
+                    /**
+                     * Constructs a new RuleDeployment.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.IRuleDeployment);
+
+                    /** RuleDeployment name. */
+                    public name: string;
+
+                    /** RuleDeployment enabled. */
+                    public enabled: boolean;
+
+                    /** RuleDeployment alerting. */
+                    public alerting: boolean;
+
+                    /** RuleDeployment archived. */
+                    public archived: boolean;
+
+                    /** RuleDeployment archiveTime. */
+                    public archiveTime?: (google.protobuf.ITimestamp|null);
+
+                    /** RuleDeployment runFrequency. */
+                    public runFrequency: (google.cloud.chronicle.v1.RunFrequency|keyof typeof google.cloud.chronicle.v1.RunFrequency);
+
+                    /** RuleDeployment executionState. */
+                    public executionState: (google.cloud.chronicle.v1.RuleDeployment.ExecutionState|keyof typeof google.cloud.chronicle.v1.RuleDeployment.ExecutionState);
+
+                    /** RuleDeployment producerRules. */
+                    public producerRules: string[];
+
+                    /** RuleDeployment consumerRules. */
+                    public consumerRules: string[];
+
+                    /** RuleDeployment lastAlertStatusChangeTime. */
+                    public lastAlertStatusChangeTime?: (google.protobuf.ITimestamp|null);
+
+                    /**
+                     * Creates a new RuleDeployment instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns RuleDeployment instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.IRuleDeployment): google.cloud.chronicle.v1.RuleDeployment;
+
+                    /**
+                     * Encodes the specified RuleDeployment message. Does not implicitly {@link google.cloud.chronicle.v1.RuleDeployment.verify|verify} messages.
+                     * @param message RuleDeployment message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.IRuleDeployment, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified RuleDeployment message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.RuleDeployment.verify|verify} messages.
+                     * @param message RuleDeployment message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.IRuleDeployment, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a RuleDeployment message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns RuleDeployment
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.RuleDeployment;
+
+                    /**
+                     * Decodes a RuleDeployment message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns RuleDeployment
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.RuleDeployment;
+
+                    /**
+                     * Verifies a RuleDeployment message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a RuleDeployment message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns RuleDeployment
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.RuleDeployment;
+
+                    /**
+                     * Creates a plain object from a RuleDeployment message. Also converts values to other types if specified.
+                     * @param message RuleDeployment
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.RuleDeployment, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this RuleDeployment to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for RuleDeployment
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace RuleDeployment {
+
+                    /** ExecutionState enum. */
+                    enum ExecutionState {
+                        EXECUTION_STATE_UNSPECIFIED = 0,
+                        DEFAULT = 1,
+                        LIMITED = 2,
+                        PAUSED = 3
+                    }
+                }
+
+                /** Properties of a Retrohunt. */
+                interface IRetrohunt {
+
+                    /** Retrohunt name */
+                    name?: (string|null);
+
+                    /** Retrohunt processInterval */
+                    processInterval?: (google.type.IInterval|null);
+
+                    /** Retrohunt executionInterval */
+                    executionInterval?: (google.type.IInterval|null);
+
+                    /** Retrohunt state */
+                    state?: (google.cloud.chronicle.v1.Retrohunt.State|keyof typeof google.cloud.chronicle.v1.Retrohunt.State|null);
+
+                    /** Retrohunt progressPercentage */
+                    progressPercentage?: (number|null);
+                }
+
+                /** Represents a Retrohunt. */
+                class Retrohunt implements IRetrohunt {
+
+                    /**
+                     * Constructs a new Retrohunt.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.IRetrohunt);
+
+                    /** Retrohunt name. */
+                    public name: string;
+
+                    /** Retrohunt processInterval. */
+                    public processInterval?: (google.type.IInterval|null);
+
+                    /** Retrohunt executionInterval. */
+                    public executionInterval?: (google.type.IInterval|null);
+
+                    /** Retrohunt state. */
+                    public state: (google.cloud.chronicle.v1.Retrohunt.State|keyof typeof google.cloud.chronicle.v1.Retrohunt.State);
+
+                    /** Retrohunt progressPercentage. */
+                    public progressPercentage: number;
+
+                    /**
+                     * Creates a new Retrohunt instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Retrohunt instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.IRetrohunt): google.cloud.chronicle.v1.Retrohunt;
+
+                    /**
+                     * Encodes the specified Retrohunt message. Does not implicitly {@link google.cloud.chronicle.v1.Retrohunt.verify|verify} messages.
+                     * @param message Retrohunt message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.IRetrohunt, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Retrohunt message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.Retrohunt.verify|verify} messages.
+                     * @param message Retrohunt message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.IRetrohunt, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a Retrohunt message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Retrohunt
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.Retrohunt;
+
+                    /**
+                     * Decodes a Retrohunt message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Retrohunt
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.Retrohunt;
+
+                    /**
+                     * Verifies a Retrohunt message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a Retrohunt message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Retrohunt
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.Retrohunt;
+
+                    /**
+                     * Creates a plain object from a Retrohunt message. Also converts values to other types if specified.
+                     * @param message Retrohunt
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.Retrohunt, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Retrohunt to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Retrohunt
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace Retrohunt {
+
+                    /** State enum. */
+                    enum State {
+                        STATE_UNSPECIFIED = 0,
+                        RUNNING = 1,
+                        DONE = 2,
+                        CANCELLED = 3,
+                        FAILED = 4
+                    }
+                }
+
+                /** Properties of a CreateRuleRequest. */
+                interface ICreateRuleRequest {
+
+                    /** CreateRuleRequest parent */
+                    parent?: (string|null);
+
+                    /** CreateRuleRequest rule */
+                    rule?: (google.cloud.chronicle.v1.IRule|null);
+                }
+
+                /** Represents a CreateRuleRequest. */
+                class CreateRuleRequest implements ICreateRuleRequest {
+
+                    /**
+                     * Constructs a new CreateRuleRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.ICreateRuleRequest);
+
+                    /** CreateRuleRequest parent. */
+                    public parent: string;
+
+                    /** CreateRuleRequest rule. */
+                    public rule?: (google.cloud.chronicle.v1.IRule|null);
+
+                    /**
+                     * Creates a new CreateRuleRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns CreateRuleRequest instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.ICreateRuleRequest): google.cloud.chronicle.v1.CreateRuleRequest;
+
+                    /**
+                     * Encodes the specified CreateRuleRequest message. Does not implicitly {@link google.cloud.chronicle.v1.CreateRuleRequest.verify|verify} messages.
+                     * @param message CreateRuleRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.ICreateRuleRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified CreateRuleRequest message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.CreateRuleRequest.verify|verify} messages.
+                     * @param message CreateRuleRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.ICreateRuleRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a CreateRuleRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns CreateRuleRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.CreateRuleRequest;
+
+                    /**
+                     * Decodes a CreateRuleRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns CreateRuleRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.CreateRuleRequest;
+
+                    /**
+                     * Verifies a CreateRuleRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a CreateRuleRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns CreateRuleRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.CreateRuleRequest;
+
+                    /**
+                     * Creates a plain object from a CreateRuleRequest message. Also converts values to other types if specified.
+                     * @param message CreateRuleRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.CreateRuleRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this CreateRuleRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for CreateRuleRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a GetRuleRequest. */
+                interface IGetRuleRequest {
+
+                    /** GetRuleRequest name */
+                    name?: (string|null);
+
+                    /** GetRuleRequest view */
+                    view?: (google.cloud.chronicle.v1.RuleView|keyof typeof google.cloud.chronicle.v1.RuleView|null);
+                }
+
+                /** Represents a GetRuleRequest. */
+                class GetRuleRequest implements IGetRuleRequest {
+
+                    /**
+                     * Constructs a new GetRuleRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.IGetRuleRequest);
+
+                    /** GetRuleRequest name. */
+                    public name: string;
+
+                    /** GetRuleRequest view. */
+                    public view: (google.cloud.chronicle.v1.RuleView|keyof typeof google.cloud.chronicle.v1.RuleView);
+
+                    /**
+                     * Creates a new GetRuleRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns GetRuleRequest instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.IGetRuleRequest): google.cloud.chronicle.v1.GetRuleRequest;
+
+                    /**
+                     * Encodes the specified GetRuleRequest message. Does not implicitly {@link google.cloud.chronicle.v1.GetRuleRequest.verify|verify} messages.
+                     * @param message GetRuleRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.IGetRuleRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified GetRuleRequest message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.GetRuleRequest.verify|verify} messages.
+                     * @param message GetRuleRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.IGetRuleRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a GetRuleRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns GetRuleRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.GetRuleRequest;
+
+                    /**
+                     * Decodes a GetRuleRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns GetRuleRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.GetRuleRequest;
+
+                    /**
+                     * Verifies a GetRuleRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a GetRuleRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns GetRuleRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.GetRuleRequest;
+
+                    /**
+                     * Creates a plain object from a GetRuleRequest message. Also converts values to other types if specified.
+                     * @param message GetRuleRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.GetRuleRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this GetRuleRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for GetRuleRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListRulesRequest. */
+                interface IListRulesRequest {
+
+                    /** ListRulesRequest parent */
+                    parent?: (string|null);
+
+                    /** ListRulesRequest pageSize */
+                    pageSize?: (number|null);
+
+                    /** ListRulesRequest pageToken */
+                    pageToken?: (string|null);
+
+                    /** ListRulesRequest view */
+                    view?: (google.cloud.chronicle.v1.RuleView|keyof typeof google.cloud.chronicle.v1.RuleView|null);
+
+                    /** ListRulesRequest filter */
+                    filter?: (string|null);
+                }
+
+                /** Represents a ListRulesRequest. */
+                class ListRulesRequest implements IListRulesRequest {
+
+                    /**
+                     * Constructs a new ListRulesRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.IListRulesRequest);
+
+                    /** ListRulesRequest parent. */
+                    public parent: string;
+
+                    /** ListRulesRequest pageSize. */
+                    public pageSize: number;
+
+                    /** ListRulesRequest pageToken. */
+                    public pageToken: string;
+
+                    /** ListRulesRequest view. */
+                    public view: (google.cloud.chronicle.v1.RuleView|keyof typeof google.cloud.chronicle.v1.RuleView);
+
+                    /** ListRulesRequest filter. */
+                    public filter: string;
+
+                    /**
+                     * Creates a new ListRulesRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListRulesRequest instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.IListRulesRequest): google.cloud.chronicle.v1.ListRulesRequest;
+
+                    /**
+                     * Encodes the specified ListRulesRequest message. Does not implicitly {@link google.cloud.chronicle.v1.ListRulesRequest.verify|verify} messages.
+                     * @param message ListRulesRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.IListRulesRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListRulesRequest message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.ListRulesRequest.verify|verify} messages.
+                     * @param message ListRulesRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.IListRulesRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListRulesRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListRulesRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.ListRulesRequest;
+
+                    /**
+                     * Decodes a ListRulesRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListRulesRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.ListRulesRequest;
+
+                    /**
+                     * Verifies a ListRulesRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListRulesRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListRulesRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.ListRulesRequest;
+
+                    /**
+                     * Creates a plain object from a ListRulesRequest message. Also converts values to other types if specified.
+                     * @param message ListRulesRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.ListRulesRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListRulesRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListRulesRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListRulesResponse. */
+                interface IListRulesResponse {
+
+                    /** ListRulesResponse rules */
+                    rules?: (google.cloud.chronicle.v1.IRule[]|null);
+
+                    /** ListRulesResponse nextPageToken */
+                    nextPageToken?: (string|null);
+                }
+
+                /** Represents a ListRulesResponse. */
+                class ListRulesResponse implements IListRulesResponse {
+
+                    /**
+                     * Constructs a new ListRulesResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.IListRulesResponse);
+
+                    /** ListRulesResponse rules. */
+                    public rules: google.cloud.chronicle.v1.IRule[];
+
+                    /** ListRulesResponse nextPageToken. */
+                    public nextPageToken: string;
+
+                    /**
+                     * Creates a new ListRulesResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListRulesResponse instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.IListRulesResponse): google.cloud.chronicle.v1.ListRulesResponse;
+
+                    /**
+                     * Encodes the specified ListRulesResponse message. Does not implicitly {@link google.cloud.chronicle.v1.ListRulesResponse.verify|verify} messages.
+                     * @param message ListRulesResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.IListRulesResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListRulesResponse message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.ListRulesResponse.verify|verify} messages.
+                     * @param message ListRulesResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.IListRulesResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListRulesResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListRulesResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.ListRulesResponse;
+
+                    /**
+                     * Decodes a ListRulesResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListRulesResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.ListRulesResponse;
+
+                    /**
+                     * Verifies a ListRulesResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListRulesResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListRulesResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.ListRulesResponse;
+
+                    /**
+                     * Creates a plain object from a ListRulesResponse message. Also converts values to other types if specified.
+                     * @param message ListRulesResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.ListRulesResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListRulesResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListRulesResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an UpdateRuleRequest. */
+                interface IUpdateRuleRequest {
+
+                    /** UpdateRuleRequest rule */
+                    rule?: (google.cloud.chronicle.v1.IRule|null);
+
+                    /** UpdateRuleRequest updateMask */
+                    updateMask?: (google.protobuf.IFieldMask|null);
+                }
+
+                /** Represents an UpdateRuleRequest. */
+                class UpdateRuleRequest implements IUpdateRuleRequest {
+
+                    /**
+                     * Constructs a new UpdateRuleRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.IUpdateRuleRequest);
+
+                    /** UpdateRuleRequest rule. */
+                    public rule?: (google.cloud.chronicle.v1.IRule|null);
+
+                    /** UpdateRuleRequest updateMask. */
+                    public updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /**
+                     * Creates a new UpdateRuleRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UpdateRuleRequest instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.IUpdateRuleRequest): google.cloud.chronicle.v1.UpdateRuleRequest;
+
+                    /**
+                     * Encodes the specified UpdateRuleRequest message. Does not implicitly {@link google.cloud.chronicle.v1.UpdateRuleRequest.verify|verify} messages.
+                     * @param message UpdateRuleRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.IUpdateRuleRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UpdateRuleRequest message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.UpdateRuleRequest.verify|verify} messages.
+                     * @param message UpdateRuleRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.IUpdateRuleRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UpdateRuleRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UpdateRuleRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.UpdateRuleRequest;
+
+                    /**
+                     * Decodes an UpdateRuleRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UpdateRuleRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.UpdateRuleRequest;
+
+                    /**
+                     * Verifies an UpdateRuleRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UpdateRuleRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UpdateRuleRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.UpdateRuleRequest;
+
+                    /**
+                     * Creates a plain object from an UpdateRuleRequest message. Also converts values to other types if specified.
+                     * @param message UpdateRuleRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.UpdateRuleRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UpdateRuleRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UpdateRuleRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a DeleteRuleRequest. */
+                interface IDeleteRuleRequest {
+
+                    /** DeleteRuleRequest name */
+                    name?: (string|null);
+
+                    /** DeleteRuleRequest force */
+                    force?: (boolean|null);
+                }
+
+                /** Represents a DeleteRuleRequest. */
+                class DeleteRuleRequest implements IDeleteRuleRequest {
+
+                    /**
+                     * Constructs a new DeleteRuleRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.IDeleteRuleRequest);
+
+                    /** DeleteRuleRequest name. */
+                    public name: string;
+
+                    /** DeleteRuleRequest force. */
+                    public force: boolean;
+
+                    /**
+                     * Creates a new DeleteRuleRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns DeleteRuleRequest instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.IDeleteRuleRequest): google.cloud.chronicle.v1.DeleteRuleRequest;
+
+                    /**
+                     * Encodes the specified DeleteRuleRequest message. Does not implicitly {@link google.cloud.chronicle.v1.DeleteRuleRequest.verify|verify} messages.
+                     * @param message DeleteRuleRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.IDeleteRuleRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified DeleteRuleRequest message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.DeleteRuleRequest.verify|verify} messages.
+                     * @param message DeleteRuleRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.IDeleteRuleRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a DeleteRuleRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns DeleteRuleRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.DeleteRuleRequest;
+
+                    /**
+                     * Decodes a DeleteRuleRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns DeleteRuleRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.DeleteRuleRequest;
+
+                    /**
+                     * Verifies a DeleteRuleRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a DeleteRuleRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns DeleteRuleRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.DeleteRuleRequest;
+
+                    /**
+                     * Creates a plain object from a DeleteRuleRequest message. Also converts values to other types if specified.
+                     * @param message DeleteRuleRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.DeleteRuleRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this DeleteRuleRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for DeleteRuleRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a VerifyRuleTextRequest. */
+                interface IVerifyRuleTextRequest {
+
+                    /** VerifyRuleTextRequest instance */
+                    instance?: (string|null);
+
+                    /** VerifyRuleTextRequest ruleText */
+                    ruleText?: (string|null);
+                }
+
+                /** Represents a VerifyRuleTextRequest. */
+                class VerifyRuleTextRequest implements IVerifyRuleTextRequest {
+
+                    /**
+                     * Constructs a new VerifyRuleTextRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.IVerifyRuleTextRequest);
+
+                    /** VerifyRuleTextRequest instance. */
+                    public instance: string;
+
+                    /** VerifyRuleTextRequest ruleText. */
+                    public ruleText: string;
+
+                    /**
+                     * Creates a new VerifyRuleTextRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns VerifyRuleTextRequest instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.IVerifyRuleTextRequest): google.cloud.chronicle.v1.VerifyRuleTextRequest;
+
+                    /**
+                     * Encodes the specified VerifyRuleTextRequest message. Does not implicitly {@link google.cloud.chronicle.v1.VerifyRuleTextRequest.verify|verify} messages.
+                     * @param message VerifyRuleTextRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.IVerifyRuleTextRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified VerifyRuleTextRequest message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.VerifyRuleTextRequest.verify|verify} messages.
+                     * @param message VerifyRuleTextRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.IVerifyRuleTextRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a VerifyRuleTextRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns VerifyRuleTextRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.VerifyRuleTextRequest;
+
+                    /**
+                     * Decodes a VerifyRuleTextRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns VerifyRuleTextRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.VerifyRuleTextRequest;
+
+                    /**
+                     * Verifies a VerifyRuleTextRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a VerifyRuleTextRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns VerifyRuleTextRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.VerifyRuleTextRequest;
+
+                    /**
+                     * Creates a plain object from a VerifyRuleTextRequest message. Also converts values to other types if specified.
+                     * @param message VerifyRuleTextRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.VerifyRuleTextRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this VerifyRuleTextRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for VerifyRuleTextRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a VerifyRuleTextResponse. */
+                interface IVerifyRuleTextResponse {
+
+                    /** VerifyRuleTextResponse success */
+                    success?: (boolean|null);
+
+                    /** VerifyRuleTextResponse compilationDiagnostics */
+                    compilationDiagnostics?: (google.cloud.chronicle.v1.ICompilationDiagnostic[]|null);
+                }
+
+                /** Represents a VerifyRuleTextResponse. */
+                class VerifyRuleTextResponse implements IVerifyRuleTextResponse {
+
+                    /**
+                     * Constructs a new VerifyRuleTextResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.IVerifyRuleTextResponse);
+
+                    /** VerifyRuleTextResponse success. */
+                    public success: boolean;
+
+                    /** VerifyRuleTextResponse compilationDiagnostics. */
+                    public compilationDiagnostics: google.cloud.chronicle.v1.ICompilationDiagnostic[];
+
+                    /**
+                     * Creates a new VerifyRuleTextResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns VerifyRuleTextResponse instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.IVerifyRuleTextResponse): google.cloud.chronicle.v1.VerifyRuleTextResponse;
+
+                    /**
+                     * Encodes the specified VerifyRuleTextResponse message. Does not implicitly {@link google.cloud.chronicle.v1.VerifyRuleTextResponse.verify|verify} messages.
+                     * @param message VerifyRuleTextResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.IVerifyRuleTextResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified VerifyRuleTextResponse message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.VerifyRuleTextResponse.verify|verify} messages.
+                     * @param message VerifyRuleTextResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.IVerifyRuleTextResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a VerifyRuleTextResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns VerifyRuleTextResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.VerifyRuleTextResponse;
+
+                    /**
+                     * Decodes a VerifyRuleTextResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns VerifyRuleTextResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.VerifyRuleTextResponse;
+
+                    /**
+                     * Verifies a VerifyRuleTextResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a VerifyRuleTextResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns VerifyRuleTextResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.VerifyRuleTextResponse;
+
+                    /**
+                     * Creates a plain object from a VerifyRuleTextResponse message. Also converts values to other types if specified.
+                     * @param message VerifyRuleTextResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.VerifyRuleTextResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this VerifyRuleTextResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for VerifyRuleTextResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListRuleRevisionsRequest. */
+                interface IListRuleRevisionsRequest {
+
+                    /** ListRuleRevisionsRequest name */
+                    name?: (string|null);
+
+                    /** ListRuleRevisionsRequest pageSize */
+                    pageSize?: (number|null);
+
+                    /** ListRuleRevisionsRequest pageToken */
+                    pageToken?: (string|null);
+
+                    /** ListRuleRevisionsRequest view */
+                    view?: (google.cloud.chronicle.v1.RuleView|keyof typeof google.cloud.chronicle.v1.RuleView|null);
+                }
+
+                /** Represents a ListRuleRevisionsRequest. */
+                class ListRuleRevisionsRequest implements IListRuleRevisionsRequest {
+
+                    /**
+                     * Constructs a new ListRuleRevisionsRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.IListRuleRevisionsRequest);
+
+                    /** ListRuleRevisionsRequest name. */
+                    public name: string;
+
+                    /** ListRuleRevisionsRequest pageSize. */
+                    public pageSize: number;
+
+                    /** ListRuleRevisionsRequest pageToken. */
+                    public pageToken: string;
+
+                    /** ListRuleRevisionsRequest view. */
+                    public view: (google.cloud.chronicle.v1.RuleView|keyof typeof google.cloud.chronicle.v1.RuleView);
+
+                    /**
+                     * Creates a new ListRuleRevisionsRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListRuleRevisionsRequest instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.IListRuleRevisionsRequest): google.cloud.chronicle.v1.ListRuleRevisionsRequest;
+
+                    /**
+                     * Encodes the specified ListRuleRevisionsRequest message. Does not implicitly {@link google.cloud.chronicle.v1.ListRuleRevisionsRequest.verify|verify} messages.
+                     * @param message ListRuleRevisionsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.IListRuleRevisionsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListRuleRevisionsRequest message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.ListRuleRevisionsRequest.verify|verify} messages.
+                     * @param message ListRuleRevisionsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.IListRuleRevisionsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListRuleRevisionsRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListRuleRevisionsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.ListRuleRevisionsRequest;
+
+                    /**
+                     * Decodes a ListRuleRevisionsRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListRuleRevisionsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.ListRuleRevisionsRequest;
+
+                    /**
+                     * Verifies a ListRuleRevisionsRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListRuleRevisionsRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListRuleRevisionsRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.ListRuleRevisionsRequest;
+
+                    /**
+                     * Creates a plain object from a ListRuleRevisionsRequest message. Also converts values to other types if specified.
+                     * @param message ListRuleRevisionsRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.ListRuleRevisionsRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListRuleRevisionsRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListRuleRevisionsRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListRuleRevisionsResponse. */
+                interface IListRuleRevisionsResponse {
+
+                    /** ListRuleRevisionsResponse rules */
+                    rules?: (google.cloud.chronicle.v1.IRule[]|null);
+
+                    /** ListRuleRevisionsResponse nextPageToken */
+                    nextPageToken?: (string|null);
+                }
+
+                /** Represents a ListRuleRevisionsResponse. */
+                class ListRuleRevisionsResponse implements IListRuleRevisionsResponse {
+
+                    /**
+                     * Constructs a new ListRuleRevisionsResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.IListRuleRevisionsResponse);
+
+                    /** ListRuleRevisionsResponse rules. */
+                    public rules: google.cloud.chronicle.v1.IRule[];
+
+                    /** ListRuleRevisionsResponse nextPageToken. */
+                    public nextPageToken: string;
+
+                    /**
+                     * Creates a new ListRuleRevisionsResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListRuleRevisionsResponse instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.IListRuleRevisionsResponse): google.cloud.chronicle.v1.ListRuleRevisionsResponse;
+
+                    /**
+                     * Encodes the specified ListRuleRevisionsResponse message. Does not implicitly {@link google.cloud.chronicle.v1.ListRuleRevisionsResponse.verify|verify} messages.
+                     * @param message ListRuleRevisionsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.IListRuleRevisionsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListRuleRevisionsResponse message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.ListRuleRevisionsResponse.verify|verify} messages.
+                     * @param message ListRuleRevisionsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.IListRuleRevisionsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListRuleRevisionsResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListRuleRevisionsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.ListRuleRevisionsResponse;
+
+                    /**
+                     * Decodes a ListRuleRevisionsResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListRuleRevisionsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.ListRuleRevisionsResponse;
+
+                    /**
+                     * Verifies a ListRuleRevisionsResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListRuleRevisionsResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListRuleRevisionsResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.ListRuleRevisionsResponse;
+
+                    /**
+                     * Creates a plain object from a ListRuleRevisionsResponse message. Also converts values to other types if specified.
+                     * @param message ListRuleRevisionsResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.ListRuleRevisionsResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListRuleRevisionsResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListRuleRevisionsResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a CreateRetrohuntRequest. */
+                interface ICreateRetrohuntRequest {
+
+                    /** CreateRetrohuntRequest parent */
+                    parent?: (string|null);
+
+                    /** CreateRetrohuntRequest retrohunt */
+                    retrohunt?: (google.cloud.chronicle.v1.IRetrohunt|null);
+                }
+
+                /** Represents a CreateRetrohuntRequest. */
+                class CreateRetrohuntRequest implements ICreateRetrohuntRequest {
+
+                    /**
+                     * Constructs a new CreateRetrohuntRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.ICreateRetrohuntRequest);
+
+                    /** CreateRetrohuntRequest parent. */
+                    public parent: string;
+
+                    /** CreateRetrohuntRequest retrohunt. */
+                    public retrohunt?: (google.cloud.chronicle.v1.IRetrohunt|null);
+
+                    /**
+                     * Creates a new CreateRetrohuntRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns CreateRetrohuntRequest instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.ICreateRetrohuntRequest): google.cloud.chronicle.v1.CreateRetrohuntRequest;
+
+                    /**
+                     * Encodes the specified CreateRetrohuntRequest message. Does not implicitly {@link google.cloud.chronicle.v1.CreateRetrohuntRequest.verify|verify} messages.
+                     * @param message CreateRetrohuntRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.ICreateRetrohuntRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified CreateRetrohuntRequest message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.CreateRetrohuntRequest.verify|verify} messages.
+                     * @param message CreateRetrohuntRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.ICreateRetrohuntRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a CreateRetrohuntRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns CreateRetrohuntRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.CreateRetrohuntRequest;
+
+                    /**
+                     * Decodes a CreateRetrohuntRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns CreateRetrohuntRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.CreateRetrohuntRequest;
+
+                    /**
+                     * Verifies a CreateRetrohuntRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a CreateRetrohuntRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns CreateRetrohuntRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.CreateRetrohuntRequest;
+
+                    /**
+                     * Creates a plain object from a CreateRetrohuntRequest message. Also converts values to other types if specified.
+                     * @param message CreateRetrohuntRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.CreateRetrohuntRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this CreateRetrohuntRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for CreateRetrohuntRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a GetRetrohuntRequest. */
+                interface IGetRetrohuntRequest {
+
+                    /** GetRetrohuntRequest name */
+                    name?: (string|null);
+                }
+
+                /** Represents a GetRetrohuntRequest. */
+                class GetRetrohuntRequest implements IGetRetrohuntRequest {
+
+                    /**
+                     * Constructs a new GetRetrohuntRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.IGetRetrohuntRequest);
+
+                    /** GetRetrohuntRequest name. */
+                    public name: string;
+
+                    /**
+                     * Creates a new GetRetrohuntRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns GetRetrohuntRequest instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.IGetRetrohuntRequest): google.cloud.chronicle.v1.GetRetrohuntRequest;
+
+                    /**
+                     * Encodes the specified GetRetrohuntRequest message. Does not implicitly {@link google.cloud.chronicle.v1.GetRetrohuntRequest.verify|verify} messages.
+                     * @param message GetRetrohuntRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.IGetRetrohuntRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified GetRetrohuntRequest message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.GetRetrohuntRequest.verify|verify} messages.
+                     * @param message GetRetrohuntRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.IGetRetrohuntRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a GetRetrohuntRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns GetRetrohuntRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.GetRetrohuntRequest;
+
+                    /**
+                     * Decodes a GetRetrohuntRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns GetRetrohuntRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.GetRetrohuntRequest;
+
+                    /**
+                     * Verifies a GetRetrohuntRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a GetRetrohuntRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns GetRetrohuntRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.GetRetrohuntRequest;
+
+                    /**
+                     * Creates a plain object from a GetRetrohuntRequest message. Also converts values to other types if specified.
+                     * @param message GetRetrohuntRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.GetRetrohuntRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this GetRetrohuntRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for GetRetrohuntRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListRetrohuntsRequest. */
+                interface IListRetrohuntsRequest {
+
+                    /** ListRetrohuntsRequest parent */
+                    parent?: (string|null);
+
+                    /** ListRetrohuntsRequest pageSize */
+                    pageSize?: (number|null);
+
+                    /** ListRetrohuntsRequest pageToken */
+                    pageToken?: (string|null);
+
+                    /** ListRetrohuntsRequest filter */
+                    filter?: (string|null);
+                }
+
+                /** Represents a ListRetrohuntsRequest. */
+                class ListRetrohuntsRequest implements IListRetrohuntsRequest {
+
+                    /**
+                     * Constructs a new ListRetrohuntsRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.IListRetrohuntsRequest);
+
+                    /** ListRetrohuntsRequest parent. */
+                    public parent: string;
+
+                    /** ListRetrohuntsRequest pageSize. */
+                    public pageSize: number;
+
+                    /** ListRetrohuntsRequest pageToken. */
+                    public pageToken: string;
+
+                    /** ListRetrohuntsRequest filter. */
+                    public filter: string;
+
+                    /**
+                     * Creates a new ListRetrohuntsRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListRetrohuntsRequest instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.IListRetrohuntsRequest): google.cloud.chronicle.v1.ListRetrohuntsRequest;
+
+                    /**
+                     * Encodes the specified ListRetrohuntsRequest message. Does not implicitly {@link google.cloud.chronicle.v1.ListRetrohuntsRequest.verify|verify} messages.
+                     * @param message ListRetrohuntsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.IListRetrohuntsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListRetrohuntsRequest message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.ListRetrohuntsRequest.verify|verify} messages.
+                     * @param message ListRetrohuntsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.IListRetrohuntsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListRetrohuntsRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListRetrohuntsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.ListRetrohuntsRequest;
+
+                    /**
+                     * Decodes a ListRetrohuntsRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListRetrohuntsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.ListRetrohuntsRequest;
+
+                    /**
+                     * Verifies a ListRetrohuntsRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListRetrohuntsRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListRetrohuntsRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.ListRetrohuntsRequest;
+
+                    /**
+                     * Creates a plain object from a ListRetrohuntsRequest message. Also converts values to other types if specified.
+                     * @param message ListRetrohuntsRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.ListRetrohuntsRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListRetrohuntsRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListRetrohuntsRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListRetrohuntsResponse. */
+                interface IListRetrohuntsResponse {
+
+                    /** ListRetrohuntsResponse retrohunts */
+                    retrohunts?: (google.cloud.chronicle.v1.IRetrohunt[]|null);
+
+                    /** ListRetrohuntsResponse nextPageToken */
+                    nextPageToken?: (string|null);
+                }
+
+                /** Represents a ListRetrohuntsResponse. */
+                class ListRetrohuntsResponse implements IListRetrohuntsResponse {
+
+                    /**
+                     * Constructs a new ListRetrohuntsResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.IListRetrohuntsResponse);
+
+                    /** ListRetrohuntsResponse retrohunts. */
+                    public retrohunts: google.cloud.chronicle.v1.IRetrohunt[];
+
+                    /** ListRetrohuntsResponse nextPageToken. */
+                    public nextPageToken: string;
+
+                    /**
+                     * Creates a new ListRetrohuntsResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListRetrohuntsResponse instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.IListRetrohuntsResponse): google.cloud.chronicle.v1.ListRetrohuntsResponse;
+
+                    /**
+                     * Encodes the specified ListRetrohuntsResponse message. Does not implicitly {@link google.cloud.chronicle.v1.ListRetrohuntsResponse.verify|verify} messages.
+                     * @param message ListRetrohuntsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.IListRetrohuntsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListRetrohuntsResponse message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.ListRetrohuntsResponse.verify|verify} messages.
+                     * @param message ListRetrohuntsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.IListRetrohuntsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListRetrohuntsResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListRetrohuntsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.ListRetrohuntsResponse;
+
+                    /**
+                     * Decodes a ListRetrohuntsResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListRetrohuntsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.ListRetrohuntsResponse;
+
+                    /**
+                     * Verifies a ListRetrohuntsResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListRetrohuntsResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListRetrohuntsResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.ListRetrohuntsResponse;
+
+                    /**
+                     * Creates a plain object from a ListRetrohuntsResponse message. Also converts values to other types if specified.
+                     * @param message ListRetrohuntsResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.ListRetrohuntsResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListRetrohuntsResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListRetrohuntsResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a GetRuleDeploymentRequest. */
+                interface IGetRuleDeploymentRequest {
+
+                    /** GetRuleDeploymentRequest name */
+                    name?: (string|null);
+                }
+
+                /** Represents a GetRuleDeploymentRequest. */
+                class GetRuleDeploymentRequest implements IGetRuleDeploymentRequest {
+
+                    /**
+                     * Constructs a new GetRuleDeploymentRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.IGetRuleDeploymentRequest);
+
+                    /** GetRuleDeploymentRequest name. */
+                    public name: string;
+
+                    /**
+                     * Creates a new GetRuleDeploymentRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns GetRuleDeploymentRequest instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.IGetRuleDeploymentRequest): google.cloud.chronicle.v1.GetRuleDeploymentRequest;
+
+                    /**
+                     * Encodes the specified GetRuleDeploymentRequest message. Does not implicitly {@link google.cloud.chronicle.v1.GetRuleDeploymentRequest.verify|verify} messages.
+                     * @param message GetRuleDeploymentRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.IGetRuleDeploymentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified GetRuleDeploymentRequest message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.GetRuleDeploymentRequest.verify|verify} messages.
+                     * @param message GetRuleDeploymentRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.IGetRuleDeploymentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a GetRuleDeploymentRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns GetRuleDeploymentRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.GetRuleDeploymentRequest;
+
+                    /**
+                     * Decodes a GetRuleDeploymentRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns GetRuleDeploymentRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.GetRuleDeploymentRequest;
+
+                    /**
+                     * Verifies a GetRuleDeploymentRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a GetRuleDeploymentRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns GetRuleDeploymentRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.GetRuleDeploymentRequest;
+
+                    /**
+                     * Creates a plain object from a GetRuleDeploymentRequest message. Also converts values to other types if specified.
+                     * @param message GetRuleDeploymentRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.GetRuleDeploymentRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this GetRuleDeploymentRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for GetRuleDeploymentRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListRuleDeploymentsRequest. */
+                interface IListRuleDeploymentsRequest {
+
+                    /** ListRuleDeploymentsRequest parent */
+                    parent?: (string|null);
+
+                    /** ListRuleDeploymentsRequest pageSize */
+                    pageSize?: (number|null);
+
+                    /** ListRuleDeploymentsRequest pageToken */
+                    pageToken?: (string|null);
+
+                    /** ListRuleDeploymentsRequest filter */
+                    filter?: (string|null);
+                }
+
+                /** Represents a ListRuleDeploymentsRequest. */
+                class ListRuleDeploymentsRequest implements IListRuleDeploymentsRequest {
+
+                    /**
+                     * Constructs a new ListRuleDeploymentsRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.IListRuleDeploymentsRequest);
+
+                    /** ListRuleDeploymentsRequest parent. */
+                    public parent: string;
+
+                    /** ListRuleDeploymentsRequest pageSize. */
+                    public pageSize: number;
+
+                    /** ListRuleDeploymentsRequest pageToken. */
+                    public pageToken: string;
+
+                    /** ListRuleDeploymentsRequest filter. */
+                    public filter: string;
+
+                    /**
+                     * Creates a new ListRuleDeploymentsRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListRuleDeploymentsRequest instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.IListRuleDeploymentsRequest): google.cloud.chronicle.v1.ListRuleDeploymentsRequest;
+
+                    /**
+                     * Encodes the specified ListRuleDeploymentsRequest message. Does not implicitly {@link google.cloud.chronicle.v1.ListRuleDeploymentsRequest.verify|verify} messages.
+                     * @param message ListRuleDeploymentsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.IListRuleDeploymentsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListRuleDeploymentsRequest message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.ListRuleDeploymentsRequest.verify|verify} messages.
+                     * @param message ListRuleDeploymentsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.IListRuleDeploymentsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListRuleDeploymentsRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListRuleDeploymentsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.ListRuleDeploymentsRequest;
+
+                    /**
+                     * Decodes a ListRuleDeploymentsRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListRuleDeploymentsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.ListRuleDeploymentsRequest;
+
+                    /**
+                     * Verifies a ListRuleDeploymentsRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListRuleDeploymentsRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListRuleDeploymentsRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.ListRuleDeploymentsRequest;
+
+                    /**
+                     * Creates a plain object from a ListRuleDeploymentsRequest message. Also converts values to other types if specified.
+                     * @param message ListRuleDeploymentsRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.ListRuleDeploymentsRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListRuleDeploymentsRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListRuleDeploymentsRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListRuleDeploymentsResponse. */
+                interface IListRuleDeploymentsResponse {
+
+                    /** ListRuleDeploymentsResponse ruleDeployments */
+                    ruleDeployments?: (google.cloud.chronicle.v1.IRuleDeployment[]|null);
+
+                    /** ListRuleDeploymentsResponse nextPageToken */
+                    nextPageToken?: (string|null);
+                }
+
+                /** Represents a ListRuleDeploymentsResponse. */
+                class ListRuleDeploymentsResponse implements IListRuleDeploymentsResponse {
+
+                    /**
+                     * Constructs a new ListRuleDeploymentsResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.IListRuleDeploymentsResponse);
+
+                    /** ListRuleDeploymentsResponse ruleDeployments. */
+                    public ruleDeployments: google.cloud.chronicle.v1.IRuleDeployment[];
+
+                    /** ListRuleDeploymentsResponse nextPageToken. */
+                    public nextPageToken: string;
+
+                    /**
+                     * Creates a new ListRuleDeploymentsResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListRuleDeploymentsResponse instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.IListRuleDeploymentsResponse): google.cloud.chronicle.v1.ListRuleDeploymentsResponse;
+
+                    /**
+                     * Encodes the specified ListRuleDeploymentsResponse message. Does not implicitly {@link google.cloud.chronicle.v1.ListRuleDeploymentsResponse.verify|verify} messages.
+                     * @param message ListRuleDeploymentsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.IListRuleDeploymentsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListRuleDeploymentsResponse message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.ListRuleDeploymentsResponse.verify|verify} messages.
+                     * @param message ListRuleDeploymentsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.IListRuleDeploymentsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListRuleDeploymentsResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListRuleDeploymentsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.ListRuleDeploymentsResponse;
+
+                    /**
+                     * Decodes a ListRuleDeploymentsResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListRuleDeploymentsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.ListRuleDeploymentsResponse;
+
+                    /**
+                     * Verifies a ListRuleDeploymentsResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListRuleDeploymentsResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListRuleDeploymentsResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.ListRuleDeploymentsResponse;
+
+                    /**
+                     * Creates a plain object from a ListRuleDeploymentsResponse message. Also converts values to other types if specified.
+                     * @param message ListRuleDeploymentsResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.ListRuleDeploymentsResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListRuleDeploymentsResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListRuleDeploymentsResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an UpdateRuleDeploymentRequest. */
+                interface IUpdateRuleDeploymentRequest {
+
+                    /** UpdateRuleDeploymentRequest ruleDeployment */
+                    ruleDeployment?: (google.cloud.chronicle.v1.IRuleDeployment|null);
+
+                    /** UpdateRuleDeploymentRequest updateMask */
+                    updateMask?: (google.protobuf.IFieldMask|null);
+                }
+
+                /** Represents an UpdateRuleDeploymentRequest. */
+                class UpdateRuleDeploymentRequest implements IUpdateRuleDeploymentRequest {
+
+                    /**
+                     * Constructs a new UpdateRuleDeploymentRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.IUpdateRuleDeploymentRequest);
+
+                    /** UpdateRuleDeploymentRequest ruleDeployment. */
+                    public ruleDeployment?: (google.cloud.chronicle.v1.IRuleDeployment|null);
+
+                    /** UpdateRuleDeploymentRequest updateMask. */
+                    public updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /**
+                     * Creates a new UpdateRuleDeploymentRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UpdateRuleDeploymentRequest instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.IUpdateRuleDeploymentRequest): google.cloud.chronicle.v1.UpdateRuleDeploymentRequest;
+
+                    /**
+                     * Encodes the specified UpdateRuleDeploymentRequest message. Does not implicitly {@link google.cloud.chronicle.v1.UpdateRuleDeploymentRequest.verify|verify} messages.
+                     * @param message UpdateRuleDeploymentRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.IUpdateRuleDeploymentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UpdateRuleDeploymentRequest message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.UpdateRuleDeploymentRequest.verify|verify} messages.
+                     * @param message UpdateRuleDeploymentRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.IUpdateRuleDeploymentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UpdateRuleDeploymentRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UpdateRuleDeploymentRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.UpdateRuleDeploymentRequest;
+
+                    /**
+                     * Decodes an UpdateRuleDeploymentRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UpdateRuleDeploymentRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.UpdateRuleDeploymentRequest;
+
+                    /**
+                     * Verifies an UpdateRuleDeploymentRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UpdateRuleDeploymentRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UpdateRuleDeploymentRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.UpdateRuleDeploymentRequest;
+
+                    /**
+                     * Creates a plain object from an UpdateRuleDeploymentRequest message. Also converts values to other types if specified.
+                     * @param message UpdateRuleDeploymentRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.UpdateRuleDeploymentRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UpdateRuleDeploymentRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UpdateRuleDeploymentRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a CompilationPosition. */
+                interface ICompilationPosition {
+
+                    /** CompilationPosition startLine */
+                    startLine?: (number|null);
+
+                    /** CompilationPosition startColumn */
+                    startColumn?: (number|null);
+
+                    /** CompilationPosition endLine */
+                    endLine?: (number|null);
+
+                    /** CompilationPosition endColumn */
+                    endColumn?: (number|null);
+                }
+
+                /** Represents a CompilationPosition. */
+                class CompilationPosition implements ICompilationPosition {
+
+                    /**
+                     * Constructs a new CompilationPosition.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.ICompilationPosition);
+
+                    /** CompilationPosition startLine. */
+                    public startLine: number;
+
+                    /** CompilationPosition startColumn. */
+                    public startColumn: number;
+
+                    /** CompilationPosition endLine. */
+                    public endLine: number;
+
+                    /** CompilationPosition endColumn. */
+                    public endColumn: number;
+
+                    /**
+                     * Creates a new CompilationPosition instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns CompilationPosition instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.ICompilationPosition): google.cloud.chronicle.v1.CompilationPosition;
+
+                    /**
+                     * Encodes the specified CompilationPosition message. Does not implicitly {@link google.cloud.chronicle.v1.CompilationPosition.verify|verify} messages.
+                     * @param message CompilationPosition message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.ICompilationPosition, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified CompilationPosition message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.CompilationPosition.verify|verify} messages.
+                     * @param message CompilationPosition message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.ICompilationPosition, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a CompilationPosition message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns CompilationPosition
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.CompilationPosition;
+
+                    /**
+                     * Decodes a CompilationPosition message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns CompilationPosition
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.CompilationPosition;
+
+                    /**
+                     * Verifies a CompilationPosition message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a CompilationPosition message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns CompilationPosition
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.CompilationPosition;
+
+                    /**
+                     * Creates a plain object from a CompilationPosition message. Also converts values to other types if specified.
+                     * @param message CompilationPosition
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.CompilationPosition, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this CompilationPosition to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for CompilationPosition
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a CompilationDiagnostic. */
+                interface ICompilationDiagnostic {
+
+                    /** CompilationDiagnostic message */
+                    message?: (string|null);
+
+                    /** CompilationDiagnostic position */
+                    position?: (google.cloud.chronicle.v1.ICompilationPosition|null);
+
+                    /** CompilationDiagnostic severity */
+                    severity?: (google.cloud.chronicle.v1.CompilationDiagnostic.Severity|keyof typeof google.cloud.chronicle.v1.CompilationDiagnostic.Severity|null);
+
+                    /** CompilationDiagnostic uri */
+                    uri?: (string|null);
+                }
+
+                /** Represents a CompilationDiagnostic. */
+                class CompilationDiagnostic implements ICompilationDiagnostic {
+
+                    /**
+                     * Constructs a new CompilationDiagnostic.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.ICompilationDiagnostic);
+
+                    /** CompilationDiagnostic message. */
+                    public message: string;
+
+                    /** CompilationDiagnostic position. */
+                    public position?: (google.cloud.chronicle.v1.ICompilationPosition|null);
+
+                    /** CompilationDiagnostic severity. */
+                    public severity: (google.cloud.chronicle.v1.CompilationDiagnostic.Severity|keyof typeof google.cloud.chronicle.v1.CompilationDiagnostic.Severity);
+
+                    /** CompilationDiagnostic uri. */
+                    public uri: string;
+
+                    /**
+                     * Creates a new CompilationDiagnostic instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns CompilationDiagnostic instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.ICompilationDiagnostic): google.cloud.chronicle.v1.CompilationDiagnostic;
+
+                    /**
+                     * Encodes the specified CompilationDiagnostic message. Does not implicitly {@link google.cloud.chronicle.v1.CompilationDiagnostic.verify|verify} messages.
+                     * @param message CompilationDiagnostic message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.ICompilationDiagnostic, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified CompilationDiagnostic message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.CompilationDiagnostic.verify|verify} messages.
+                     * @param message CompilationDiagnostic message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.ICompilationDiagnostic, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a CompilationDiagnostic message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns CompilationDiagnostic
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.CompilationDiagnostic;
+
+                    /**
+                     * Decodes a CompilationDiagnostic message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns CompilationDiagnostic
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.CompilationDiagnostic;
+
+                    /**
+                     * Verifies a CompilationDiagnostic message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a CompilationDiagnostic message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns CompilationDiagnostic
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.CompilationDiagnostic;
+
+                    /**
+                     * Creates a plain object from a CompilationDiagnostic message. Also converts values to other types if specified.
+                     * @param message CompilationDiagnostic
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.CompilationDiagnostic, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this CompilationDiagnostic to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for CompilationDiagnostic
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace CompilationDiagnostic {
+
+                    /** Severity enum. */
+                    enum Severity {
+                        SEVERITY_UNSPECIFIED = 0,
+                        WARNING = 1,
+                        ERROR = 2
+                    }
+                }
+
+                /** Properties of a Severity. */
+                interface ISeverity {
+
+                    /** Severity displayName */
+                    displayName?: (string|null);
+                }
+
+                /** Represents a Severity. */
+                class Severity implements ISeverity {
+
+                    /**
+                     * Constructs a new Severity.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.ISeverity);
+
+                    /** Severity displayName. */
+                    public displayName: string;
+
+                    /**
+                     * Creates a new Severity instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Severity instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.ISeverity): google.cloud.chronicle.v1.Severity;
+
+                    /**
+                     * Encodes the specified Severity message. Does not implicitly {@link google.cloud.chronicle.v1.Severity.verify|verify} messages.
+                     * @param message Severity message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.ISeverity, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Severity message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.Severity.verify|verify} messages.
+                     * @param message Severity message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.ISeverity, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a Severity message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Severity
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.Severity;
+
+                    /**
+                     * Decodes a Severity message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Severity
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.Severity;
+
+                    /**
+                     * Verifies a Severity message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a Severity message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Severity
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.Severity;
+
+                    /**
+                     * Creates a plain object from a Severity message. Also converts values to other types if specified.
+                     * @param message Severity
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.Severity, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Severity to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Severity
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a RetrohuntMetadata. */
+                interface IRetrohuntMetadata {
+
+                    /** RetrohuntMetadata retrohunt */
+                    retrohunt?: (string|null);
+
+                    /** RetrohuntMetadata executionInterval */
+                    executionInterval?: (google.type.IInterval|null);
+
+                    /** RetrohuntMetadata progressPercentage */
+                    progressPercentage?: (number|null);
+                }
+
+                /** Represents a RetrohuntMetadata. */
+                class RetrohuntMetadata implements IRetrohuntMetadata {
+
+                    /**
+                     * Constructs a new RetrohuntMetadata.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.IRetrohuntMetadata);
+
+                    /** RetrohuntMetadata retrohunt. */
+                    public retrohunt: string;
+
+                    /** RetrohuntMetadata executionInterval. */
+                    public executionInterval?: (google.type.IInterval|null);
+
+                    /** RetrohuntMetadata progressPercentage. */
+                    public progressPercentage: number;
+
+                    /**
+                     * Creates a new RetrohuntMetadata instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns RetrohuntMetadata instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.IRetrohuntMetadata): google.cloud.chronicle.v1.RetrohuntMetadata;
+
+                    /**
+                     * Encodes the specified RetrohuntMetadata message. Does not implicitly {@link google.cloud.chronicle.v1.RetrohuntMetadata.verify|verify} messages.
+                     * @param message RetrohuntMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.IRetrohuntMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified RetrohuntMetadata message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.RetrohuntMetadata.verify|verify} messages.
+                     * @param message RetrohuntMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.IRetrohuntMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a RetrohuntMetadata message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns RetrohuntMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.RetrohuntMetadata;
+
+                    /**
+                     * Decodes a RetrohuntMetadata message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns RetrohuntMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.RetrohuntMetadata;
+
+                    /**
+                     * Verifies a RetrohuntMetadata message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a RetrohuntMetadata message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns RetrohuntMetadata
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.RetrohuntMetadata;
+
+                    /**
+                     * Creates a plain object from a RetrohuntMetadata message. Also converts values to other types if specified.
+                     * @param message RetrohuntMetadata
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.RetrohuntMetadata, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this RetrohuntMetadata to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for RetrohuntMetadata
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an InputsUsed. */
+                interface IInputsUsed {
+
+                    /** InputsUsed usesUdm */
+                    usesUdm?: (boolean|null);
+
+                    /** InputsUsed usesEntity */
+                    usesEntity?: (boolean|null);
+
+                    /** InputsUsed usesDetection */
+                    usesDetection?: (boolean|null);
+                }
+
+                /** Represents an InputsUsed. */
+                class InputsUsed implements IInputsUsed {
+
+                    /**
+                     * Constructs a new InputsUsed.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.IInputsUsed);
+
+                    /** InputsUsed usesUdm. */
+                    public usesUdm: boolean;
+
+                    /** InputsUsed usesEntity. */
+                    public usesEntity: boolean;
+
+                    /** InputsUsed usesDetection. */
+                    public usesDetection: boolean;
+
+                    /**
+                     * Creates a new InputsUsed instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns InputsUsed instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.IInputsUsed): google.cloud.chronicle.v1.InputsUsed;
+
+                    /**
+                     * Encodes the specified InputsUsed message. Does not implicitly {@link google.cloud.chronicle.v1.InputsUsed.verify|verify} messages.
+                     * @param message InputsUsed message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.IInputsUsed, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified InputsUsed message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.InputsUsed.verify|verify} messages.
+                     * @param message InputsUsed message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.IInputsUsed, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an InputsUsed message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns InputsUsed
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.InputsUsed;
+
+                    /**
+                     * Decodes an InputsUsed message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns InputsUsed
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.InputsUsed;
+
+                    /**
+                     * Verifies an InputsUsed message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an InputsUsed message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns InputsUsed
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.InputsUsed;
+
+                    /**
+                     * Creates a plain object from an InputsUsed message. Also converts values to other types if specified.
+                     * @param message InputsUsed
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.InputsUsed, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this InputsUsed to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for InputsUsed
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
                 /** Represents a DashboardChartService */
                 class DashboardChartService extends $protobuf.rpc.Service {
 
@@ -45192,6 +48837,578 @@ export namespace google {
                             public static getTypeUrl(typeUrlPrefix?: string): string;
                         }
                     }
+                }
+
+                /** Represents a FeaturedContentRuleService */
+                class FeaturedContentRuleService extends $protobuf.rpc.Service {
+
+                    /**
+                     * Constructs a new FeaturedContentRuleService service.
+                     * @param rpcImpl RPC implementation
+                     * @param [requestDelimited=false] Whether requests are length-delimited
+                     * @param [responseDelimited=false] Whether responses are length-delimited
+                     */
+                    constructor(rpcImpl: $protobuf.RPCImpl, requestDelimited?: boolean, responseDelimited?: boolean);
+
+                    /**
+                     * Creates new FeaturedContentRuleService service using the specified rpc implementation.
+                     * @param rpcImpl RPC implementation
+                     * @param [requestDelimited=false] Whether requests are length-delimited
+                     * @param [responseDelimited=false] Whether responses are length-delimited
+                     * @returns RPC service. Useful where requests and/or responses are streamed.
+                     */
+                    public static create(rpcImpl: $protobuf.RPCImpl, requestDelimited?: boolean, responseDelimited?: boolean): FeaturedContentRuleService;
+
+                    /**
+                     * Calls ListFeaturedContentRules.
+                     * @param request ListFeaturedContentRulesRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ListFeaturedContentRulesResponse
+                     */
+                    public listFeaturedContentRules(request: google.cloud.chronicle.v1.IListFeaturedContentRulesRequest, callback: google.cloud.chronicle.v1.FeaturedContentRuleService.ListFeaturedContentRulesCallback): void;
+
+                    /**
+                     * Calls ListFeaturedContentRules.
+                     * @param request ListFeaturedContentRulesRequest message or plain object
+                     * @returns Promise
+                     */
+                    public listFeaturedContentRules(request: google.cloud.chronicle.v1.IListFeaturedContentRulesRequest): Promise<google.cloud.chronicle.v1.ListFeaturedContentRulesResponse>;
+                }
+
+                namespace FeaturedContentRuleService {
+
+                    /**
+                     * Callback as used by {@link google.cloud.chronicle.v1.FeaturedContentRuleService|listFeaturedContentRules}.
+                     * @param error Error, if any
+                     * @param [response] ListFeaturedContentRulesResponse
+                     */
+                    type ListFeaturedContentRulesCallback = (error: (Error|null), response?: google.cloud.chronicle.v1.ListFeaturedContentRulesResponse) => void;
+                }
+
+                /** RuleEntitlement enum. */
+                enum RuleEntitlement {
+                    RULE_ENTITLEMENT_UNSPECIFIED = 0,
+                    ENTERPRISE = 1,
+                    ENTERPRISE_PLUS = 2
+                }
+
+                /** Properties of a FeaturedContentRule. */
+                interface IFeaturedContentRule {
+
+                    /** FeaturedContentRule name */
+                    name?: (string|null);
+
+                    /** FeaturedContentRule contentMetadata */
+                    contentMetadata?: (google.cloud.chronicle.v1.IFeaturedContentMetadata|null);
+
+                    /** FeaturedContentRule curatedRuleContent */
+                    curatedRuleContent?: (google.cloud.chronicle.v1.ICuratedRule|null);
+
+                    /** FeaturedContentRule ruleText */
+                    ruleText?: (string|null);
+
+                    /** FeaturedContentRule ruleTextHidden */
+                    ruleTextHidden?: (boolean|null);
+
+                    /** FeaturedContentRule ruleAssumption */
+                    ruleAssumption?: (string|null);
+
+                    /** FeaturedContentRule severity */
+                    severity?: (google.cloud.chronicle.v1.FeaturedContentRule.RuleSeverity|keyof typeof google.cloud.chronicle.v1.FeaturedContentRule.RuleSeverity|null);
+
+                    /** FeaturedContentRule alertingStatusEnabled */
+                    alertingStatusEnabled?: (boolean|null);
+
+                    /** FeaturedContentRule liveStatusEnabled */
+                    liveStatusEnabled?: (boolean|null);
+
+                    /** FeaturedContentRule ruleEntitlement */
+                    ruleEntitlement?: (google.cloud.chronicle.v1.RuleEntitlement|keyof typeof google.cloud.chronicle.v1.RuleEntitlement|null);
+
+                    /** FeaturedContentRule categoryId */
+                    categoryId?: (string|null);
+
+                    /** FeaturedContentRule ruleSet */
+                    ruleSet?: (google.cloud.chronicle.v1.IRuleSet|null);
+
+                    /** FeaturedContentRule privateRule */
+                    privateRule?: (boolean|null);
+
+                    /** FeaturedContentRule missingEntitlements */
+                    missingEntitlements?: (boolean|null);
+
+                    /** FeaturedContentRule nonUpgradable */
+                    nonUpgradable?: (boolean|null);
+                }
+
+                /** Represents a FeaturedContentRule. */
+                class FeaturedContentRule implements IFeaturedContentRule {
+
+                    /**
+                     * Constructs a new FeaturedContentRule.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.IFeaturedContentRule);
+
+                    /** FeaturedContentRule name. */
+                    public name: string;
+
+                    /** FeaturedContentRule contentMetadata. */
+                    public contentMetadata?: (google.cloud.chronicle.v1.IFeaturedContentMetadata|null);
+
+                    /** FeaturedContentRule curatedRuleContent. */
+                    public curatedRuleContent?: (google.cloud.chronicle.v1.ICuratedRule|null);
+
+                    /** FeaturedContentRule ruleText. */
+                    public ruleText: string;
+
+                    /** FeaturedContentRule ruleTextHidden. */
+                    public ruleTextHidden: boolean;
+
+                    /** FeaturedContentRule ruleAssumption. */
+                    public ruleAssumption: string;
+
+                    /** FeaturedContentRule severity. */
+                    public severity: (google.cloud.chronicle.v1.FeaturedContentRule.RuleSeverity|keyof typeof google.cloud.chronicle.v1.FeaturedContentRule.RuleSeverity);
+
+                    /** FeaturedContentRule alertingStatusEnabled. */
+                    public alertingStatusEnabled: boolean;
+
+                    /** FeaturedContentRule liveStatusEnabled. */
+                    public liveStatusEnabled: boolean;
+
+                    /** FeaturedContentRule ruleEntitlement. */
+                    public ruleEntitlement: (google.cloud.chronicle.v1.RuleEntitlement|keyof typeof google.cloud.chronicle.v1.RuleEntitlement);
+
+                    /** FeaturedContentRule categoryId. */
+                    public categoryId: string;
+
+                    /** FeaturedContentRule ruleSet. */
+                    public ruleSet?: (google.cloud.chronicle.v1.IRuleSet|null);
+
+                    /** FeaturedContentRule privateRule. */
+                    public privateRule: boolean;
+
+                    /** FeaturedContentRule missingEntitlements. */
+                    public missingEntitlements: boolean;
+
+                    /** FeaturedContentRule nonUpgradable. */
+                    public nonUpgradable: boolean;
+
+                    /**
+                     * Creates a new FeaturedContentRule instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns FeaturedContentRule instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.IFeaturedContentRule): google.cloud.chronicle.v1.FeaturedContentRule;
+
+                    /**
+                     * Encodes the specified FeaturedContentRule message. Does not implicitly {@link google.cloud.chronicle.v1.FeaturedContentRule.verify|verify} messages.
+                     * @param message FeaturedContentRule message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.IFeaturedContentRule, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified FeaturedContentRule message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.FeaturedContentRule.verify|verify} messages.
+                     * @param message FeaturedContentRule message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.IFeaturedContentRule, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a FeaturedContentRule message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns FeaturedContentRule
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.FeaturedContentRule;
+
+                    /**
+                     * Decodes a FeaturedContentRule message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns FeaturedContentRule
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.FeaturedContentRule;
+
+                    /**
+                     * Verifies a FeaturedContentRule message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a FeaturedContentRule message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns FeaturedContentRule
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.FeaturedContentRule;
+
+                    /**
+                     * Creates a plain object from a FeaturedContentRule message. Also converts values to other types if specified.
+                     * @param message FeaturedContentRule
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.FeaturedContentRule, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this FeaturedContentRule to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for FeaturedContentRule
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace FeaturedContentRule {
+
+                    /** RuleSeverity enum. */
+                    enum RuleSeverity {
+                        RULE_SEVERITY_UNSPECIFIED = 0,
+                        LOW = 1,
+                        MEDIUM = 2,
+                        HIGH = 3,
+                        CRITICAL = 4
+                    }
+                }
+
+                /** Properties of a ListFeaturedContentRulesRequest. */
+                interface IListFeaturedContentRulesRequest {
+
+                    /** ListFeaturedContentRulesRequest parent */
+                    parent?: (string|null);
+
+                    /** ListFeaturedContentRulesRequest pageSize */
+                    pageSize?: (number|null);
+
+                    /** ListFeaturedContentRulesRequest pageToken */
+                    pageToken?: (string|null);
+
+                    /** ListFeaturedContentRulesRequest filter */
+                    filter?: (string|null);
+                }
+
+                /** Represents a ListFeaturedContentRulesRequest. */
+                class ListFeaturedContentRulesRequest implements IListFeaturedContentRulesRequest {
+
+                    /**
+                     * Constructs a new ListFeaturedContentRulesRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.IListFeaturedContentRulesRequest);
+
+                    /** ListFeaturedContentRulesRequest parent. */
+                    public parent: string;
+
+                    /** ListFeaturedContentRulesRequest pageSize. */
+                    public pageSize: number;
+
+                    /** ListFeaturedContentRulesRequest pageToken. */
+                    public pageToken: string;
+
+                    /** ListFeaturedContentRulesRequest filter. */
+                    public filter: string;
+
+                    /**
+                     * Creates a new ListFeaturedContentRulesRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListFeaturedContentRulesRequest instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.IListFeaturedContentRulesRequest): google.cloud.chronicle.v1.ListFeaturedContentRulesRequest;
+
+                    /**
+                     * Encodes the specified ListFeaturedContentRulesRequest message. Does not implicitly {@link google.cloud.chronicle.v1.ListFeaturedContentRulesRequest.verify|verify} messages.
+                     * @param message ListFeaturedContentRulesRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.IListFeaturedContentRulesRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListFeaturedContentRulesRequest message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.ListFeaturedContentRulesRequest.verify|verify} messages.
+                     * @param message ListFeaturedContentRulesRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.IListFeaturedContentRulesRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListFeaturedContentRulesRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListFeaturedContentRulesRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.ListFeaturedContentRulesRequest;
+
+                    /**
+                     * Decodes a ListFeaturedContentRulesRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListFeaturedContentRulesRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.ListFeaturedContentRulesRequest;
+
+                    /**
+                     * Verifies a ListFeaturedContentRulesRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListFeaturedContentRulesRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListFeaturedContentRulesRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.ListFeaturedContentRulesRequest;
+
+                    /**
+                     * Creates a plain object from a ListFeaturedContentRulesRequest message. Also converts values to other types if specified.
+                     * @param message ListFeaturedContentRulesRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.ListFeaturedContentRulesRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListFeaturedContentRulesRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListFeaturedContentRulesRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListFeaturedContentRulesResponse. */
+                interface IListFeaturedContentRulesResponse {
+
+                    /** ListFeaturedContentRulesResponse featuredContentRules */
+                    featuredContentRules?: (google.cloud.chronicle.v1.IFeaturedContentRule[]|null);
+
+                    /** ListFeaturedContentRulesResponse nextPageToken */
+                    nextPageToken?: (string|null);
+                }
+
+                /** Represents a ListFeaturedContentRulesResponse. */
+                class ListFeaturedContentRulesResponse implements IListFeaturedContentRulesResponse {
+
+                    /**
+                     * Constructs a new ListFeaturedContentRulesResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.IListFeaturedContentRulesResponse);
+
+                    /** ListFeaturedContentRulesResponse featuredContentRules. */
+                    public featuredContentRules: google.cloud.chronicle.v1.IFeaturedContentRule[];
+
+                    /** ListFeaturedContentRulesResponse nextPageToken. */
+                    public nextPageToken: string;
+
+                    /**
+                     * Creates a new ListFeaturedContentRulesResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListFeaturedContentRulesResponse instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.IListFeaturedContentRulesResponse): google.cloud.chronicle.v1.ListFeaturedContentRulesResponse;
+
+                    /**
+                     * Encodes the specified ListFeaturedContentRulesResponse message. Does not implicitly {@link google.cloud.chronicle.v1.ListFeaturedContentRulesResponse.verify|verify} messages.
+                     * @param message ListFeaturedContentRulesResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.IListFeaturedContentRulesResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListFeaturedContentRulesResponse message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.ListFeaturedContentRulesResponse.verify|verify} messages.
+                     * @param message ListFeaturedContentRulesResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.IListFeaturedContentRulesResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListFeaturedContentRulesResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListFeaturedContentRulesResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.ListFeaturedContentRulesResponse;
+
+                    /**
+                     * Decodes a ListFeaturedContentRulesResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListFeaturedContentRulesResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.ListFeaturedContentRulesResponse;
+
+                    /**
+                     * Verifies a ListFeaturedContentRulesResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListFeaturedContentRulesResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListFeaturedContentRulesResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.ListFeaturedContentRulesResponse;
+
+                    /**
+                     * Creates a plain object from a ListFeaturedContentRulesResponse message. Also converts values to other types if specified.
+                     * @param message ListFeaturedContentRulesResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.ListFeaturedContentRulesResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListFeaturedContentRulesResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListFeaturedContentRulesResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a RuleSet. */
+                interface IRuleSet {
+
+                    /** RuleSet curatedRuleSet */
+                    curatedRuleSet?: (string|null);
+
+                    /** RuleSet id */
+                    id?: (string|null);
+
+                    /** RuleSet displayName */
+                    displayName?: (string|null);
+                }
+
+                /** Represents a RuleSet. */
+                class RuleSet implements IRuleSet {
+
+                    /**
+                     * Constructs a new RuleSet.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.chronicle.v1.IRuleSet);
+
+                    /** RuleSet curatedRuleSet. */
+                    public curatedRuleSet: string;
+
+                    /** RuleSet id. */
+                    public id: string;
+
+                    /** RuleSet displayName. */
+                    public displayName: string;
+
+                    /**
+                     * Creates a new RuleSet instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns RuleSet instance
+                     */
+                    public static create(properties?: google.cloud.chronicle.v1.IRuleSet): google.cloud.chronicle.v1.RuleSet;
+
+                    /**
+                     * Encodes the specified RuleSet message. Does not implicitly {@link google.cloud.chronicle.v1.RuleSet.verify|verify} messages.
+                     * @param message RuleSet message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.chronicle.v1.IRuleSet, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified RuleSet message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.RuleSet.verify|verify} messages.
+                     * @param message RuleSet message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.chronicle.v1.IRuleSet, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a RuleSet message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns RuleSet
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.RuleSet;
+
+                    /**
+                     * Decodes a RuleSet message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns RuleSet
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.RuleSet;
+
+                    /**
+                     * Verifies a RuleSet message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a RuleSet message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns RuleSet
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.RuleSet;
+
+                    /**
+                     * Creates a plain object from a RuleSet message. Also converts values to other types if specified.
+                     * @param message RuleSet
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.chronicle.v1.RuleSet, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this RuleSet to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for RuleSet
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
                 /** Represents a FeedsService */
@@ -67433,3281 +71650,6 @@ export namespace google {
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
-                /** Represents a RuleService */
-                class RuleService extends $protobuf.rpc.Service {
-
-                    /**
-                     * Constructs a new RuleService service.
-                     * @param rpcImpl RPC implementation
-                     * @param [requestDelimited=false] Whether requests are length-delimited
-                     * @param [responseDelimited=false] Whether responses are length-delimited
-                     */
-                    constructor(rpcImpl: $protobuf.RPCImpl, requestDelimited?: boolean, responseDelimited?: boolean);
-
-                    /**
-                     * Creates new RuleService service using the specified rpc implementation.
-                     * @param rpcImpl RPC implementation
-                     * @param [requestDelimited=false] Whether requests are length-delimited
-                     * @param [responseDelimited=false] Whether responses are length-delimited
-                     * @returns RPC service. Useful where requests and/or responses are streamed.
-                     */
-                    public static create(rpcImpl: $protobuf.RPCImpl, requestDelimited?: boolean, responseDelimited?: boolean): RuleService;
-
-                    /**
-                     * Calls CreateRule.
-                     * @param request CreateRuleRequest message or plain object
-                     * @param callback Node-style callback called with the error, if any, and Rule
-                     */
-                    public createRule(request: google.cloud.chronicle.v1.ICreateRuleRequest, callback: google.cloud.chronicle.v1.RuleService.CreateRuleCallback): void;
-
-                    /**
-                     * Calls CreateRule.
-                     * @param request CreateRuleRequest message or plain object
-                     * @returns Promise
-                     */
-                    public createRule(request: google.cloud.chronicle.v1.ICreateRuleRequest): Promise<google.cloud.chronicle.v1.Rule>;
-
-                    /**
-                     * Calls GetRule.
-                     * @param request GetRuleRequest message or plain object
-                     * @param callback Node-style callback called with the error, if any, and Rule
-                     */
-                    public getRule(request: google.cloud.chronicle.v1.IGetRuleRequest, callback: google.cloud.chronicle.v1.RuleService.GetRuleCallback): void;
-
-                    /**
-                     * Calls GetRule.
-                     * @param request GetRuleRequest message or plain object
-                     * @returns Promise
-                     */
-                    public getRule(request: google.cloud.chronicle.v1.IGetRuleRequest): Promise<google.cloud.chronicle.v1.Rule>;
-
-                    /**
-                     * Calls ListRules.
-                     * @param request ListRulesRequest message or plain object
-                     * @param callback Node-style callback called with the error, if any, and ListRulesResponse
-                     */
-                    public listRules(request: google.cloud.chronicle.v1.IListRulesRequest, callback: google.cloud.chronicle.v1.RuleService.ListRulesCallback): void;
-
-                    /**
-                     * Calls ListRules.
-                     * @param request ListRulesRequest message or plain object
-                     * @returns Promise
-                     */
-                    public listRules(request: google.cloud.chronicle.v1.IListRulesRequest): Promise<google.cloud.chronicle.v1.ListRulesResponse>;
-
-                    /**
-                     * Calls UpdateRule.
-                     * @param request UpdateRuleRequest message or plain object
-                     * @param callback Node-style callback called with the error, if any, and Rule
-                     */
-                    public updateRule(request: google.cloud.chronicle.v1.IUpdateRuleRequest, callback: google.cloud.chronicle.v1.RuleService.UpdateRuleCallback): void;
-
-                    /**
-                     * Calls UpdateRule.
-                     * @param request UpdateRuleRequest message or plain object
-                     * @returns Promise
-                     */
-                    public updateRule(request: google.cloud.chronicle.v1.IUpdateRuleRequest): Promise<google.cloud.chronicle.v1.Rule>;
-
-                    /**
-                     * Calls DeleteRule.
-                     * @param request DeleteRuleRequest message or plain object
-                     * @param callback Node-style callback called with the error, if any, and Empty
-                     */
-                    public deleteRule(request: google.cloud.chronicle.v1.IDeleteRuleRequest, callback: google.cloud.chronicle.v1.RuleService.DeleteRuleCallback): void;
-
-                    /**
-                     * Calls DeleteRule.
-                     * @param request DeleteRuleRequest message or plain object
-                     * @returns Promise
-                     */
-                    public deleteRule(request: google.cloud.chronicle.v1.IDeleteRuleRequest): Promise<google.protobuf.Empty>;
-
-                    /**
-                     * Calls VerifyRuleText.
-                     * @param request VerifyRuleTextRequest message or plain object
-                     * @param callback Node-style callback called with the error, if any, and VerifyRuleTextResponse
-                     */
-                    public verifyRuleText(request: google.cloud.chronicle.v1.IVerifyRuleTextRequest, callback: google.cloud.chronicle.v1.RuleService.VerifyRuleTextCallback): void;
-
-                    /**
-                     * Calls VerifyRuleText.
-                     * @param request VerifyRuleTextRequest message or plain object
-                     * @returns Promise
-                     */
-                    public verifyRuleText(request: google.cloud.chronicle.v1.IVerifyRuleTextRequest): Promise<google.cloud.chronicle.v1.VerifyRuleTextResponse>;
-
-                    /**
-                     * Calls ListRuleRevisions.
-                     * @param request ListRuleRevisionsRequest message or plain object
-                     * @param callback Node-style callback called with the error, if any, and ListRuleRevisionsResponse
-                     */
-                    public listRuleRevisions(request: google.cloud.chronicle.v1.IListRuleRevisionsRequest, callback: google.cloud.chronicle.v1.RuleService.ListRuleRevisionsCallback): void;
-
-                    /**
-                     * Calls ListRuleRevisions.
-                     * @param request ListRuleRevisionsRequest message or plain object
-                     * @returns Promise
-                     */
-                    public listRuleRevisions(request: google.cloud.chronicle.v1.IListRuleRevisionsRequest): Promise<google.cloud.chronicle.v1.ListRuleRevisionsResponse>;
-
-                    /**
-                     * Calls CreateRetrohunt.
-                     * @param request CreateRetrohuntRequest message or plain object
-                     * @param callback Node-style callback called with the error, if any, and Operation
-                     */
-                    public createRetrohunt(request: google.cloud.chronicle.v1.ICreateRetrohuntRequest, callback: google.cloud.chronicle.v1.RuleService.CreateRetrohuntCallback): void;
-
-                    /**
-                     * Calls CreateRetrohunt.
-                     * @param request CreateRetrohuntRequest message or plain object
-                     * @returns Promise
-                     */
-                    public createRetrohunt(request: google.cloud.chronicle.v1.ICreateRetrohuntRequest): Promise<google.longrunning.Operation>;
-
-                    /**
-                     * Calls GetRetrohunt.
-                     * @param request GetRetrohuntRequest message or plain object
-                     * @param callback Node-style callback called with the error, if any, and Retrohunt
-                     */
-                    public getRetrohunt(request: google.cloud.chronicle.v1.IGetRetrohuntRequest, callback: google.cloud.chronicle.v1.RuleService.GetRetrohuntCallback): void;
-
-                    /**
-                     * Calls GetRetrohunt.
-                     * @param request GetRetrohuntRequest message or plain object
-                     * @returns Promise
-                     */
-                    public getRetrohunt(request: google.cloud.chronicle.v1.IGetRetrohuntRequest): Promise<google.cloud.chronicle.v1.Retrohunt>;
-
-                    /**
-                     * Calls ListRetrohunts.
-                     * @param request ListRetrohuntsRequest message or plain object
-                     * @param callback Node-style callback called with the error, if any, and ListRetrohuntsResponse
-                     */
-                    public listRetrohunts(request: google.cloud.chronicle.v1.IListRetrohuntsRequest, callback: google.cloud.chronicle.v1.RuleService.ListRetrohuntsCallback): void;
-
-                    /**
-                     * Calls ListRetrohunts.
-                     * @param request ListRetrohuntsRequest message or plain object
-                     * @returns Promise
-                     */
-                    public listRetrohunts(request: google.cloud.chronicle.v1.IListRetrohuntsRequest): Promise<google.cloud.chronicle.v1.ListRetrohuntsResponse>;
-
-                    /**
-                     * Calls GetRuleDeployment.
-                     * @param request GetRuleDeploymentRequest message or plain object
-                     * @param callback Node-style callback called with the error, if any, and RuleDeployment
-                     */
-                    public getRuleDeployment(request: google.cloud.chronicle.v1.IGetRuleDeploymentRequest, callback: google.cloud.chronicle.v1.RuleService.GetRuleDeploymentCallback): void;
-
-                    /**
-                     * Calls GetRuleDeployment.
-                     * @param request GetRuleDeploymentRequest message or plain object
-                     * @returns Promise
-                     */
-                    public getRuleDeployment(request: google.cloud.chronicle.v1.IGetRuleDeploymentRequest): Promise<google.cloud.chronicle.v1.RuleDeployment>;
-
-                    /**
-                     * Calls ListRuleDeployments.
-                     * @param request ListRuleDeploymentsRequest message or plain object
-                     * @param callback Node-style callback called with the error, if any, and ListRuleDeploymentsResponse
-                     */
-                    public listRuleDeployments(request: google.cloud.chronicle.v1.IListRuleDeploymentsRequest, callback: google.cloud.chronicle.v1.RuleService.ListRuleDeploymentsCallback): void;
-
-                    /**
-                     * Calls ListRuleDeployments.
-                     * @param request ListRuleDeploymentsRequest message or plain object
-                     * @returns Promise
-                     */
-                    public listRuleDeployments(request: google.cloud.chronicle.v1.IListRuleDeploymentsRequest): Promise<google.cloud.chronicle.v1.ListRuleDeploymentsResponse>;
-
-                    /**
-                     * Calls UpdateRuleDeployment.
-                     * @param request UpdateRuleDeploymentRequest message or plain object
-                     * @param callback Node-style callback called with the error, if any, and RuleDeployment
-                     */
-                    public updateRuleDeployment(request: google.cloud.chronicle.v1.IUpdateRuleDeploymentRequest, callback: google.cloud.chronicle.v1.RuleService.UpdateRuleDeploymentCallback): void;
-
-                    /**
-                     * Calls UpdateRuleDeployment.
-                     * @param request UpdateRuleDeploymentRequest message or plain object
-                     * @returns Promise
-                     */
-                    public updateRuleDeployment(request: google.cloud.chronicle.v1.IUpdateRuleDeploymentRequest): Promise<google.cloud.chronicle.v1.RuleDeployment>;
-                }
-
-                namespace RuleService {
-
-                    /**
-                     * Callback as used by {@link google.cloud.chronicle.v1.RuleService|createRule}.
-                     * @param error Error, if any
-                     * @param [response] Rule
-                     */
-                    type CreateRuleCallback = (error: (Error|null), response?: google.cloud.chronicle.v1.Rule) => void;
-
-                    /**
-                     * Callback as used by {@link google.cloud.chronicle.v1.RuleService|getRule}.
-                     * @param error Error, if any
-                     * @param [response] Rule
-                     */
-                    type GetRuleCallback = (error: (Error|null), response?: google.cloud.chronicle.v1.Rule) => void;
-
-                    /**
-                     * Callback as used by {@link google.cloud.chronicle.v1.RuleService|listRules}.
-                     * @param error Error, if any
-                     * @param [response] ListRulesResponse
-                     */
-                    type ListRulesCallback = (error: (Error|null), response?: google.cloud.chronicle.v1.ListRulesResponse) => void;
-
-                    /**
-                     * Callback as used by {@link google.cloud.chronicle.v1.RuleService|updateRule}.
-                     * @param error Error, if any
-                     * @param [response] Rule
-                     */
-                    type UpdateRuleCallback = (error: (Error|null), response?: google.cloud.chronicle.v1.Rule) => void;
-
-                    /**
-                     * Callback as used by {@link google.cloud.chronicle.v1.RuleService|deleteRule}.
-                     * @param error Error, if any
-                     * @param [response] Empty
-                     */
-                    type DeleteRuleCallback = (error: (Error|null), response?: google.protobuf.Empty) => void;
-
-                    /**
-                     * Callback as used by {@link google.cloud.chronicle.v1.RuleService|verifyRuleText}.
-                     * @param error Error, if any
-                     * @param [response] VerifyRuleTextResponse
-                     */
-                    type VerifyRuleTextCallback = (error: (Error|null), response?: google.cloud.chronicle.v1.VerifyRuleTextResponse) => void;
-
-                    /**
-                     * Callback as used by {@link google.cloud.chronicle.v1.RuleService|listRuleRevisions}.
-                     * @param error Error, if any
-                     * @param [response] ListRuleRevisionsResponse
-                     */
-                    type ListRuleRevisionsCallback = (error: (Error|null), response?: google.cloud.chronicle.v1.ListRuleRevisionsResponse) => void;
-
-                    /**
-                     * Callback as used by {@link google.cloud.chronicle.v1.RuleService|createRetrohunt}.
-                     * @param error Error, if any
-                     * @param [response] Operation
-                     */
-                    type CreateRetrohuntCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
-
-                    /**
-                     * Callback as used by {@link google.cloud.chronicle.v1.RuleService|getRetrohunt}.
-                     * @param error Error, if any
-                     * @param [response] Retrohunt
-                     */
-                    type GetRetrohuntCallback = (error: (Error|null), response?: google.cloud.chronicle.v1.Retrohunt) => void;
-
-                    /**
-                     * Callback as used by {@link google.cloud.chronicle.v1.RuleService|listRetrohunts}.
-                     * @param error Error, if any
-                     * @param [response] ListRetrohuntsResponse
-                     */
-                    type ListRetrohuntsCallback = (error: (Error|null), response?: google.cloud.chronicle.v1.ListRetrohuntsResponse) => void;
-
-                    /**
-                     * Callback as used by {@link google.cloud.chronicle.v1.RuleService|getRuleDeployment}.
-                     * @param error Error, if any
-                     * @param [response] RuleDeployment
-                     */
-                    type GetRuleDeploymentCallback = (error: (Error|null), response?: google.cloud.chronicle.v1.RuleDeployment) => void;
-
-                    /**
-                     * Callback as used by {@link google.cloud.chronicle.v1.RuleService|listRuleDeployments}.
-                     * @param error Error, if any
-                     * @param [response] ListRuleDeploymentsResponse
-                     */
-                    type ListRuleDeploymentsCallback = (error: (Error|null), response?: google.cloud.chronicle.v1.ListRuleDeploymentsResponse) => void;
-
-                    /**
-                     * Callback as used by {@link google.cloud.chronicle.v1.RuleService|updateRuleDeployment}.
-                     * @param error Error, if any
-                     * @param [response] RuleDeployment
-                     */
-                    type UpdateRuleDeploymentCallback = (error: (Error|null), response?: google.cloud.chronicle.v1.RuleDeployment) => void;
-                }
-
-                /** RunFrequency enum. */
-                enum RunFrequency {
-                    RUN_FREQUENCY_UNSPECIFIED = 0,
-                    LIVE = 1,
-                    HOURLY = 2,
-                    DAILY = 3
-                }
-
-                /** RuleType enum. */
-                enum RuleType {
-                    RULE_TYPE_UNSPECIFIED = 0,
-                    SINGLE_EVENT = 1,
-                    MULTI_EVENT = 2
-                }
-
-                /** RuleView enum. */
-                enum RuleView {
-                    RULE_VIEW_UNSPECIFIED = 0,
-                    BASIC = 1,
-                    FULL = 2,
-                    REVISION_METADATA_ONLY = 3
-                }
-
-                /** Properties of a Rule. */
-                interface IRule {
-
-                    /** Rule name */
-                    name?: (string|null);
-
-                    /** Rule revisionId */
-                    revisionId?: (string|null);
-
-                    /** Rule displayName */
-                    displayName?: (string|null);
-
-                    /** Rule text */
-                    text?: (string|null);
-
-                    /** Rule author */
-                    author?: (string|null);
-
-                    /** Rule severity */
-                    severity?: (google.cloud.chronicle.v1.ISeverity|null);
-
-                    /** Rule metadata */
-                    metadata?: ({ [k: string]: string }|null);
-
-                    /** Rule createTime */
-                    createTime?: (google.protobuf.ITimestamp|null);
-
-                    /** Rule revisionCreateTime */
-                    revisionCreateTime?: (google.protobuf.ITimestamp|null);
-
-                    /** Rule compilationState */
-                    compilationState?: (google.cloud.chronicle.v1.Rule.CompilationState|keyof typeof google.cloud.chronicle.v1.Rule.CompilationState|null);
-
-                    /** Rule type */
-                    type?: (google.cloud.chronicle.v1.RuleType|keyof typeof google.cloud.chronicle.v1.RuleType|null);
-
-                    /** Rule referenceLists */
-                    referenceLists?: (string[]|null);
-
-                    /** Rule allowedRunFrequencies */
-                    allowedRunFrequencies?: (google.cloud.chronicle.v1.RunFrequency[]|null);
-
-                    /** Rule etag */
-                    etag?: (string|null);
-
-                    /** Rule scope */
-                    scope?: (string|null);
-
-                    /** Rule compilationDiagnostics */
-                    compilationDiagnostics?: (google.cloud.chronicle.v1.ICompilationDiagnostic[]|null);
-
-                    /** Rule nearRealTimeLiveRuleEligible */
-                    nearRealTimeLiveRuleEligible?: (boolean|null);
-
-                    /** Rule inputsUsed */
-                    inputsUsed?: (google.cloud.chronicle.v1.IInputsUsed|null);
-                }
-
-                /** Represents a Rule. */
-                class Rule implements IRule {
-
-                    /**
-                     * Constructs a new Rule.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.chronicle.v1.IRule);
-
-                    /** Rule name. */
-                    public name: string;
-
-                    /** Rule revisionId. */
-                    public revisionId: string;
-
-                    /** Rule displayName. */
-                    public displayName: string;
-
-                    /** Rule text. */
-                    public text: string;
-
-                    /** Rule author. */
-                    public author: string;
-
-                    /** Rule severity. */
-                    public severity?: (google.cloud.chronicle.v1.ISeverity|null);
-
-                    /** Rule metadata. */
-                    public metadata: { [k: string]: string };
-
-                    /** Rule createTime. */
-                    public createTime?: (google.protobuf.ITimestamp|null);
-
-                    /** Rule revisionCreateTime. */
-                    public revisionCreateTime?: (google.protobuf.ITimestamp|null);
-
-                    /** Rule compilationState. */
-                    public compilationState: (google.cloud.chronicle.v1.Rule.CompilationState|keyof typeof google.cloud.chronicle.v1.Rule.CompilationState);
-
-                    /** Rule type. */
-                    public type: (google.cloud.chronicle.v1.RuleType|keyof typeof google.cloud.chronicle.v1.RuleType);
-
-                    /** Rule referenceLists. */
-                    public referenceLists: string[];
-
-                    /** Rule allowedRunFrequencies. */
-                    public allowedRunFrequencies: google.cloud.chronicle.v1.RunFrequency[];
-
-                    /** Rule etag. */
-                    public etag: string;
-
-                    /** Rule scope. */
-                    public scope: string;
-
-                    /** Rule compilationDiagnostics. */
-                    public compilationDiagnostics: google.cloud.chronicle.v1.ICompilationDiagnostic[];
-
-                    /** Rule nearRealTimeLiveRuleEligible. */
-                    public nearRealTimeLiveRuleEligible: boolean;
-
-                    /** Rule inputsUsed. */
-                    public inputsUsed?: (google.cloud.chronicle.v1.IInputsUsed|null);
-
-                    /**
-                     * Creates a new Rule instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns Rule instance
-                     */
-                    public static create(properties?: google.cloud.chronicle.v1.IRule): google.cloud.chronicle.v1.Rule;
-
-                    /**
-                     * Encodes the specified Rule message. Does not implicitly {@link google.cloud.chronicle.v1.Rule.verify|verify} messages.
-                     * @param message Rule message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.chronicle.v1.IRule, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified Rule message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.Rule.verify|verify} messages.
-                     * @param message Rule message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.chronicle.v1.IRule, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a Rule message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns Rule
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.Rule;
-
-                    /**
-                     * Decodes a Rule message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns Rule
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.Rule;
-
-                    /**
-                     * Verifies a Rule message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a Rule message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns Rule
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.Rule;
-
-                    /**
-                     * Creates a plain object from a Rule message. Also converts values to other types if specified.
-                     * @param message Rule
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.chronicle.v1.Rule, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this Rule to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for Rule
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                namespace Rule {
-
-                    /** CompilationState enum. */
-                    enum CompilationState {
-                        COMPILATION_STATE_UNSPECIFIED = 0,
-                        SUCCEEDED = 1,
-                        FAILED = 2
-                    }
-                }
-
-                /** Properties of a RuleDeployment. */
-                interface IRuleDeployment {
-
-                    /** RuleDeployment name */
-                    name?: (string|null);
-
-                    /** RuleDeployment enabled */
-                    enabled?: (boolean|null);
-
-                    /** RuleDeployment alerting */
-                    alerting?: (boolean|null);
-
-                    /** RuleDeployment archived */
-                    archived?: (boolean|null);
-
-                    /** RuleDeployment archiveTime */
-                    archiveTime?: (google.protobuf.ITimestamp|null);
-
-                    /** RuleDeployment runFrequency */
-                    runFrequency?: (google.cloud.chronicle.v1.RunFrequency|keyof typeof google.cloud.chronicle.v1.RunFrequency|null);
-
-                    /** RuleDeployment executionState */
-                    executionState?: (google.cloud.chronicle.v1.RuleDeployment.ExecutionState|keyof typeof google.cloud.chronicle.v1.RuleDeployment.ExecutionState|null);
-
-                    /** RuleDeployment producerRules */
-                    producerRules?: (string[]|null);
-
-                    /** RuleDeployment consumerRules */
-                    consumerRules?: (string[]|null);
-
-                    /** RuleDeployment lastAlertStatusChangeTime */
-                    lastAlertStatusChangeTime?: (google.protobuf.ITimestamp|null);
-                }
-
-                /** Represents a RuleDeployment. */
-                class RuleDeployment implements IRuleDeployment {
-
-                    /**
-                     * Constructs a new RuleDeployment.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.chronicle.v1.IRuleDeployment);
-
-                    /** RuleDeployment name. */
-                    public name: string;
-
-                    /** RuleDeployment enabled. */
-                    public enabled: boolean;
-
-                    /** RuleDeployment alerting. */
-                    public alerting: boolean;
-
-                    /** RuleDeployment archived. */
-                    public archived: boolean;
-
-                    /** RuleDeployment archiveTime. */
-                    public archiveTime?: (google.protobuf.ITimestamp|null);
-
-                    /** RuleDeployment runFrequency. */
-                    public runFrequency: (google.cloud.chronicle.v1.RunFrequency|keyof typeof google.cloud.chronicle.v1.RunFrequency);
-
-                    /** RuleDeployment executionState. */
-                    public executionState: (google.cloud.chronicle.v1.RuleDeployment.ExecutionState|keyof typeof google.cloud.chronicle.v1.RuleDeployment.ExecutionState);
-
-                    /** RuleDeployment producerRules. */
-                    public producerRules: string[];
-
-                    /** RuleDeployment consumerRules. */
-                    public consumerRules: string[];
-
-                    /** RuleDeployment lastAlertStatusChangeTime. */
-                    public lastAlertStatusChangeTime?: (google.protobuf.ITimestamp|null);
-
-                    /**
-                     * Creates a new RuleDeployment instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns RuleDeployment instance
-                     */
-                    public static create(properties?: google.cloud.chronicle.v1.IRuleDeployment): google.cloud.chronicle.v1.RuleDeployment;
-
-                    /**
-                     * Encodes the specified RuleDeployment message. Does not implicitly {@link google.cloud.chronicle.v1.RuleDeployment.verify|verify} messages.
-                     * @param message RuleDeployment message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.chronicle.v1.IRuleDeployment, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified RuleDeployment message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.RuleDeployment.verify|verify} messages.
-                     * @param message RuleDeployment message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.chronicle.v1.IRuleDeployment, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a RuleDeployment message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns RuleDeployment
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.RuleDeployment;
-
-                    /**
-                     * Decodes a RuleDeployment message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns RuleDeployment
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.RuleDeployment;
-
-                    /**
-                     * Verifies a RuleDeployment message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a RuleDeployment message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns RuleDeployment
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.RuleDeployment;
-
-                    /**
-                     * Creates a plain object from a RuleDeployment message. Also converts values to other types if specified.
-                     * @param message RuleDeployment
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.chronicle.v1.RuleDeployment, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this RuleDeployment to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for RuleDeployment
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                namespace RuleDeployment {
-
-                    /** ExecutionState enum. */
-                    enum ExecutionState {
-                        EXECUTION_STATE_UNSPECIFIED = 0,
-                        DEFAULT = 1,
-                        LIMITED = 2,
-                        PAUSED = 3
-                    }
-                }
-
-                /** Properties of a Retrohunt. */
-                interface IRetrohunt {
-
-                    /** Retrohunt name */
-                    name?: (string|null);
-
-                    /** Retrohunt processInterval */
-                    processInterval?: (google.type.IInterval|null);
-
-                    /** Retrohunt executionInterval */
-                    executionInterval?: (google.type.IInterval|null);
-
-                    /** Retrohunt state */
-                    state?: (google.cloud.chronicle.v1.Retrohunt.State|keyof typeof google.cloud.chronicle.v1.Retrohunt.State|null);
-
-                    /** Retrohunt progressPercentage */
-                    progressPercentage?: (number|null);
-                }
-
-                /** Represents a Retrohunt. */
-                class Retrohunt implements IRetrohunt {
-
-                    /**
-                     * Constructs a new Retrohunt.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.chronicle.v1.IRetrohunt);
-
-                    /** Retrohunt name. */
-                    public name: string;
-
-                    /** Retrohunt processInterval. */
-                    public processInterval?: (google.type.IInterval|null);
-
-                    /** Retrohunt executionInterval. */
-                    public executionInterval?: (google.type.IInterval|null);
-
-                    /** Retrohunt state. */
-                    public state: (google.cloud.chronicle.v1.Retrohunt.State|keyof typeof google.cloud.chronicle.v1.Retrohunt.State);
-
-                    /** Retrohunt progressPercentage. */
-                    public progressPercentage: number;
-
-                    /**
-                     * Creates a new Retrohunt instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns Retrohunt instance
-                     */
-                    public static create(properties?: google.cloud.chronicle.v1.IRetrohunt): google.cloud.chronicle.v1.Retrohunt;
-
-                    /**
-                     * Encodes the specified Retrohunt message. Does not implicitly {@link google.cloud.chronicle.v1.Retrohunt.verify|verify} messages.
-                     * @param message Retrohunt message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.chronicle.v1.IRetrohunt, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified Retrohunt message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.Retrohunt.verify|verify} messages.
-                     * @param message Retrohunt message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.chronicle.v1.IRetrohunt, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a Retrohunt message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns Retrohunt
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.Retrohunt;
-
-                    /**
-                     * Decodes a Retrohunt message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns Retrohunt
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.Retrohunt;
-
-                    /**
-                     * Verifies a Retrohunt message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a Retrohunt message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns Retrohunt
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.Retrohunt;
-
-                    /**
-                     * Creates a plain object from a Retrohunt message. Also converts values to other types if specified.
-                     * @param message Retrohunt
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.chronicle.v1.Retrohunt, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this Retrohunt to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for Retrohunt
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                namespace Retrohunt {
-
-                    /** State enum. */
-                    enum State {
-                        STATE_UNSPECIFIED = 0,
-                        RUNNING = 1,
-                        DONE = 2,
-                        CANCELLED = 3,
-                        FAILED = 4
-                    }
-                }
-
-                /** Properties of a CreateRuleRequest. */
-                interface ICreateRuleRequest {
-
-                    /** CreateRuleRequest parent */
-                    parent?: (string|null);
-
-                    /** CreateRuleRequest rule */
-                    rule?: (google.cloud.chronicle.v1.IRule|null);
-                }
-
-                /** Represents a CreateRuleRequest. */
-                class CreateRuleRequest implements ICreateRuleRequest {
-
-                    /**
-                     * Constructs a new CreateRuleRequest.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.chronicle.v1.ICreateRuleRequest);
-
-                    /** CreateRuleRequest parent. */
-                    public parent: string;
-
-                    /** CreateRuleRequest rule. */
-                    public rule?: (google.cloud.chronicle.v1.IRule|null);
-
-                    /**
-                     * Creates a new CreateRuleRequest instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns CreateRuleRequest instance
-                     */
-                    public static create(properties?: google.cloud.chronicle.v1.ICreateRuleRequest): google.cloud.chronicle.v1.CreateRuleRequest;
-
-                    /**
-                     * Encodes the specified CreateRuleRequest message. Does not implicitly {@link google.cloud.chronicle.v1.CreateRuleRequest.verify|verify} messages.
-                     * @param message CreateRuleRequest message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.chronicle.v1.ICreateRuleRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified CreateRuleRequest message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.CreateRuleRequest.verify|verify} messages.
-                     * @param message CreateRuleRequest message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.chronicle.v1.ICreateRuleRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a CreateRuleRequest message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns CreateRuleRequest
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.CreateRuleRequest;
-
-                    /**
-                     * Decodes a CreateRuleRequest message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns CreateRuleRequest
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.CreateRuleRequest;
-
-                    /**
-                     * Verifies a CreateRuleRequest message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a CreateRuleRequest message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns CreateRuleRequest
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.CreateRuleRequest;
-
-                    /**
-                     * Creates a plain object from a CreateRuleRequest message. Also converts values to other types if specified.
-                     * @param message CreateRuleRequest
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.chronicle.v1.CreateRuleRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this CreateRuleRequest to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for CreateRuleRequest
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of a GetRuleRequest. */
-                interface IGetRuleRequest {
-
-                    /** GetRuleRequest name */
-                    name?: (string|null);
-
-                    /** GetRuleRequest view */
-                    view?: (google.cloud.chronicle.v1.RuleView|keyof typeof google.cloud.chronicle.v1.RuleView|null);
-                }
-
-                /** Represents a GetRuleRequest. */
-                class GetRuleRequest implements IGetRuleRequest {
-
-                    /**
-                     * Constructs a new GetRuleRequest.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.chronicle.v1.IGetRuleRequest);
-
-                    /** GetRuleRequest name. */
-                    public name: string;
-
-                    /** GetRuleRequest view. */
-                    public view: (google.cloud.chronicle.v1.RuleView|keyof typeof google.cloud.chronicle.v1.RuleView);
-
-                    /**
-                     * Creates a new GetRuleRequest instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns GetRuleRequest instance
-                     */
-                    public static create(properties?: google.cloud.chronicle.v1.IGetRuleRequest): google.cloud.chronicle.v1.GetRuleRequest;
-
-                    /**
-                     * Encodes the specified GetRuleRequest message. Does not implicitly {@link google.cloud.chronicle.v1.GetRuleRequest.verify|verify} messages.
-                     * @param message GetRuleRequest message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.chronicle.v1.IGetRuleRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified GetRuleRequest message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.GetRuleRequest.verify|verify} messages.
-                     * @param message GetRuleRequest message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.chronicle.v1.IGetRuleRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a GetRuleRequest message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns GetRuleRequest
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.GetRuleRequest;
-
-                    /**
-                     * Decodes a GetRuleRequest message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns GetRuleRequest
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.GetRuleRequest;
-
-                    /**
-                     * Verifies a GetRuleRequest message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a GetRuleRequest message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns GetRuleRequest
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.GetRuleRequest;
-
-                    /**
-                     * Creates a plain object from a GetRuleRequest message. Also converts values to other types if specified.
-                     * @param message GetRuleRequest
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.chronicle.v1.GetRuleRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this GetRuleRequest to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for GetRuleRequest
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of a ListRulesRequest. */
-                interface IListRulesRequest {
-
-                    /** ListRulesRequest parent */
-                    parent?: (string|null);
-
-                    /** ListRulesRequest pageSize */
-                    pageSize?: (number|null);
-
-                    /** ListRulesRequest pageToken */
-                    pageToken?: (string|null);
-
-                    /** ListRulesRequest view */
-                    view?: (google.cloud.chronicle.v1.RuleView|keyof typeof google.cloud.chronicle.v1.RuleView|null);
-
-                    /** ListRulesRequest filter */
-                    filter?: (string|null);
-                }
-
-                /** Represents a ListRulesRequest. */
-                class ListRulesRequest implements IListRulesRequest {
-
-                    /**
-                     * Constructs a new ListRulesRequest.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.chronicle.v1.IListRulesRequest);
-
-                    /** ListRulesRequest parent. */
-                    public parent: string;
-
-                    /** ListRulesRequest pageSize. */
-                    public pageSize: number;
-
-                    /** ListRulesRequest pageToken. */
-                    public pageToken: string;
-
-                    /** ListRulesRequest view. */
-                    public view: (google.cloud.chronicle.v1.RuleView|keyof typeof google.cloud.chronicle.v1.RuleView);
-
-                    /** ListRulesRequest filter. */
-                    public filter: string;
-
-                    /**
-                     * Creates a new ListRulesRequest instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns ListRulesRequest instance
-                     */
-                    public static create(properties?: google.cloud.chronicle.v1.IListRulesRequest): google.cloud.chronicle.v1.ListRulesRequest;
-
-                    /**
-                     * Encodes the specified ListRulesRequest message. Does not implicitly {@link google.cloud.chronicle.v1.ListRulesRequest.verify|verify} messages.
-                     * @param message ListRulesRequest message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.chronicle.v1.IListRulesRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified ListRulesRequest message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.ListRulesRequest.verify|verify} messages.
-                     * @param message ListRulesRequest message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.chronicle.v1.IListRulesRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a ListRulesRequest message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns ListRulesRequest
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.ListRulesRequest;
-
-                    /**
-                     * Decodes a ListRulesRequest message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns ListRulesRequest
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.ListRulesRequest;
-
-                    /**
-                     * Verifies a ListRulesRequest message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a ListRulesRequest message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns ListRulesRequest
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.ListRulesRequest;
-
-                    /**
-                     * Creates a plain object from a ListRulesRequest message. Also converts values to other types if specified.
-                     * @param message ListRulesRequest
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.chronicle.v1.ListRulesRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this ListRulesRequest to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for ListRulesRequest
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of a ListRulesResponse. */
-                interface IListRulesResponse {
-
-                    /** ListRulesResponse rules */
-                    rules?: (google.cloud.chronicle.v1.IRule[]|null);
-
-                    /** ListRulesResponse nextPageToken */
-                    nextPageToken?: (string|null);
-                }
-
-                /** Represents a ListRulesResponse. */
-                class ListRulesResponse implements IListRulesResponse {
-
-                    /**
-                     * Constructs a new ListRulesResponse.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.chronicle.v1.IListRulesResponse);
-
-                    /** ListRulesResponse rules. */
-                    public rules: google.cloud.chronicle.v1.IRule[];
-
-                    /** ListRulesResponse nextPageToken. */
-                    public nextPageToken: string;
-
-                    /**
-                     * Creates a new ListRulesResponse instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns ListRulesResponse instance
-                     */
-                    public static create(properties?: google.cloud.chronicle.v1.IListRulesResponse): google.cloud.chronicle.v1.ListRulesResponse;
-
-                    /**
-                     * Encodes the specified ListRulesResponse message. Does not implicitly {@link google.cloud.chronicle.v1.ListRulesResponse.verify|verify} messages.
-                     * @param message ListRulesResponse message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.chronicle.v1.IListRulesResponse, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified ListRulesResponse message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.ListRulesResponse.verify|verify} messages.
-                     * @param message ListRulesResponse message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.chronicle.v1.IListRulesResponse, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a ListRulesResponse message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns ListRulesResponse
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.ListRulesResponse;
-
-                    /**
-                     * Decodes a ListRulesResponse message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns ListRulesResponse
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.ListRulesResponse;
-
-                    /**
-                     * Verifies a ListRulesResponse message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a ListRulesResponse message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns ListRulesResponse
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.ListRulesResponse;
-
-                    /**
-                     * Creates a plain object from a ListRulesResponse message. Also converts values to other types if specified.
-                     * @param message ListRulesResponse
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.chronicle.v1.ListRulesResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this ListRulesResponse to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for ListRulesResponse
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of an UpdateRuleRequest. */
-                interface IUpdateRuleRequest {
-
-                    /** UpdateRuleRequest rule */
-                    rule?: (google.cloud.chronicle.v1.IRule|null);
-
-                    /** UpdateRuleRequest updateMask */
-                    updateMask?: (google.protobuf.IFieldMask|null);
-                }
-
-                /** Represents an UpdateRuleRequest. */
-                class UpdateRuleRequest implements IUpdateRuleRequest {
-
-                    /**
-                     * Constructs a new UpdateRuleRequest.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.chronicle.v1.IUpdateRuleRequest);
-
-                    /** UpdateRuleRequest rule. */
-                    public rule?: (google.cloud.chronicle.v1.IRule|null);
-
-                    /** UpdateRuleRequest updateMask. */
-                    public updateMask?: (google.protobuf.IFieldMask|null);
-
-                    /**
-                     * Creates a new UpdateRuleRequest instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns UpdateRuleRequest instance
-                     */
-                    public static create(properties?: google.cloud.chronicle.v1.IUpdateRuleRequest): google.cloud.chronicle.v1.UpdateRuleRequest;
-
-                    /**
-                     * Encodes the specified UpdateRuleRequest message. Does not implicitly {@link google.cloud.chronicle.v1.UpdateRuleRequest.verify|verify} messages.
-                     * @param message UpdateRuleRequest message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.chronicle.v1.IUpdateRuleRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified UpdateRuleRequest message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.UpdateRuleRequest.verify|verify} messages.
-                     * @param message UpdateRuleRequest message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.chronicle.v1.IUpdateRuleRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes an UpdateRuleRequest message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns UpdateRuleRequest
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.UpdateRuleRequest;
-
-                    /**
-                     * Decodes an UpdateRuleRequest message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns UpdateRuleRequest
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.UpdateRuleRequest;
-
-                    /**
-                     * Verifies an UpdateRuleRequest message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates an UpdateRuleRequest message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns UpdateRuleRequest
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.UpdateRuleRequest;
-
-                    /**
-                     * Creates a plain object from an UpdateRuleRequest message. Also converts values to other types if specified.
-                     * @param message UpdateRuleRequest
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.chronicle.v1.UpdateRuleRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this UpdateRuleRequest to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for UpdateRuleRequest
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of a DeleteRuleRequest. */
-                interface IDeleteRuleRequest {
-
-                    /** DeleteRuleRequest name */
-                    name?: (string|null);
-
-                    /** DeleteRuleRequest force */
-                    force?: (boolean|null);
-                }
-
-                /** Represents a DeleteRuleRequest. */
-                class DeleteRuleRequest implements IDeleteRuleRequest {
-
-                    /**
-                     * Constructs a new DeleteRuleRequest.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.chronicle.v1.IDeleteRuleRequest);
-
-                    /** DeleteRuleRequest name. */
-                    public name: string;
-
-                    /** DeleteRuleRequest force. */
-                    public force: boolean;
-
-                    /**
-                     * Creates a new DeleteRuleRequest instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns DeleteRuleRequest instance
-                     */
-                    public static create(properties?: google.cloud.chronicle.v1.IDeleteRuleRequest): google.cloud.chronicle.v1.DeleteRuleRequest;
-
-                    /**
-                     * Encodes the specified DeleteRuleRequest message. Does not implicitly {@link google.cloud.chronicle.v1.DeleteRuleRequest.verify|verify} messages.
-                     * @param message DeleteRuleRequest message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.chronicle.v1.IDeleteRuleRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified DeleteRuleRequest message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.DeleteRuleRequest.verify|verify} messages.
-                     * @param message DeleteRuleRequest message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.chronicle.v1.IDeleteRuleRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a DeleteRuleRequest message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns DeleteRuleRequest
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.DeleteRuleRequest;
-
-                    /**
-                     * Decodes a DeleteRuleRequest message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns DeleteRuleRequest
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.DeleteRuleRequest;
-
-                    /**
-                     * Verifies a DeleteRuleRequest message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a DeleteRuleRequest message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns DeleteRuleRequest
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.DeleteRuleRequest;
-
-                    /**
-                     * Creates a plain object from a DeleteRuleRequest message. Also converts values to other types if specified.
-                     * @param message DeleteRuleRequest
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.chronicle.v1.DeleteRuleRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this DeleteRuleRequest to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for DeleteRuleRequest
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of a VerifyRuleTextRequest. */
-                interface IVerifyRuleTextRequest {
-
-                    /** VerifyRuleTextRequest instance */
-                    instance?: (string|null);
-
-                    /** VerifyRuleTextRequest ruleText */
-                    ruleText?: (string|null);
-                }
-
-                /** Represents a VerifyRuleTextRequest. */
-                class VerifyRuleTextRequest implements IVerifyRuleTextRequest {
-
-                    /**
-                     * Constructs a new VerifyRuleTextRequest.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.chronicle.v1.IVerifyRuleTextRequest);
-
-                    /** VerifyRuleTextRequest instance. */
-                    public instance: string;
-
-                    /** VerifyRuleTextRequest ruleText. */
-                    public ruleText: string;
-
-                    /**
-                     * Creates a new VerifyRuleTextRequest instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns VerifyRuleTextRequest instance
-                     */
-                    public static create(properties?: google.cloud.chronicle.v1.IVerifyRuleTextRequest): google.cloud.chronicle.v1.VerifyRuleTextRequest;
-
-                    /**
-                     * Encodes the specified VerifyRuleTextRequest message. Does not implicitly {@link google.cloud.chronicle.v1.VerifyRuleTextRequest.verify|verify} messages.
-                     * @param message VerifyRuleTextRequest message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.chronicle.v1.IVerifyRuleTextRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified VerifyRuleTextRequest message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.VerifyRuleTextRequest.verify|verify} messages.
-                     * @param message VerifyRuleTextRequest message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.chronicle.v1.IVerifyRuleTextRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a VerifyRuleTextRequest message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns VerifyRuleTextRequest
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.VerifyRuleTextRequest;
-
-                    /**
-                     * Decodes a VerifyRuleTextRequest message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns VerifyRuleTextRequest
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.VerifyRuleTextRequest;
-
-                    /**
-                     * Verifies a VerifyRuleTextRequest message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a VerifyRuleTextRequest message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns VerifyRuleTextRequest
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.VerifyRuleTextRequest;
-
-                    /**
-                     * Creates a plain object from a VerifyRuleTextRequest message. Also converts values to other types if specified.
-                     * @param message VerifyRuleTextRequest
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.chronicle.v1.VerifyRuleTextRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this VerifyRuleTextRequest to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for VerifyRuleTextRequest
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of a VerifyRuleTextResponse. */
-                interface IVerifyRuleTextResponse {
-
-                    /** VerifyRuleTextResponse success */
-                    success?: (boolean|null);
-
-                    /** VerifyRuleTextResponse compilationDiagnostics */
-                    compilationDiagnostics?: (google.cloud.chronicle.v1.ICompilationDiagnostic[]|null);
-                }
-
-                /** Represents a VerifyRuleTextResponse. */
-                class VerifyRuleTextResponse implements IVerifyRuleTextResponse {
-
-                    /**
-                     * Constructs a new VerifyRuleTextResponse.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.chronicle.v1.IVerifyRuleTextResponse);
-
-                    /** VerifyRuleTextResponse success. */
-                    public success: boolean;
-
-                    /** VerifyRuleTextResponse compilationDiagnostics. */
-                    public compilationDiagnostics: google.cloud.chronicle.v1.ICompilationDiagnostic[];
-
-                    /**
-                     * Creates a new VerifyRuleTextResponse instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns VerifyRuleTextResponse instance
-                     */
-                    public static create(properties?: google.cloud.chronicle.v1.IVerifyRuleTextResponse): google.cloud.chronicle.v1.VerifyRuleTextResponse;
-
-                    /**
-                     * Encodes the specified VerifyRuleTextResponse message. Does not implicitly {@link google.cloud.chronicle.v1.VerifyRuleTextResponse.verify|verify} messages.
-                     * @param message VerifyRuleTextResponse message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.chronicle.v1.IVerifyRuleTextResponse, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified VerifyRuleTextResponse message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.VerifyRuleTextResponse.verify|verify} messages.
-                     * @param message VerifyRuleTextResponse message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.chronicle.v1.IVerifyRuleTextResponse, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a VerifyRuleTextResponse message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns VerifyRuleTextResponse
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.VerifyRuleTextResponse;
-
-                    /**
-                     * Decodes a VerifyRuleTextResponse message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns VerifyRuleTextResponse
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.VerifyRuleTextResponse;
-
-                    /**
-                     * Verifies a VerifyRuleTextResponse message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a VerifyRuleTextResponse message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns VerifyRuleTextResponse
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.VerifyRuleTextResponse;
-
-                    /**
-                     * Creates a plain object from a VerifyRuleTextResponse message. Also converts values to other types if specified.
-                     * @param message VerifyRuleTextResponse
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.chronicle.v1.VerifyRuleTextResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this VerifyRuleTextResponse to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for VerifyRuleTextResponse
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of a ListRuleRevisionsRequest. */
-                interface IListRuleRevisionsRequest {
-
-                    /** ListRuleRevisionsRequest name */
-                    name?: (string|null);
-
-                    /** ListRuleRevisionsRequest pageSize */
-                    pageSize?: (number|null);
-
-                    /** ListRuleRevisionsRequest pageToken */
-                    pageToken?: (string|null);
-
-                    /** ListRuleRevisionsRequest view */
-                    view?: (google.cloud.chronicle.v1.RuleView|keyof typeof google.cloud.chronicle.v1.RuleView|null);
-                }
-
-                /** Represents a ListRuleRevisionsRequest. */
-                class ListRuleRevisionsRequest implements IListRuleRevisionsRequest {
-
-                    /**
-                     * Constructs a new ListRuleRevisionsRequest.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.chronicle.v1.IListRuleRevisionsRequest);
-
-                    /** ListRuleRevisionsRequest name. */
-                    public name: string;
-
-                    /** ListRuleRevisionsRequest pageSize. */
-                    public pageSize: number;
-
-                    /** ListRuleRevisionsRequest pageToken. */
-                    public pageToken: string;
-
-                    /** ListRuleRevisionsRequest view. */
-                    public view: (google.cloud.chronicle.v1.RuleView|keyof typeof google.cloud.chronicle.v1.RuleView);
-
-                    /**
-                     * Creates a new ListRuleRevisionsRequest instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns ListRuleRevisionsRequest instance
-                     */
-                    public static create(properties?: google.cloud.chronicle.v1.IListRuleRevisionsRequest): google.cloud.chronicle.v1.ListRuleRevisionsRequest;
-
-                    /**
-                     * Encodes the specified ListRuleRevisionsRequest message. Does not implicitly {@link google.cloud.chronicle.v1.ListRuleRevisionsRequest.verify|verify} messages.
-                     * @param message ListRuleRevisionsRequest message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.chronicle.v1.IListRuleRevisionsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified ListRuleRevisionsRequest message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.ListRuleRevisionsRequest.verify|verify} messages.
-                     * @param message ListRuleRevisionsRequest message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.chronicle.v1.IListRuleRevisionsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a ListRuleRevisionsRequest message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns ListRuleRevisionsRequest
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.ListRuleRevisionsRequest;
-
-                    /**
-                     * Decodes a ListRuleRevisionsRequest message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns ListRuleRevisionsRequest
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.ListRuleRevisionsRequest;
-
-                    /**
-                     * Verifies a ListRuleRevisionsRequest message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a ListRuleRevisionsRequest message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns ListRuleRevisionsRequest
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.ListRuleRevisionsRequest;
-
-                    /**
-                     * Creates a plain object from a ListRuleRevisionsRequest message. Also converts values to other types if specified.
-                     * @param message ListRuleRevisionsRequest
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.chronicle.v1.ListRuleRevisionsRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this ListRuleRevisionsRequest to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for ListRuleRevisionsRequest
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of a ListRuleRevisionsResponse. */
-                interface IListRuleRevisionsResponse {
-
-                    /** ListRuleRevisionsResponse rules */
-                    rules?: (google.cloud.chronicle.v1.IRule[]|null);
-
-                    /** ListRuleRevisionsResponse nextPageToken */
-                    nextPageToken?: (string|null);
-                }
-
-                /** Represents a ListRuleRevisionsResponse. */
-                class ListRuleRevisionsResponse implements IListRuleRevisionsResponse {
-
-                    /**
-                     * Constructs a new ListRuleRevisionsResponse.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.chronicle.v1.IListRuleRevisionsResponse);
-
-                    /** ListRuleRevisionsResponse rules. */
-                    public rules: google.cloud.chronicle.v1.IRule[];
-
-                    /** ListRuleRevisionsResponse nextPageToken. */
-                    public nextPageToken: string;
-
-                    /**
-                     * Creates a new ListRuleRevisionsResponse instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns ListRuleRevisionsResponse instance
-                     */
-                    public static create(properties?: google.cloud.chronicle.v1.IListRuleRevisionsResponse): google.cloud.chronicle.v1.ListRuleRevisionsResponse;
-
-                    /**
-                     * Encodes the specified ListRuleRevisionsResponse message. Does not implicitly {@link google.cloud.chronicle.v1.ListRuleRevisionsResponse.verify|verify} messages.
-                     * @param message ListRuleRevisionsResponse message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.chronicle.v1.IListRuleRevisionsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified ListRuleRevisionsResponse message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.ListRuleRevisionsResponse.verify|verify} messages.
-                     * @param message ListRuleRevisionsResponse message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.chronicle.v1.IListRuleRevisionsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a ListRuleRevisionsResponse message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns ListRuleRevisionsResponse
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.ListRuleRevisionsResponse;
-
-                    /**
-                     * Decodes a ListRuleRevisionsResponse message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns ListRuleRevisionsResponse
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.ListRuleRevisionsResponse;
-
-                    /**
-                     * Verifies a ListRuleRevisionsResponse message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a ListRuleRevisionsResponse message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns ListRuleRevisionsResponse
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.ListRuleRevisionsResponse;
-
-                    /**
-                     * Creates a plain object from a ListRuleRevisionsResponse message. Also converts values to other types if specified.
-                     * @param message ListRuleRevisionsResponse
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.chronicle.v1.ListRuleRevisionsResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this ListRuleRevisionsResponse to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for ListRuleRevisionsResponse
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of a CreateRetrohuntRequest. */
-                interface ICreateRetrohuntRequest {
-
-                    /** CreateRetrohuntRequest parent */
-                    parent?: (string|null);
-
-                    /** CreateRetrohuntRequest retrohunt */
-                    retrohunt?: (google.cloud.chronicle.v1.IRetrohunt|null);
-                }
-
-                /** Represents a CreateRetrohuntRequest. */
-                class CreateRetrohuntRequest implements ICreateRetrohuntRequest {
-
-                    /**
-                     * Constructs a new CreateRetrohuntRequest.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.chronicle.v1.ICreateRetrohuntRequest);
-
-                    /** CreateRetrohuntRequest parent. */
-                    public parent: string;
-
-                    /** CreateRetrohuntRequest retrohunt. */
-                    public retrohunt?: (google.cloud.chronicle.v1.IRetrohunt|null);
-
-                    /**
-                     * Creates a new CreateRetrohuntRequest instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns CreateRetrohuntRequest instance
-                     */
-                    public static create(properties?: google.cloud.chronicle.v1.ICreateRetrohuntRequest): google.cloud.chronicle.v1.CreateRetrohuntRequest;
-
-                    /**
-                     * Encodes the specified CreateRetrohuntRequest message. Does not implicitly {@link google.cloud.chronicle.v1.CreateRetrohuntRequest.verify|verify} messages.
-                     * @param message CreateRetrohuntRequest message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.chronicle.v1.ICreateRetrohuntRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified CreateRetrohuntRequest message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.CreateRetrohuntRequest.verify|verify} messages.
-                     * @param message CreateRetrohuntRequest message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.chronicle.v1.ICreateRetrohuntRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a CreateRetrohuntRequest message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns CreateRetrohuntRequest
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.CreateRetrohuntRequest;
-
-                    /**
-                     * Decodes a CreateRetrohuntRequest message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns CreateRetrohuntRequest
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.CreateRetrohuntRequest;
-
-                    /**
-                     * Verifies a CreateRetrohuntRequest message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a CreateRetrohuntRequest message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns CreateRetrohuntRequest
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.CreateRetrohuntRequest;
-
-                    /**
-                     * Creates a plain object from a CreateRetrohuntRequest message. Also converts values to other types if specified.
-                     * @param message CreateRetrohuntRequest
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.chronicle.v1.CreateRetrohuntRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this CreateRetrohuntRequest to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for CreateRetrohuntRequest
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of a GetRetrohuntRequest. */
-                interface IGetRetrohuntRequest {
-
-                    /** GetRetrohuntRequest name */
-                    name?: (string|null);
-                }
-
-                /** Represents a GetRetrohuntRequest. */
-                class GetRetrohuntRequest implements IGetRetrohuntRequest {
-
-                    /**
-                     * Constructs a new GetRetrohuntRequest.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.chronicle.v1.IGetRetrohuntRequest);
-
-                    /** GetRetrohuntRequest name. */
-                    public name: string;
-
-                    /**
-                     * Creates a new GetRetrohuntRequest instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns GetRetrohuntRequest instance
-                     */
-                    public static create(properties?: google.cloud.chronicle.v1.IGetRetrohuntRequest): google.cloud.chronicle.v1.GetRetrohuntRequest;
-
-                    /**
-                     * Encodes the specified GetRetrohuntRequest message. Does not implicitly {@link google.cloud.chronicle.v1.GetRetrohuntRequest.verify|verify} messages.
-                     * @param message GetRetrohuntRequest message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.chronicle.v1.IGetRetrohuntRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified GetRetrohuntRequest message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.GetRetrohuntRequest.verify|verify} messages.
-                     * @param message GetRetrohuntRequest message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.chronicle.v1.IGetRetrohuntRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a GetRetrohuntRequest message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns GetRetrohuntRequest
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.GetRetrohuntRequest;
-
-                    /**
-                     * Decodes a GetRetrohuntRequest message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns GetRetrohuntRequest
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.GetRetrohuntRequest;
-
-                    /**
-                     * Verifies a GetRetrohuntRequest message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a GetRetrohuntRequest message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns GetRetrohuntRequest
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.GetRetrohuntRequest;
-
-                    /**
-                     * Creates a plain object from a GetRetrohuntRequest message. Also converts values to other types if specified.
-                     * @param message GetRetrohuntRequest
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.chronicle.v1.GetRetrohuntRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this GetRetrohuntRequest to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for GetRetrohuntRequest
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of a ListRetrohuntsRequest. */
-                interface IListRetrohuntsRequest {
-
-                    /** ListRetrohuntsRequest parent */
-                    parent?: (string|null);
-
-                    /** ListRetrohuntsRequest pageSize */
-                    pageSize?: (number|null);
-
-                    /** ListRetrohuntsRequest pageToken */
-                    pageToken?: (string|null);
-
-                    /** ListRetrohuntsRequest filter */
-                    filter?: (string|null);
-                }
-
-                /** Represents a ListRetrohuntsRequest. */
-                class ListRetrohuntsRequest implements IListRetrohuntsRequest {
-
-                    /**
-                     * Constructs a new ListRetrohuntsRequest.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.chronicle.v1.IListRetrohuntsRequest);
-
-                    /** ListRetrohuntsRequest parent. */
-                    public parent: string;
-
-                    /** ListRetrohuntsRequest pageSize. */
-                    public pageSize: number;
-
-                    /** ListRetrohuntsRequest pageToken. */
-                    public pageToken: string;
-
-                    /** ListRetrohuntsRequest filter. */
-                    public filter: string;
-
-                    /**
-                     * Creates a new ListRetrohuntsRequest instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns ListRetrohuntsRequest instance
-                     */
-                    public static create(properties?: google.cloud.chronicle.v1.IListRetrohuntsRequest): google.cloud.chronicle.v1.ListRetrohuntsRequest;
-
-                    /**
-                     * Encodes the specified ListRetrohuntsRequest message. Does not implicitly {@link google.cloud.chronicle.v1.ListRetrohuntsRequest.verify|verify} messages.
-                     * @param message ListRetrohuntsRequest message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.chronicle.v1.IListRetrohuntsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified ListRetrohuntsRequest message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.ListRetrohuntsRequest.verify|verify} messages.
-                     * @param message ListRetrohuntsRequest message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.chronicle.v1.IListRetrohuntsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a ListRetrohuntsRequest message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns ListRetrohuntsRequest
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.ListRetrohuntsRequest;
-
-                    /**
-                     * Decodes a ListRetrohuntsRequest message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns ListRetrohuntsRequest
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.ListRetrohuntsRequest;
-
-                    /**
-                     * Verifies a ListRetrohuntsRequest message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a ListRetrohuntsRequest message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns ListRetrohuntsRequest
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.ListRetrohuntsRequest;
-
-                    /**
-                     * Creates a plain object from a ListRetrohuntsRequest message. Also converts values to other types if specified.
-                     * @param message ListRetrohuntsRequest
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.chronicle.v1.ListRetrohuntsRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this ListRetrohuntsRequest to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for ListRetrohuntsRequest
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of a ListRetrohuntsResponse. */
-                interface IListRetrohuntsResponse {
-
-                    /** ListRetrohuntsResponse retrohunts */
-                    retrohunts?: (google.cloud.chronicle.v1.IRetrohunt[]|null);
-
-                    /** ListRetrohuntsResponse nextPageToken */
-                    nextPageToken?: (string|null);
-                }
-
-                /** Represents a ListRetrohuntsResponse. */
-                class ListRetrohuntsResponse implements IListRetrohuntsResponse {
-
-                    /**
-                     * Constructs a new ListRetrohuntsResponse.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.chronicle.v1.IListRetrohuntsResponse);
-
-                    /** ListRetrohuntsResponse retrohunts. */
-                    public retrohunts: google.cloud.chronicle.v1.IRetrohunt[];
-
-                    /** ListRetrohuntsResponse nextPageToken. */
-                    public nextPageToken: string;
-
-                    /**
-                     * Creates a new ListRetrohuntsResponse instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns ListRetrohuntsResponse instance
-                     */
-                    public static create(properties?: google.cloud.chronicle.v1.IListRetrohuntsResponse): google.cloud.chronicle.v1.ListRetrohuntsResponse;
-
-                    /**
-                     * Encodes the specified ListRetrohuntsResponse message. Does not implicitly {@link google.cloud.chronicle.v1.ListRetrohuntsResponse.verify|verify} messages.
-                     * @param message ListRetrohuntsResponse message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.chronicle.v1.IListRetrohuntsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified ListRetrohuntsResponse message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.ListRetrohuntsResponse.verify|verify} messages.
-                     * @param message ListRetrohuntsResponse message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.chronicle.v1.IListRetrohuntsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a ListRetrohuntsResponse message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns ListRetrohuntsResponse
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.ListRetrohuntsResponse;
-
-                    /**
-                     * Decodes a ListRetrohuntsResponse message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns ListRetrohuntsResponse
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.ListRetrohuntsResponse;
-
-                    /**
-                     * Verifies a ListRetrohuntsResponse message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a ListRetrohuntsResponse message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns ListRetrohuntsResponse
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.ListRetrohuntsResponse;
-
-                    /**
-                     * Creates a plain object from a ListRetrohuntsResponse message. Also converts values to other types if specified.
-                     * @param message ListRetrohuntsResponse
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.chronicle.v1.ListRetrohuntsResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this ListRetrohuntsResponse to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for ListRetrohuntsResponse
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of a GetRuleDeploymentRequest. */
-                interface IGetRuleDeploymentRequest {
-
-                    /** GetRuleDeploymentRequest name */
-                    name?: (string|null);
-                }
-
-                /** Represents a GetRuleDeploymentRequest. */
-                class GetRuleDeploymentRequest implements IGetRuleDeploymentRequest {
-
-                    /**
-                     * Constructs a new GetRuleDeploymentRequest.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.chronicle.v1.IGetRuleDeploymentRequest);
-
-                    /** GetRuleDeploymentRequest name. */
-                    public name: string;
-
-                    /**
-                     * Creates a new GetRuleDeploymentRequest instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns GetRuleDeploymentRequest instance
-                     */
-                    public static create(properties?: google.cloud.chronicle.v1.IGetRuleDeploymentRequest): google.cloud.chronicle.v1.GetRuleDeploymentRequest;
-
-                    /**
-                     * Encodes the specified GetRuleDeploymentRequest message. Does not implicitly {@link google.cloud.chronicle.v1.GetRuleDeploymentRequest.verify|verify} messages.
-                     * @param message GetRuleDeploymentRequest message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.chronicle.v1.IGetRuleDeploymentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified GetRuleDeploymentRequest message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.GetRuleDeploymentRequest.verify|verify} messages.
-                     * @param message GetRuleDeploymentRequest message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.chronicle.v1.IGetRuleDeploymentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a GetRuleDeploymentRequest message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns GetRuleDeploymentRequest
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.GetRuleDeploymentRequest;
-
-                    /**
-                     * Decodes a GetRuleDeploymentRequest message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns GetRuleDeploymentRequest
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.GetRuleDeploymentRequest;
-
-                    /**
-                     * Verifies a GetRuleDeploymentRequest message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a GetRuleDeploymentRequest message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns GetRuleDeploymentRequest
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.GetRuleDeploymentRequest;
-
-                    /**
-                     * Creates a plain object from a GetRuleDeploymentRequest message. Also converts values to other types if specified.
-                     * @param message GetRuleDeploymentRequest
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.chronicle.v1.GetRuleDeploymentRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this GetRuleDeploymentRequest to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for GetRuleDeploymentRequest
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of a ListRuleDeploymentsRequest. */
-                interface IListRuleDeploymentsRequest {
-
-                    /** ListRuleDeploymentsRequest parent */
-                    parent?: (string|null);
-
-                    /** ListRuleDeploymentsRequest pageSize */
-                    pageSize?: (number|null);
-
-                    /** ListRuleDeploymentsRequest pageToken */
-                    pageToken?: (string|null);
-
-                    /** ListRuleDeploymentsRequest filter */
-                    filter?: (string|null);
-                }
-
-                /** Represents a ListRuleDeploymentsRequest. */
-                class ListRuleDeploymentsRequest implements IListRuleDeploymentsRequest {
-
-                    /**
-                     * Constructs a new ListRuleDeploymentsRequest.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.chronicle.v1.IListRuleDeploymentsRequest);
-
-                    /** ListRuleDeploymentsRequest parent. */
-                    public parent: string;
-
-                    /** ListRuleDeploymentsRequest pageSize. */
-                    public pageSize: number;
-
-                    /** ListRuleDeploymentsRequest pageToken. */
-                    public pageToken: string;
-
-                    /** ListRuleDeploymentsRequest filter. */
-                    public filter: string;
-
-                    /**
-                     * Creates a new ListRuleDeploymentsRequest instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns ListRuleDeploymentsRequest instance
-                     */
-                    public static create(properties?: google.cloud.chronicle.v1.IListRuleDeploymentsRequest): google.cloud.chronicle.v1.ListRuleDeploymentsRequest;
-
-                    /**
-                     * Encodes the specified ListRuleDeploymentsRequest message. Does not implicitly {@link google.cloud.chronicle.v1.ListRuleDeploymentsRequest.verify|verify} messages.
-                     * @param message ListRuleDeploymentsRequest message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.chronicle.v1.IListRuleDeploymentsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified ListRuleDeploymentsRequest message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.ListRuleDeploymentsRequest.verify|verify} messages.
-                     * @param message ListRuleDeploymentsRequest message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.chronicle.v1.IListRuleDeploymentsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a ListRuleDeploymentsRequest message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns ListRuleDeploymentsRequest
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.ListRuleDeploymentsRequest;
-
-                    /**
-                     * Decodes a ListRuleDeploymentsRequest message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns ListRuleDeploymentsRequest
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.ListRuleDeploymentsRequest;
-
-                    /**
-                     * Verifies a ListRuleDeploymentsRequest message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a ListRuleDeploymentsRequest message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns ListRuleDeploymentsRequest
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.ListRuleDeploymentsRequest;
-
-                    /**
-                     * Creates a plain object from a ListRuleDeploymentsRequest message. Also converts values to other types if specified.
-                     * @param message ListRuleDeploymentsRequest
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.chronicle.v1.ListRuleDeploymentsRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this ListRuleDeploymentsRequest to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for ListRuleDeploymentsRequest
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of a ListRuleDeploymentsResponse. */
-                interface IListRuleDeploymentsResponse {
-
-                    /** ListRuleDeploymentsResponse ruleDeployments */
-                    ruleDeployments?: (google.cloud.chronicle.v1.IRuleDeployment[]|null);
-
-                    /** ListRuleDeploymentsResponse nextPageToken */
-                    nextPageToken?: (string|null);
-                }
-
-                /** Represents a ListRuleDeploymentsResponse. */
-                class ListRuleDeploymentsResponse implements IListRuleDeploymentsResponse {
-
-                    /**
-                     * Constructs a new ListRuleDeploymentsResponse.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.chronicle.v1.IListRuleDeploymentsResponse);
-
-                    /** ListRuleDeploymentsResponse ruleDeployments. */
-                    public ruleDeployments: google.cloud.chronicle.v1.IRuleDeployment[];
-
-                    /** ListRuleDeploymentsResponse nextPageToken. */
-                    public nextPageToken: string;
-
-                    /**
-                     * Creates a new ListRuleDeploymentsResponse instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns ListRuleDeploymentsResponse instance
-                     */
-                    public static create(properties?: google.cloud.chronicle.v1.IListRuleDeploymentsResponse): google.cloud.chronicle.v1.ListRuleDeploymentsResponse;
-
-                    /**
-                     * Encodes the specified ListRuleDeploymentsResponse message. Does not implicitly {@link google.cloud.chronicle.v1.ListRuleDeploymentsResponse.verify|verify} messages.
-                     * @param message ListRuleDeploymentsResponse message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.chronicle.v1.IListRuleDeploymentsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified ListRuleDeploymentsResponse message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.ListRuleDeploymentsResponse.verify|verify} messages.
-                     * @param message ListRuleDeploymentsResponse message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.chronicle.v1.IListRuleDeploymentsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a ListRuleDeploymentsResponse message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns ListRuleDeploymentsResponse
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.ListRuleDeploymentsResponse;
-
-                    /**
-                     * Decodes a ListRuleDeploymentsResponse message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns ListRuleDeploymentsResponse
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.ListRuleDeploymentsResponse;
-
-                    /**
-                     * Verifies a ListRuleDeploymentsResponse message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a ListRuleDeploymentsResponse message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns ListRuleDeploymentsResponse
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.ListRuleDeploymentsResponse;
-
-                    /**
-                     * Creates a plain object from a ListRuleDeploymentsResponse message. Also converts values to other types if specified.
-                     * @param message ListRuleDeploymentsResponse
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.chronicle.v1.ListRuleDeploymentsResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this ListRuleDeploymentsResponse to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for ListRuleDeploymentsResponse
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of an UpdateRuleDeploymentRequest. */
-                interface IUpdateRuleDeploymentRequest {
-
-                    /** UpdateRuleDeploymentRequest ruleDeployment */
-                    ruleDeployment?: (google.cloud.chronicle.v1.IRuleDeployment|null);
-
-                    /** UpdateRuleDeploymentRequest updateMask */
-                    updateMask?: (google.protobuf.IFieldMask|null);
-                }
-
-                /** Represents an UpdateRuleDeploymentRequest. */
-                class UpdateRuleDeploymentRequest implements IUpdateRuleDeploymentRequest {
-
-                    /**
-                     * Constructs a new UpdateRuleDeploymentRequest.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.chronicle.v1.IUpdateRuleDeploymentRequest);
-
-                    /** UpdateRuleDeploymentRequest ruleDeployment. */
-                    public ruleDeployment?: (google.cloud.chronicle.v1.IRuleDeployment|null);
-
-                    /** UpdateRuleDeploymentRequest updateMask. */
-                    public updateMask?: (google.protobuf.IFieldMask|null);
-
-                    /**
-                     * Creates a new UpdateRuleDeploymentRequest instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns UpdateRuleDeploymentRequest instance
-                     */
-                    public static create(properties?: google.cloud.chronicle.v1.IUpdateRuleDeploymentRequest): google.cloud.chronicle.v1.UpdateRuleDeploymentRequest;
-
-                    /**
-                     * Encodes the specified UpdateRuleDeploymentRequest message. Does not implicitly {@link google.cloud.chronicle.v1.UpdateRuleDeploymentRequest.verify|verify} messages.
-                     * @param message UpdateRuleDeploymentRequest message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.chronicle.v1.IUpdateRuleDeploymentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified UpdateRuleDeploymentRequest message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.UpdateRuleDeploymentRequest.verify|verify} messages.
-                     * @param message UpdateRuleDeploymentRequest message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.chronicle.v1.IUpdateRuleDeploymentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes an UpdateRuleDeploymentRequest message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns UpdateRuleDeploymentRequest
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.UpdateRuleDeploymentRequest;
-
-                    /**
-                     * Decodes an UpdateRuleDeploymentRequest message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns UpdateRuleDeploymentRequest
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.UpdateRuleDeploymentRequest;
-
-                    /**
-                     * Verifies an UpdateRuleDeploymentRequest message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates an UpdateRuleDeploymentRequest message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns UpdateRuleDeploymentRequest
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.UpdateRuleDeploymentRequest;
-
-                    /**
-                     * Creates a plain object from an UpdateRuleDeploymentRequest message. Also converts values to other types if specified.
-                     * @param message UpdateRuleDeploymentRequest
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.chronicle.v1.UpdateRuleDeploymentRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this UpdateRuleDeploymentRequest to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for UpdateRuleDeploymentRequest
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of a CompilationPosition. */
-                interface ICompilationPosition {
-
-                    /** CompilationPosition startLine */
-                    startLine?: (number|null);
-
-                    /** CompilationPosition startColumn */
-                    startColumn?: (number|null);
-
-                    /** CompilationPosition endLine */
-                    endLine?: (number|null);
-
-                    /** CompilationPosition endColumn */
-                    endColumn?: (number|null);
-                }
-
-                /** Represents a CompilationPosition. */
-                class CompilationPosition implements ICompilationPosition {
-
-                    /**
-                     * Constructs a new CompilationPosition.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.chronicle.v1.ICompilationPosition);
-
-                    /** CompilationPosition startLine. */
-                    public startLine: number;
-
-                    /** CompilationPosition startColumn. */
-                    public startColumn: number;
-
-                    /** CompilationPosition endLine. */
-                    public endLine: number;
-
-                    /** CompilationPosition endColumn. */
-                    public endColumn: number;
-
-                    /**
-                     * Creates a new CompilationPosition instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns CompilationPosition instance
-                     */
-                    public static create(properties?: google.cloud.chronicle.v1.ICompilationPosition): google.cloud.chronicle.v1.CompilationPosition;
-
-                    /**
-                     * Encodes the specified CompilationPosition message. Does not implicitly {@link google.cloud.chronicle.v1.CompilationPosition.verify|verify} messages.
-                     * @param message CompilationPosition message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.chronicle.v1.ICompilationPosition, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified CompilationPosition message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.CompilationPosition.verify|verify} messages.
-                     * @param message CompilationPosition message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.chronicle.v1.ICompilationPosition, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a CompilationPosition message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns CompilationPosition
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.CompilationPosition;
-
-                    /**
-                     * Decodes a CompilationPosition message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns CompilationPosition
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.CompilationPosition;
-
-                    /**
-                     * Verifies a CompilationPosition message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a CompilationPosition message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns CompilationPosition
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.CompilationPosition;
-
-                    /**
-                     * Creates a plain object from a CompilationPosition message. Also converts values to other types if specified.
-                     * @param message CompilationPosition
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.chronicle.v1.CompilationPosition, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this CompilationPosition to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for CompilationPosition
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of a CompilationDiagnostic. */
-                interface ICompilationDiagnostic {
-
-                    /** CompilationDiagnostic message */
-                    message?: (string|null);
-
-                    /** CompilationDiagnostic position */
-                    position?: (google.cloud.chronicle.v1.ICompilationPosition|null);
-
-                    /** CompilationDiagnostic severity */
-                    severity?: (google.cloud.chronicle.v1.CompilationDiagnostic.Severity|keyof typeof google.cloud.chronicle.v1.CompilationDiagnostic.Severity|null);
-
-                    /** CompilationDiagnostic uri */
-                    uri?: (string|null);
-                }
-
-                /** Represents a CompilationDiagnostic. */
-                class CompilationDiagnostic implements ICompilationDiagnostic {
-
-                    /**
-                     * Constructs a new CompilationDiagnostic.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.chronicle.v1.ICompilationDiagnostic);
-
-                    /** CompilationDiagnostic message. */
-                    public message: string;
-
-                    /** CompilationDiagnostic position. */
-                    public position?: (google.cloud.chronicle.v1.ICompilationPosition|null);
-
-                    /** CompilationDiagnostic severity. */
-                    public severity: (google.cloud.chronicle.v1.CompilationDiagnostic.Severity|keyof typeof google.cloud.chronicle.v1.CompilationDiagnostic.Severity);
-
-                    /** CompilationDiagnostic uri. */
-                    public uri: string;
-
-                    /**
-                     * Creates a new CompilationDiagnostic instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns CompilationDiagnostic instance
-                     */
-                    public static create(properties?: google.cloud.chronicle.v1.ICompilationDiagnostic): google.cloud.chronicle.v1.CompilationDiagnostic;
-
-                    /**
-                     * Encodes the specified CompilationDiagnostic message. Does not implicitly {@link google.cloud.chronicle.v1.CompilationDiagnostic.verify|verify} messages.
-                     * @param message CompilationDiagnostic message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.chronicle.v1.ICompilationDiagnostic, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified CompilationDiagnostic message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.CompilationDiagnostic.verify|verify} messages.
-                     * @param message CompilationDiagnostic message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.chronicle.v1.ICompilationDiagnostic, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a CompilationDiagnostic message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns CompilationDiagnostic
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.CompilationDiagnostic;
-
-                    /**
-                     * Decodes a CompilationDiagnostic message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns CompilationDiagnostic
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.CompilationDiagnostic;
-
-                    /**
-                     * Verifies a CompilationDiagnostic message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a CompilationDiagnostic message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns CompilationDiagnostic
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.CompilationDiagnostic;
-
-                    /**
-                     * Creates a plain object from a CompilationDiagnostic message. Also converts values to other types if specified.
-                     * @param message CompilationDiagnostic
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.chronicle.v1.CompilationDiagnostic, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this CompilationDiagnostic to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for CompilationDiagnostic
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                namespace CompilationDiagnostic {
-
-                    /** Severity enum. */
-                    enum Severity {
-                        SEVERITY_UNSPECIFIED = 0,
-                        WARNING = 1,
-                        ERROR = 2
-                    }
-                }
-
-                /** Properties of a Severity. */
-                interface ISeverity {
-
-                    /** Severity displayName */
-                    displayName?: (string|null);
-                }
-
-                /** Represents a Severity. */
-                class Severity implements ISeverity {
-
-                    /**
-                     * Constructs a new Severity.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.chronicle.v1.ISeverity);
-
-                    /** Severity displayName. */
-                    public displayName: string;
-
-                    /**
-                     * Creates a new Severity instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns Severity instance
-                     */
-                    public static create(properties?: google.cloud.chronicle.v1.ISeverity): google.cloud.chronicle.v1.Severity;
-
-                    /**
-                     * Encodes the specified Severity message. Does not implicitly {@link google.cloud.chronicle.v1.Severity.verify|verify} messages.
-                     * @param message Severity message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.chronicle.v1.ISeverity, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified Severity message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.Severity.verify|verify} messages.
-                     * @param message Severity message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.chronicle.v1.ISeverity, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a Severity message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns Severity
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.Severity;
-
-                    /**
-                     * Decodes a Severity message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns Severity
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.Severity;
-
-                    /**
-                     * Verifies a Severity message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a Severity message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns Severity
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.Severity;
-
-                    /**
-                     * Creates a plain object from a Severity message. Also converts values to other types if specified.
-                     * @param message Severity
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.chronicle.v1.Severity, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this Severity to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for Severity
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of a RetrohuntMetadata. */
-                interface IRetrohuntMetadata {
-
-                    /** RetrohuntMetadata retrohunt */
-                    retrohunt?: (string|null);
-
-                    /** RetrohuntMetadata executionInterval */
-                    executionInterval?: (google.type.IInterval|null);
-
-                    /** RetrohuntMetadata progressPercentage */
-                    progressPercentage?: (number|null);
-                }
-
-                /** Represents a RetrohuntMetadata. */
-                class RetrohuntMetadata implements IRetrohuntMetadata {
-
-                    /**
-                     * Constructs a new RetrohuntMetadata.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.chronicle.v1.IRetrohuntMetadata);
-
-                    /** RetrohuntMetadata retrohunt. */
-                    public retrohunt: string;
-
-                    /** RetrohuntMetadata executionInterval. */
-                    public executionInterval?: (google.type.IInterval|null);
-
-                    /** RetrohuntMetadata progressPercentage. */
-                    public progressPercentage: number;
-
-                    /**
-                     * Creates a new RetrohuntMetadata instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns RetrohuntMetadata instance
-                     */
-                    public static create(properties?: google.cloud.chronicle.v1.IRetrohuntMetadata): google.cloud.chronicle.v1.RetrohuntMetadata;
-
-                    /**
-                     * Encodes the specified RetrohuntMetadata message. Does not implicitly {@link google.cloud.chronicle.v1.RetrohuntMetadata.verify|verify} messages.
-                     * @param message RetrohuntMetadata message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.chronicle.v1.IRetrohuntMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified RetrohuntMetadata message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.RetrohuntMetadata.verify|verify} messages.
-                     * @param message RetrohuntMetadata message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.chronicle.v1.IRetrohuntMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a RetrohuntMetadata message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns RetrohuntMetadata
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.RetrohuntMetadata;
-
-                    /**
-                     * Decodes a RetrohuntMetadata message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns RetrohuntMetadata
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.RetrohuntMetadata;
-
-                    /**
-                     * Verifies a RetrohuntMetadata message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a RetrohuntMetadata message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns RetrohuntMetadata
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.RetrohuntMetadata;
-
-                    /**
-                     * Creates a plain object from a RetrohuntMetadata message. Also converts values to other types if specified.
-                     * @param message RetrohuntMetadata
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.chronicle.v1.RetrohuntMetadata, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this RetrohuntMetadata to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for RetrohuntMetadata
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of an InputsUsed. */
-                interface IInputsUsed {
-
-                    /** InputsUsed usesUdm */
-                    usesUdm?: (boolean|null);
-
-                    /** InputsUsed usesEntity */
-                    usesEntity?: (boolean|null);
-
-                    /** InputsUsed usesDetection */
-                    usesDetection?: (boolean|null);
-                }
-
-                /** Represents an InputsUsed. */
-                class InputsUsed implements IInputsUsed {
-
-                    /**
-                     * Constructs a new InputsUsed.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.chronicle.v1.IInputsUsed);
-
-                    /** InputsUsed usesUdm. */
-                    public usesUdm: boolean;
-
-                    /** InputsUsed usesEntity. */
-                    public usesEntity: boolean;
-
-                    /** InputsUsed usesDetection. */
-                    public usesDetection: boolean;
-
-                    /**
-                     * Creates a new InputsUsed instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns InputsUsed instance
-                     */
-                    public static create(properties?: google.cloud.chronicle.v1.IInputsUsed): google.cloud.chronicle.v1.InputsUsed;
-
-                    /**
-                     * Encodes the specified InputsUsed message. Does not implicitly {@link google.cloud.chronicle.v1.InputsUsed.verify|verify} messages.
-                     * @param message InputsUsed message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.chronicle.v1.IInputsUsed, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified InputsUsed message, length delimited. Does not implicitly {@link google.cloud.chronicle.v1.InputsUsed.verify|verify} messages.
-                     * @param message InputsUsed message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.chronicle.v1.IInputsUsed, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes an InputsUsed message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns InputsUsed
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.chronicle.v1.InputsUsed;
-
-                    /**
-                     * Decodes an InputsUsed message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns InputsUsed
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.chronicle.v1.InputsUsed;
-
-                    /**
-                     * Verifies an InputsUsed message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates an InputsUsed message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns InputsUsed
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.chronicle.v1.InputsUsed;
-
-                    /**
-                     * Creates a plain object from an InputsUsed message. Also converts values to other types if specified.
-                     * @param message InputsUsed
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.chronicle.v1.InputsUsed, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this InputsUsed to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for InputsUsed
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
                 /** Represents a RuleExecutionErrorService */
                 class RuleExecutionErrorService extends $protobuf.rpc.Service {
 
@@ -77003,119 +77945,6 @@ export namespace google {
         }
     }
 
-    /** Namespace rpc. */
-    namespace rpc {
-
-        /** Properties of a Status. */
-        interface IStatus {
-
-            /** Status code */
-            code?: (number|null);
-
-            /** Status message */
-            message?: (string|null);
-
-            /** Status details */
-            details?: (google.protobuf.IAny[]|null);
-        }
-
-        /** Represents a Status. */
-        class Status implements IStatus {
-
-            /**
-             * Constructs a new Status.
-             * @param [properties] Properties to set
-             */
-            constructor(properties?: google.rpc.IStatus);
-
-            /** Status code. */
-            public code: number;
-
-            /** Status message. */
-            public message: string;
-
-            /** Status details. */
-            public details: google.protobuf.IAny[];
-
-            /**
-             * Creates a new Status instance using the specified properties.
-             * @param [properties] Properties to set
-             * @returns Status instance
-             */
-            public static create(properties?: google.rpc.IStatus): google.rpc.Status;
-
-            /**
-             * Encodes the specified Status message. Does not implicitly {@link google.rpc.Status.verify|verify} messages.
-             * @param message Status message or plain object to encode
-             * @param [writer] Writer to encode to
-             * @returns Writer
-             */
-            public static encode(message: google.rpc.IStatus, writer?: $protobuf.Writer): $protobuf.Writer;
-
-            /**
-             * Encodes the specified Status message, length delimited. Does not implicitly {@link google.rpc.Status.verify|verify} messages.
-             * @param message Status message or plain object to encode
-             * @param [writer] Writer to encode to
-             * @returns Writer
-             */
-            public static encodeDelimited(message: google.rpc.IStatus, writer?: $protobuf.Writer): $protobuf.Writer;
-
-            /**
-             * Decodes a Status message from the specified reader or buffer.
-             * @param reader Reader or buffer to decode from
-             * @param [length] Message length if known beforehand
-             * @returns Status
-             * @throws {Error} If the payload is not a reader or valid buffer
-             * @throws {$protobuf.util.ProtocolError} If required fields are missing
-             */
-            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.rpc.Status;
-
-            /**
-             * Decodes a Status message from the specified reader or buffer, length delimited.
-             * @param reader Reader or buffer to decode from
-             * @returns Status
-             * @throws {Error} If the payload is not a reader or valid buffer
-             * @throws {$protobuf.util.ProtocolError} If required fields are missing
-             */
-            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.rpc.Status;
-
-            /**
-             * Verifies a Status message.
-             * @param message Plain object to verify
-             * @returns `null` if valid, otherwise the reason why it is not
-             */
-            public static verify(message: { [k: string]: any }): (string|null);
-
-            /**
-             * Creates a Status message from a plain object. Also converts values to their respective internal types.
-             * @param object Plain object
-             * @returns Status
-             */
-            public static fromObject(object: { [k: string]: any }): google.rpc.Status;
-
-            /**
-             * Creates a plain object from a Status message. Also converts values to other types if specified.
-             * @param message Status
-             * @param [options] Conversion options
-             * @returns Plain object
-             */
-            public static toObject(message: google.rpc.Status, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-            /**
-             * Converts this Status to JSON.
-             * @returns JSON object
-             */
-            public toJSON(): { [k: string]: any };
-
-            /**
-             * Gets the default type url for Status
-             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-             * @returns The default type url
-             */
-            public static getTypeUrl(typeUrlPrefix?: string): string;
-        }
-    }
-
     /** Namespace longrunning. */
     namespace longrunning {
 
@@ -78093,6 +78922,119 @@ export namespace google {
 
             /**
              * Gets the default type url for OperationInfo
+             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns The default type url
+             */
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+    }
+
+    /** Namespace rpc. */
+    namespace rpc {
+
+        /** Properties of a Status. */
+        interface IStatus {
+
+            /** Status code */
+            code?: (number|null);
+
+            /** Status message */
+            message?: (string|null);
+
+            /** Status details */
+            details?: (google.protobuf.IAny[]|null);
+        }
+
+        /** Represents a Status. */
+        class Status implements IStatus {
+
+            /**
+             * Constructs a new Status.
+             * @param [properties] Properties to set
+             */
+            constructor(properties?: google.rpc.IStatus);
+
+            /** Status code. */
+            public code: number;
+
+            /** Status message. */
+            public message: string;
+
+            /** Status details. */
+            public details: google.protobuf.IAny[];
+
+            /**
+             * Creates a new Status instance using the specified properties.
+             * @param [properties] Properties to set
+             * @returns Status instance
+             */
+            public static create(properties?: google.rpc.IStatus): google.rpc.Status;
+
+            /**
+             * Encodes the specified Status message. Does not implicitly {@link google.rpc.Status.verify|verify} messages.
+             * @param message Status message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encode(message: google.rpc.IStatus, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Encodes the specified Status message, length delimited. Does not implicitly {@link google.rpc.Status.verify|verify} messages.
+             * @param message Status message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encodeDelimited(message: google.rpc.IStatus, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Decodes a Status message from the specified reader or buffer.
+             * @param reader Reader or buffer to decode from
+             * @param [length] Message length if known beforehand
+             * @returns Status
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.rpc.Status;
+
+            /**
+             * Decodes a Status message from the specified reader or buffer, length delimited.
+             * @param reader Reader or buffer to decode from
+             * @returns Status
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.rpc.Status;
+
+            /**
+             * Verifies a Status message.
+             * @param message Plain object to verify
+             * @returns `null` if valid, otherwise the reason why it is not
+             */
+            public static verify(message: { [k: string]: any }): (string|null);
+
+            /**
+             * Creates a Status message from a plain object. Also converts values to their respective internal types.
+             * @param object Plain object
+             * @returns Status
+             */
+            public static fromObject(object: { [k: string]: any }): google.rpc.Status;
+
+            /**
+             * Creates a plain object from a Status message. Also converts values to other types if specified.
+             * @param message Status
+             * @param [options] Conversion options
+             * @returns Plain object
+             */
+            public static toObject(message: google.rpc.Status, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+            /**
+             * Converts this Status to JSON.
+             * @returns JSON object
+             */
+            public toJSON(): { [k: string]: any };
+
+            /**
+             * Gets the default type url for Status
              * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
              * @returns The default type url
              */

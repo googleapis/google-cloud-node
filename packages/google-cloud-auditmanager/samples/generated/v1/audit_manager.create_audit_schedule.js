@@ -29,10 +29,11 @@ function main(parent, auditSchedule, auditScheduleId) {
    * TODO(developer): Uncomment these variables before running the sample.
    */
   /**
-   *  Required. Project or folder that this audit schedule is for, in one of the
-   *  following formats:
+   *  Required. Project, folder, or organization that this audit schedule is for,
+   *  in one of the following formats:
    *  * `projects/{project}/locations/{location}`
    *  * `folders/{folder}/locations/{location}`
+   *  * `organizations/{organization}/locations/{location}`
    */
   // const parent = 'abc123'
   /**

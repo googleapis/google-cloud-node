@@ -63,7 +63,6 @@ function main(parent) {
    *  **Filterable fields:**
    *  * `address`
    *  * `comment`
-   *  * `companyId`
    *  * `creditStatus`
    *  * `displayName`
    *  * `email`

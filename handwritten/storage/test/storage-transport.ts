@@ -17,7 +17,7 @@ import {
   StorageRequestOptions,
   StorageTransport,
 } from '../src/storage-transport.js';
-import {GoogleAuth} from 'google-auth-library';
+import {AuthClient, GoogleAuth, OAuth2Client} from 'google-auth-library';
 import sinon, {createSandbox} from 'sinon';
 import assert from 'assert';
 import {GCCL_GCS_CMD_KEY} from '../src/nodejs-common/util.js';
@@ -579,19 +579,54 @@ describe('Storage Transport', () => {
 
   describe('universe domain', () => {
     const OTHER_UNIVERSE = 'example-universe.test';
+    function mismatchMessage(configured: string, found: string): string {
+      return (
+        `The configured universe domain (${configured}) does not match the universe domain found in the credentials (${found}). ` +
+        "If you haven't configured the universe domain explicitly, googleapis.com is the default."
+      );
+    }
     const credentials = {
       type: 'service_account',
       client_email: 'test@example.iam.gserviceaccount.com',
       private_key: 'not-a-real-key',
       universe_domain: OTHER_UNIVERSE,
     };
+    const defaultCredentials = {
+      type: 'service_account',
+      client_email: 'test@example.iam.gserviceaccount.com',
+      private_key: 'not-a-real-key',
+    };
+    let savedUniverseEnv: string | undefined;
 
-    function createTransport(authClient: GoogleAuth, universeDomain?: string) {
+    beforeEach(() => {
+      savedUniverseEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+    });
+
+    afterEach(() => {
+      if (savedUniverseEnv === undefined) {
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      } else {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = savedUniverseEnv;
+      }
+    });
+
+    function createTransport(
+      authClient: GoogleAuth | AuthClient | undefined,
+      universeDomain?: string,
+      extraOptions: {
+        apiEndpoint?: string;
+        baseUrl?: string;
+        clientOptions?: Record<string, unknown>;
+        credentials?: Record<string, unknown>;
+      } = {},
+    ) {
       return new StorageTransport({
         apiEndpoint: baseUrl,
         baseUrl,
         authClient,
         universeDomain,
+        ...extraOptions,
         retryOptions: {
           maxRetries: 3,
           retryDelayMultiplier: 2,
@@ -619,9 +654,75 @@ describe('Storage Transport', () => {
 
       await assert.rejects(
         createTransport(auth).makeRequest({url: '/bucket/object'}),
-        /The configured universe domain \(googleapis\.com\) does not match the universe domain found in the credentials \(example-universe\.test\)/,
+        (err: Error) => {
+          assert.strictEqual(
+            err.message,
+            mismatchMessage('googleapis.com', OTHER_UNIVERSE),
+          );
+          return true;
+        },
       );
       assert.strictEqual(projectIdStub.called, false);
+      assert.strictEqual(requestStub.called, false);
+    });
+
+    it('should emit the standard mismatch error when a custom apiEndpoint is configured and no universeDomain is set', async () => {
+      const {auth, requestStub} = createAuth();
+      const customTransport = createTransport(auth, undefined, {
+        apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
+        baseUrl: `https://storage.${OTHER_UNIVERSE}/storage/v1`,
+      });
+
+      await assert.rejects(
+        customTransport.makeRequest({url: '/bucket/object'}),
+        (err: Error) => {
+          assert.strictEqual(
+            err.message,
+            mismatchMessage('googleapis.com', OTHER_UNIVERSE),
+          );
+          return true;
+        },
+      );
+      assert.strictEqual(requestStub.called, false);
+    });
+
+    it('should emit the standard mismatch error when universeDomain is configured alongside custom apiEndpoint', async () => {
+      const {auth} = createAuth();
+      const customTransport = createTransport(auth, 'another-universe.test', {
+        apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
+        baseUrl: `https://storage.${OTHER_UNIVERSE}/storage/v1`,
+      });
+
+      await assert.rejects(
+        customTransport.makeRequest({url: '/bucket/object'}),
+        (err: Error) => {
+          assert.strictEqual(
+            err.message,
+            mismatchMessage('another-universe.test', OTHER_UNIVERSE),
+          );
+          return true;
+        },
+      );
+    });
+
+    it('should reject custom apiEndpoint with non-default authClient when universeDomain is unset', async () => {
+      const oauth2 = new OAuth2Client({universeDomain: OTHER_UNIVERSE});
+      const customTransport = createTransport(oauth2, undefined, {
+        apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
+        baseUrl: `https://storage.${OTHER_UNIVERSE}/storage/v1`,
+      });
+      const requestStub = sandbox.stub(customTransport.authClient, 'request');
+
+      await assert.rejects(
+        customTransport.makeRequest({url: '/bucket/object'}),
+        (err: Error) => {
+          assert.strictEqual(
+            err.message,
+            mismatchMessage('googleapis.com', OTHER_UNIVERSE),
+          );
+          return true;
+        },
+      );
       assert.strictEqual(requestStub.called, false);
     });
 
@@ -635,6 +736,75 @@ describe('Storage Transport', () => {
       assert.strictEqual(requestStub.calledOnce, true);
     });
 
+    it('should not mutate caller clientOptions when setting universeDomain', () => {
+      const frozenClientOptions = Object.freeze({quotaProjectId: 'my-proj'});
+      const transport = createTransport(
+        new OAuth2Client({universeDomain: OTHER_UNIVERSE}),
+        OTHER_UNIVERSE,
+        {clientOptions: frozenClientOptions},
+      );
+      assert.ok(transport.authClient);
+      assert.strictEqual(
+        (frozenClientOptions as Record<string, unknown>).universeDomain,
+        undefined,
+      );
+    });
+
+    it('should ignore GOOGLE_CLOUD_UNIVERSE_DOMAIN when universeDomain option is unset', async () => {
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = OTHER_UNIVERSE;
+      const {auth, requestStub} = createAuth();
+
+      await assert.rejects(
+        createTransport(auth).makeRequest({url: '/bucket/object'}),
+        (err: Error) => {
+          assert.strictEqual(
+            err.message,
+            mismatchMessage('googleapis.com', OTHER_UNIVERSE),
+          );
+          return true;
+        },
+      );
+      assert.strictEqual(requestStub.called, false);
+    });
+
+    it('should reject conflicting clientOptions.universeDomain', () => {
+      assert.throws(
+        () =>
+          createTransport(undefined, 'googleapis.com', {
+            clientOptions: {universeDomain: OTHER_UNIVERSE},
+            credentials: defaultCredentials,
+          }),
+        /The configured universe domain \(googleapis\.com\) does not match the universe domain in clientOptions \(example-universe\.test\)\./,
+      );
+    });
+
+    it('should reject conflicting clientOptions.universe_domain', () => {
+      assert.throws(
+        () =>
+          createTransport(undefined, 'googleapis.com', {
+            clientOptions: {universe_domain: OTHER_UNIVERSE},
+            credentials: defaultCredentials,
+          }),
+        /The configured universe domain \(googleapis\.com\) does not match the universe domain in clientOptions \(example-universe\.test\)\./,
+      );
+    });
+
+    it('should ignore conflicting clientOptions universe domain when authClient is provided', () => {
+      const frozenClientOptions = Object.freeze({
+        universe_domain: 'conflict.test',
+      });
+      const transport = createTransport(
+        new OAuth2Client({universeDomain: OTHER_UNIVERSE}),
+        OTHER_UNIVERSE,
+        {clientOptions: frozenClientOptions},
+      );
+      assert.ok(transport.authClient);
+      assert.strictEqual(
+        (frozenClientOptions as Record<string, unknown>).universeDomain,
+        undefined,
+      );
+    });
+
     it('should verify the credentials on every request', async () => {
       const {auth, requestStub} = createAuth();
       const transport = createTransport(auth, OTHER_UNIVERSE);
@@ -646,7 +816,13 @@ describe('Storage Transport', () => {
 
       await assert.rejects(
         transport.makeRequest({url: '/bucket/object'}),
-        /does not match the universe domain found in the credentials/,
+        (err: Error) => {
+          assert.strictEqual(
+            err.message,
+            mismatchMessage(OTHER_UNIVERSE, 'googleapis.com'),
+          );
+          return true;
+        },
       );
       assert.strictEqual(requestStub.calledOnce, true);
     });

@@ -141,9 +141,12 @@ const fakePaginator = {
   },
 };
 
-let googleAuthOverride: Function | null;
-function fakeGoogleAuth(...args: Array<{}>) {
-  return (googleAuthOverride || util.noop)(...args);
+let grpcClientOverride: Function | null;
+function fakeGrpcClient(options?: pubsubTypes.ClientConfig) {
+  if (grpcClientOverride) {
+    return {auth: grpcClientOverride(options)};
+  }
+  return new gax.GrpcClient(options as gax.GrpcClientOptions);
 }
 
 const v1Override = Object.assign({}, v1real);
@@ -189,8 +192,8 @@ describe('PubSub', () => {
       '@google-cloud/projectify': {
         replaceProjectIdToken: fakePjy,
       },
-      'google-auth-library': {
-        GoogleAuth: fakeGoogleAuth,
+      'google-gax': {
+        GrpcClient: fakeGrpcClient,
       },
       grpc: gax.grpc,
       './snapshot': {Snapshot: FakeSnapshot},
@@ -209,7 +212,7 @@ describe('PubSub', () => {
 
   beforeEach(() => {
     v1ClientOverrides = {};
-    googleAuthOverride = null;
+    grpcClientOverride = null;
     pubsub = new PubSub(OPTIONS);
     pubsub.projectId = PROJECT_ID;
     sandbox.stub(gax.grpc.credentials, 'createInsecure').returns(fakeCreds);
@@ -323,34 +326,36 @@ describe('PubSub', () => {
       assert.strictEqual(pubsub.isOpen, false);
     });
 
-    it('should cache a local google-auth-library instance', () => {
+    it('should create auth via gax.GrpcClient', () => {
       const fakeGoogleAuthInstance = {};
       const options = {
         a: 'b',
         c: 'd',
+        universeDomain: 'example.com',
       } as pubsubTypes.ClientConfig;
       const expectedOptions = Object.assign({}, DEFAULT_OPTIONS, options);
 
-      googleAuthOverride = (options_: pubsubTypes.ClientConfig) => {
+      grpcClientOverride = (options_: pubsubTypes.ClientConfig) => {
         assert.deepStrictEqual(options_, expectedOptions);
         return fakeGoogleAuthInstance;
       };
 
       const pubsub = new PubSub(options);
+      assert.strictEqual(pubsub.options.universeDomain, 'example.com');
       assert.strictEqual(pubsub.auth, fakeGoogleAuthInstance);
     });
 
     it('should reuse an existing GoogleAuth instance if provided in options.auth', () => {
       const existingAuth = {} as gax.GoogleAuth;
-      let googleAuthCalled = false;
-      googleAuthOverride = () => {
-        googleAuthCalled = true;
+      let grpcClientCalled = false;
+      grpcClientOverride = () => {
+        grpcClientCalled = true;
         return {};
       };
 
       const pubsub = new PubSub({auth: existingAuth});
       assert.strictEqual(pubsub.auth, existingAuth);
-      assert.strictEqual(googleAuthCalled, false);
+      assert.strictEqual(grpcClientCalled, false);
     });
 
     it('should localize the options provided', () => {
@@ -894,6 +899,10 @@ describe('PubSub', () => {
       unsetVariables();
     });
 
+    afterEach(() => {
+      unsetVariables();
+    });
+
     it('should do nothing if correct options are not set', () => {
       pubsub.determineBaseUrl_();
 
@@ -1028,6 +1037,71 @@ describe('PubSub', () => {
         assert.strictEqual(pubsub.isEmulator, false);
         assert.strictEqual(pubsub.options.sslCreds, undefined);
       });
+    });
+
+    it('should keep TLS for custom https:// apiEndpoint outside googleapis.com', () => {
+      pubsub!.options!.apiEndpoint = 'https://pubsub.my-universe.com:443';
+      pubsub.determineBaseUrl_();
+      assert.strictEqual(pubsub.options?.servicePath, 'pubsub.my-universe.com');
+      assert.strictEqual(pubsub.options?.port, 443);
+      assert.strictEqual(pubsub.isEmulator, false);
+      assert.strictEqual(pubsub.options?.sslCreds, undefined);
+    });
+
+    it('should keep TLS for custom bare non-loopback apiEndpoint', () => {
+      pubsub!.options!.apiEndpoint = 'pubsub.my-universe.com:443';
+      pubsub.determineBaseUrl_();
+      assert.strictEqual(pubsub.options?.servicePath, 'pubsub.my-universe.com');
+      assert.strictEqual(pubsub.options?.port, 443);
+      assert.strictEqual(pubsub.isEmulator, false);
+      assert.strictEqual(pubsub.options?.sslCreds, undefined);
+    });
+
+    it('should keep TLS for custom https:// CLOUDSDK_API_ENDPOINT_OVERRIDES_PUBSUB', () => {
+      setSdkUrl('https://pubsub.my-universe.com/');
+      pubsub.determineBaseUrl_();
+      assert.strictEqual(pubsub.options?.servicePath, 'pubsub.my-universe.com');
+      assert.strictEqual(pubsub.options?.port, 443);
+      assert.strictEqual(pubsub.isEmulator, false);
+      assert.strictEqual(pubsub.options?.sslCreds, undefined);
+    });
+
+    it('should keep TLS for explicit https:// localhost apiEndpoint', () => {
+      pubsub!.options!.apiEndpoint = 'https://localhost:8085';
+      pubsub.determineBaseUrl_();
+      assert.strictEqual(pubsub.options?.servicePath, 'localhost');
+      assert.strictEqual(pubsub.options?.port, 8085);
+      assert.strictEqual(pubsub.isEmulator, false);
+      assert.strictEqual(pubsub.options?.sslCreds, undefined);
+    });
+
+    it('should enable emulator mode for explicit http:// non-loopback apiEndpoint', () => {
+      pubsub!.options!.apiEndpoint = 'http://emulator-host:8085';
+      pubsub.determineBaseUrl_();
+      assert.strictEqual(pubsub.options?.servicePath, 'emulator-host');
+      assert.strictEqual(pubsub.options?.port, 8085);
+      assert.strictEqual(pubsub.isEmulator, true);
+      assert.strictEqual(pubsub.options?.sslCreds, fakeCreds);
+    });
+
+    it('should enable emulator mode for non-loopback PUBSUB_EMULATOR_HOST', () => {
+      setHost('emulator-host:8085');
+      pubsub.determineBaseUrl_();
+      assert.strictEqual(pubsub.options?.servicePath, 'emulator-host');
+      assert.strictEqual(pubsub.options?.port, 8085);
+      assert.strictEqual(pubsub.isEmulator, true);
+      assert.strictEqual(pubsub.options?.sslCreds, fakeCreds);
+    });
+
+    it('should not overwrite caller-supplied sslCreds on loopback apiEndpoint', () => {
+      const customSslCreds = {} as gax.grpc.ChannelCredentials;
+      pubsub!.options!.apiEndpoint = 'localhost:8085';
+      pubsub!.options!.sslCreds = customSslCreds;
+      pubsub.determineBaseUrl_();
+      assert.strictEqual(pubsub.options?.servicePath, 'localhost');
+      assert.strictEqual(pubsub.options?.port, 8085);
+      assert.strictEqual(pubsub.isEmulator, false);
+      assert.strictEqual(pubsub.options?.sslCreds, customSslCreds);
     });
   });
 
@@ -1564,9 +1638,11 @@ describe('PubSub', () => {
       // tslint:disable-next-line only-arrow-functions no-any
       v1ClientOverrides.FakeClient = function (
         options: pubsubTypes.ClientConfig,
+        gaxInstance: typeof gax,
       ) {
         assert.strictEqual(options, pubsub.options);
         assert.strictEqual(options.auth, pubsub.auth);
+        assert.strictEqual(gaxInstance.GrpcClient, fakeGrpcClient);
         return FAKE_CLIENT_INSTANCE;
       };
 

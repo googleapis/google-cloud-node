@@ -320,6 +320,11 @@
                 "moveRepository"
               ]
             },
+            "CreateWorkspaceLongRunning": {
+              "methods": [
+                "createWorkspaceLongRunning"
+              ]
+            },
             "CreateCompilationResultLongRunning": {
               "methods": [
                 "createCompilationResultLongRunning"
@@ -764,6 +769,11 @@
             "MoveRepository": {
               "methods": [
                 "moveRepository"
+              ]
+            },
+            "CreateWorkspaceLongRunning": {
+              "methods": [
+                "createWorkspaceLongRunning"
               ]
             },
             "CreateCompilationResultLongRunning": {

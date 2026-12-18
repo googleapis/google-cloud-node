@@ -26,6 +26,9011 @@ export namespace google {
             /** Namespace v1. */
             namespace v1 {
 
+                /** Represents an ApiHubAddon */
+                class ApiHubAddon extends $protobuf.rpc.Service {
+
+                    /**
+                     * Constructs a new ApiHubAddon service.
+                     * @param rpcImpl RPC implementation
+                     * @param [requestDelimited=false] Whether requests are length-delimited
+                     * @param [responseDelimited=false] Whether responses are length-delimited
+                     */
+                    constructor(rpcImpl: $protobuf.RPCImpl, requestDelimited?: boolean, responseDelimited?: boolean);
+
+                    /**
+                     * Creates new ApiHubAddon service using the specified rpc implementation.
+                     * @param rpcImpl RPC implementation
+                     * @param [requestDelimited=false] Whether requests are length-delimited
+                     * @param [responseDelimited=false] Whether responses are length-delimited
+                     * @returns RPC service. Useful where requests and/or responses are streamed.
+                     */
+                    public static create(rpcImpl: $protobuf.RPCImpl, requestDelimited?: boolean, responseDelimited?: boolean): ApiHubAddon;
+
+                    /**
+                     * Calls GetAddon.
+                     * @param request GetAddonRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Addon
+                     */
+                    public getAddon(request: google.cloud.apihub.v1.IGetAddonRequest, callback: google.cloud.apihub.v1.ApiHubAddon.GetAddonCallback): void;
+
+                    /**
+                     * Calls GetAddon.
+                     * @param request GetAddonRequest message or plain object
+                     * @returns Promise
+                     */
+                    public getAddon(request: google.cloud.apihub.v1.IGetAddonRequest): Promise<google.cloud.apihub.v1.Addon>;
+
+                    /**
+                     * Calls ManageAddonConfig.
+                     * @param request ManageAddonConfigRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public manageAddonConfig(request: google.cloud.apihub.v1.IManageAddonConfigRequest, callback: google.cloud.apihub.v1.ApiHubAddon.ManageAddonConfigCallback): void;
+
+                    /**
+                     * Calls ManageAddonConfig.
+                     * @param request ManageAddonConfigRequest message or plain object
+                     * @returns Promise
+                     */
+                    public manageAddonConfig(request: google.cloud.apihub.v1.IManageAddonConfigRequest): Promise<google.longrunning.Operation>;
+
+                    /**
+                     * Calls ListAddons.
+                     * @param request ListAddonsRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ListAddonsResponse
+                     */
+                    public listAddons(request: google.cloud.apihub.v1.IListAddonsRequest, callback: google.cloud.apihub.v1.ApiHubAddon.ListAddonsCallback): void;
+
+                    /**
+                     * Calls ListAddons.
+                     * @param request ListAddonsRequest message or plain object
+                     * @returns Promise
+                     */
+                    public listAddons(request: google.cloud.apihub.v1.IListAddonsRequest): Promise<google.cloud.apihub.v1.ListAddonsResponse>;
+                }
+
+                namespace ApiHubAddon {
+
+                    /**
+                     * Callback as used by {@link google.cloud.apihub.v1.ApiHubAddon|getAddon}.
+                     * @param error Error, if any
+                     * @param [response] Addon
+                     */
+                    type GetAddonCallback = (error: (Error|null), response?: google.cloud.apihub.v1.Addon) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.apihub.v1.ApiHubAddon|manageAddonConfig}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type ManageAddonConfigCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.apihub.v1.ApiHubAddon|listAddons}.
+                     * @param error Error, if any
+                     * @param [response] ListAddonsResponse
+                     */
+                    type ListAddonsCallback = (error: (Error|null), response?: google.cloud.apihub.v1.ListAddonsResponse) => void;
+                }
+
+                /** Properties of an Addon. */
+                interface IAddon {
+
+                    /** Addon name */
+                    name?: (string|null);
+
+                    /** Addon displayName */
+                    displayName?: (string|null);
+
+                    /** Addon description */
+                    description?: (string|null);
+
+                    /** Addon dataSource */
+                    dataSource?: (google.cloud.apihub.v1.DataSource|keyof typeof google.cloud.apihub.v1.DataSource|null);
+
+                    /** Addon createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Addon updateTime */
+                    updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Addon config */
+                    config?: (google.cloud.apihub.v1.IAddonConfig|null);
+
+                    /** Addon state */
+                    state?: (google.cloud.apihub.v1.AddonState|keyof typeof google.cloud.apihub.v1.AddonState|null);
+
+                    /** Addon boostSpecGeminiRegionId */
+                    boostSpecGeminiRegionId?: (string|null);
+                }
+
+                /** Represents an Addon. */
+                class Addon implements IAddon {
+
+                    /**
+                     * Constructs a new Addon.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IAddon);
+
+                    /** Addon name. */
+                    public name: string;
+
+                    /** Addon displayName. */
+                    public displayName: string;
+
+                    /** Addon description. */
+                    public description: string;
+
+                    /** Addon dataSource. */
+                    public dataSource: (google.cloud.apihub.v1.DataSource|keyof typeof google.cloud.apihub.v1.DataSource);
+
+                    /** Addon createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Addon updateTime. */
+                    public updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Addon config. */
+                    public config?: (google.cloud.apihub.v1.IAddonConfig|null);
+
+                    /** Addon state. */
+                    public state: (google.cloud.apihub.v1.AddonState|keyof typeof google.cloud.apihub.v1.AddonState);
+
+                    /** Addon boostSpecGeminiRegionId. */
+                    public boostSpecGeminiRegionId: string;
+
+                    /**
+                     * Creates a new Addon instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Addon instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IAddon): google.cloud.apihub.v1.Addon;
+
+                    /**
+                     * Encodes the specified Addon message. Does not implicitly {@link google.cloud.apihub.v1.Addon.verify|verify} messages.
+                     * @param message Addon message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IAddon, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Addon message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Addon.verify|verify} messages.
+                     * @param message Addon message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IAddon, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an Addon message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Addon
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Addon;
+
+                    /**
+                     * Decodes an Addon message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Addon
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Addon;
+
+                    /**
+                     * Verifies an Addon message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an Addon message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Addon
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Addon;
+
+                    /**
+                     * Creates a plain object from an Addon message. Also converts values to other types if specified.
+                     * @param message Addon
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.Addon, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Addon to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Addon
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an EnvironmentFilter. */
+                interface IEnvironmentFilter {
+
+                    /** EnvironmentFilter allEnvironments */
+                    allEnvironments?: (boolean|null);
+
+                    /** EnvironmentFilter environments */
+                    environments?: (string[]|null);
+                }
+
+                /** Represents an EnvironmentFilter. */
+                class EnvironmentFilter implements IEnvironmentFilter {
+
+                    /**
+                     * Constructs a new EnvironmentFilter.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IEnvironmentFilter);
+
+                    /** EnvironmentFilter allEnvironments. */
+                    public allEnvironments: boolean;
+
+                    /** EnvironmentFilter environments. */
+                    public environments: string[];
+
+                    /**
+                     * Creates a new EnvironmentFilter instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns EnvironmentFilter instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IEnvironmentFilter): google.cloud.apihub.v1.EnvironmentFilter;
+
+                    /**
+                     * Encodes the specified EnvironmentFilter message. Does not implicitly {@link google.cloud.apihub.v1.EnvironmentFilter.verify|verify} messages.
+                     * @param message EnvironmentFilter message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IEnvironmentFilter, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified EnvironmentFilter message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.EnvironmentFilter.verify|verify} messages.
+                     * @param message EnvironmentFilter message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IEnvironmentFilter, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an EnvironmentFilter message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns EnvironmentFilter
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.EnvironmentFilter;
+
+                    /**
+                     * Decodes an EnvironmentFilter message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns EnvironmentFilter
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.EnvironmentFilter;
+
+                    /**
+                     * Verifies an EnvironmentFilter message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an EnvironmentFilter message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns EnvironmentFilter
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.EnvironmentFilter;
+
+                    /**
+                     * Creates a plain object from an EnvironmentFilter message. Also converts values to other types if specified.
+                     * @param message EnvironmentFilter
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.EnvironmentFilter, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this EnvironmentFilter to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for EnvironmentFilter
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a GatewayPluginConfig. */
+                interface IGatewayPluginConfig {
+
+                    /** GatewayPluginConfig apigeeXHybridConfig */
+                    apigeeXHybridConfig?: (google.cloud.apihub.v1.IApigeeXHybridConfig|null);
+
+                    /** GatewayPluginConfig apigeeEdgeConfig */
+                    apigeeEdgeConfig?: (google.cloud.apihub.v1.IApigeeEdgeConfig|null);
+
+                    /** GatewayPluginConfig apigeeOpdkConfig */
+                    apigeeOpdkConfig?: (google.cloud.apihub.v1.IApigeeOPDKConfig|null);
+
+                    /** GatewayPluginConfig pluginInstance */
+                    pluginInstance?: (string|null);
+                }
+
+                /** Represents a GatewayPluginConfig. */
+                class GatewayPluginConfig implements IGatewayPluginConfig {
+
+                    /**
+                     * Constructs a new GatewayPluginConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IGatewayPluginConfig);
+
+                    /** GatewayPluginConfig apigeeXHybridConfig. */
+                    public apigeeXHybridConfig?: (google.cloud.apihub.v1.IApigeeXHybridConfig|null);
+
+                    /** GatewayPluginConfig apigeeEdgeConfig. */
+                    public apigeeEdgeConfig?: (google.cloud.apihub.v1.IApigeeEdgeConfig|null);
+
+                    /** GatewayPluginConfig apigeeOpdkConfig. */
+                    public apigeeOpdkConfig?: (google.cloud.apihub.v1.IApigeeOPDKConfig|null);
+
+                    /** GatewayPluginConfig pluginInstance. */
+                    public pluginInstance: string;
+
+                    /** GatewayPluginConfig config. */
+                    public config?: ("apigeeXHybridConfig"|"apigeeEdgeConfig"|"apigeeOpdkConfig");
+
+                    /**
+                     * Creates a new GatewayPluginConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns GatewayPluginConfig instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IGatewayPluginConfig): google.cloud.apihub.v1.GatewayPluginConfig;
+
+                    /**
+                     * Encodes the specified GatewayPluginConfig message. Does not implicitly {@link google.cloud.apihub.v1.GatewayPluginConfig.verify|verify} messages.
+                     * @param message GatewayPluginConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IGatewayPluginConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified GatewayPluginConfig message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.GatewayPluginConfig.verify|verify} messages.
+                     * @param message GatewayPluginConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IGatewayPluginConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a GatewayPluginConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns GatewayPluginConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.GatewayPluginConfig;
+
+                    /**
+                     * Decodes a GatewayPluginConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns GatewayPluginConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.GatewayPluginConfig;
+
+                    /**
+                     * Verifies a GatewayPluginConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a GatewayPluginConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns GatewayPluginConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.GatewayPluginConfig;
+
+                    /**
+                     * Creates a plain object from a GatewayPluginConfig message. Also converts values to other types if specified.
+                     * @param message GatewayPluginConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.GatewayPluginConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this GatewayPluginConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for GatewayPluginConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an ApigeeXHybridConfig. */
+                interface IApigeeXHybridConfig {
+
+                    /** ApigeeXHybridConfig environmentFilter */
+                    environmentFilter?: (google.cloud.apihub.v1.IEnvironmentFilter|null);
+                }
+
+                /** Represents an ApigeeXHybridConfig. */
+                class ApigeeXHybridConfig implements IApigeeXHybridConfig {
+
+                    /**
+                     * Constructs a new ApigeeXHybridConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IApigeeXHybridConfig);
+
+                    /** ApigeeXHybridConfig environmentFilter. */
+                    public environmentFilter?: (google.cloud.apihub.v1.IEnvironmentFilter|null);
+
+                    /**
+                     * Creates a new ApigeeXHybridConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ApigeeXHybridConfig instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IApigeeXHybridConfig): google.cloud.apihub.v1.ApigeeXHybridConfig;
+
+                    /**
+                     * Encodes the specified ApigeeXHybridConfig message. Does not implicitly {@link google.cloud.apihub.v1.ApigeeXHybridConfig.verify|verify} messages.
+                     * @param message ApigeeXHybridConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IApigeeXHybridConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ApigeeXHybridConfig message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ApigeeXHybridConfig.verify|verify} messages.
+                     * @param message ApigeeXHybridConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IApigeeXHybridConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an ApigeeXHybridConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ApigeeXHybridConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ApigeeXHybridConfig;
+
+                    /**
+                     * Decodes an ApigeeXHybridConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ApigeeXHybridConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ApigeeXHybridConfig;
+
+                    /**
+                     * Verifies an ApigeeXHybridConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an ApigeeXHybridConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ApigeeXHybridConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ApigeeXHybridConfig;
+
+                    /**
+                     * Creates a plain object from an ApigeeXHybridConfig message. Also converts values to other types if specified.
+                     * @param message ApigeeXHybridConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.ApigeeXHybridConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ApigeeXHybridConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ApigeeXHybridConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an ApigeeEdgeConfig. */
+                interface IApigeeEdgeConfig {
+
+                    /** ApigeeEdgeConfig environmentFilter */
+                    environmentFilter?: (google.cloud.apihub.v1.IEnvironmentFilter|null);
+                }
+
+                /** Represents an ApigeeEdgeConfig. */
+                class ApigeeEdgeConfig implements IApigeeEdgeConfig {
+
+                    /**
+                     * Constructs a new ApigeeEdgeConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IApigeeEdgeConfig);
+
+                    /** ApigeeEdgeConfig environmentFilter. */
+                    public environmentFilter?: (google.cloud.apihub.v1.IEnvironmentFilter|null);
+
+                    /**
+                     * Creates a new ApigeeEdgeConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ApigeeEdgeConfig instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IApigeeEdgeConfig): google.cloud.apihub.v1.ApigeeEdgeConfig;
+
+                    /**
+                     * Encodes the specified ApigeeEdgeConfig message. Does not implicitly {@link google.cloud.apihub.v1.ApigeeEdgeConfig.verify|verify} messages.
+                     * @param message ApigeeEdgeConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IApigeeEdgeConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ApigeeEdgeConfig message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ApigeeEdgeConfig.verify|verify} messages.
+                     * @param message ApigeeEdgeConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IApigeeEdgeConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an ApigeeEdgeConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ApigeeEdgeConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ApigeeEdgeConfig;
+
+                    /**
+                     * Decodes an ApigeeEdgeConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ApigeeEdgeConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ApigeeEdgeConfig;
+
+                    /**
+                     * Verifies an ApigeeEdgeConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an ApigeeEdgeConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ApigeeEdgeConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ApigeeEdgeConfig;
+
+                    /**
+                     * Creates a plain object from an ApigeeEdgeConfig message. Also converts values to other types if specified.
+                     * @param message ApigeeEdgeConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.ApigeeEdgeConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ApigeeEdgeConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ApigeeEdgeConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an ApigeeOPDKConfig. */
+                interface IApigeeOPDKConfig {
+
+                    /** ApigeeOPDKConfig environmentFilter */
+                    environmentFilter?: (google.cloud.apihub.v1.IEnvironmentFilter|null);
+                }
+
+                /** Represents an ApigeeOPDKConfig. */
+                class ApigeeOPDKConfig implements IApigeeOPDKConfig {
+
+                    /**
+                     * Constructs a new ApigeeOPDKConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IApigeeOPDKConfig);
+
+                    /** ApigeeOPDKConfig environmentFilter. */
+                    public environmentFilter?: (google.cloud.apihub.v1.IEnvironmentFilter|null);
+
+                    /**
+                     * Creates a new ApigeeOPDKConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ApigeeOPDKConfig instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IApigeeOPDKConfig): google.cloud.apihub.v1.ApigeeOPDKConfig;
+
+                    /**
+                     * Encodes the specified ApigeeOPDKConfig message. Does not implicitly {@link google.cloud.apihub.v1.ApigeeOPDKConfig.verify|verify} messages.
+                     * @param message ApigeeOPDKConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IApigeeOPDKConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ApigeeOPDKConfig message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ApigeeOPDKConfig.verify|verify} messages.
+                     * @param message ApigeeOPDKConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IApigeeOPDKConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an ApigeeOPDKConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ApigeeOPDKConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ApigeeOPDKConfig;
+
+                    /**
+                     * Decodes an ApigeeOPDKConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ApigeeOPDKConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ApigeeOPDKConfig;
+
+                    /**
+                     * Verifies an ApigeeOPDKConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an ApigeeOPDKConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ApigeeOPDKConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ApigeeOPDKConfig;
+
+                    /**
+                     * Creates a plain object from an ApigeeOPDKConfig message. Also converts values to other types if specified.
+                     * @param message ApigeeOPDKConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.ApigeeOPDKConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ApigeeOPDKConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ApigeeOPDKConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a GatewayPluginAddonConfig. */
+                interface IGatewayPluginAddonConfig {
+
+                    /** GatewayPluginAddonConfig gatewayPluginConfigs */
+                    gatewayPluginConfigs?: (google.cloud.apihub.v1.IGatewayPluginConfig[]|null);
+                }
+
+                /** Represents a GatewayPluginAddonConfig. */
+                class GatewayPluginAddonConfig implements IGatewayPluginAddonConfig {
+
+                    /**
+                     * Constructs a new GatewayPluginAddonConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IGatewayPluginAddonConfig);
+
+                    /** GatewayPluginAddonConfig gatewayPluginConfigs. */
+                    public gatewayPluginConfigs: google.cloud.apihub.v1.IGatewayPluginConfig[];
+
+                    /**
+                     * Creates a new GatewayPluginAddonConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns GatewayPluginAddonConfig instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IGatewayPluginAddonConfig): google.cloud.apihub.v1.GatewayPluginAddonConfig;
+
+                    /**
+                     * Encodes the specified GatewayPluginAddonConfig message. Does not implicitly {@link google.cloud.apihub.v1.GatewayPluginAddonConfig.verify|verify} messages.
+                     * @param message GatewayPluginAddonConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IGatewayPluginAddonConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified GatewayPluginAddonConfig message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.GatewayPluginAddonConfig.verify|verify} messages.
+                     * @param message GatewayPluginAddonConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IGatewayPluginAddonConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a GatewayPluginAddonConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns GatewayPluginAddonConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.GatewayPluginAddonConfig;
+
+                    /**
+                     * Decodes a GatewayPluginAddonConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns GatewayPluginAddonConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.GatewayPluginAddonConfig;
+
+                    /**
+                     * Verifies a GatewayPluginAddonConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a GatewayPluginAddonConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns GatewayPluginAddonConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.GatewayPluginAddonConfig;
+
+                    /**
+                     * Creates a plain object from a GatewayPluginAddonConfig message. Also converts values to other types if specified.
+                     * @param message GatewayPluginAddonConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.GatewayPluginAddonConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this GatewayPluginAddonConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for GatewayPluginAddonConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an AllDataAddonConfig. */
+                interface IAllDataAddonConfig {
+
+                    /** AllDataAddonConfig enabled */
+                    enabled?: (boolean|null);
+                }
+
+                /** Represents an AllDataAddonConfig. */
+                class AllDataAddonConfig implements IAllDataAddonConfig {
+
+                    /**
+                     * Constructs a new AllDataAddonConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IAllDataAddonConfig);
+
+                    /** AllDataAddonConfig enabled. */
+                    public enabled: boolean;
+
+                    /**
+                     * Creates a new AllDataAddonConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns AllDataAddonConfig instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IAllDataAddonConfig): google.cloud.apihub.v1.AllDataAddonConfig;
+
+                    /**
+                     * Encodes the specified AllDataAddonConfig message. Does not implicitly {@link google.cloud.apihub.v1.AllDataAddonConfig.verify|verify} messages.
+                     * @param message AllDataAddonConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IAllDataAddonConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified AllDataAddonConfig message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.AllDataAddonConfig.verify|verify} messages.
+                     * @param message AllDataAddonConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IAllDataAddonConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an AllDataAddonConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns AllDataAddonConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.AllDataAddonConfig;
+
+                    /**
+                     * Decodes an AllDataAddonConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns AllDataAddonConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.AllDataAddonConfig;
+
+                    /**
+                     * Verifies an AllDataAddonConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an AllDataAddonConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns AllDataAddonConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.AllDataAddonConfig;
+
+                    /**
+                     * Creates a plain object from an AllDataAddonConfig message. Also converts values to other types if specified.
+                     * @param message AllDataAddonConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.AllDataAddonConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this AllDataAddonConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for AllDataAddonConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an AddonConfig. */
+                interface IAddonConfig {
+
+                    /** AddonConfig gatewayPluginAddonConfig */
+                    gatewayPluginAddonConfig?: (google.cloud.apihub.v1.IGatewayPluginAddonConfig|null);
+
+                    /** AddonConfig allDataAddonConfig */
+                    allDataAddonConfig?: (google.cloud.apihub.v1.IAllDataAddonConfig|null);
+                }
+
+                /** Represents an AddonConfig. */
+                class AddonConfig implements IAddonConfig {
+
+                    /**
+                     * Constructs a new AddonConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IAddonConfig);
+
+                    /** AddonConfig gatewayPluginAddonConfig. */
+                    public gatewayPluginAddonConfig?: (google.cloud.apihub.v1.IGatewayPluginAddonConfig|null);
+
+                    /** AddonConfig allDataAddonConfig. */
+                    public allDataAddonConfig?: (google.cloud.apihub.v1.IAllDataAddonConfig|null);
+
+                    /** AddonConfig config. */
+                    public config?: ("gatewayPluginAddonConfig"|"allDataAddonConfig");
+
+                    /**
+                     * Creates a new AddonConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns AddonConfig instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IAddonConfig): google.cloud.apihub.v1.AddonConfig;
+
+                    /**
+                     * Encodes the specified AddonConfig message. Does not implicitly {@link google.cloud.apihub.v1.AddonConfig.verify|verify} messages.
+                     * @param message AddonConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IAddonConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified AddonConfig message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.AddonConfig.verify|verify} messages.
+                     * @param message AddonConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IAddonConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an AddonConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns AddonConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.AddonConfig;
+
+                    /**
+                     * Decodes an AddonConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns AddonConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.AddonConfig;
+
+                    /**
+                     * Verifies an AddonConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an AddonConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns AddonConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.AddonConfig;
+
+                    /**
+                     * Creates a plain object from an AddonConfig message. Also converts values to other types if specified.
+                     * @param message AddonConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.AddonConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this AddonConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for AddonConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a GetAddonRequest. */
+                interface IGetAddonRequest {
+
+                    /** GetAddonRequest name */
+                    name?: (string|null);
+                }
+
+                /** Represents a GetAddonRequest. */
+                class GetAddonRequest implements IGetAddonRequest {
+
+                    /**
+                     * Constructs a new GetAddonRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IGetAddonRequest);
+
+                    /** GetAddonRequest name. */
+                    public name: string;
+
+                    /**
+                     * Creates a new GetAddonRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns GetAddonRequest instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IGetAddonRequest): google.cloud.apihub.v1.GetAddonRequest;
+
+                    /**
+                     * Encodes the specified GetAddonRequest message. Does not implicitly {@link google.cloud.apihub.v1.GetAddonRequest.verify|verify} messages.
+                     * @param message GetAddonRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IGetAddonRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified GetAddonRequest message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.GetAddonRequest.verify|verify} messages.
+                     * @param message GetAddonRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IGetAddonRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a GetAddonRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns GetAddonRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.GetAddonRequest;
+
+                    /**
+                     * Decodes a GetAddonRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns GetAddonRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.GetAddonRequest;
+
+                    /**
+                     * Verifies a GetAddonRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a GetAddonRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns GetAddonRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.GetAddonRequest;
+
+                    /**
+                     * Creates a plain object from a GetAddonRequest message. Also converts values to other types if specified.
+                     * @param message GetAddonRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.GetAddonRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this GetAddonRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for GetAddonRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ManageAddonConfigRequest. */
+                interface IManageAddonConfigRequest {
+
+                    /** ManageAddonConfigRequest name */
+                    name?: (string|null);
+
+                    /** ManageAddonConfigRequest config */
+                    config?: (google.cloud.apihub.v1.IAddonConfig|null);
+                }
+
+                /** Represents a ManageAddonConfigRequest. */
+                class ManageAddonConfigRequest implements IManageAddonConfigRequest {
+
+                    /**
+                     * Constructs a new ManageAddonConfigRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IManageAddonConfigRequest);
+
+                    /** ManageAddonConfigRequest name. */
+                    public name: string;
+
+                    /** ManageAddonConfigRequest config. */
+                    public config?: (google.cloud.apihub.v1.IAddonConfig|null);
+
+                    /**
+                     * Creates a new ManageAddonConfigRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ManageAddonConfigRequest instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IManageAddonConfigRequest): google.cloud.apihub.v1.ManageAddonConfigRequest;
+
+                    /**
+                     * Encodes the specified ManageAddonConfigRequest message. Does not implicitly {@link google.cloud.apihub.v1.ManageAddonConfigRequest.verify|verify} messages.
+                     * @param message ManageAddonConfigRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IManageAddonConfigRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ManageAddonConfigRequest message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ManageAddonConfigRequest.verify|verify} messages.
+                     * @param message ManageAddonConfigRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IManageAddonConfigRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ManageAddonConfigRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ManageAddonConfigRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ManageAddonConfigRequest;
+
+                    /**
+                     * Decodes a ManageAddonConfigRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ManageAddonConfigRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ManageAddonConfigRequest;
+
+                    /**
+                     * Verifies a ManageAddonConfigRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ManageAddonConfigRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ManageAddonConfigRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ManageAddonConfigRequest;
+
+                    /**
+                     * Creates a plain object from a ManageAddonConfigRequest message. Also converts values to other types if specified.
+                     * @param message ManageAddonConfigRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.ManageAddonConfigRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ManageAddonConfigRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ManageAddonConfigRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListAddonsRequest. */
+                interface IListAddonsRequest {
+
+                    /** ListAddonsRequest parent */
+                    parent?: (string|null);
+
+                    /** ListAddonsRequest filter */
+                    filter?: (string|null);
+
+                    /** ListAddonsRequest pageSize */
+                    pageSize?: (number|null);
+
+                    /** ListAddonsRequest pageToken */
+                    pageToken?: (string|null);
+                }
+
+                /** Represents a ListAddonsRequest. */
+                class ListAddonsRequest implements IListAddonsRequest {
+
+                    /**
+                     * Constructs a new ListAddonsRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IListAddonsRequest);
+
+                    /** ListAddonsRequest parent. */
+                    public parent: string;
+
+                    /** ListAddonsRequest filter. */
+                    public filter: string;
+
+                    /** ListAddonsRequest pageSize. */
+                    public pageSize: number;
+
+                    /** ListAddonsRequest pageToken. */
+                    public pageToken: string;
+
+                    /**
+                     * Creates a new ListAddonsRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListAddonsRequest instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IListAddonsRequest): google.cloud.apihub.v1.ListAddonsRequest;
+
+                    /**
+                     * Encodes the specified ListAddonsRequest message. Does not implicitly {@link google.cloud.apihub.v1.ListAddonsRequest.verify|verify} messages.
+                     * @param message ListAddonsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IListAddonsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListAddonsRequest message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ListAddonsRequest.verify|verify} messages.
+                     * @param message ListAddonsRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IListAddonsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListAddonsRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListAddonsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ListAddonsRequest;
+
+                    /**
+                     * Decodes a ListAddonsRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListAddonsRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ListAddonsRequest;
+
+                    /**
+                     * Verifies a ListAddonsRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListAddonsRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListAddonsRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ListAddonsRequest;
+
+                    /**
+                     * Creates a plain object from a ListAddonsRequest message. Also converts values to other types if specified.
+                     * @param message ListAddonsRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.ListAddonsRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListAddonsRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListAddonsRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListAddonsResponse. */
+                interface IListAddonsResponse {
+
+                    /** ListAddonsResponse addons */
+                    addons?: (google.cloud.apihub.v1.IAddon[]|null);
+
+                    /** ListAddonsResponse nextPageToken */
+                    nextPageToken?: (string|null);
+                }
+
+                /** Represents a ListAddonsResponse. */
+                class ListAddonsResponse implements IListAddonsResponse {
+
+                    /**
+                     * Constructs a new ListAddonsResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IListAddonsResponse);
+
+                    /** ListAddonsResponse addons. */
+                    public addons: google.cloud.apihub.v1.IAddon[];
+
+                    /** ListAddonsResponse nextPageToken. */
+                    public nextPageToken: string;
+
+                    /**
+                     * Creates a new ListAddonsResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListAddonsResponse instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IListAddonsResponse): google.cloud.apihub.v1.ListAddonsResponse;
+
+                    /**
+                     * Encodes the specified ListAddonsResponse message. Does not implicitly {@link google.cloud.apihub.v1.ListAddonsResponse.verify|verify} messages.
+                     * @param message ListAddonsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IListAddonsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListAddonsResponse message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ListAddonsResponse.verify|verify} messages.
+                     * @param message ListAddonsResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IListAddonsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListAddonsResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListAddonsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ListAddonsResponse;
+
+                    /**
+                     * Decodes a ListAddonsResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListAddonsResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ListAddonsResponse;
+
+                    /**
+                     * Verifies a ListAddonsResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListAddonsResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListAddonsResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ListAddonsResponse;
+
+                    /**
+                     * Creates a plain object from a ListAddonsResponse message. Also converts values to other types if specified.
+                     * @param message ListAddonsResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.ListAddonsResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListAddonsResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListAddonsResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** LintState enum. */
+                enum LintState {
+                    LINT_STATE_UNSPECIFIED = 0,
+                    LINT_STATE_SUCCESS = 1,
+                    LINT_STATE_ERROR = 2
+                }
+
+                /** Linter enum. */
+                enum Linter {
+                    LINTER_UNSPECIFIED = 0,
+                    SPECTRAL = 1,
+                    OTHER = 2
+                }
+
+                /** Severity enum. */
+                enum Severity {
+                    SEVERITY_UNSPECIFIED = 0,
+                    SEVERITY_ERROR = 1,
+                    SEVERITY_WARNING = 2,
+                    SEVERITY_INFO = 3,
+                    SEVERITY_HINT = 4
+                }
+
+                /** AuthType enum. */
+                enum AuthType {
+                    AUTH_TYPE_UNSPECIFIED = 0,
+                    NO_AUTH = 1,
+                    GOOGLE_SERVICE_ACCOUNT = 2,
+                    USER_PASSWORD = 3,
+                    API_KEY = 4,
+                    OAUTH2_CLIENT_CREDENTIALS = 5
+                }
+
+                /** DataSource enum. */
+                enum DataSource {
+                    DATA_SOURCE_UNSPECIFIED = 0,
+                    PLUGIN_INSTANCE = 1,
+                    ALL_DATA = 2
+                }
+
+                /** AddonState enum. */
+                enum AddonState {
+                    ADDON_STATE_UNSPECIFIED = 0,
+                    ACTIVE = 1,
+                    UPDATING = 2,
+                    ERROR = 3,
+                    INACTIVE = 4
+                }
+
+                /** PluginCategory enum. */
+                enum PluginCategory {
+                    PLUGIN_CATEGORY_UNSPECIFIED = 0,
+                    API_GATEWAY = 1,
+                    API_PRODUCER = 2
+                }
+
+                /** SpecContentType enum. */
+                enum SpecContentType {
+                    SPEC_CONTENT_TYPE_UNSPECIFIED = 0,
+                    BOOSTED_SPEC_CONTENT = 1,
+                    GATEWAY_OPEN_API_SPEC = 2
+                }
+
+                /** Properties of an Api. */
+                interface IApi {
+
+                    /** Api name */
+                    name?: (string|null);
+
+                    /** Api displayName */
+                    displayName?: (string|null);
+
+                    /** Api description */
+                    description?: (string|null);
+
+                    /** Api documentation */
+                    documentation?: (google.cloud.apihub.v1.IDocumentation|null);
+
+                    /** Api owner */
+                    owner?: (google.cloud.apihub.v1.IOwner|null);
+
+                    /** Api versions */
+                    versions?: (string[]|null);
+
+                    /** Api createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Api updateTime */
+                    updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Api targetUser */
+                    targetUser?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Api team */
+                    team?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Api businessUnit */
+                    businessUnit?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Api maturityLevel */
+                    maturityLevel?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Api attributes */
+                    attributes?: ({ [k: string]: google.cloud.apihub.v1.IAttributeValues }|null);
+
+                    /** Api apiStyle */
+                    apiStyle?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Api selectedVersion */
+                    selectedVersion?: (string|null);
+
+                    /** Api apiRequirements */
+                    apiRequirements?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Api fingerprint */
+                    fingerprint?: (string|null);
+
+                    /** Api sourceMetadata */
+                    sourceMetadata?: (google.cloud.apihub.v1.ISourceMetadata[]|null);
+
+                    /** Api apiFunctionalRequirements */
+                    apiFunctionalRequirements?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Api apiTechnicalRequirements */
+                    apiTechnicalRequirements?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Api serviceType */
+                    serviceType?: (google.cloud.apihub.v1.IAttributeValues|null);
+                }
+
+                /** Represents an Api. */
+                class Api implements IApi {
+
+                    /**
+                     * Constructs a new Api.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IApi);
+
+                    /** Api name. */
+                    public name: string;
+
+                    /** Api displayName. */
+                    public displayName: string;
+
+                    /** Api description. */
+                    public description: string;
+
+                    /** Api documentation. */
+                    public documentation?: (google.cloud.apihub.v1.IDocumentation|null);
+
+                    /** Api owner. */
+                    public owner?: (google.cloud.apihub.v1.IOwner|null);
+
+                    /** Api versions. */
+                    public versions: string[];
+
+                    /** Api createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Api updateTime. */
+                    public updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Api targetUser. */
+                    public targetUser?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Api team. */
+                    public team?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Api businessUnit. */
+                    public businessUnit?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Api maturityLevel. */
+                    public maturityLevel?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Api attributes. */
+                    public attributes: { [k: string]: google.cloud.apihub.v1.IAttributeValues };
+
+                    /** Api apiStyle. */
+                    public apiStyle?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Api selectedVersion. */
+                    public selectedVersion: string;
+
+                    /** Api apiRequirements. */
+                    public apiRequirements?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Api fingerprint. */
+                    public fingerprint: string;
+
+                    /** Api sourceMetadata. */
+                    public sourceMetadata: google.cloud.apihub.v1.ISourceMetadata[];
+
+                    /** Api apiFunctionalRequirements. */
+                    public apiFunctionalRequirements?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Api apiTechnicalRequirements. */
+                    public apiTechnicalRequirements?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Api serviceType. */
+                    public serviceType?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /**
+                     * Creates a new Api instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Api instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IApi): google.cloud.apihub.v1.Api;
+
+                    /**
+                     * Encodes the specified Api message. Does not implicitly {@link google.cloud.apihub.v1.Api.verify|verify} messages.
+                     * @param message Api message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IApi, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Api message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Api.verify|verify} messages.
+                     * @param message Api message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IApi, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an Api message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Api
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Api;
+
+                    /**
+                     * Decodes an Api message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Api
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Api;
+
+                    /**
+                     * Verifies an Api message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an Api message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Api
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Api;
+
+                    /**
+                     * Creates a plain object from an Api message. Also converts values to other types if specified.
+                     * @param message Api
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.Api, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Api to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Api
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a Version. */
+                interface IVersion {
+
+                    /** Version name */
+                    name?: (string|null);
+
+                    /** Version displayName */
+                    displayName?: (string|null);
+
+                    /** Version description */
+                    description?: (string|null);
+
+                    /** Version documentation */
+                    documentation?: (google.cloud.apihub.v1.IDocumentation|null);
+
+                    /** Version specs */
+                    specs?: (string[]|null);
+
+                    /** Version apiOperations */
+                    apiOperations?: (string[]|null);
+
+                    /** Version definitions */
+                    definitions?: (string[]|null);
+
+                    /** Version deployments */
+                    deployments?: (string[]|null);
+
+                    /** Version createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Version updateTime */
+                    updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Version lifecycle */
+                    lifecycle?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Version compliance */
+                    compliance?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Version accreditation */
+                    accreditation?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Version attributes */
+                    attributes?: ({ [k: string]: google.cloud.apihub.v1.IAttributeValues }|null);
+
+                    /** Version selectedDeployment */
+                    selectedDeployment?: (string|null);
+
+                    /** Version sourceMetadata */
+                    sourceMetadata?: (google.cloud.apihub.v1.ISourceMetadata[]|null);
+                }
+
+                /** Represents a Version. */
+                class Version implements IVersion {
+
+                    /**
+                     * Constructs a new Version.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IVersion);
+
+                    /** Version name. */
+                    public name: string;
+
+                    /** Version displayName. */
+                    public displayName: string;
+
+                    /** Version description. */
+                    public description: string;
+
+                    /** Version documentation. */
+                    public documentation?: (google.cloud.apihub.v1.IDocumentation|null);
+
+                    /** Version specs. */
+                    public specs: string[];
+
+                    /** Version apiOperations. */
+                    public apiOperations: string[];
+
+                    /** Version definitions. */
+                    public definitions: string[];
+
+                    /** Version deployments. */
+                    public deployments: string[];
+
+                    /** Version createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Version updateTime. */
+                    public updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Version lifecycle. */
+                    public lifecycle?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Version compliance. */
+                    public compliance?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Version accreditation. */
+                    public accreditation?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Version attributes. */
+                    public attributes: { [k: string]: google.cloud.apihub.v1.IAttributeValues };
+
+                    /** Version selectedDeployment. */
+                    public selectedDeployment: string;
+
+                    /** Version sourceMetadata. */
+                    public sourceMetadata: google.cloud.apihub.v1.ISourceMetadata[];
+
+                    /**
+                     * Creates a new Version instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Version instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IVersion): google.cloud.apihub.v1.Version;
+
+                    /**
+                     * Encodes the specified Version message. Does not implicitly {@link google.cloud.apihub.v1.Version.verify|verify} messages.
+                     * @param message Version message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IVersion, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Version message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Version.verify|verify} messages.
+                     * @param message Version message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IVersion, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a Version message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Version
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Version;
+
+                    /**
+                     * Decodes a Version message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Version
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Version;
+
+                    /**
+                     * Verifies a Version message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a Version message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Version
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Version;
+
+                    /**
+                     * Creates a plain object from a Version message. Also converts values to other types if specified.
+                     * @param message Version
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.Version, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Version to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Version
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a Spec. */
+                interface ISpec {
+
+                    /** Spec name */
+                    name?: (string|null);
+
+                    /** Spec displayName */
+                    displayName?: (string|null);
+
+                    /** Spec specType */
+                    specType?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Spec contents */
+                    contents?: (google.cloud.apihub.v1.ISpecContents|null);
+
+                    /** Spec details */
+                    details?: (google.cloud.apihub.v1.ISpecDetails|null);
+
+                    /** Spec sourceUri */
+                    sourceUri?: (string|null);
+
+                    /** Spec createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Spec updateTime */
+                    updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Spec lintResponse */
+                    lintResponse?: (google.cloud.apihub.v1.ILintResponse|null);
+
+                    /** Spec attributes */
+                    attributes?: ({ [k: string]: google.cloud.apihub.v1.IAttributeValues }|null);
+
+                    /** Spec documentation */
+                    documentation?: (google.cloud.apihub.v1.IDocumentation|null);
+
+                    /** Spec parsingMode */
+                    parsingMode?: (google.cloud.apihub.v1.Spec.ParsingMode|keyof typeof google.cloud.apihub.v1.Spec.ParsingMode|null);
+
+                    /** Spec sourceMetadata */
+                    sourceMetadata?: (google.cloud.apihub.v1.ISourceMetadata[]|null);
+
+                    /** Spec additionalSpecContents */
+                    additionalSpecContents?: (google.cloud.apihub.v1.IAdditionalSpecContent[]|null);
+
+                    /** Spec deployments */
+                    deployments?: (string[]|null);
+                }
+
+                /** Represents a Spec. */
+                class Spec implements ISpec {
+
+                    /**
+                     * Constructs a new Spec.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.ISpec);
+
+                    /** Spec name. */
+                    public name: string;
+
+                    /** Spec displayName. */
+                    public displayName: string;
+
+                    /** Spec specType. */
+                    public specType?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Spec contents. */
+                    public contents?: (google.cloud.apihub.v1.ISpecContents|null);
+
+                    /** Spec details. */
+                    public details?: (google.cloud.apihub.v1.ISpecDetails|null);
+
+                    /** Spec sourceUri. */
+                    public sourceUri: string;
+
+                    /** Spec createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Spec updateTime. */
+                    public updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Spec lintResponse. */
+                    public lintResponse?: (google.cloud.apihub.v1.ILintResponse|null);
+
+                    /** Spec attributes. */
+                    public attributes: { [k: string]: google.cloud.apihub.v1.IAttributeValues };
+
+                    /** Spec documentation. */
+                    public documentation?: (google.cloud.apihub.v1.IDocumentation|null);
+
+                    /** Spec parsingMode. */
+                    public parsingMode: (google.cloud.apihub.v1.Spec.ParsingMode|keyof typeof google.cloud.apihub.v1.Spec.ParsingMode);
+
+                    /** Spec sourceMetadata. */
+                    public sourceMetadata: google.cloud.apihub.v1.ISourceMetadata[];
+
+                    /** Spec additionalSpecContents. */
+                    public additionalSpecContents: google.cloud.apihub.v1.IAdditionalSpecContent[];
+
+                    /** Spec deployments. */
+                    public deployments: string[];
+
+                    /**
+                     * Creates a new Spec instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Spec instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.ISpec): google.cloud.apihub.v1.Spec;
+
+                    /**
+                     * Encodes the specified Spec message. Does not implicitly {@link google.cloud.apihub.v1.Spec.verify|verify} messages.
+                     * @param message Spec message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.ISpec, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Spec message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Spec.verify|verify} messages.
+                     * @param message Spec message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.ISpec, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a Spec message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Spec
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Spec;
+
+                    /**
+                     * Decodes a Spec message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Spec
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Spec;
+
+                    /**
+                     * Verifies a Spec message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a Spec message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Spec
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Spec;
+
+                    /**
+                     * Creates a plain object from a Spec message. Also converts values to other types if specified.
+                     * @param message Spec
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.Spec, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Spec to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Spec
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace Spec {
+
+                    /** ParsingMode enum. */
+                    enum ParsingMode {
+                        PARSING_MODE_UNSPECIFIED = 0,
+                        RELAXED = 1,
+                        STRICT = 2
+                    }
+                }
+
+                /** Properties of an AdditionalSpecContent. */
+                interface IAdditionalSpecContent {
+
+                    /** AdditionalSpecContent specContentType */
+                    specContentType?: (google.cloud.apihub.v1.SpecContentType|keyof typeof google.cloud.apihub.v1.SpecContentType|null);
+
+                    /** AdditionalSpecContent specContents */
+                    specContents?: (google.cloud.apihub.v1.ISpecContents|null);
+
+                    /** AdditionalSpecContent createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** AdditionalSpecContent updateTime */
+                    updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** AdditionalSpecContent labels */
+                    labels?: ({ [k: string]: string }|null);
+                }
+
+                /** Represents an AdditionalSpecContent. */
+                class AdditionalSpecContent implements IAdditionalSpecContent {
+
+                    /**
+                     * Constructs a new AdditionalSpecContent.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IAdditionalSpecContent);
+
+                    /** AdditionalSpecContent specContentType. */
+                    public specContentType: (google.cloud.apihub.v1.SpecContentType|keyof typeof google.cloud.apihub.v1.SpecContentType);
+
+                    /** AdditionalSpecContent specContents. */
+                    public specContents?: (google.cloud.apihub.v1.ISpecContents|null);
+
+                    /** AdditionalSpecContent createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** AdditionalSpecContent updateTime. */
+                    public updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** AdditionalSpecContent labels. */
+                    public labels: { [k: string]: string };
+
+                    /**
+                     * Creates a new AdditionalSpecContent instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns AdditionalSpecContent instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IAdditionalSpecContent): google.cloud.apihub.v1.AdditionalSpecContent;
+
+                    /**
+                     * Encodes the specified AdditionalSpecContent message. Does not implicitly {@link google.cloud.apihub.v1.AdditionalSpecContent.verify|verify} messages.
+                     * @param message AdditionalSpecContent message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IAdditionalSpecContent, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified AdditionalSpecContent message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.AdditionalSpecContent.verify|verify} messages.
+                     * @param message AdditionalSpecContent message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IAdditionalSpecContent, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an AdditionalSpecContent message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns AdditionalSpecContent
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.AdditionalSpecContent;
+
+                    /**
+                     * Decodes an AdditionalSpecContent message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns AdditionalSpecContent
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.AdditionalSpecContent;
+
+                    /**
+                     * Verifies an AdditionalSpecContent message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an AdditionalSpecContent message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns AdditionalSpecContent
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.AdditionalSpecContent;
+
+                    /**
+                     * Creates a plain object from an AdditionalSpecContent message. Also converts values to other types if specified.
+                     * @param message AdditionalSpecContent
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.AdditionalSpecContent, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this AdditionalSpecContent to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for AdditionalSpecContent
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a Deployment. */
+                interface IDeployment {
+
+                    /** Deployment name */
+                    name?: (string|null);
+
+                    /** Deployment displayName */
+                    displayName?: (string|null);
+
+                    /** Deployment description */
+                    description?: (string|null);
+
+                    /** Deployment documentation */
+                    documentation?: (google.cloud.apihub.v1.IDocumentation|null);
+
+                    /** Deployment deploymentType */
+                    deploymentType?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Deployment resourceUri */
+                    resourceUri?: (string|null);
+
+                    /** Deployment endpoints */
+                    endpoints?: (string[]|null);
+
+                    /** Deployment apiVersions */
+                    apiVersions?: (string[]|null);
+
+                    /** Deployment createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Deployment updateTime */
+                    updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Deployment slo */
+                    slo?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Deployment environment */
+                    environment?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Deployment attributes */
+                    attributes?: ({ [k: string]: google.cloud.apihub.v1.IAttributeValues }|null);
+
+                    /** Deployment sourceMetadata */
+                    sourceMetadata?: (google.cloud.apihub.v1.ISourceMetadata[]|null);
+
+                    /** Deployment managementUrl */
+                    managementUrl?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Deployment sourceUri */
+                    sourceUri?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Deployment sourceProject */
+                    sourceProject?: (string|null);
+
+                    /** Deployment sourceEnvironment */
+                    sourceEnvironment?: (string|null);
+
+                    /** Deployment specs */
+                    specs?: (string[]|null);
+
+                    /** Deployment apiOperations */
+                    apiOperations?: (string[]|null);
+
+                    /** Deployment sourceRevision */
+                    sourceRevision?: (string|null);
+                }
+
+                /** Represents a Deployment. */
+                class Deployment implements IDeployment {
+
+                    /**
+                     * Constructs a new Deployment.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IDeployment);
+
+                    /** Deployment name. */
+                    public name: string;
+
+                    /** Deployment displayName. */
+                    public displayName: string;
+
+                    /** Deployment description. */
+                    public description: string;
+
+                    /** Deployment documentation. */
+                    public documentation?: (google.cloud.apihub.v1.IDocumentation|null);
+
+                    /** Deployment deploymentType. */
+                    public deploymentType?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Deployment resourceUri. */
+                    public resourceUri: string;
+
+                    /** Deployment endpoints. */
+                    public endpoints: string[];
+
+                    /** Deployment apiVersions. */
+                    public apiVersions: string[];
+
+                    /** Deployment createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Deployment updateTime. */
+                    public updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Deployment slo. */
+                    public slo?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Deployment environment. */
+                    public environment?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Deployment attributes. */
+                    public attributes: { [k: string]: google.cloud.apihub.v1.IAttributeValues };
+
+                    /** Deployment sourceMetadata. */
+                    public sourceMetadata: google.cloud.apihub.v1.ISourceMetadata[];
+
+                    /** Deployment managementUrl. */
+                    public managementUrl?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Deployment sourceUri. */
+                    public sourceUri?: (google.cloud.apihub.v1.IAttributeValues|null);
+
+                    /** Deployment sourceProject. */
+                    public sourceProject: string;
+
+                    /** Deployment sourceEnvironment. */
+                    public sourceEnvironment: string;
+
+                    /** Deployment specs. */
+                    public specs: string[];
+
+                    /** Deployment apiOperations. */
+                    public apiOperations: string[];
+
+                    /** Deployment sourceRevision. */
+                    public sourceRevision: string;
+
+                    /**
+                     * Creates a new Deployment instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Deployment instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IDeployment): google.cloud.apihub.v1.Deployment;
+
+                    /**
+                     * Encodes the specified Deployment message. Does not implicitly {@link google.cloud.apihub.v1.Deployment.verify|verify} messages.
+                     * @param message Deployment message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IDeployment, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Deployment message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Deployment.verify|verify} messages.
+                     * @param message Deployment message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IDeployment, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a Deployment message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Deployment
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Deployment;
+
+                    /**
+                     * Decodes a Deployment message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Deployment
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Deployment;
+
+                    /**
+                     * Verifies a Deployment message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a Deployment message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Deployment
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Deployment;
+
+                    /**
+                     * Creates a plain object from a Deployment message. Also converts values to other types if specified.
+                     * @param message Deployment
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.Deployment, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Deployment to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Deployment
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an ApiOperation. */
+                interface IApiOperation {
+
+                    /** ApiOperation name */
+                    name?: (string|null);
+
+                    /** ApiOperation spec */
+                    spec?: (string|null);
+
+                    /** ApiOperation details */
+                    details?: (google.cloud.apihub.v1.IOperationDetails|null);
+
+                    /** ApiOperation createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** ApiOperation updateTime */
+                    updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** ApiOperation attributes */
+                    attributes?: ({ [k: string]: google.cloud.apihub.v1.IAttributeValues }|null);
+
+                    /** ApiOperation sourceMetadata */
+                    sourceMetadata?: (google.cloud.apihub.v1.ISourceMetadata[]|null);
+
+                    /** ApiOperation deployments */
+                    deployments?: (string[]|null);
+                }
+
+                /** Represents an ApiOperation. */
+                class ApiOperation implements IApiOperation {
+
+                    /**
+                     * Constructs a new ApiOperation.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IApiOperation);
+
+                    /** ApiOperation name. */
+                    public name: string;
+
+                    /** ApiOperation spec. */
+                    public spec: string;
+
+                    /** ApiOperation details. */
+                    public details?: (google.cloud.apihub.v1.IOperationDetails|null);
+
+                    /** ApiOperation createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** ApiOperation updateTime. */
+                    public updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** ApiOperation attributes. */
+                    public attributes: { [k: string]: google.cloud.apihub.v1.IAttributeValues };
+
+                    /** ApiOperation sourceMetadata. */
+                    public sourceMetadata: google.cloud.apihub.v1.ISourceMetadata[];
+
+                    /** ApiOperation deployments. */
+                    public deployments: string[];
+
+                    /**
+                     * Creates a new ApiOperation instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ApiOperation instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IApiOperation): google.cloud.apihub.v1.ApiOperation;
+
+                    /**
+                     * Encodes the specified ApiOperation message. Does not implicitly {@link google.cloud.apihub.v1.ApiOperation.verify|verify} messages.
+                     * @param message ApiOperation message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IApiOperation, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ApiOperation message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ApiOperation.verify|verify} messages.
+                     * @param message ApiOperation message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IApiOperation, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an ApiOperation message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ApiOperation
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ApiOperation;
+
+                    /**
+                     * Decodes an ApiOperation message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ApiOperation
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ApiOperation;
+
+                    /**
+                     * Verifies an ApiOperation message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an ApiOperation message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ApiOperation
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ApiOperation;
+
+                    /**
+                     * Creates a plain object from an ApiOperation message. Also converts values to other types if specified.
+                     * @param message ApiOperation
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.ApiOperation, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ApiOperation to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ApiOperation
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a Definition. */
+                interface IDefinition {
+
+                    /** Definition schema */
+                    schema?: (google.cloud.apihub.v1.ISchema|null);
+
+                    /** Definition name */
+                    name?: (string|null);
+
+                    /** Definition spec */
+                    spec?: (string|null);
+
+                    /** Definition type */
+                    type?: (google.cloud.apihub.v1.Definition.Type|keyof typeof google.cloud.apihub.v1.Definition.Type|null);
+
+                    /** Definition createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Definition updateTime */
+                    updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Definition attributes */
+                    attributes?: ({ [k: string]: google.cloud.apihub.v1.IAttributeValues }|null);
+                }
+
+                /** Represents a Definition. */
+                class Definition implements IDefinition {
+
+                    /**
+                     * Constructs a new Definition.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IDefinition);
+
+                    /** Definition schema. */
+                    public schema?: (google.cloud.apihub.v1.ISchema|null);
+
+                    /** Definition name. */
+                    public name: string;
+
+                    /** Definition spec. */
+                    public spec: string;
+
+                    /** Definition type. */
+                    public type: (google.cloud.apihub.v1.Definition.Type|keyof typeof google.cloud.apihub.v1.Definition.Type);
+
+                    /** Definition createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Definition updateTime. */
+                    public updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Definition attributes. */
+                    public attributes: { [k: string]: google.cloud.apihub.v1.IAttributeValues };
+
+                    /** Definition value. */
+                    public value?: "schema";
+
+                    /**
+                     * Creates a new Definition instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Definition instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IDefinition): google.cloud.apihub.v1.Definition;
+
+                    /**
+                     * Encodes the specified Definition message. Does not implicitly {@link google.cloud.apihub.v1.Definition.verify|verify} messages.
+                     * @param message Definition message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IDefinition, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Definition message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Definition.verify|verify} messages.
+                     * @param message Definition message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IDefinition, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a Definition message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Definition
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Definition;
+
+                    /**
+                     * Decodes a Definition message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Definition
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Definition;
+
+                    /**
+                     * Verifies a Definition message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a Definition message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Definition
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Definition;
+
+                    /**
+                     * Creates a plain object from a Definition message. Also converts values to other types if specified.
+                     * @param message Definition
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.Definition, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Definition to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Definition
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace Definition {
+
+                    /** Type enum. */
+                    enum Type {
+                        TYPE_UNSPECIFIED = 0,
+                        SCHEMA = 1
+                    }
+                }
+
+                /** Properties of an Attribute. */
+                interface IAttribute {
+
+                    /** Attribute name */
+                    name?: (string|null);
+
+                    /** Attribute displayName */
+                    displayName?: (string|null);
+
+                    /** Attribute description */
+                    description?: (string|null);
+
+                    /** Attribute definitionType */
+                    definitionType?: (google.cloud.apihub.v1.Attribute.DefinitionType|keyof typeof google.cloud.apihub.v1.Attribute.DefinitionType|null);
+
+                    /** Attribute scope */
+                    scope?: (google.cloud.apihub.v1.Attribute.Scope|keyof typeof google.cloud.apihub.v1.Attribute.Scope|null);
+
+                    /** Attribute dataType */
+                    dataType?: (google.cloud.apihub.v1.Attribute.DataType|keyof typeof google.cloud.apihub.v1.Attribute.DataType|null);
+
+                    /** Attribute allowedValues */
+                    allowedValues?: (google.cloud.apihub.v1.Attribute.IAllowedValue[]|null);
+
+                    /** Attribute cardinality */
+                    cardinality?: (number|null);
+
+                    /** Attribute mandatory */
+                    mandatory?: (boolean|null);
+
+                    /** Attribute createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Attribute updateTime */
+                    updateTime?: (google.protobuf.ITimestamp|null);
+                }
+
+                /** Represents an Attribute. */
+                class Attribute implements IAttribute {
+
+                    /**
+                     * Constructs a new Attribute.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IAttribute);
+
+                    /** Attribute name. */
+                    public name: string;
+
+                    /** Attribute displayName. */
+                    public displayName: string;
+
+                    /** Attribute description. */
+                    public description: string;
+
+                    /** Attribute definitionType. */
+                    public definitionType: (google.cloud.apihub.v1.Attribute.DefinitionType|keyof typeof google.cloud.apihub.v1.Attribute.DefinitionType);
+
+                    /** Attribute scope. */
+                    public scope: (google.cloud.apihub.v1.Attribute.Scope|keyof typeof google.cloud.apihub.v1.Attribute.Scope);
+
+                    /** Attribute dataType. */
+                    public dataType: (google.cloud.apihub.v1.Attribute.DataType|keyof typeof google.cloud.apihub.v1.Attribute.DataType);
+
+                    /** Attribute allowedValues. */
+                    public allowedValues: google.cloud.apihub.v1.Attribute.IAllowedValue[];
+
+                    /** Attribute cardinality. */
+                    public cardinality: number;
+
+                    /** Attribute mandatory. */
+                    public mandatory: boolean;
+
+                    /** Attribute createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Attribute updateTime. */
+                    public updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /**
+                     * Creates a new Attribute instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Attribute instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IAttribute): google.cloud.apihub.v1.Attribute;
+
+                    /**
+                     * Encodes the specified Attribute message. Does not implicitly {@link google.cloud.apihub.v1.Attribute.verify|verify} messages.
+                     * @param message Attribute message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IAttribute, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Attribute message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Attribute.verify|verify} messages.
+                     * @param message Attribute message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IAttribute, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an Attribute message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Attribute
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Attribute;
+
+                    /**
+                     * Decodes an Attribute message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Attribute
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Attribute;
+
+                    /**
+                     * Verifies an Attribute message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an Attribute message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Attribute
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Attribute;
+
+                    /**
+                     * Creates a plain object from an Attribute message. Also converts values to other types if specified.
+                     * @param message Attribute
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.Attribute, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Attribute to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Attribute
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace Attribute {
+
+                    /** Properties of an AllowedValue. */
+                    interface IAllowedValue {
+
+                        /** AllowedValue id */
+                        id?: (string|null);
+
+                        /** AllowedValue displayName */
+                        displayName?: (string|null);
+
+                        /** AllowedValue description */
+                        description?: (string|null);
+
+                        /** AllowedValue immutable */
+                        immutable?: (boolean|null);
+                    }
+
+                    /** Represents an AllowedValue. */
+                    class AllowedValue implements IAllowedValue {
+
+                        /**
+                         * Constructs a new AllowedValue.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.apihub.v1.Attribute.IAllowedValue);
+
+                        /** AllowedValue id. */
+                        public id: string;
+
+                        /** AllowedValue displayName. */
+                        public displayName: string;
+
+                        /** AllowedValue description. */
+                        public description: string;
+
+                        /** AllowedValue immutable. */
+                        public immutable: boolean;
+
+                        /**
+                         * Creates a new AllowedValue instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns AllowedValue instance
+                         */
+                        public static create(properties?: google.cloud.apihub.v1.Attribute.IAllowedValue): google.cloud.apihub.v1.Attribute.AllowedValue;
+
+                        /**
+                         * Encodes the specified AllowedValue message. Does not implicitly {@link google.cloud.apihub.v1.Attribute.AllowedValue.verify|verify} messages.
+                         * @param message AllowedValue message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.apihub.v1.Attribute.IAllowedValue, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified AllowedValue message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Attribute.AllowedValue.verify|verify} messages.
+                         * @param message AllowedValue message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.apihub.v1.Attribute.IAllowedValue, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes an AllowedValue message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns AllowedValue
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Attribute.AllowedValue;
+
+                        /**
+                         * Decodes an AllowedValue message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns AllowedValue
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Attribute.AllowedValue;
+
+                        /**
+                         * Verifies an AllowedValue message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates an AllowedValue message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns AllowedValue
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Attribute.AllowedValue;
+
+                        /**
+                         * Creates a plain object from an AllowedValue message. Also converts values to other types if specified.
+                         * @param message AllowedValue
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.apihub.v1.Attribute.AllowedValue, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this AllowedValue to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for AllowedValue
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    /** DefinitionType enum. */
+                    enum DefinitionType {
+                        DEFINITION_TYPE_UNSPECIFIED = 0,
+                        SYSTEM_DEFINED = 1,
+                        USER_DEFINED = 2
+                    }
+
+                    /** Scope enum. */
+                    enum Scope {
+                        SCOPE_UNSPECIFIED = 0,
+                        API = 1,
+                        VERSION = 2,
+                        SPEC = 3,
+                        API_OPERATION = 4,
+                        DEPLOYMENT = 5,
+                        DEPENDENCY = 6,
+                        DEFINITION = 7,
+                        EXTERNAL_API = 8,
+                        PLUGIN = 9
+                    }
+
+                    /** DataType enum. */
+                    enum DataType {
+                        DATA_TYPE_UNSPECIFIED = 0,
+                        ENUM = 1,
+                        JSON = 2,
+                        STRING = 3,
+                        URI = 4
+                    }
+                }
+
+                /** Properties of a SpecContents. */
+                interface ISpecContents {
+
+                    /** SpecContents contents */
+                    contents?: (Uint8Array|Buffer|string|null);
+
+                    /** SpecContents mimeType */
+                    mimeType?: (string|null);
+                }
+
+                /** Represents a SpecContents. */
+                class SpecContents implements ISpecContents {
+
+                    /**
+                     * Constructs a new SpecContents.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.ISpecContents);
+
+                    /** SpecContents contents. */
+                    public contents: (Uint8Array|Buffer|string);
+
+                    /** SpecContents mimeType. */
+                    public mimeType: string;
+
+                    /**
+                     * Creates a new SpecContents instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SpecContents instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.ISpecContents): google.cloud.apihub.v1.SpecContents;
+
+                    /**
+                     * Encodes the specified SpecContents message. Does not implicitly {@link google.cloud.apihub.v1.SpecContents.verify|verify} messages.
+                     * @param message SpecContents message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.ISpecContents, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SpecContents message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.SpecContents.verify|verify} messages.
+                     * @param message SpecContents message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.ISpecContents, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SpecContents message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SpecContents
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.SpecContents;
+
+                    /**
+                     * Decodes a SpecContents message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SpecContents
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.SpecContents;
+
+                    /**
+                     * Verifies a SpecContents message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SpecContents message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SpecContents
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.SpecContents;
+
+                    /**
+                     * Creates a plain object from a SpecContents message. Also converts values to other types if specified.
+                     * @param message SpecContents
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.SpecContents, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SpecContents to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SpecContents
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a SpecDetails. */
+                interface ISpecDetails {
+
+                    /** SpecDetails openApiSpecDetails */
+                    openApiSpecDetails?: (google.cloud.apihub.v1.IOpenApiSpecDetails|null);
+
+                    /** SpecDetails description */
+                    description?: (string|null);
+                }
+
+                /** Represents a SpecDetails. */
+                class SpecDetails implements ISpecDetails {
+
+                    /**
+                     * Constructs a new SpecDetails.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.ISpecDetails);
+
+                    /** SpecDetails openApiSpecDetails. */
+                    public openApiSpecDetails?: (google.cloud.apihub.v1.IOpenApiSpecDetails|null);
+
+                    /** SpecDetails description. */
+                    public description: string;
+
+                    /** SpecDetails details. */
+                    public details?: "openApiSpecDetails";
+
+                    /**
+                     * Creates a new SpecDetails instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SpecDetails instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.ISpecDetails): google.cloud.apihub.v1.SpecDetails;
+
+                    /**
+                     * Encodes the specified SpecDetails message. Does not implicitly {@link google.cloud.apihub.v1.SpecDetails.verify|verify} messages.
+                     * @param message SpecDetails message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.ISpecDetails, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SpecDetails message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.SpecDetails.verify|verify} messages.
+                     * @param message SpecDetails message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.ISpecDetails, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SpecDetails message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SpecDetails
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.SpecDetails;
+
+                    /**
+                     * Decodes a SpecDetails message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SpecDetails
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.SpecDetails;
+
+                    /**
+                     * Verifies a SpecDetails message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SpecDetails message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SpecDetails
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.SpecDetails;
+
+                    /**
+                     * Creates a plain object from a SpecDetails message. Also converts values to other types if specified.
+                     * @param message SpecDetails
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.SpecDetails, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SpecDetails to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SpecDetails
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an OpenApiSpecDetails. */
+                interface IOpenApiSpecDetails {
+
+                    /** OpenApiSpecDetails format */
+                    format?: (google.cloud.apihub.v1.OpenApiSpecDetails.Format|keyof typeof google.cloud.apihub.v1.OpenApiSpecDetails.Format|null);
+
+                    /** OpenApiSpecDetails version */
+                    version?: (string|null);
+
+                    /** OpenApiSpecDetails owner */
+                    owner?: (google.cloud.apihub.v1.IOwner|null);
+                }
+
+                /** Represents an OpenApiSpecDetails. */
+                class OpenApiSpecDetails implements IOpenApiSpecDetails {
+
+                    /**
+                     * Constructs a new OpenApiSpecDetails.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IOpenApiSpecDetails);
+
+                    /** OpenApiSpecDetails format. */
+                    public format: (google.cloud.apihub.v1.OpenApiSpecDetails.Format|keyof typeof google.cloud.apihub.v1.OpenApiSpecDetails.Format);
+
+                    /** OpenApiSpecDetails version. */
+                    public version: string;
+
+                    /** OpenApiSpecDetails owner. */
+                    public owner?: (google.cloud.apihub.v1.IOwner|null);
+
+                    /**
+                     * Creates a new OpenApiSpecDetails instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns OpenApiSpecDetails instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IOpenApiSpecDetails): google.cloud.apihub.v1.OpenApiSpecDetails;
+
+                    /**
+                     * Encodes the specified OpenApiSpecDetails message. Does not implicitly {@link google.cloud.apihub.v1.OpenApiSpecDetails.verify|verify} messages.
+                     * @param message OpenApiSpecDetails message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IOpenApiSpecDetails, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified OpenApiSpecDetails message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.OpenApiSpecDetails.verify|verify} messages.
+                     * @param message OpenApiSpecDetails message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IOpenApiSpecDetails, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an OpenApiSpecDetails message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns OpenApiSpecDetails
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.OpenApiSpecDetails;
+
+                    /**
+                     * Decodes an OpenApiSpecDetails message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns OpenApiSpecDetails
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.OpenApiSpecDetails;
+
+                    /**
+                     * Verifies an OpenApiSpecDetails message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an OpenApiSpecDetails message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns OpenApiSpecDetails
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.OpenApiSpecDetails;
+
+                    /**
+                     * Creates a plain object from an OpenApiSpecDetails message. Also converts values to other types if specified.
+                     * @param message OpenApiSpecDetails
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.OpenApiSpecDetails, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this OpenApiSpecDetails to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for OpenApiSpecDetails
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace OpenApiSpecDetails {
+
+                    /** Format enum. */
+                    enum Format {
+                        FORMAT_UNSPECIFIED = 0,
+                        OPEN_API_SPEC_2_0 = 1,
+                        OPEN_API_SPEC_3_0 = 2,
+                        OPEN_API_SPEC_3_1 = 3
+                    }
+                }
+
+                /** Properties of an OperationDetails. */
+                interface IOperationDetails {
+
+                    /** OperationDetails httpOperation */
+                    httpOperation?: (google.cloud.apihub.v1.IHttpOperation|null);
+
+                    /** OperationDetails mcpTool */
+                    mcpTool?: (google.cloud.apihub.v1.IMcpTool|null);
+
+                    /** OperationDetails description */
+                    description?: (string|null);
+
+                    /** OperationDetails documentation */
+                    documentation?: (google.cloud.apihub.v1.IDocumentation|null);
+
+                    /** OperationDetails deprecated */
+                    deprecated?: (boolean|null);
+                }
+
+                /** Represents an OperationDetails. */
+                class OperationDetails implements IOperationDetails {
+
+                    /**
+                     * Constructs a new OperationDetails.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IOperationDetails);
+
+                    /** OperationDetails httpOperation. */
+                    public httpOperation?: (google.cloud.apihub.v1.IHttpOperation|null);
+
+                    /** OperationDetails mcpTool. */
+                    public mcpTool?: (google.cloud.apihub.v1.IMcpTool|null);
+
+                    /** OperationDetails description. */
+                    public description: string;
+
+                    /** OperationDetails documentation. */
+                    public documentation?: (google.cloud.apihub.v1.IDocumentation|null);
+
+                    /** OperationDetails deprecated. */
+                    public deprecated: boolean;
+
+                    /** OperationDetails operation. */
+                    public operation?: ("httpOperation"|"mcpTool");
+
+                    /**
+                     * Creates a new OperationDetails instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns OperationDetails instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IOperationDetails): google.cloud.apihub.v1.OperationDetails;
+
+                    /**
+                     * Encodes the specified OperationDetails message. Does not implicitly {@link google.cloud.apihub.v1.OperationDetails.verify|verify} messages.
+                     * @param message OperationDetails message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IOperationDetails, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified OperationDetails message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.OperationDetails.verify|verify} messages.
+                     * @param message OperationDetails message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IOperationDetails, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an OperationDetails message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns OperationDetails
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.OperationDetails;
+
+                    /**
+                     * Decodes an OperationDetails message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns OperationDetails
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.OperationDetails;
+
+                    /**
+                     * Verifies an OperationDetails message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an OperationDetails message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns OperationDetails
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.OperationDetails;
+
+                    /**
+                     * Creates a plain object from an OperationDetails message. Also converts values to other types if specified.
+                     * @param message OperationDetails
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.OperationDetails, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this OperationDetails to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for OperationDetails
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an OperationSchema. */
+                interface IOperationSchema {
+
+                    /** OperationSchema jsonSchema */
+                    jsonSchema?: (google.protobuf.IStruct|null);
+                }
+
+                /** Represents an OperationSchema. */
+                class OperationSchema implements IOperationSchema {
+
+                    /**
+                     * Constructs a new OperationSchema.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IOperationSchema);
+
+                    /** OperationSchema jsonSchema. */
+                    public jsonSchema?: (google.protobuf.IStruct|null);
+
+                    /** OperationSchema value. */
+                    public value?: "jsonSchema";
+
+                    /**
+                     * Creates a new OperationSchema instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns OperationSchema instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IOperationSchema): google.cloud.apihub.v1.OperationSchema;
+
+                    /**
+                     * Encodes the specified OperationSchema message. Does not implicitly {@link google.cloud.apihub.v1.OperationSchema.verify|verify} messages.
+                     * @param message OperationSchema message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IOperationSchema, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified OperationSchema message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.OperationSchema.verify|verify} messages.
+                     * @param message OperationSchema message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IOperationSchema, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an OperationSchema message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns OperationSchema
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.OperationSchema;
+
+                    /**
+                     * Decodes an OperationSchema message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns OperationSchema
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.OperationSchema;
+
+                    /**
+                     * Verifies an OperationSchema message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an OperationSchema message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns OperationSchema
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.OperationSchema;
+
+                    /**
+                     * Creates a plain object from an OperationSchema message. Also converts values to other types if specified.
+                     * @param message OperationSchema
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.OperationSchema, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this OperationSchema to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for OperationSchema
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a McpTool. */
+                interface IMcpTool {
+
+                    /** McpTool name */
+                    name?: (string|null);
+
+                    /** McpTool title */
+                    title?: (string|null);
+
+                    /** McpTool description */
+                    description?: (string|null);
+
+                    /** McpTool annotations */
+                    annotations?: (google.cloud.apihub.v1.IToolAnnotations|null);
+
+                    /** McpTool inputSchema */
+                    inputSchema?: (google.cloud.apihub.v1.IOperationSchema|null);
+
+                    /** McpTool outputSchema */
+                    outputSchema?: (google.cloud.apihub.v1.IOperationSchema|null);
+                }
+
+                /** Represents a McpTool. */
+                class McpTool implements IMcpTool {
+
+                    /**
+                     * Constructs a new McpTool.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IMcpTool);
+
+                    /** McpTool name. */
+                    public name: string;
+
+                    /** McpTool title. */
+                    public title: string;
+
+                    /** McpTool description. */
+                    public description: string;
+
+                    /** McpTool annotations. */
+                    public annotations?: (google.cloud.apihub.v1.IToolAnnotations|null);
+
+                    /** McpTool inputSchema. */
+                    public inputSchema?: (google.cloud.apihub.v1.IOperationSchema|null);
+
+                    /** McpTool outputSchema. */
+                    public outputSchema?: (google.cloud.apihub.v1.IOperationSchema|null);
+
+                    /**
+                     * Creates a new McpTool instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns McpTool instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IMcpTool): google.cloud.apihub.v1.McpTool;
+
+                    /**
+                     * Encodes the specified McpTool message. Does not implicitly {@link google.cloud.apihub.v1.McpTool.verify|verify} messages.
+                     * @param message McpTool message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IMcpTool, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified McpTool message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.McpTool.verify|verify} messages.
+                     * @param message McpTool message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IMcpTool, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a McpTool message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns McpTool
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.McpTool;
+
+                    /**
+                     * Decodes a McpTool message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns McpTool
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.McpTool;
+
+                    /**
+                     * Verifies a McpTool message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a McpTool message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns McpTool
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.McpTool;
+
+                    /**
+                     * Creates a plain object from a McpTool message. Also converts values to other types if specified.
+                     * @param message McpTool
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.McpTool, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this McpTool to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for McpTool
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ToolAnnotations. */
+                interface IToolAnnotations {
+
+                    /** ToolAnnotations title */
+                    title?: (string|null);
+
+                    /** ToolAnnotations readOnlyHint */
+                    readOnlyHint?: (boolean|null);
+
+                    /** ToolAnnotations destructiveHint */
+                    destructiveHint?: (boolean|null);
+
+                    /** ToolAnnotations idempotentHint */
+                    idempotentHint?: (boolean|null);
+
+                    /** ToolAnnotations openWorldHint */
+                    openWorldHint?: (boolean|null);
+
+                    /** ToolAnnotations additionalHints */
+                    additionalHints?: ({ [k: string]: string }|null);
+                }
+
+                /** Represents a ToolAnnotations. */
+                class ToolAnnotations implements IToolAnnotations {
+
+                    /**
+                     * Constructs a new ToolAnnotations.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IToolAnnotations);
+
+                    /** ToolAnnotations title. */
+                    public title: string;
+
+                    /** ToolAnnotations readOnlyHint. */
+                    public readOnlyHint?: (boolean|null);
+
+                    /** ToolAnnotations destructiveHint. */
+                    public destructiveHint?: (boolean|null);
+
+                    /** ToolAnnotations idempotentHint. */
+                    public idempotentHint?: (boolean|null);
+
+                    /** ToolAnnotations openWorldHint. */
+                    public openWorldHint?: (boolean|null);
+
+                    /** ToolAnnotations additionalHints. */
+                    public additionalHints: { [k: string]: string };
+
+                    /**
+                     * Creates a new ToolAnnotations instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ToolAnnotations instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IToolAnnotations): google.cloud.apihub.v1.ToolAnnotations;
+
+                    /**
+                     * Encodes the specified ToolAnnotations message. Does not implicitly {@link google.cloud.apihub.v1.ToolAnnotations.verify|verify} messages.
+                     * @param message ToolAnnotations message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IToolAnnotations, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ToolAnnotations message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ToolAnnotations.verify|verify} messages.
+                     * @param message ToolAnnotations message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IToolAnnotations, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ToolAnnotations message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ToolAnnotations
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ToolAnnotations;
+
+                    /**
+                     * Decodes a ToolAnnotations message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ToolAnnotations
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ToolAnnotations;
+
+                    /**
+                     * Verifies a ToolAnnotations message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ToolAnnotations message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ToolAnnotations
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ToolAnnotations;
+
+                    /**
+                     * Creates a plain object from a ToolAnnotations message. Also converts values to other types if specified.
+                     * @param message ToolAnnotations
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.ToolAnnotations, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ToolAnnotations to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ToolAnnotations
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a HttpOperation. */
+                interface IHttpOperation {
+
+                    /** HttpOperation path */
+                    path?: (google.cloud.apihub.v1.IPath|null);
+
+                    /** HttpOperation method */
+                    method?: (google.cloud.apihub.v1.HttpOperation.Method|keyof typeof google.cloud.apihub.v1.HttpOperation.Method|null);
+                }
+
+                /** Represents a HttpOperation. */
+                class HttpOperation implements IHttpOperation {
+
+                    /**
+                     * Constructs a new HttpOperation.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IHttpOperation);
+
+                    /** HttpOperation path. */
+                    public path?: (google.cloud.apihub.v1.IPath|null);
+
+                    /** HttpOperation method. */
+                    public method: (google.cloud.apihub.v1.HttpOperation.Method|keyof typeof google.cloud.apihub.v1.HttpOperation.Method);
+
+                    /**
+                     * Creates a new HttpOperation instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns HttpOperation instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IHttpOperation): google.cloud.apihub.v1.HttpOperation;
+
+                    /**
+                     * Encodes the specified HttpOperation message. Does not implicitly {@link google.cloud.apihub.v1.HttpOperation.verify|verify} messages.
+                     * @param message HttpOperation message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IHttpOperation, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified HttpOperation message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.HttpOperation.verify|verify} messages.
+                     * @param message HttpOperation message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IHttpOperation, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a HttpOperation message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns HttpOperation
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.HttpOperation;
+
+                    /**
+                     * Decodes a HttpOperation message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns HttpOperation
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.HttpOperation;
+
+                    /**
+                     * Verifies a HttpOperation message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a HttpOperation message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns HttpOperation
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.HttpOperation;
+
+                    /**
+                     * Creates a plain object from a HttpOperation message. Also converts values to other types if specified.
+                     * @param message HttpOperation
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.HttpOperation, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this HttpOperation to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for HttpOperation
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace HttpOperation {
+
+                    /** Method enum. */
+                    enum Method {
+                        METHOD_UNSPECIFIED = 0,
+                        GET = 1,
+                        PUT = 2,
+                        POST = 3,
+                        DELETE = 4,
+                        OPTIONS = 5,
+                        HEAD = 6,
+                        PATCH = 7,
+                        TRACE = 8
+                    }
+                }
+
+                /** Properties of a Path. */
+                interface IPath {
+
+                    /** Path path */
+                    path?: (string|null);
+
+                    /** Path description */
+                    description?: (string|null);
+                }
+
+                /** Represents a Path. */
+                class Path implements IPath {
+
+                    /**
+                     * Constructs a new Path.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IPath);
+
+                    /** Path path. */
+                    public path: string;
+
+                    /** Path description. */
+                    public description: string;
+
+                    /**
+                     * Creates a new Path instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Path instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IPath): google.cloud.apihub.v1.Path;
+
+                    /**
+                     * Encodes the specified Path message. Does not implicitly {@link google.cloud.apihub.v1.Path.verify|verify} messages.
+                     * @param message Path message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IPath, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Path message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Path.verify|verify} messages.
+                     * @param message Path message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IPath, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a Path message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Path
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Path;
+
+                    /**
+                     * Decodes a Path message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Path
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Path;
+
+                    /**
+                     * Verifies a Path message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a Path message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Path
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Path;
+
+                    /**
+                     * Creates a plain object from a Path message. Also converts values to other types if specified.
+                     * @param message Path
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.Path, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Path to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Path
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a Schema. */
+                interface ISchema {
+
+                    /** Schema displayName */
+                    displayName?: (string|null);
+
+                    /** Schema rawValue */
+                    rawValue?: (Uint8Array|Buffer|string|null);
+                }
+
+                /** Represents a Schema. */
+                class Schema implements ISchema {
+
+                    /**
+                     * Constructs a new Schema.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.ISchema);
+
+                    /** Schema displayName. */
+                    public displayName: string;
+
+                    /** Schema rawValue. */
+                    public rawValue: (Uint8Array|Buffer|string);
+
+                    /**
+                     * Creates a new Schema instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Schema instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.ISchema): google.cloud.apihub.v1.Schema;
+
+                    /**
+                     * Encodes the specified Schema message. Does not implicitly {@link google.cloud.apihub.v1.Schema.verify|verify} messages.
+                     * @param message Schema message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.ISchema, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Schema message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Schema.verify|verify} messages.
+                     * @param message Schema message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.ISchema, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a Schema message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Schema
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Schema;
+
+                    /**
+                     * Decodes a Schema message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Schema
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Schema;
+
+                    /**
+                     * Verifies a Schema message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a Schema message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Schema
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Schema;
+
+                    /**
+                     * Creates a plain object from a Schema message. Also converts values to other types if specified.
+                     * @param message Schema
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.Schema, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Schema to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Schema
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an Owner. */
+                interface IOwner {
+
+                    /** Owner displayName */
+                    displayName?: (string|null);
+
+                    /** Owner email */
+                    email?: (string|null);
+                }
+
+                /** Represents an Owner. */
+                class Owner implements IOwner {
+
+                    /**
+                     * Constructs a new Owner.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IOwner);
+
+                    /** Owner displayName. */
+                    public displayName: string;
+
+                    /** Owner email. */
+                    public email: string;
+
+                    /**
+                     * Creates a new Owner instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Owner instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IOwner): google.cloud.apihub.v1.Owner;
+
+                    /**
+                     * Encodes the specified Owner message. Does not implicitly {@link google.cloud.apihub.v1.Owner.verify|verify} messages.
+                     * @param message Owner message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IOwner, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Owner message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Owner.verify|verify} messages.
+                     * @param message Owner message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IOwner, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an Owner message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Owner
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Owner;
+
+                    /**
+                     * Decodes an Owner message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Owner
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Owner;
+
+                    /**
+                     * Verifies an Owner message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an Owner message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Owner
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Owner;
+
+                    /**
+                     * Creates a plain object from an Owner message. Also converts values to other types if specified.
+                     * @param message Owner
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.Owner, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Owner to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Owner
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a Documentation. */
+                interface IDocumentation {
+
+                    /** Documentation externalUri */
+                    externalUri?: (string|null);
+                }
+
+                /** Represents a Documentation. */
+                class Documentation implements IDocumentation {
+
+                    /**
+                     * Constructs a new Documentation.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IDocumentation);
+
+                    /** Documentation externalUri. */
+                    public externalUri: string;
+
+                    /**
+                     * Creates a new Documentation instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Documentation instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IDocumentation): google.cloud.apihub.v1.Documentation;
+
+                    /**
+                     * Encodes the specified Documentation message. Does not implicitly {@link google.cloud.apihub.v1.Documentation.verify|verify} messages.
+                     * @param message Documentation message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IDocumentation, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Documentation message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Documentation.verify|verify} messages.
+                     * @param message Documentation message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IDocumentation, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a Documentation message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Documentation
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Documentation;
+
+                    /**
+                     * Decodes a Documentation message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Documentation
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Documentation;
+
+                    /**
+                     * Verifies a Documentation message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a Documentation message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Documentation
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Documentation;
+
+                    /**
+                     * Creates a plain object from a Documentation message. Also converts values to other types if specified.
+                     * @param message Documentation
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.Documentation, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Documentation to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Documentation
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an AttributeValues. */
+                interface IAttributeValues {
+
+                    /** AttributeValues enumValues */
+                    enumValues?: (google.cloud.apihub.v1.AttributeValues.IEnumAttributeValues|null);
+
+                    /** AttributeValues stringValues */
+                    stringValues?: (google.cloud.apihub.v1.AttributeValues.IStringAttributeValues|null);
+
+                    /** AttributeValues jsonValues */
+                    jsonValues?: (google.cloud.apihub.v1.AttributeValues.IStringAttributeValues|null);
+
+                    /** AttributeValues uriValues */
+                    uriValues?: (google.cloud.apihub.v1.AttributeValues.IStringAttributeValues|null);
+
+                    /** AttributeValues attribute */
+                    attribute?: (string|null);
+                }
+
+                /** Represents an AttributeValues. */
+                class AttributeValues implements IAttributeValues {
+
+                    /**
+                     * Constructs a new AttributeValues.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IAttributeValues);
+
+                    /** AttributeValues enumValues. */
+                    public enumValues?: (google.cloud.apihub.v1.AttributeValues.IEnumAttributeValues|null);
+
+                    /** AttributeValues stringValues. */
+                    public stringValues?: (google.cloud.apihub.v1.AttributeValues.IStringAttributeValues|null);
+
+                    /** AttributeValues jsonValues. */
+                    public jsonValues?: (google.cloud.apihub.v1.AttributeValues.IStringAttributeValues|null);
+
+                    /** AttributeValues uriValues. */
+                    public uriValues?: (google.cloud.apihub.v1.AttributeValues.IStringAttributeValues|null);
+
+                    /** AttributeValues attribute. */
+                    public attribute: string;
+
+                    /** AttributeValues Value. */
+                    public Value?: ("enumValues"|"stringValues"|"jsonValues"|"uriValues");
+
+                    /**
+                     * Creates a new AttributeValues instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns AttributeValues instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IAttributeValues): google.cloud.apihub.v1.AttributeValues;
+
+                    /**
+                     * Encodes the specified AttributeValues message. Does not implicitly {@link google.cloud.apihub.v1.AttributeValues.verify|verify} messages.
+                     * @param message AttributeValues message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IAttributeValues, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified AttributeValues message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.AttributeValues.verify|verify} messages.
+                     * @param message AttributeValues message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IAttributeValues, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an AttributeValues message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns AttributeValues
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.AttributeValues;
+
+                    /**
+                     * Decodes an AttributeValues message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns AttributeValues
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.AttributeValues;
+
+                    /**
+                     * Verifies an AttributeValues message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an AttributeValues message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns AttributeValues
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.AttributeValues;
+
+                    /**
+                     * Creates a plain object from an AttributeValues message. Also converts values to other types if specified.
+                     * @param message AttributeValues
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.AttributeValues, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this AttributeValues to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for AttributeValues
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace AttributeValues {
+
+                    /** Properties of an EnumAttributeValues. */
+                    interface IEnumAttributeValues {
+
+                        /** EnumAttributeValues values */
+                        values?: (google.cloud.apihub.v1.Attribute.IAllowedValue[]|null);
+                    }
+
+                    /** Represents an EnumAttributeValues. */
+                    class EnumAttributeValues implements IEnumAttributeValues {
+
+                        /**
+                         * Constructs a new EnumAttributeValues.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.apihub.v1.AttributeValues.IEnumAttributeValues);
+
+                        /** EnumAttributeValues values. */
+                        public values: google.cloud.apihub.v1.Attribute.IAllowedValue[];
+
+                        /**
+                         * Creates a new EnumAttributeValues instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns EnumAttributeValues instance
+                         */
+                        public static create(properties?: google.cloud.apihub.v1.AttributeValues.IEnumAttributeValues): google.cloud.apihub.v1.AttributeValues.EnumAttributeValues;
+
+                        /**
+                         * Encodes the specified EnumAttributeValues message. Does not implicitly {@link google.cloud.apihub.v1.AttributeValues.EnumAttributeValues.verify|verify} messages.
+                         * @param message EnumAttributeValues message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.apihub.v1.AttributeValues.IEnumAttributeValues, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified EnumAttributeValues message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.AttributeValues.EnumAttributeValues.verify|verify} messages.
+                         * @param message EnumAttributeValues message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.apihub.v1.AttributeValues.IEnumAttributeValues, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes an EnumAttributeValues message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns EnumAttributeValues
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.AttributeValues.EnumAttributeValues;
+
+                        /**
+                         * Decodes an EnumAttributeValues message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns EnumAttributeValues
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.AttributeValues.EnumAttributeValues;
+
+                        /**
+                         * Verifies an EnumAttributeValues message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates an EnumAttributeValues message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns EnumAttributeValues
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.AttributeValues.EnumAttributeValues;
+
+                        /**
+                         * Creates a plain object from an EnumAttributeValues message. Also converts values to other types if specified.
+                         * @param message EnumAttributeValues
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.apihub.v1.AttributeValues.EnumAttributeValues, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this EnumAttributeValues to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for EnumAttributeValues
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    /** Properties of a StringAttributeValues. */
+                    interface IStringAttributeValues {
+
+                        /** StringAttributeValues values */
+                        values?: (string[]|null);
+                    }
+
+                    /** Represents a StringAttributeValues. */
+                    class StringAttributeValues implements IStringAttributeValues {
+
+                        /**
+                         * Constructs a new StringAttributeValues.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.apihub.v1.AttributeValues.IStringAttributeValues);
+
+                        /** StringAttributeValues values. */
+                        public values: string[];
+
+                        /**
+                         * Creates a new StringAttributeValues instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns StringAttributeValues instance
+                         */
+                        public static create(properties?: google.cloud.apihub.v1.AttributeValues.IStringAttributeValues): google.cloud.apihub.v1.AttributeValues.StringAttributeValues;
+
+                        /**
+                         * Encodes the specified StringAttributeValues message. Does not implicitly {@link google.cloud.apihub.v1.AttributeValues.StringAttributeValues.verify|verify} messages.
+                         * @param message StringAttributeValues message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.apihub.v1.AttributeValues.IStringAttributeValues, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified StringAttributeValues message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.AttributeValues.StringAttributeValues.verify|verify} messages.
+                         * @param message StringAttributeValues message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.apihub.v1.AttributeValues.IStringAttributeValues, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a StringAttributeValues message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns StringAttributeValues
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.AttributeValues.StringAttributeValues;
+
+                        /**
+                         * Decodes a StringAttributeValues message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns StringAttributeValues
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.AttributeValues.StringAttributeValues;
+
+                        /**
+                         * Verifies a StringAttributeValues message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a StringAttributeValues message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns StringAttributeValues
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.AttributeValues.StringAttributeValues;
+
+                        /**
+                         * Creates a plain object from a StringAttributeValues message. Also converts values to other types if specified.
+                         * @param message StringAttributeValues
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.apihub.v1.AttributeValues.StringAttributeValues, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this StringAttributeValues to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for StringAttributeValues
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+                }
+
+                /** Properties of a Dependency. */
+                interface IDependency {
+
+                    /** Dependency name */
+                    name?: (string|null);
+
+                    /** Dependency consumer */
+                    consumer?: (google.cloud.apihub.v1.IDependencyEntityReference|null);
+
+                    /** Dependency supplier */
+                    supplier?: (google.cloud.apihub.v1.IDependencyEntityReference|null);
+
+                    /** Dependency state */
+                    state?: (google.cloud.apihub.v1.Dependency.State|keyof typeof google.cloud.apihub.v1.Dependency.State|null);
+
+                    /** Dependency description */
+                    description?: (string|null);
+
+                    /** Dependency discoveryMode */
+                    discoveryMode?: (google.cloud.apihub.v1.Dependency.DiscoveryMode|keyof typeof google.cloud.apihub.v1.Dependency.DiscoveryMode|null);
+
+                    /** Dependency errorDetail */
+                    errorDetail?: (google.cloud.apihub.v1.IDependencyErrorDetail|null);
+
+                    /** Dependency createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Dependency updateTime */
+                    updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Dependency attributes */
+                    attributes?: ({ [k: string]: google.cloud.apihub.v1.IAttributeValues }|null);
+                }
+
+                /** Represents a Dependency. */
+                class Dependency implements IDependency {
+
+                    /**
+                     * Constructs a new Dependency.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IDependency);
+
+                    /** Dependency name. */
+                    public name: string;
+
+                    /** Dependency consumer. */
+                    public consumer?: (google.cloud.apihub.v1.IDependencyEntityReference|null);
+
+                    /** Dependency supplier. */
+                    public supplier?: (google.cloud.apihub.v1.IDependencyEntityReference|null);
+
+                    /** Dependency state. */
+                    public state: (google.cloud.apihub.v1.Dependency.State|keyof typeof google.cloud.apihub.v1.Dependency.State);
+
+                    /** Dependency description. */
+                    public description: string;
+
+                    /** Dependency discoveryMode. */
+                    public discoveryMode: (google.cloud.apihub.v1.Dependency.DiscoveryMode|keyof typeof google.cloud.apihub.v1.Dependency.DiscoveryMode);
+
+                    /** Dependency errorDetail. */
+                    public errorDetail?: (google.cloud.apihub.v1.IDependencyErrorDetail|null);
+
+                    /** Dependency createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Dependency updateTime. */
+                    public updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** Dependency attributes. */
+                    public attributes: { [k: string]: google.cloud.apihub.v1.IAttributeValues };
+
+                    /**
+                     * Creates a new Dependency instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Dependency instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IDependency): google.cloud.apihub.v1.Dependency;
+
+                    /**
+                     * Encodes the specified Dependency message. Does not implicitly {@link google.cloud.apihub.v1.Dependency.verify|verify} messages.
+                     * @param message Dependency message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IDependency, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Dependency message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Dependency.verify|verify} messages.
+                     * @param message Dependency message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IDependency, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a Dependency message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Dependency
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Dependency;
+
+                    /**
+                     * Decodes a Dependency message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Dependency
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Dependency;
+
+                    /**
+                     * Verifies a Dependency message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a Dependency message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Dependency
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Dependency;
+
+                    /**
+                     * Creates a plain object from a Dependency message. Also converts values to other types if specified.
+                     * @param message Dependency
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.Dependency, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Dependency to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Dependency
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace Dependency {
+
+                    /** State enum. */
+                    enum State {
+                        STATE_UNSPECIFIED = 0,
+                        PROPOSED = 1,
+                        VALIDATED = 2
+                    }
+
+                    /** DiscoveryMode enum. */
+                    enum DiscoveryMode {
+                        DISCOVERY_MODE_UNSPECIFIED = 0,
+                        MANUAL = 1
+                    }
+                }
+
+                /** Properties of a DependencyEntityReference. */
+                interface IDependencyEntityReference {
+
+                    /** DependencyEntityReference operationResourceName */
+                    operationResourceName?: (string|null);
+
+                    /** DependencyEntityReference externalApiResourceName */
+                    externalApiResourceName?: (string|null);
+
+                    /** DependencyEntityReference displayName */
+                    displayName?: (string|null);
+                }
+
+                /** Represents a DependencyEntityReference. */
+                class DependencyEntityReference implements IDependencyEntityReference {
+
+                    /**
+                     * Constructs a new DependencyEntityReference.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IDependencyEntityReference);
+
+                    /** DependencyEntityReference operationResourceName. */
+                    public operationResourceName?: (string|null);
+
+                    /** DependencyEntityReference externalApiResourceName. */
+                    public externalApiResourceName?: (string|null);
+
+                    /** DependencyEntityReference displayName. */
+                    public displayName: string;
+
+                    /** DependencyEntityReference identifier. */
+                    public identifier?: ("operationResourceName"|"externalApiResourceName");
+
+                    /**
+                     * Creates a new DependencyEntityReference instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns DependencyEntityReference instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IDependencyEntityReference): google.cloud.apihub.v1.DependencyEntityReference;
+
+                    /**
+                     * Encodes the specified DependencyEntityReference message. Does not implicitly {@link google.cloud.apihub.v1.DependencyEntityReference.verify|verify} messages.
+                     * @param message DependencyEntityReference message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IDependencyEntityReference, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified DependencyEntityReference message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.DependencyEntityReference.verify|verify} messages.
+                     * @param message DependencyEntityReference message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IDependencyEntityReference, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a DependencyEntityReference message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns DependencyEntityReference
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.DependencyEntityReference;
+
+                    /**
+                     * Decodes a DependencyEntityReference message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns DependencyEntityReference
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.DependencyEntityReference;
+
+                    /**
+                     * Verifies a DependencyEntityReference message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a DependencyEntityReference message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns DependencyEntityReference
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.DependencyEntityReference;
+
+                    /**
+                     * Creates a plain object from a DependencyEntityReference message. Also converts values to other types if specified.
+                     * @param message DependencyEntityReference
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.DependencyEntityReference, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this DependencyEntityReference to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for DependencyEntityReference
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a DependencyErrorDetail. */
+                interface IDependencyErrorDetail {
+
+                    /** DependencyErrorDetail error */
+                    error?: (google.cloud.apihub.v1.DependencyErrorDetail.Error|keyof typeof google.cloud.apihub.v1.DependencyErrorDetail.Error|null);
+
+                    /** DependencyErrorDetail errorTime */
+                    errorTime?: (google.protobuf.ITimestamp|null);
+                }
+
+                /** Represents a DependencyErrorDetail. */
+                class DependencyErrorDetail implements IDependencyErrorDetail {
+
+                    /**
+                     * Constructs a new DependencyErrorDetail.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IDependencyErrorDetail);
+
+                    /** DependencyErrorDetail error. */
+                    public error: (google.cloud.apihub.v1.DependencyErrorDetail.Error|keyof typeof google.cloud.apihub.v1.DependencyErrorDetail.Error);
+
+                    /** DependencyErrorDetail errorTime. */
+                    public errorTime?: (google.protobuf.ITimestamp|null);
+
+                    /**
+                     * Creates a new DependencyErrorDetail instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns DependencyErrorDetail instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IDependencyErrorDetail): google.cloud.apihub.v1.DependencyErrorDetail;
+
+                    /**
+                     * Encodes the specified DependencyErrorDetail message. Does not implicitly {@link google.cloud.apihub.v1.DependencyErrorDetail.verify|verify} messages.
+                     * @param message DependencyErrorDetail message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IDependencyErrorDetail, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified DependencyErrorDetail message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.DependencyErrorDetail.verify|verify} messages.
+                     * @param message DependencyErrorDetail message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IDependencyErrorDetail, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a DependencyErrorDetail message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns DependencyErrorDetail
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.DependencyErrorDetail;
+
+                    /**
+                     * Decodes a DependencyErrorDetail message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns DependencyErrorDetail
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.DependencyErrorDetail;
+
+                    /**
+                     * Verifies a DependencyErrorDetail message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a DependencyErrorDetail message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns DependencyErrorDetail
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.DependencyErrorDetail;
+
+                    /**
+                     * Creates a plain object from a DependencyErrorDetail message. Also converts values to other types if specified.
+                     * @param message DependencyErrorDetail
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.DependencyErrorDetail, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this DependencyErrorDetail to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for DependencyErrorDetail
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace DependencyErrorDetail {
+
+                    /** Error enum. */
+                    enum Error {
+                        ERROR_UNSPECIFIED = 0,
+                        SUPPLIER_NOT_FOUND = 1,
+                        SUPPLIER_RECREATED = 2
+                    }
+                }
+
+                /** Properties of a LintResponse. */
+                interface ILintResponse {
+
+                    /** LintResponse issues */
+                    issues?: (google.cloud.apihub.v1.IIssue[]|null);
+
+                    /** LintResponse summary */
+                    summary?: (google.cloud.apihub.v1.LintResponse.ISummaryEntry[]|null);
+
+                    /** LintResponse state */
+                    state?: (google.cloud.apihub.v1.LintState|keyof typeof google.cloud.apihub.v1.LintState|null);
+
+                    /** LintResponse source */
+                    source?: (string|null);
+
+                    /** LintResponse linter */
+                    linter?: (google.cloud.apihub.v1.Linter|keyof typeof google.cloud.apihub.v1.Linter|null);
+
+                    /** LintResponse createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+                }
+
+                /** Represents a LintResponse. */
+                class LintResponse implements ILintResponse {
+
+                    /**
+                     * Constructs a new LintResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.ILintResponse);
+
+                    /** LintResponse issues. */
+                    public issues: google.cloud.apihub.v1.IIssue[];
+
+                    /** LintResponse summary. */
+                    public summary: google.cloud.apihub.v1.LintResponse.ISummaryEntry[];
+
+                    /** LintResponse state. */
+                    public state: (google.cloud.apihub.v1.LintState|keyof typeof google.cloud.apihub.v1.LintState);
+
+                    /** LintResponse source. */
+                    public source: string;
+
+                    /** LintResponse linter. */
+                    public linter: (google.cloud.apihub.v1.Linter|keyof typeof google.cloud.apihub.v1.Linter);
+
+                    /** LintResponse createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /**
+                     * Creates a new LintResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns LintResponse instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.ILintResponse): google.cloud.apihub.v1.LintResponse;
+
+                    /**
+                     * Encodes the specified LintResponse message. Does not implicitly {@link google.cloud.apihub.v1.LintResponse.verify|verify} messages.
+                     * @param message LintResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.ILintResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified LintResponse message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.LintResponse.verify|verify} messages.
+                     * @param message LintResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.ILintResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a LintResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns LintResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.LintResponse;
+
+                    /**
+                     * Decodes a LintResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns LintResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.LintResponse;
+
+                    /**
+                     * Verifies a LintResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a LintResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns LintResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.LintResponse;
+
+                    /**
+                     * Creates a plain object from a LintResponse message. Also converts values to other types if specified.
+                     * @param message LintResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.LintResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this LintResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for LintResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace LintResponse {
+
+                    /** Properties of a SummaryEntry. */
+                    interface ISummaryEntry {
+
+                        /** SummaryEntry severity */
+                        severity?: (google.cloud.apihub.v1.Severity|keyof typeof google.cloud.apihub.v1.Severity|null);
+
+                        /** SummaryEntry count */
+                        count?: (number|null);
+                    }
+
+                    /** Represents a SummaryEntry. */
+                    class SummaryEntry implements ISummaryEntry {
+
+                        /**
+                         * Constructs a new SummaryEntry.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.apihub.v1.LintResponse.ISummaryEntry);
+
+                        /** SummaryEntry severity. */
+                        public severity: (google.cloud.apihub.v1.Severity|keyof typeof google.cloud.apihub.v1.Severity);
+
+                        /** SummaryEntry count. */
+                        public count: number;
+
+                        /**
+                         * Creates a new SummaryEntry instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns SummaryEntry instance
+                         */
+                        public static create(properties?: google.cloud.apihub.v1.LintResponse.ISummaryEntry): google.cloud.apihub.v1.LintResponse.SummaryEntry;
+
+                        /**
+                         * Encodes the specified SummaryEntry message. Does not implicitly {@link google.cloud.apihub.v1.LintResponse.SummaryEntry.verify|verify} messages.
+                         * @param message SummaryEntry message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.apihub.v1.LintResponse.ISummaryEntry, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified SummaryEntry message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.LintResponse.SummaryEntry.verify|verify} messages.
+                         * @param message SummaryEntry message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.apihub.v1.LintResponse.ISummaryEntry, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a SummaryEntry message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns SummaryEntry
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.LintResponse.SummaryEntry;
+
+                        /**
+                         * Decodes a SummaryEntry message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns SummaryEntry
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.LintResponse.SummaryEntry;
+
+                        /**
+                         * Verifies a SummaryEntry message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a SummaryEntry message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns SummaryEntry
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.LintResponse.SummaryEntry;
+
+                        /**
+                         * Creates a plain object from a SummaryEntry message. Also converts values to other types if specified.
+                         * @param message SummaryEntry
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.apihub.v1.LintResponse.SummaryEntry, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this SummaryEntry to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for SummaryEntry
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+                }
+
+                /** Properties of an Issue. */
+                interface IIssue {
+
+                    /** Issue code */
+                    code?: (string|null);
+
+                    /** Issue path */
+                    path?: (string[]|null);
+
+                    /** Issue message */
+                    message?: (string|null);
+
+                    /** Issue severity */
+                    severity?: (google.cloud.apihub.v1.Severity|keyof typeof google.cloud.apihub.v1.Severity|null);
+
+                    /** Issue range */
+                    range?: (google.cloud.apihub.v1.IRange|null);
+                }
+
+                /** Represents an Issue. */
+                class Issue implements IIssue {
+
+                    /**
+                     * Constructs a new Issue.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IIssue);
+
+                    /** Issue code. */
+                    public code: string;
+
+                    /** Issue path. */
+                    public path: string[];
+
+                    /** Issue message. */
+                    public message: string;
+
+                    /** Issue severity. */
+                    public severity: (google.cloud.apihub.v1.Severity|keyof typeof google.cloud.apihub.v1.Severity);
+
+                    /** Issue range. */
+                    public range?: (google.cloud.apihub.v1.IRange|null);
+
+                    /**
+                     * Creates a new Issue instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Issue instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IIssue): google.cloud.apihub.v1.Issue;
+
+                    /**
+                     * Encodes the specified Issue message. Does not implicitly {@link google.cloud.apihub.v1.Issue.verify|verify} messages.
+                     * @param message Issue message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IIssue, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Issue message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Issue.verify|verify} messages.
+                     * @param message Issue message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IIssue, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an Issue message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Issue
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Issue;
+
+                    /**
+                     * Decodes an Issue message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Issue
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Issue;
+
+                    /**
+                     * Verifies an Issue message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an Issue message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Issue
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Issue;
+
+                    /**
+                     * Creates a plain object from an Issue message. Also converts values to other types if specified.
+                     * @param message Issue
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.Issue, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Issue to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Issue
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a Range. */
+                interface IRange {
+
+                    /** Range start */
+                    start?: (google.cloud.apihub.v1.IPoint|null);
+
+                    /** Range end */
+                    end?: (google.cloud.apihub.v1.IPoint|null);
+                }
+
+                /** Represents a Range. */
+                class Range implements IRange {
+
+                    /**
+                     * Constructs a new Range.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IRange);
+
+                    /** Range start. */
+                    public start?: (google.cloud.apihub.v1.IPoint|null);
+
+                    /** Range end. */
+                    public end?: (google.cloud.apihub.v1.IPoint|null);
+
+                    /**
+                     * Creates a new Range instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Range instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IRange): google.cloud.apihub.v1.Range;
+
+                    /**
+                     * Encodes the specified Range message. Does not implicitly {@link google.cloud.apihub.v1.Range.verify|verify} messages.
+                     * @param message Range message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IRange, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Range message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Range.verify|verify} messages.
+                     * @param message Range message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IRange, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a Range message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Range
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Range;
+
+                    /**
+                     * Decodes a Range message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Range
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Range;
+
+                    /**
+                     * Verifies a Range message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a Range message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Range
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Range;
+
+                    /**
+                     * Creates a plain object from a Range message. Also converts values to other types if specified.
+                     * @param message Range
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.Range, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Range to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Range
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a Point. */
+                interface IPoint {
+
+                    /** Point line */
+                    line?: (number|null);
+
+                    /** Point character */
+                    character?: (number|null);
+                }
+
+                /** Represents a Point. */
+                class Point implements IPoint {
+
+                    /**
+                     * Constructs a new Point.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IPoint);
+
+                    /** Point line. */
+                    public line: number;
+
+                    /** Point character. */
+                    public character: number;
+
+                    /**
+                     * Creates a new Point instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Point instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IPoint): google.cloud.apihub.v1.Point;
+
+                    /**
+                     * Encodes the specified Point message. Does not implicitly {@link google.cloud.apihub.v1.Point.verify|verify} messages.
+                     * @param message Point message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IPoint, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Point message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Point.verify|verify} messages.
+                     * @param message Point message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IPoint, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a Point message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Point
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Point;
+
+                    /**
+                     * Decodes a Point message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Point
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Point;
+
+                    /**
+                     * Verifies a Point message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a Point message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Point
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Point;
+
+                    /**
+                     * Creates a plain object from a Point message. Also converts values to other types if specified.
+                     * @param message Point
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.Point, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Point to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Point
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an OperationMetadata. */
+                interface IOperationMetadata {
+
+                    /** OperationMetadata createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** OperationMetadata endTime */
+                    endTime?: (google.protobuf.ITimestamp|null);
+
+                    /** OperationMetadata target */
+                    target?: (string|null);
+
+                    /** OperationMetadata verb */
+                    verb?: (string|null);
+
+                    /** OperationMetadata statusMessage */
+                    statusMessage?: (string|null);
+
+                    /** OperationMetadata requestedCancellation */
+                    requestedCancellation?: (boolean|null);
+
+                    /** OperationMetadata apiVersion */
+                    apiVersion?: (string|null);
+                }
+
+                /** Represents an OperationMetadata. */
+                class OperationMetadata implements IOperationMetadata {
+
+                    /**
+                     * Constructs a new OperationMetadata.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IOperationMetadata);
+
+                    /** OperationMetadata createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** OperationMetadata endTime. */
+                    public endTime?: (google.protobuf.ITimestamp|null);
+
+                    /** OperationMetadata target. */
+                    public target: string;
+
+                    /** OperationMetadata verb. */
+                    public verb: string;
+
+                    /** OperationMetadata statusMessage. */
+                    public statusMessage: string;
+
+                    /** OperationMetadata requestedCancellation. */
+                    public requestedCancellation: boolean;
+
+                    /** OperationMetadata apiVersion. */
+                    public apiVersion: string;
+
+                    /**
+                     * Creates a new OperationMetadata instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns OperationMetadata instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IOperationMetadata): google.cloud.apihub.v1.OperationMetadata;
+
+                    /**
+                     * Encodes the specified OperationMetadata message. Does not implicitly {@link google.cloud.apihub.v1.OperationMetadata.verify|verify} messages.
+                     * @param message OperationMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IOperationMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified OperationMetadata message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.OperationMetadata.verify|verify} messages.
+                     * @param message OperationMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IOperationMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an OperationMetadata message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns OperationMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.OperationMetadata;
+
+                    /**
+                     * Decodes an OperationMetadata message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns OperationMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.OperationMetadata;
+
+                    /**
+                     * Verifies an OperationMetadata message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an OperationMetadata message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns OperationMetadata
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.OperationMetadata;
+
+                    /**
+                     * Creates a plain object from an OperationMetadata message. Also converts values to other types if specified.
+                     * @param message OperationMetadata
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.OperationMetadata, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this OperationMetadata to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for OperationMetadata
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an ApiHubInstance. */
+                interface IApiHubInstance {
+
+                    /** ApiHubInstance name */
+                    name?: (string|null);
+
+                    /** ApiHubInstance createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** ApiHubInstance updateTime */
+                    updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** ApiHubInstance state */
+                    state?: (google.cloud.apihub.v1.ApiHubInstance.State|keyof typeof google.cloud.apihub.v1.ApiHubInstance.State|null);
+
+                    /** ApiHubInstance stateMessage */
+                    stateMessage?: (string|null);
+
+                    /** ApiHubInstance config */
+                    config?: (google.cloud.apihub.v1.ApiHubInstance.IConfig|null);
+
+                    /** ApiHubInstance labels */
+                    labels?: ({ [k: string]: string }|null);
+
+                    /** ApiHubInstance description */
+                    description?: (string|null);
+                }
+
+                /** Represents an ApiHubInstance. */
+                class ApiHubInstance implements IApiHubInstance {
+
+                    /**
+                     * Constructs a new ApiHubInstance.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IApiHubInstance);
+
+                    /** ApiHubInstance name. */
+                    public name: string;
+
+                    /** ApiHubInstance createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** ApiHubInstance updateTime. */
+                    public updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** ApiHubInstance state. */
+                    public state: (google.cloud.apihub.v1.ApiHubInstance.State|keyof typeof google.cloud.apihub.v1.ApiHubInstance.State);
+
+                    /** ApiHubInstance stateMessage. */
+                    public stateMessage: string;
+
+                    /** ApiHubInstance config. */
+                    public config?: (google.cloud.apihub.v1.ApiHubInstance.IConfig|null);
+
+                    /** ApiHubInstance labels. */
+                    public labels: { [k: string]: string };
+
+                    /** ApiHubInstance description. */
+                    public description: string;
+
+                    /**
+                     * Creates a new ApiHubInstance instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ApiHubInstance instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IApiHubInstance): google.cloud.apihub.v1.ApiHubInstance;
+
+                    /**
+                     * Encodes the specified ApiHubInstance message. Does not implicitly {@link google.cloud.apihub.v1.ApiHubInstance.verify|verify} messages.
+                     * @param message ApiHubInstance message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IApiHubInstance, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ApiHubInstance message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ApiHubInstance.verify|verify} messages.
+                     * @param message ApiHubInstance message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IApiHubInstance, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an ApiHubInstance message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ApiHubInstance
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ApiHubInstance;
+
+                    /**
+                     * Decodes an ApiHubInstance message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ApiHubInstance
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ApiHubInstance;
+
+                    /**
+                     * Verifies an ApiHubInstance message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an ApiHubInstance message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ApiHubInstance
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ApiHubInstance;
+
+                    /**
+                     * Creates a plain object from an ApiHubInstance message. Also converts values to other types if specified.
+                     * @param message ApiHubInstance
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.ApiHubInstance, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ApiHubInstance to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ApiHubInstance
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace ApiHubInstance {
+
+                    /** Properties of a Config. */
+                    interface IConfig {
+
+                        /** Config cmekKeyName */
+                        cmekKeyName?: (string|null);
+
+                        /** Config disableSearch */
+                        disableSearch?: (boolean|null);
+
+                        /** Config vertexLocation */
+                        vertexLocation?: (string|null);
+
+                        /** Config encryptionType */
+                        encryptionType?: (google.cloud.apihub.v1.ApiHubInstance.Config.EncryptionType|keyof typeof google.cloud.apihub.v1.ApiHubInstance.Config.EncryptionType|null);
+
+                        /** Config agentRegistrySyncConfig */
+                        agentRegistrySyncConfig?: (google.cloud.apihub.v1.ApiHubInstance.Config.IAgentRegistrySyncConfig|null);
+                    }
+
+                    /** Represents a Config. */
+                    class Config implements IConfig {
+
+                        /**
+                         * Constructs a new Config.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.apihub.v1.ApiHubInstance.IConfig);
+
+                        /** Config cmekKeyName. */
+                        public cmekKeyName: string;
+
+                        /** Config disableSearch. */
+                        public disableSearch: boolean;
+
+                        /** Config vertexLocation. */
+                        public vertexLocation: string;
+
+                        /** Config encryptionType. */
+                        public encryptionType: (google.cloud.apihub.v1.ApiHubInstance.Config.EncryptionType|keyof typeof google.cloud.apihub.v1.ApiHubInstance.Config.EncryptionType);
+
+                        /** Config agentRegistrySyncConfig. */
+                        public agentRegistrySyncConfig?: (google.cloud.apihub.v1.ApiHubInstance.Config.IAgentRegistrySyncConfig|null);
+
+                        /**
+                         * Creates a new Config instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns Config instance
+                         */
+                        public static create(properties?: google.cloud.apihub.v1.ApiHubInstance.IConfig): google.cloud.apihub.v1.ApiHubInstance.Config;
+
+                        /**
+                         * Encodes the specified Config message. Does not implicitly {@link google.cloud.apihub.v1.ApiHubInstance.Config.verify|verify} messages.
+                         * @param message Config message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.apihub.v1.ApiHubInstance.IConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified Config message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ApiHubInstance.Config.verify|verify} messages.
+                         * @param message Config message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.apihub.v1.ApiHubInstance.IConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a Config message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns Config
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ApiHubInstance.Config;
+
+                        /**
+                         * Decodes a Config message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns Config
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ApiHubInstance.Config;
+
+                        /**
+                         * Verifies a Config message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a Config message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns Config
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ApiHubInstance.Config;
+
+                        /**
+                         * Creates a plain object from a Config message. Also converts values to other types if specified.
+                         * @param message Config
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.apihub.v1.ApiHubInstance.Config, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this Config to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for Config
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    namespace Config {
+
+                        /** Properties of an AgentRegistrySyncConfig. */
+                        interface IAgentRegistrySyncConfig {
+
+                            /** AgentRegistrySyncConfig disabled */
+                            disabled?: (boolean|null);
+                        }
+
+                        /** Represents an AgentRegistrySyncConfig. */
+                        class AgentRegistrySyncConfig implements IAgentRegistrySyncConfig {
+
+                            /**
+                             * Constructs a new AgentRegistrySyncConfig.
+                             * @param [properties] Properties to set
+                             */
+                            constructor(properties?: google.cloud.apihub.v1.ApiHubInstance.Config.IAgentRegistrySyncConfig);
+
+                            /** AgentRegistrySyncConfig disabled. */
+                            public disabled: boolean;
+
+                            /**
+                             * Creates a new AgentRegistrySyncConfig instance using the specified properties.
+                             * @param [properties] Properties to set
+                             * @returns AgentRegistrySyncConfig instance
+                             */
+                            public static create(properties?: google.cloud.apihub.v1.ApiHubInstance.Config.IAgentRegistrySyncConfig): google.cloud.apihub.v1.ApiHubInstance.Config.AgentRegistrySyncConfig;
+
+                            /**
+                             * Encodes the specified AgentRegistrySyncConfig message. Does not implicitly {@link google.cloud.apihub.v1.ApiHubInstance.Config.AgentRegistrySyncConfig.verify|verify} messages.
+                             * @param message AgentRegistrySyncConfig message or plain object to encode
+                             * @param [writer] Writer to encode to
+                             * @returns Writer
+                             */
+                            public static encode(message: google.cloud.apihub.v1.ApiHubInstance.Config.IAgentRegistrySyncConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                            /**
+                             * Encodes the specified AgentRegistrySyncConfig message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ApiHubInstance.Config.AgentRegistrySyncConfig.verify|verify} messages.
+                             * @param message AgentRegistrySyncConfig message or plain object to encode
+                             * @param [writer] Writer to encode to
+                             * @returns Writer
+                             */
+                            public static encodeDelimited(message: google.cloud.apihub.v1.ApiHubInstance.Config.IAgentRegistrySyncConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                            /**
+                             * Decodes an AgentRegistrySyncConfig message from the specified reader or buffer.
+                             * @param reader Reader or buffer to decode from
+                             * @param [length] Message length if known beforehand
+                             * @returns AgentRegistrySyncConfig
+                             * @throws {Error} If the payload is not a reader or valid buffer
+                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                             */
+                            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ApiHubInstance.Config.AgentRegistrySyncConfig;
+
+                            /**
+                             * Decodes an AgentRegistrySyncConfig message from the specified reader or buffer, length delimited.
+                             * @param reader Reader or buffer to decode from
+                             * @returns AgentRegistrySyncConfig
+                             * @throws {Error} If the payload is not a reader or valid buffer
+                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                             */
+                            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ApiHubInstance.Config.AgentRegistrySyncConfig;
+
+                            /**
+                             * Verifies an AgentRegistrySyncConfig message.
+                             * @param message Plain object to verify
+                             * @returns `null` if valid, otherwise the reason why it is not
+                             */
+                            public static verify(message: { [k: string]: any }): (string|null);
+
+                            /**
+                             * Creates an AgentRegistrySyncConfig message from a plain object. Also converts values to their respective internal types.
+                             * @param object Plain object
+                             * @returns AgentRegistrySyncConfig
+                             */
+                            public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ApiHubInstance.Config.AgentRegistrySyncConfig;
+
+                            /**
+                             * Creates a plain object from an AgentRegistrySyncConfig message. Also converts values to other types if specified.
+                             * @param message AgentRegistrySyncConfig
+                             * @param [options] Conversion options
+                             * @returns Plain object
+                             */
+                            public static toObject(message: google.cloud.apihub.v1.ApiHubInstance.Config.AgentRegistrySyncConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                            /**
+                             * Converts this AgentRegistrySyncConfig to JSON.
+                             * @returns JSON object
+                             */
+                            public toJSON(): { [k: string]: any };
+
+                            /**
+                             * Gets the default type url for AgentRegistrySyncConfig
+                             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                             * @returns The default type url
+                             */
+                            public static getTypeUrl(typeUrlPrefix?: string): string;
+                        }
+
+                        /** EncryptionType enum. */
+                        enum EncryptionType {
+                            ENCRYPTION_TYPE_UNSPECIFIED = 0,
+                            GMEK = 1,
+                            CMEK = 2
+                        }
+                    }
+
+                    /** State enum. */
+                    enum State {
+                        STATE_UNSPECIFIED = 0,
+                        INACTIVE = 1,
+                        CREATING = 2,
+                        ACTIVE = 3,
+                        UPDATING = 4,
+                        DELETING = 5,
+                        FAILED = 6
+                    }
+                }
+
+                /** Properties of an ExternalApi. */
+                interface IExternalApi {
+
+                    /** ExternalApi name */
+                    name?: (string|null);
+
+                    /** ExternalApi displayName */
+                    displayName?: (string|null);
+
+                    /** ExternalApi description */
+                    description?: (string|null);
+
+                    /** ExternalApi endpoints */
+                    endpoints?: (string[]|null);
+
+                    /** ExternalApi paths */
+                    paths?: (string[]|null);
+
+                    /** ExternalApi documentation */
+                    documentation?: (google.cloud.apihub.v1.IDocumentation|null);
+
+                    /** ExternalApi attributes */
+                    attributes?: ({ [k: string]: google.cloud.apihub.v1.IAttributeValues }|null);
+
+                    /** ExternalApi createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** ExternalApi updateTime */
+                    updateTime?: (google.protobuf.ITimestamp|null);
+                }
+
+                /** Represents an ExternalApi. */
+                class ExternalApi implements IExternalApi {
+
+                    /**
+                     * Constructs a new ExternalApi.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IExternalApi);
+
+                    /** ExternalApi name. */
+                    public name: string;
+
+                    /** ExternalApi displayName. */
+                    public displayName: string;
+
+                    /** ExternalApi description. */
+                    public description: string;
+
+                    /** ExternalApi endpoints. */
+                    public endpoints: string[];
+
+                    /** ExternalApi paths. */
+                    public paths: string[];
+
+                    /** ExternalApi documentation. */
+                    public documentation?: (google.cloud.apihub.v1.IDocumentation|null);
+
+                    /** ExternalApi attributes. */
+                    public attributes: { [k: string]: google.cloud.apihub.v1.IAttributeValues };
+
+                    /** ExternalApi createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** ExternalApi updateTime. */
+                    public updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /**
+                     * Creates a new ExternalApi instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ExternalApi instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IExternalApi): google.cloud.apihub.v1.ExternalApi;
+
+                    /**
+                     * Encodes the specified ExternalApi message. Does not implicitly {@link google.cloud.apihub.v1.ExternalApi.verify|verify} messages.
+                     * @param message ExternalApi message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IExternalApi, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ExternalApi message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ExternalApi.verify|verify} messages.
+                     * @param message ExternalApi message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IExternalApi, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an ExternalApi message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ExternalApi
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ExternalApi;
+
+                    /**
+                     * Decodes an ExternalApi message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ExternalApi
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ExternalApi;
+
+                    /**
+                     * Verifies an ExternalApi message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an ExternalApi message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ExternalApi
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ExternalApi;
+
+                    /**
+                     * Creates a plain object from an ExternalApi message. Also converts values to other types if specified.
+                     * @param message ExternalApi
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.ExternalApi, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ExternalApi to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ExternalApi
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ConfigValueOption. */
+                interface IConfigValueOption {
+
+                    /** ConfigValueOption id */
+                    id?: (string|null);
+
+                    /** ConfigValueOption displayName */
+                    displayName?: (string|null);
+
+                    /** ConfigValueOption description */
+                    description?: (string|null);
+                }
+
+                /** Represents a ConfigValueOption. */
+                class ConfigValueOption implements IConfigValueOption {
+
+                    /**
+                     * Constructs a new ConfigValueOption.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IConfigValueOption);
+
+                    /** ConfigValueOption id. */
+                    public id: string;
+
+                    /** ConfigValueOption displayName. */
+                    public displayName: string;
+
+                    /** ConfigValueOption description. */
+                    public description: string;
+
+                    /**
+                     * Creates a new ConfigValueOption instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ConfigValueOption instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IConfigValueOption): google.cloud.apihub.v1.ConfigValueOption;
+
+                    /**
+                     * Encodes the specified ConfigValueOption message. Does not implicitly {@link google.cloud.apihub.v1.ConfigValueOption.verify|verify} messages.
+                     * @param message ConfigValueOption message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IConfigValueOption, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ConfigValueOption message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ConfigValueOption.verify|verify} messages.
+                     * @param message ConfigValueOption message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IConfigValueOption, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ConfigValueOption message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ConfigValueOption
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ConfigValueOption;
+
+                    /**
+                     * Decodes a ConfigValueOption message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ConfigValueOption
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ConfigValueOption;
+
+                    /**
+                     * Verifies a ConfigValueOption message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ConfigValueOption message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ConfigValueOption
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ConfigValueOption;
+
+                    /**
+                     * Creates a plain object from a ConfigValueOption message. Also converts values to other types if specified.
+                     * @param message ConfigValueOption
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.ConfigValueOption, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ConfigValueOption to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ConfigValueOption
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a Secret. */
+                interface ISecret {
+
+                    /** Secret secretVersion */
+                    secretVersion?: (string|null);
+                }
+
+                /** Represents a Secret. */
+                class Secret implements ISecret {
+
+                    /**
+                     * Constructs a new Secret.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.ISecret);
+
+                    /** Secret secretVersion. */
+                    public secretVersion: string;
+
+                    /**
+                     * Creates a new Secret instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Secret instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.ISecret): google.cloud.apihub.v1.Secret;
+
+                    /**
+                     * Encodes the specified Secret message. Does not implicitly {@link google.cloud.apihub.v1.Secret.verify|verify} messages.
+                     * @param message Secret message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.ISecret, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Secret message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Secret.verify|verify} messages.
+                     * @param message Secret message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.ISecret, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a Secret message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Secret
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Secret;
+
+                    /**
+                     * Decodes a Secret message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Secret
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Secret;
+
+                    /**
+                     * Verifies a Secret message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a Secret message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Secret
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Secret;
+
+                    /**
+                     * Creates a plain object from a Secret message. Also converts values to other types if specified.
+                     * @param message Secret
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.Secret, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Secret to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Secret
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ConfigVariableTemplate. */
+                interface IConfigVariableTemplate {
+
+                    /** ConfigVariableTemplate id */
+                    id?: (string|null);
+
+                    /** ConfigVariableTemplate valueType */
+                    valueType?: (google.cloud.apihub.v1.ConfigVariableTemplate.ValueType|keyof typeof google.cloud.apihub.v1.ConfigVariableTemplate.ValueType|null);
+
+                    /** ConfigVariableTemplate description */
+                    description?: (string|null);
+
+                    /** ConfigVariableTemplate validationRegex */
+                    validationRegex?: (string|null);
+
+                    /** ConfigVariableTemplate required */
+                    required?: (boolean|null);
+
+                    /** ConfigVariableTemplate enumOptions */
+                    enumOptions?: (google.cloud.apihub.v1.IConfigValueOption[]|null);
+
+                    /** ConfigVariableTemplate multiSelectOptions */
+                    multiSelectOptions?: (google.cloud.apihub.v1.IConfigValueOption[]|null);
+                }
+
+                /** Represents a ConfigVariableTemplate. */
+                class ConfigVariableTemplate implements IConfigVariableTemplate {
+
+                    /**
+                     * Constructs a new ConfigVariableTemplate.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IConfigVariableTemplate);
+
+                    /** ConfigVariableTemplate id. */
+                    public id: string;
+
+                    /** ConfigVariableTemplate valueType. */
+                    public valueType: (google.cloud.apihub.v1.ConfigVariableTemplate.ValueType|keyof typeof google.cloud.apihub.v1.ConfigVariableTemplate.ValueType);
+
+                    /** ConfigVariableTemplate description. */
+                    public description: string;
+
+                    /** ConfigVariableTemplate validationRegex. */
+                    public validationRegex: string;
+
+                    /** ConfigVariableTemplate required. */
+                    public required: boolean;
+
+                    /** ConfigVariableTemplate enumOptions. */
+                    public enumOptions: google.cloud.apihub.v1.IConfigValueOption[];
+
+                    /** ConfigVariableTemplate multiSelectOptions. */
+                    public multiSelectOptions: google.cloud.apihub.v1.IConfigValueOption[];
+
+                    /**
+                     * Creates a new ConfigVariableTemplate instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ConfigVariableTemplate instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IConfigVariableTemplate): google.cloud.apihub.v1.ConfigVariableTemplate;
+
+                    /**
+                     * Encodes the specified ConfigVariableTemplate message. Does not implicitly {@link google.cloud.apihub.v1.ConfigVariableTemplate.verify|verify} messages.
+                     * @param message ConfigVariableTemplate message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IConfigVariableTemplate, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ConfigVariableTemplate message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ConfigVariableTemplate.verify|verify} messages.
+                     * @param message ConfigVariableTemplate message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IConfigVariableTemplate, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ConfigVariableTemplate message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ConfigVariableTemplate
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ConfigVariableTemplate;
+
+                    /**
+                     * Decodes a ConfigVariableTemplate message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ConfigVariableTemplate
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ConfigVariableTemplate;
+
+                    /**
+                     * Verifies a ConfigVariableTemplate message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ConfigVariableTemplate message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ConfigVariableTemplate
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ConfigVariableTemplate;
+
+                    /**
+                     * Creates a plain object from a ConfigVariableTemplate message. Also converts values to other types if specified.
+                     * @param message ConfigVariableTemplate
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.ConfigVariableTemplate, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ConfigVariableTemplate to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ConfigVariableTemplate
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace ConfigVariableTemplate {
+
+                    /** ValueType enum. */
+                    enum ValueType {
+                        VALUE_TYPE_UNSPECIFIED = 0,
+                        STRING = 1,
+                        INT = 2,
+                        BOOL = 3,
+                        SECRET = 4,
+                        ENUM = 5,
+                        MULTI_SELECT = 6,
+                        MULTI_STRING = 7,
+                        MULTI_INT = 8
+                    }
+                }
+
+                /** Properties of a ConfigVariable. */
+                interface IConfigVariable {
+
+                    /** ConfigVariable stringValue */
+                    stringValue?: (string|null);
+
+                    /** ConfigVariable intValue */
+                    intValue?: (number|Long|string|null);
+
+                    /** ConfigVariable boolValue */
+                    boolValue?: (boolean|null);
+
+                    /** ConfigVariable secretValue */
+                    secretValue?: (google.cloud.apihub.v1.ISecret|null);
+
+                    /** ConfigVariable enumValue */
+                    enumValue?: (google.cloud.apihub.v1.IConfigValueOption|null);
+
+                    /** ConfigVariable multiSelectValues */
+                    multiSelectValues?: (google.cloud.apihub.v1.ConfigVariable.IMultiSelectValues|null);
+
+                    /** ConfigVariable multiStringValues */
+                    multiStringValues?: (google.cloud.apihub.v1.ConfigVariable.IMultiStringValues|null);
+
+                    /** ConfigVariable multiIntValues */
+                    multiIntValues?: (google.cloud.apihub.v1.ConfigVariable.IMultiIntValues|null);
+
+                    /** ConfigVariable key */
+                    key?: (string|null);
+                }
+
+                /** Represents a ConfigVariable. */
+                class ConfigVariable implements IConfigVariable {
+
+                    /**
+                     * Constructs a new ConfigVariable.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IConfigVariable);
+
+                    /** ConfigVariable stringValue. */
+                    public stringValue?: (string|null);
+
+                    /** ConfigVariable intValue. */
+                    public intValue?: (number|Long|string|null);
+
+                    /** ConfigVariable boolValue. */
+                    public boolValue?: (boolean|null);
+
+                    /** ConfigVariable secretValue. */
+                    public secretValue?: (google.cloud.apihub.v1.ISecret|null);
+
+                    /** ConfigVariable enumValue. */
+                    public enumValue?: (google.cloud.apihub.v1.IConfigValueOption|null);
+
+                    /** ConfigVariable multiSelectValues. */
+                    public multiSelectValues?: (google.cloud.apihub.v1.ConfigVariable.IMultiSelectValues|null);
+
+                    /** ConfigVariable multiStringValues. */
+                    public multiStringValues?: (google.cloud.apihub.v1.ConfigVariable.IMultiStringValues|null);
+
+                    /** ConfigVariable multiIntValues. */
+                    public multiIntValues?: (google.cloud.apihub.v1.ConfigVariable.IMultiIntValues|null);
+
+                    /** ConfigVariable key. */
+                    public key: string;
+
+                    /** ConfigVariable value. */
+                    public value?: ("stringValue"|"intValue"|"boolValue"|"secretValue"|"enumValue"|"multiSelectValues"|"multiStringValues"|"multiIntValues");
+
+                    /**
+                     * Creates a new ConfigVariable instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ConfigVariable instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IConfigVariable): google.cloud.apihub.v1.ConfigVariable;
+
+                    /**
+                     * Encodes the specified ConfigVariable message. Does not implicitly {@link google.cloud.apihub.v1.ConfigVariable.verify|verify} messages.
+                     * @param message ConfigVariable message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IConfigVariable, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ConfigVariable message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ConfigVariable.verify|verify} messages.
+                     * @param message ConfigVariable message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IConfigVariable, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ConfigVariable message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ConfigVariable
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ConfigVariable;
+
+                    /**
+                     * Decodes a ConfigVariable message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ConfigVariable
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ConfigVariable;
+
+                    /**
+                     * Verifies a ConfigVariable message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ConfigVariable message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ConfigVariable
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ConfigVariable;
+
+                    /**
+                     * Creates a plain object from a ConfigVariable message. Also converts values to other types if specified.
+                     * @param message ConfigVariable
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.ConfigVariable, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ConfigVariable to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ConfigVariable
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace ConfigVariable {
+
+                    /** Properties of a MultiSelectValues. */
+                    interface IMultiSelectValues {
+
+                        /** MultiSelectValues values */
+                        values?: (google.cloud.apihub.v1.IConfigValueOption[]|null);
+                    }
+
+                    /** Represents a MultiSelectValues. */
+                    class MultiSelectValues implements IMultiSelectValues {
+
+                        /**
+                         * Constructs a new MultiSelectValues.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.apihub.v1.ConfigVariable.IMultiSelectValues);
+
+                        /** MultiSelectValues values. */
+                        public values: google.cloud.apihub.v1.IConfigValueOption[];
+
+                        /**
+                         * Creates a new MultiSelectValues instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns MultiSelectValues instance
+                         */
+                        public static create(properties?: google.cloud.apihub.v1.ConfigVariable.IMultiSelectValues): google.cloud.apihub.v1.ConfigVariable.MultiSelectValues;
+
+                        /**
+                         * Encodes the specified MultiSelectValues message. Does not implicitly {@link google.cloud.apihub.v1.ConfigVariable.MultiSelectValues.verify|verify} messages.
+                         * @param message MultiSelectValues message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.apihub.v1.ConfigVariable.IMultiSelectValues, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified MultiSelectValues message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ConfigVariable.MultiSelectValues.verify|verify} messages.
+                         * @param message MultiSelectValues message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.apihub.v1.ConfigVariable.IMultiSelectValues, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a MultiSelectValues message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns MultiSelectValues
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ConfigVariable.MultiSelectValues;
+
+                        /**
+                         * Decodes a MultiSelectValues message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns MultiSelectValues
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ConfigVariable.MultiSelectValues;
+
+                        /**
+                         * Verifies a MultiSelectValues message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a MultiSelectValues message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns MultiSelectValues
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ConfigVariable.MultiSelectValues;
+
+                        /**
+                         * Creates a plain object from a MultiSelectValues message. Also converts values to other types if specified.
+                         * @param message MultiSelectValues
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.apihub.v1.ConfigVariable.MultiSelectValues, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this MultiSelectValues to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for MultiSelectValues
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    /** Properties of a MultiStringValues. */
+                    interface IMultiStringValues {
+
+                        /** MultiStringValues values */
+                        values?: (string[]|null);
+                    }
+
+                    /** Represents a MultiStringValues. */
+                    class MultiStringValues implements IMultiStringValues {
+
+                        /**
+                         * Constructs a new MultiStringValues.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.apihub.v1.ConfigVariable.IMultiStringValues);
+
+                        /** MultiStringValues values. */
+                        public values: string[];
+
+                        /**
+                         * Creates a new MultiStringValues instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns MultiStringValues instance
+                         */
+                        public static create(properties?: google.cloud.apihub.v1.ConfigVariable.IMultiStringValues): google.cloud.apihub.v1.ConfigVariable.MultiStringValues;
+
+                        /**
+                         * Encodes the specified MultiStringValues message. Does not implicitly {@link google.cloud.apihub.v1.ConfigVariable.MultiStringValues.verify|verify} messages.
+                         * @param message MultiStringValues message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.apihub.v1.ConfigVariable.IMultiStringValues, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified MultiStringValues message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ConfigVariable.MultiStringValues.verify|verify} messages.
+                         * @param message MultiStringValues message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.apihub.v1.ConfigVariable.IMultiStringValues, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a MultiStringValues message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns MultiStringValues
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ConfigVariable.MultiStringValues;
+
+                        /**
+                         * Decodes a MultiStringValues message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns MultiStringValues
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ConfigVariable.MultiStringValues;
+
+                        /**
+                         * Verifies a MultiStringValues message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a MultiStringValues message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns MultiStringValues
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ConfigVariable.MultiStringValues;
+
+                        /**
+                         * Creates a plain object from a MultiStringValues message. Also converts values to other types if specified.
+                         * @param message MultiStringValues
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.apihub.v1.ConfigVariable.MultiStringValues, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this MultiStringValues to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for MultiStringValues
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    /** Properties of a MultiIntValues. */
+                    interface IMultiIntValues {
+
+                        /** MultiIntValues values */
+                        values?: (number[]|null);
+                    }
+
+                    /** Represents a MultiIntValues. */
+                    class MultiIntValues implements IMultiIntValues {
+
+                        /**
+                         * Constructs a new MultiIntValues.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.apihub.v1.ConfigVariable.IMultiIntValues);
+
+                        /** MultiIntValues values. */
+                        public values: number[];
+
+                        /**
+                         * Creates a new MultiIntValues instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns MultiIntValues instance
+                         */
+                        public static create(properties?: google.cloud.apihub.v1.ConfigVariable.IMultiIntValues): google.cloud.apihub.v1.ConfigVariable.MultiIntValues;
+
+                        /**
+                         * Encodes the specified MultiIntValues message. Does not implicitly {@link google.cloud.apihub.v1.ConfigVariable.MultiIntValues.verify|verify} messages.
+                         * @param message MultiIntValues message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.apihub.v1.ConfigVariable.IMultiIntValues, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified MultiIntValues message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ConfigVariable.MultiIntValues.verify|verify} messages.
+                         * @param message MultiIntValues message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.apihub.v1.ConfigVariable.IMultiIntValues, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a MultiIntValues message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns MultiIntValues
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ConfigVariable.MultiIntValues;
+
+                        /**
+                         * Decodes a MultiIntValues message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns MultiIntValues
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ConfigVariable.MultiIntValues;
+
+                        /**
+                         * Verifies a MultiIntValues message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a MultiIntValues message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns MultiIntValues
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ConfigVariable.MultiIntValues;
+
+                        /**
+                         * Creates a plain object from a MultiIntValues message. Also converts values to other types if specified.
+                         * @param message MultiIntValues
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.apihub.v1.ConfigVariable.MultiIntValues, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this MultiIntValues to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for MultiIntValues
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+                }
+
+                /** Properties of a GoogleServiceAccountConfig. */
+                interface IGoogleServiceAccountConfig {
+
+                    /** GoogleServiceAccountConfig serviceAccount */
+                    serviceAccount?: (string|null);
+                }
+
+                /** Represents a GoogleServiceAccountConfig. */
+                class GoogleServiceAccountConfig implements IGoogleServiceAccountConfig {
+
+                    /**
+                     * Constructs a new GoogleServiceAccountConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IGoogleServiceAccountConfig);
+
+                    /** GoogleServiceAccountConfig serviceAccount. */
+                    public serviceAccount: string;
+
+                    /**
+                     * Creates a new GoogleServiceAccountConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns GoogleServiceAccountConfig instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IGoogleServiceAccountConfig): google.cloud.apihub.v1.GoogleServiceAccountConfig;
+
+                    /**
+                     * Encodes the specified GoogleServiceAccountConfig message. Does not implicitly {@link google.cloud.apihub.v1.GoogleServiceAccountConfig.verify|verify} messages.
+                     * @param message GoogleServiceAccountConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IGoogleServiceAccountConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified GoogleServiceAccountConfig message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.GoogleServiceAccountConfig.verify|verify} messages.
+                     * @param message GoogleServiceAccountConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IGoogleServiceAccountConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a GoogleServiceAccountConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns GoogleServiceAccountConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.GoogleServiceAccountConfig;
+
+                    /**
+                     * Decodes a GoogleServiceAccountConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns GoogleServiceAccountConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.GoogleServiceAccountConfig;
+
+                    /**
+                     * Verifies a GoogleServiceAccountConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a GoogleServiceAccountConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns GoogleServiceAccountConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.GoogleServiceAccountConfig;
+
+                    /**
+                     * Creates a plain object from a GoogleServiceAccountConfig message. Also converts values to other types if specified.
+                     * @param message GoogleServiceAccountConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.GoogleServiceAccountConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this GoogleServiceAccountConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for GoogleServiceAccountConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an AuthConfig. */
+                interface IAuthConfig {
+
+                    /** AuthConfig googleServiceAccountConfig */
+                    googleServiceAccountConfig?: (google.cloud.apihub.v1.IGoogleServiceAccountConfig|null);
+
+                    /** AuthConfig userPasswordConfig */
+                    userPasswordConfig?: (google.cloud.apihub.v1.AuthConfig.IUserPasswordConfig|null);
+
+                    /** AuthConfig apiKeyConfig */
+                    apiKeyConfig?: (google.cloud.apihub.v1.AuthConfig.IApiKeyConfig|null);
+
+                    /** AuthConfig oauth2ClientCredentialsConfig */
+                    oauth2ClientCredentialsConfig?: (google.cloud.apihub.v1.AuthConfig.IOauth2ClientCredentialsConfig|null);
+
+                    /** AuthConfig authType */
+                    authType?: (google.cloud.apihub.v1.AuthType|keyof typeof google.cloud.apihub.v1.AuthType|null);
+                }
+
+                /** Represents an AuthConfig. */
+                class AuthConfig implements IAuthConfig {
+
+                    /**
+                     * Constructs a new AuthConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IAuthConfig);
+
+                    /** AuthConfig googleServiceAccountConfig. */
+                    public googleServiceAccountConfig?: (google.cloud.apihub.v1.IGoogleServiceAccountConfig|null);
+
+                    /** AuthConfig userPasswordConfig. */
+                    public userPasswordConfig?: (google.cloud.apihub.v1.AuthConfig.IUserPasswordConfig|null);
+
+                    /** AuthConfig apiKeyConfig. */
+                    public apiKeyConfig?: (google.cloud.apihub.v1.AuthConfig.IApiKeyConfig|null);
+
+                    /** AuthConfig oauth2ClientCredentialsConfig. */
+                    public oauth2ClientCredentialsConfig?: (google.cloud.apihub.v1.AuthConfig.IOauth2ClientCredentialsConfig|null);
+
+                    /** AuthConfig authType. */
+                    public authType: (google.cloud.apihub.v1.AuthType|keyof typeof google.cloud.apihub.v1.AuthType);
+
+                    /** AuthConfig config. */
+                    public config?: ("googleServiceAccountConfig"|"userPasswordConfig"|"apiKeyConfig"|"oauth2ClientCredentialsConfig");
+
+                    /**
+                     * Creates a new AuthConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns AuthConfig instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IAuthConfig): google.cloud.apihub.v1.AuthConfig;
+
+                    /**
+                     * Encodes the specified AuthConfig message. Does not implicitly {@link google.cloud.apihub.v1.AuthConfig.verify|verify} messages.
+                     * @param message AuthConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IAuthConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified AuthConfig message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.AuthConfig.verify|verify} messages.
+                     * @param message AuthConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IAuthConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an AuthConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns AuthConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.AuthConfig;
+
+                    /**
+                     * Decodes an AuthConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns AuthConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.AuthConfig;
+
+                    /**
+                     * Verifies an AuthConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an AuthConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns AuthConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.AuthConfig;
+
+                    /**
+                     * Creates a plain object from an AuthConfig message. Also converts values to other types if specified.
+                     * @param message AuthConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.AuthConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this AuthConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for AuthConfig
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace AuthConfig {
+
+                    /** Properties of a UserPasswordConfig. */
+                    interface IUserPasswordConfig {
+
+                        /** UserPasswordConfig username */
+                        username?: (string|null);
+
+                        /** UserPasswordConfig password */
+                        password?: (google.cloud.apihub.v1.ISecret|null);
+                    }
+
+                    /** Represents a UserPasswordConfig. */
+                    class UserPasswordConfig implements IUserPasswordConfig {
+
+                        /**
+                         * Constructs a new UserPasswordConfig.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.apihub.v1.AuthConfig.IUserPasswordConfig);
+
+                        /** UserPasswordConfig username. */
+                        public username: string;
+
+                        /** UserPasswordConfig password. */
+                        public password?: (google.cloud.apihub.v1.ISecret|null);
+
+                        /**
+                         * Creates a new UserPasswordConfig instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns UserPasswordConfig instance
+                         */
+                        public static create(properties?: google.cloud.apihub.v1.AuthConfig.IUserPasswordConfig): google.cloud.apihub.v1.AuthConfig.UserPasswordConfig;
+
+                        /**
+                         * Encodes the specified UserPasswordConfig message. Does not implicitly {@link google.cloud.apihub.v1.AuthConfig.UserPasswordConfig.verify|verify} messages.
+                         * @param message UserPasswordConfig message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.apihub.v1.AuthConfig.IUserPasswordConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified UserPasswordConfig message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.AuthConfig.UserPasswordConfig.verify|verify} messages.
+                         * @param message UserPasswordConfig message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.apihub.v1.AuthConfig.IUserPasswordConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a UserPasswordConfig message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns UserPasswordConfig
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.AuthConfig.UserPasswordConfig;
+
+                        /**
+                         * Decodes a UserPasswordConfig message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns UserPasswordConfig
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.AuthConfig.UserPasswordConfig;
+
+                        /**
+                         * Verifies a UserPasswordConfig message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a UserPasswordConfig message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns UserPasswordConfig
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.AuthConfig.UserPasswordConfig;
+
+                        /**
+                         * Creates a plain object from a UserPasswordConfig message. Also converts values to other types if specified.
+                         * @param message UserPasswordConfig
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.apihub.v1.AuthConfig.UserPasswordConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this UserPasswordConfig to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for UserPasswordConfig
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    /** Properties of an Oauth2ClientCredentialsConfig. */
+                    interface IOauth2ClientCredentialsConfig {
+
+                        /** Oauth2ClientCredentialsConfig clientId */
+                        clientId?: (string|null);
+
+                        /** Oauth2ClientCredentialsConfig clientSecret */
+                        clientSecret?: (google.cloud.apihub.v1.ISecret|null);
+                    }
+
+                    /** Represents an Oauth2ClientCredentialsConfig. */
+                    class Oauth2ClientCredentialsConfig implements IOauth2ClientCredentialsConfig {
+
+                        /**
+                         * Constructs a new Oauth2ClientCredentialsConfig.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.apihub.v1.AuthConfig.IOauth2ClientCredentialsConfig);
+
+                        /** Oauth2ClientCredentialsConfig clientId. */
+                        public clientId: string;
+
+                        /** Oauth2ClientCredentialsConfig clientSecret. */
+                        public clientSecret?: (google.cloud.apihub.v1.ISecret|null);
+
+                        /**
+                         * Creates a new Oauth2ClientCredentialsConfig instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns Oauth2ClientCredentialsConfig instance
+                         */
+                        public static create(properties?: google.cloud.apihub.v1.AuthConfig.IOauth2ClientCredentialsConfig): google.cloud.apihub.v1.AuthConfig.Oauth2ClientCredentialsConfig;
+
+                        /**
+                         * Encodes the specified Oauth2ClientCredentialsConfig message. Does not implicitly {@link google.cloud.apihub.v1.AuthConfig.Oauth2ClientCredentialsConfig.verify|verify} messages.
+                         * @param message Oauth2ClientCredentialsConfig message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.apihub.v1.AuthConfig.IOauth2ClientCredentialsConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified Oauth2ClientCredentialsConfig message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.AuthConfig.Oauth2ClientCredentialsConfig.verify|verify} messages.
+                         * @param message Oauth2ClientCredentialsConfig message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.apihub.v1.AuthConfig.IOauth2ClientCredentialsConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes an Oauth2ClientCredentialsConfig message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns Oauth2ClientCredentialsConfig
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.AuthConfig.Oauth2ClientCredentialsConfig;
+
+                        /**
+                         * Decodes an Oauth2ClientCredentialsConfig message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns Oauth2ClientCredentialsConfig
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.AuthConfig.Oauth2ClientCredentialsConfig;
+
+                        /**
+                         * Verifies an Oauth2ClientCredentialsConfig message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates an Oauth2ClientCredentialsConfig message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns Oauth2ClientCredentialsConfig
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.AuthConfig.Oauth2ClientCredentialsConfig;
+
+                        /**
+                         * Creates a plain object from an Oauth2ClientCredentialsConfig message. Also converts values to other types if specified.
+                         * @param message Oauth2ClientCredentialsConfig
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.apihub.v1.AuthConfig.Oauth2ClientCredentialsConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this Oauth2ClientCredentialsConfig to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for Oauth2ClientCredentialsConfig
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    /** Properties of an ApiKeyConfig. */
+                    interface IApiKeyConfig {
+
+                        /** ApiKeyConfig name */
+                        name?: (string|null);
+
+                        /** ApiKeyConfig apiKey */
+                        apiKey?: (google.cloud.apihub.v1.ISecret|null);
+
+                        /** ApiKeyConfig httpElementLocation */
+                        httpElementLocation?: (google.cloud.apihub.v1.AuthConfig.ApiKeyConfig.HttpElementLocation|keyof typeof google.cloud.apihub.v1.AuthConfig.ApiKeyConfig.HttpElementLocation|null);
+                    }
+
+                    /** Represents an ApiKeyConfig. */
+                    class ApiKeyConfig implements IApiKeyConfig {
+
+                        /**
+                         * Constructs a new ApiKeyConfig.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.apihub.v1.AuthConfig.IApiKeyConfig);
+
+                        /** ApiKeyConfig name. */
+                        public name: string;
+
+                        /** ApiKeyConfig apiKey. */
+                        public apiKey?: (google.cloud.apihub.v1.ISecret|null);
+
+                        /** ApiKeyConfig httpElementLocation. */
+                        public httpElementLocation: (google.cloud.apihub.v1.AuthConfig.ApiKeyConfig.HttpElementLocation|keyof typeof google.cloud.apihub.v1.AuthConfig.ApiKeyConfig.HttpElementLocation);
+
+                        /**
+                         * Creates a new ApiKeyConfig instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns ApiKeyConfig instance
+                         */
+                        public static create(properties?: google.cloud.apihub.v1.AuthConfig.IApiKeyConfig): google.cloud.apihub.v1.AuthConfig.ApiKeyConfig;
+
+                        /**
+                         * Encodes the specified ApiKeyConfig message. Does not implicitly {@link google.cloud.apihub.v1.AuthConfig.ApiKeyConfig.verify|verify} messages.
+                         * @param message ApiKeyConfig message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.apihub.v1.AuthConfig.IApiKeyConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified ApiKeyConfig message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.AuthConfig.ApiKeyConfig.verify|verify} messages.
+                         * @param message ApiKeyConfig message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.apihub.v1.AuthConfig.IApiKeyConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes an ApiKeyConfig message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns ApiKeyConfig
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.AuthConfig.ApiKeyConfig;
+
+                        /**
+                         * Decodes an ApiKeyConfig message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns ApiKeyConfig
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.AuthConfig.ApiKeyConfig;
+
+                        /**
+                         * Verifies an ApiKeyConfig message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates an ApiKeyConfig message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns ApiKeyConfig
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.AuthConfig.ApiKeyConfig;
+
+                        /**
+                         * Creates a plain object from an ApiKeyConfig message. Also converts values to other types if specified.
+                         * @param message ApiKeyConfig
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.apihub.v1.AuthConfig.ApiKeyConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this ApiKeyConfig to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for ApiKeyConfig
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    namespace ApiKeyConfig {
+
+                        /** HttpElementLocation enum. */
+                        enum HttpElementLocation {
+                            HTTP_ELEMENT_LOCATION_UNSPECIFIED = 0,
+                            QUERY = 1,
+                            HEADER = 2,
+                            PATH = 3,
+                            BODY = 4,
+                            COOKIE = 5
+                        }
+                    }
+                }
+
+                /** Properties of a SourceMetadata. */
+                interface ISourceMetadata {
+
+                    /** SourceMetadata pluginInstanceActionSource */
+                    pluginInstanceActionSource?: (google.cloud.apihub.v1.SourceMetadata.IPluginInstanceActionSource|null);
+
+                    /** SourceMetadata sourceType */
+                    sourceType?: (google.cloud.apihub.v1.SourceMetadata.SourceType|keyof typeof google.cloud.apihub.v1.SourceMetadata.SourceType|null);
+
+                    /** SourceMetadata originalResourceId */
+                    originalResourceId?: (string|null);
+
+                    /** SourceMetadata originalResourceCreateTime */
+                    originalResourceCreateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** SourceMetadata originalResourceUpdateTime */
+                    originalResourceUpdateTime?: (google.protobuf.ITimestamp|null);
+                }
+
+                /** Represents a SourceMetadata. */
+                class SourceMetadata implements ISourceMetadata {
+
+                    /**
+                     * Constructs a new SourceMetadata.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.ISourceMetadata);
+
+                    /** SourceMetadata pluginInstanceActionSource. */
+                    public pluginInstanceActionSource?: (google.cloud.apihub.v1.SourceMetadata.IPluginInstanceActionSource|null);
+
+                    /** SourceMetadata sourceType. */
+                    public sourceType: (google.cloud.apihub.v1.SourceMetadata.SourceType|keyof typeof google.cloud.apihub.v1.SourceMetadata.SourceType);
+
+                    /** SourceMetadata originalResourceId. */
+                    public originalResourceId: string;
+
+                    /** SourceMetadata originalResourceCreateTime. */
+                    public originalResourceCreateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** SourceMetadata originalResourceUpdateTime. */
+                    public originalResourceUpdateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** SourceMetadata source. */
+                    public source?: "pluginInstanceActionSource";
+
+                    /**
+                     * Creates a new SourceMetadata instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SourceMetadata instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.ISourceMetadata): google.cloud.apihub.v1.SourceMetadata;
+
+                    /**
+                     * Encodes the specified SourceMetadata message. Does not implicitly {@link google.cloud.apihub.v1.SourceMetadata.verify|verify} messages.
+                     * @param message SourceMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.ISourceMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SourceMetadata message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.SourceMetadata.verify|verify} messages.
+                     * @param message SourceMetadata message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.ISourceMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SourceMetadata message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SourceMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.SourceMetadata;
+
+                    /**
+                     * Decodes a SourceMetadata message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SourceMetadata
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.SourceMetadata;
+
+                    /**
+                     * Verifies a SourceMetadata message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SourceMetadata message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SourceMetadata
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.SourceMetadata;
+
+                    /**
+                     * Creates a plain object from a SourceMetadata message. Also converts values to other types if specified.
+                     * @param message SourceMetadata
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.SourceMetadata, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SourceMetadata to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SourceMetadata
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace SourceMetadata {
+
+                    /** Properties of a PluginInstanceActionSource. */
+                    interface IPluginInstanceActionSource {
+
+                        /** PluginInstanceActionSource pluginInstance */
+                        pluginInstance?: (string|null);
+
+                        /** PluginInstanceActionSource actionId */
+                        actionId?: (string|null);
+                    }
+
+                    /** Represents a PluginInstanceActionSource. */
+                    class PluginInstanceActionSource implements IPluginInstanceActionSource {
+
+                        /**
+                         * Constructs a new PluginInstanceActionSource.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.apihub.v1.SourceMetadata.IPluginInstanceActionSource);
+
+                        /** PluginInstanceActionSource pluginInstance. */
+                        public pluginInstance: string;
+
+                        /** PluginInstanceActionSource actionId. */
+                        public actionId: string;
+
+                        /**
+                         * Creates a new PluginInstanceActionSource instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns PluginInstanceActionSource instance
+                         */
+                        public static create(properties?: google.cloud.apihub.v1.SourceMetadata.IPluginInstanceActionSource): google.cloud.apihub.v1.SourceMetadata.PluginInstanceActionSource;
+
+                        /**
+                         * Encodes the specified PluginInstanceActionSource message. Does not implicitly {@link google.cloud.apihub.v1.SourceMetadata.PluginInstanceActionSource.verify|verify} messages.
+                         * @param message PluginInstanceActionSource message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.apihub.v1.SourceMetadata.IPluginInstanceActionSource, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified PluginInstanceActionSource message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.SourceMetadata.PluginInstanceActionSource.verify|verify} messages.
+                         * @param message PluginInstanceActionSource message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.apihub.v1.SourceMetadata.IPluginInstanceActionSource, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a PluginInstanceActionSource message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns PluginInstanceActionSource
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.SourceMetadata.PluginInstanceActionSource;
+
+                        /**
+                         * Decodes a PluginInstanceActionSource message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns PluginInstanceActionSource
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.SourceMetadata.PluginInstanceActionSource;
+
+                        /**
+                         * Verifies a PluginInstanceActionSource message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a PluginInstanceActionSource message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns PluginInstanceActionSource
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.SourceMetadata.PluginInstanceActionSource;
+
+                        /**
+                         * Creates a plain object from a PluginInstanceActionSource message. Also converts values to other types if specified.
+                         * @param message PluginInstanceActionSource
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.apihub.v1.SourceMetadata.PluginInstanceActionSource, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this PluginInstanceActionSource to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for PluginInstanceActionSource
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    /** SourceType enum. */
+                    enum SourceType {
+                        SOURCE_TYPE_UNSPECIFIED = 0,
+                        PLUGIN = 1
+                    }
+                }
+
+                /** Properties of a DiscoveredApiObservation. */
+                interface IDiscoveredApiObservation {
+
+                    /** DiscoveredApiObservation name */
+                    name?: (string|null);
+
+                    /** DiscoveredApiObservation style */
+                    style?: (google.cloud.apihub.v1.DiscoveredApiObservation.Style|keyof typeof google.cloud.apihub.v1.DiscoveredApiObservation.Style|null);
+
+                    /** DiscoveredApiObservation serverIps */
+                    serverIps?: (string[]|null);
+
+                    /** DiscoveredApiObservation hostname */
+                    hostname?: (string|null);
+
+                    /** DiscoveredApiObservation lastEventDetectedTime */
+                    lastEventDetectedTime?: (google.protobuf.ITimestamp|null);
+
+                    /** DiscoveredApiObservation sourceLocations */
+                    sourceLocations?: (string[]|null);
+
+                    /** DiscoveredApiObservation apiOperationCount */
+                    apiOperationCount?: (number|Long|string|null);
+
+                    /** DiscoveredApiObservation origin */
+                    origin?: (string|null);
+
+                    /** DiscoveredApiObservation sourceTypes */
+                    sourceTypes?: (google.cloud.apihub.v1.DiscoveredApiObservation.SourceType[]|null);
+
+                    /** DiscoveredApiObservation knownOperationsCount */
+                    knownOperationsCount?: (number|Long|string|null);
+
+                    /** DiscoveredApiObservation unknownOperationsCount */
+                    unknownOperationsCount?: (number|Long|string|null);
+
+                    /** DiscoveredApiObservation createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** DiscoveredApiObservation updateTime */
+                    updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** DiscoveredApiObservation sourceMetadata */
+                    sourceMetadata?: (google.cloud.apihub.v1.ISourceMetadata|null);
+                }
+
+                /** Represents a DiscoveredApiObservation. */
+                class DiscoveredApiObservation implements IDiscoveredApiObservation {
+
+                    /**
+                     * Constructs a new DiscoveredApiObservation.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IDiscoveredApiObservation);
+
+                    /** DiscoveredApiObservation name. */
+                    public name: string;
+
+                    /** DiscoveredApiObservation style. */
+                    public style: (google.cloud.apihub.v1.DiscoveredApiObservation.Style|keyof typeof google.cloud.apihub.v1.DiscoveredApiObservation.Style);
+
+                    /** DiscoveredApiObservation serverIps. */
+                    public serverIps: string[];
+
+                    /** DiscoveredApiObservation hostname. */
+                    public hostname: string;
+
+                    /** DiscoveredApiObservation lastEventDetectedTime. */
+                    public lastEventDetectedTime?: (google.protobuf.ITimestamp|null);
+
+                    /** DiscoveredApiObservation sourceLocations. */
+                    public sourceLocations: string[];
+
+                    /** DiscoveredApiObservation apiOperationCount. */
+                    public apiOperationCount: (number|Long|string);
+
+                    /** DiscoveredApiObservation origin. */
+                    public origin: string;
+
+                    /** DiscoveredApiObservation sourceTypes. */
+                    public sourceTypes: google.cloud.apihub.v1.DiscoveredApiObservation.SourceType[];
+
+                    /** DiscoveredApiObservation knownOperationsCount. */
+                    public knownOperationsCount: (number|Long|string);
+
+                    /** DiscoveredApiObservation unknownOperationsCount. */
+                    public unknownOperationsCount: (number|Long|string);
+
+                    /** DiscoveredApiObservation createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** DiscoveredApiObservation updateTime. */
+                    public updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** DiscoveredApiObservation sourceMetadata. */
+                    public sourceMetadata?: (google.cloud.apihub.v1.ISourceMetadata|null);
+
+                    /**
+                     * Creates a new DiscoveredApiObservation instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns DiscoveredApiObservation instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IDiscoveredApiObservation): google.cloud.apihub.v1.DiscoveredApiObservation;
+
+                    /**
+                     * Encodes the specified DiscoveredApiObservation message. Does not implicitly {@link google.cloud.apihub.v1.DiscoveredApiObservation.verify|verify} messages.
+                     * @param message DiscoveredApiObservation message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IDiscoveredApiObservation, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified DiscoveredApiObservation message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.DiscoveredApiObservation.verify|verify} messages.
+                     * @param message DiscoveredApiObservation message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IDiscoveredApiObservation, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a DiscoveredApiObservation message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns DiscoveredApiObservation
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.DiscoveredApiObservation;
+
+                    /**
+                     * Decodes a DiscoveredApiObservation message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns DiscoveredApiObservation
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.DiscoveredApiObservation;
+
+                    /**
+                     * Verifies a DiscoveredApiObservation message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a DiscoveredApiObservation message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns DiscoveredApiObservation
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.DiscoveredApiObservation;
+
+                    /**
+                     * Creates a plain object from a DiscoveredApiObservation message. Also converts values to other types if specified.
+                     * @param message DiscoveredApiObservation
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.DiscoveredApiObservation, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this DiscoveredApiObservation to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for DiscoveredApiObservation
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace DiscoveredApiObservation {
+
+                    /** Style enum. */
+                    enum Style {
+                        STYLE_UNSPECIFIED = 0,
+                        REST = 1,
+                        GRPC = 2,
+                        GRAPHQL = 3
+                    }
+
+                    /** SourceType enum. */
+                    enum SourceType {
+                        SOURCE_TYPE_UNSPECIFIED = 0,
+                        GCP_XLB = 1,
+                        GCP_ILB = 2
+                    }
+                }
+
+                /** Properties of a DiscoveredApiOperation. */
+                interface IDiscoveredApiOperation {
+
+                    /** DiscoveredApiOperation httpOperation */
+                    httpOperation?: (google.cloud.apihub.v1.IHttpOperationDetails|null);
+
+                    /** DiscoveredApiOperation name */
+                    name?: (string|null);
+
+                    /** DiscoveredApiOperation firstSeenTime */
+                    firstSeenTime?: (google.protobuf.ITimestamp|null);
+
+                    /** DiscoveredApiOperation lastSeenTime */
+                    lastSeenTime?: (google.protobuf.ITimestamp|null);
+
+                    /** DiscoveredApiOperation count */
+                    count?: (number|Long|string|null);
+
+                    /** DiscoveredApiOperation classification */
+                    classification?: (google.cloud.apihub.v1.DiscoveredApiOperation.Classification|keyof typeof google.cloud.apihub.v1.DiscoveredApiOperation.Classification|null);
+
+                    /** DiscoveredApiOperation matchResults */
+                    matchResults?: (google.cloud.apihub.v1.DiscoveredApiOperation.IMatchResult[]|null);
+
+                    /** DiscoveredApiOperation sourceMetadata */
+                    sourceMetadata?: (google.cloud.apihub.v1.ISourceMetadata|null);
+
+                    /** DiscoveredApiOperation createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** DiscoveredApiOperation updateTime */
+                    updateTime?: (google.protobuf.ITimestamp|null);
+                }
+
+                /** Represents a DiscoveredApiOperation. */
+                class DiscoveredApiOperation implements IDiscoveredApiOperation {
+
+                    /**
+                     * Constructs a new DiscoveredApiOperation.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IDiscoveredApiOperation);
+
+                    /** DiscoveredApiOperation httpOperation. */
+                    public httpOperation?: (google.cloud.apihub.v1.IHttpOperationDetails|null);
+
+                    /** DiscoveredApiOperation name. */
+                    public name: string;
+
+                    /** DiscoveredApiOperation firstSeenTime. */
+                    public firstSeenTime?: (google.protobuf.ITimestamp|null);
+
+                    /** DiscoveredApiOperation lastSeenTime. */
+                    public lastSeenTime?: (google.protobuf.ITimestamp|null);
+
+                    /** DiscoveredApiOperation count. */
+                    public count: (number|Long|string);
+
+                    /** DiscoveredApiOperation classification. */
+                    public classification: (google.cloud.apihub.v1.DiscoveredApiOperation.Classification|keyof typeof google.cloud.apihub.v1.DiscoveredApiOperation.Classification);
+
+                    /** DiscoveredApiOperation matchResults. */
+                    public matchResults: google.cloud.apihub.v1.DiscoveredApiOperation.IMatchResult[];
+
+                    /** DiscoveredApiOperation sourceMetadata. */
+                    public sourceMetadata?: (google.cloud.apihub.v1.ISourceMetadata|null);
+
+                    /** DiscoveredApiOperation createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** DiscoveredApiOperation updateTime. */
+                    public updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** DiscoveredApiOperation operation. */
+                    public operation?: "httpOperation";
+
+                    /**
+                     * Creates a new DiscoveredApiOperation instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns DiscoveredApiOperation instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IDiscoveredApiOperation): google.cloud.apihub.v1.DiscoveredApiOperation;
+
+                    /**
+                     * Encodes the specified DiscoveredApiOperation message. Does not implicitly {@link google.cloud.apihub.v1.DiscoveredApiOperation.verify|verify} messages.
+                     * @param message DiscoveredApiOperation message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IDiscoveredApiOperation, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified DiscoveredApiOperation message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.DiscoveredApiOperation.verify|verify} messages.
+                     * @param message DiscoveredApiOperation message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IDiscoveredApiOperation, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a DiscoveredApiOperation message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns DiscoveredApiOperation
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.DiscoveredApiOperation;
+
+                    /**
+                     * Decodes a DiscoveredApiOperation message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns DiscoveredApiOperation
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.DiscoveredApiOperation;
+
+                    /**
+                     * Verifies a DiscoveredApiOperation message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a DiscoveredApiOperation message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns DiscoveredApiOperation
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.DiscoveredApiOperation;
+
+                    /**
+                     * Creates a plain object from a DiscoveredApiOperation message. Also converts values to other types if specified.
+                     * @param message DiscoveredApiOperation
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.DiscoveredApiOperation, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this DiscoveredApiOperation to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for DiscoveredApiOperation
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace DiscoveredApiOperation {
+
+                    /** Properties of a MatchResult. */
+                    interface IMatchResult {
+
+                        /** MatchResult name */
+                        name?: (string|null);
+                    }
+
+                    /** Represents a MatchResult. */
+                    class MatchResult implements IMatchResult {
+
+                        /**
+                         * Constructs a new MatchResult.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.apihub.v1.DiscoveredApiOperation.IMatchResult);
+
+                        /** MatchResult name. */
+                        public name: string;
+
+                        /**
+                         * Creates a new MatchResult instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns MatchResult instance
+                         */
+                        public static create(properties?: google.cloud.apihub.v1.DiscoveredApiOperation.IMatchResult): google.cloud.apihub.v1.DiscoveredApiOperation.MatchResult;
+
+                        /**
+                         * Encodes the specified MatchResult message. Does not implicitly {@link google.cloud.apihub.v1.DiscoveredApiOperation.MatchResult.verify|verify} messages.
+                         * @param message MatchResult message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.apihub.v1.DiscoveredApiOperation.IMatchResult, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified MatchResult message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.DiscoveredApiOperation.MatchResult.verify|verify} messages.
+                         * @param message MatchResult message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.apihub.v1.DiscoveredApiOperation.IMatchResult, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a MatchResult message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns MatchResult
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.DiscoveredApiOperation.MatchResult;
+
+                        /**
+                         * Decodes a MatchResult message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns MatchResult
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.DiscoveredApiOperation.MatchResult;
+
+                        /**
+                         * Verifies a MatchResult message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a MatchResult message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns MatchResult
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.DiscoveredApiOperation.MatchResult;
+
+                        /**
+                         * Creates a plain object from a MatchResult message. Also converts values to other types if specified.
+                         * @param message MatchResult
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.apihub.v1.DiscoveredApiOperation.MatchResult, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this MatchResult to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for MatchResult
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    /** Classification enum. */
+                    enum Classification {
+                        CLASSIFICATION_UNSPECIFIED = 0,
+                        KNOWN = 1,
+                        UNKNOWN = 2
+                    }
+                }
+
+                /** Properties of a HttpOperationDetails. */
+                interface IHttpOperationDetails {
+
+                    /** HttpOperationDetails httpOperation */
+                    httpOperation?: (google.cloud.apihub.v1.IHttpOperation|null);
+
+                    /** HttpOperationDetails pathParams */
+                    pathParams?: (google.cloud.apihub.v1.HttpOperationDetails.IPathParam[]|null);
+
+                    /** HttpOperationDetails queryParams */
+                    queryParams?: ({ [k: string]: google.cloud.apihub.v1.HttpOperationDetails.IQueryParam }|null);
+
+                    /** HttpOperationDetails request */
+                    request?: (google.cloud.apihub.v1.HttpOperationDetails.IHttpRequest|null);
+
+                    /** HttpOperationDetails response */
+                    response?: (google.cloud.apihub.v1.HttpOperationDetails.IHttpResponse|null);
+                }
+
+                /** Represents a HttpOperationDetails. */
+                class HttpOperationDetails implements IHttpOperationDetails {
+
+                    /**
+                     * Constructs a new HttpOperationDetails.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IHttpOperationDetails);
+
+                    /** HttpOperationDetails httpOperation. */
+                    public httpOperation?: (google.cloud.apihub.v1.IHttpOperation|null);
+
+                    /** HttpOperationDetails pathParams. */
+                    public pathParams: google.cloud.apihub.v1.HttpOperationDetails.IPathParam[];
+
+                    /** HttpOperationDetails queryParams. */
+                    public queryParams: { [k: string]: google.cloud.apihub.v1.HttpOperationDetails.IQueryParam };
+
+                    /** HttpOperationDetails request. */
+                    public request?: (google.cloud.apihub.v1.HttpOperationDetails.IHttpRequest|null);
+
+                    /** HttpOperationDetails response. */
+                    public response?: (google.cloud.apihub.v1.HttpOperationDetails.IHttpResponse|null);
+
+                    /**
+                     * Creates a new HttpOperationDetails instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns HttpOperationDetails instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IHttpOperationDetails): google.cloud.apihub.v1.HttpOperationDetails;
+
+                    /**
+                     * Encodes the specified HttpOperationDetails message. Does not implicitly {@link google.cloud.apihub.v1.HttpOperationDetails.verify|verify} messages.
+                     * @param message HttpOperationDetails message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IHttpOperationDetails, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified HttpOperationDetails message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.HttpOperationDetails.verify|verify} messages.
+                     * @param message HttpOperationDetails message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IHttpOperationDetails, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a HttpOperationDetails message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns HttpOperationDetails
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.HttpOperationDetails;
+
+                    /**
+                     * Decodes a HttpOperationDetails message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns HttpOperationDetails
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.HttpOperationDetails;
+
+                    /**
+                     * Verifies a HttpOperationDetails message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a HttpOperationDetails message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns HttpOperationDetails
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.HttpOperationDetails;
+
+                    /**
+                     * Creates a plain object from a HttpOperationDetails message. Also converts values to other types if specified.
+                     * @param message HttpOperationDetails
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.HttpOperationDetails, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this HttpOperationDetails to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for HttpOperationDetails
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace HttpOperationDetails {
+
+                    /** Properties of a PathParam. */
+                    interface IPathParam {
+
+                        /** PathParam position */
+                        position?: (number|null);
+
+                        /** PathParam dataType */
+                        dataType?: (google.cloud.apihub.v1.HttpOperationDetails.DataType|keyof typeof google.cloud.apihub.v1.HttpOperationDetails.DataType|null);
+                    }
+
+                    /** Represents a PathParam. */
+                    class PathParam implements IPathParam {
+
+                        /**
+                         * Constructs a new PathParam.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.apihub.v1.HttpOperationDetails.IPathParam);
+
+                        /** PathParam position. */
+                        public position: number;
+
+                        /** PathParam dataType. */
+                        public dataType: (google.cloud.apihub.v1.HttpOperationDetails.DataType|keyof typeof google.cloud.apihub.v1.HttpOperationDetails.DataType);
+
+                        /**
+                         * Creates a new PathParam instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns PathParam instance
+                         */
+                        public static create(properties?: google.cloud.apihub.v1.HttpOperationDetails.IPathParam): google.cloud.apihub.v1.HttpOperationDetails.PathParam;
+
+                        /**
+                         * Encodes the specified PathParam message. Does not implicitly {@link google.cloud.apihub.v1.HttpOperationDetails.PathParam.verify|verify} messages.
+                         * @param message PathParam message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.apihub.v1.HttpOperationDetails.IPathParam, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified PathParam message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.HttpOperationDetails.PathParam.verify|verify} messages.
+                         * @param message PathParam message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.apihub.v1.HttpOperationDetails.IPathParam, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a PathParam message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns PathParam
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.HttpOperationDetails.PathParam;
+
+                        /**
+                         * Decodes a PathParam message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns PathParam
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.HttpOperationDetails.PathParam;
+
+                        /**
+                         * Verifies a PathParam message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a PathParam message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns PathParam
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.HttpOperationDetails.PathParam;
+
+                        /**
+                         * Creates a plain object from a PathParam message. Also converts values to other types if specified.
+                         * @param message PathParam
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.apihub.v1.HttpOperationDetails.PathParam, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this PathParam to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for PathParam
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    /** Properties of a QueryParam. */
+                    interface IQueryParam {
+
+                        /** QueryParam name */
+                        name?: (string|null);
+
+                        /** QueryParam count */
+                        count?: (number|Long|string|null);
+
+                        /** QueryParam dataType */
+                        dataType?: (google.cloud.apihub.v1.HttpOperationDetails.DataType|keyof typeof google.cloud.apihub.v1.HttpOperationDetails.DataType|null);
+                    }
+
+                    /** Represents a QueryParam. */
+                    class QueryParam implements IQueryParam {
+
+                        /**
+                         * Constructs a new QueryParam.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.apihub.v1.HttpOperationDetails.IQueryParam);
+
+                        /** QueryParam name. */
+                        public name: string;
+
+                        /** QueryParam count. */
+                        public count: (number|Long|string);
+
+                        /** QueryParam dataType. */
+                        public dataType: (google.cloud.apihub.v1.HttpOperationDetails.DataType|keyof typeof google.cloud.apihub.v1.HttpOperationDetails.DataType);
+
+                        /**
+                         * Creates a new QueryParam instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns QueryParam instance
+                         */
+                        public static create(properties?: google.cloud.apihub.v1.HttpOperationDetails.IQueryParam): google.cloud.apihub.v1.HttpOperationDetails.QueryParam;
+
+                        /**
+                         * Encodes the specified QueryParam message. Does not implicitly {@link google.cloud.apihub.v1.HttpOperationDetails.QueryParam.verify|verify} messages.
+                         * @param message QueryParam message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.apihub.v1.HttpOperationDetails.IQueryParam, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified QueryParam message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.HttpOperationDetails.QueryParam.verify|verify} messages.
+                         * @param message QueryParam message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.apihub.v1.HttpOperationDetails.IQueryParam, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a QueryParam message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns QueryParam
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.HttpOperationDetails.QueryParam;
+
+                        /**
+                         * Decodes a QueryParam message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns QueryParam
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.HttpOperationDetails.QueryParam;
+
+                        /**
+                         * Verifies a QueryParam message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a QueryParam message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns QueryParam
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.HttpOperationDetails.QueryParam;
+
+                        /**
+                         * Creates a plain object from a QueryParam message. Also converts values to other types if specified.
+                         * @param message QueryParam
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.apihub.v1.HttpOperationDetails.QueryParam, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this QueryParam to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for QueryParam
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    /** Properties of a Header. */
+                    interface IHeader {
+
+                        /** Header name */
+                        name?: (string|null);
+
+                        /** Header count */
+                        count?: (number|Long|string|null);
+
+                        /** Header dataType */
+                        dataType?: (google.cloud.apihub.v1.HttpOperationDetails.DataType|keyof typeof google.cloud.apihub.v1.HttpOperationDetails.DataType|null);
+                    }
+
+                    /** Represents a Header. */
+                    class Header implements IHeader {
+
+                        /**
+                         * Constructs a new Header.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.apihub.v1.HttpOperationDetails.IHeader);
+
+                        /** Header name. */
+                        public name: string;
+
+                        /** Header count. */
+                        public count: (number|Long|string);
+
+                        /** Header dataType. */
+                        public dataType: (google.cloud.apihub.v1.HttpOperationDetails.DataType|keyof typeof google.cloud.apihub.v1.HttpOperationDetails.DataType);
+
+                        /**
+                         * Creates a new Header instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns Header instance
+                         */
+                        public static create(properties?: google.cloud.apihub.v1.HttpOperationDetails.IHeader): google.cloud.apihub.v1.HttpOperationDetails.Header;
+
+                        /**
+                         * Encodes the specified Header message. Does not implicitly {@link google.cloud.apihub.v1.HttpOperationDetails.Header.verify|verify} messages.
+                         * @param message Header message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.apihub.v1.HttpOperationDetails.IHeader, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified Header message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.HttpOperationDetails.Header.verify|verify} messages.
+                         * @param message Header message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.apihub.v1.HttpOperationDetails.IHeader, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a Header message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns Header
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.HttpOperationDetails.Header;
+
+                        /**
+                         * Decodes a Header message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns Header
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.HttpOperationDetails.Header;
+
+                        /**
+                         * Verifies a Header message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a Header message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns Header
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.HttpOperationDetails.Header;
+
+                        /**
+                         * Creates a plain object from a Header message. Also converts values to other types if specified.
+                         * @param message Header
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.apihub.v1.HttpOperationDetails.Header, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this Header to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for Header
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    /** Properties of a HttpRequest. */
+                    interface IHttpRequest {
+
+                        /** HttpRequest headers */
+                        headers?: ({ [k: string]: google.cloud.apihub.v1.HttpOperationDetails.IHeader }|null);
+                    }
+
+                    /** Represents a HttpRequest. */
+                    class HttpRequest implements IHttpRequest {
+
+                        /**
+                         * Constructs a new HttpRequest.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.apihub.v1.HttpOperationDetails.IHttpRequest);
+
+                        /** HttpRequest headers. */
+                        public headers: { [k: string]: google.cloud.apihub.v1.HttpOperationDetails.IHeader };
+
+                        /**
+                         * Creates a new HttpRequest instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns HttpRequest instance
+                         */
+                        public static create(properties?: google.cloud.apihub.v1.HttpOperationDetails.IHttpRequest): google.cloud.apihub.v1.HttpOperationDetails.HttpRequest;
+
+                        /**
+                         * Encodes the specified HttpRequest message. Does not implicitly {@link google.cloud.apihub.v1.HttpOperationDetails.HttpRequest.verify|verify} messages.
+                         * @param message HttpRequest message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.apihub.v1.HttpOperationDetails.IHttpRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified HttpRequest message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.HttpOperationDetails.HttpRequest.verify|verify} messages.
+                         * @param message HttpRequest message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.apihub.v1.HttpOperationDetails.IHttpRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a HttpRequest message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns HttpRequest
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.HttpOperationDetails.HttpRequest;
+
+                        /**
+                         * Decodes a HttpRequest message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns HttpRequest
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.HttpOperationDetails.HttpRequest;
+
+                        /**
+                         * Verifies a HttpRequest message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a HttpRequest message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns HttpRequest
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.HttpOperationDetails.HttpRequest;
+
+                        /**
+                         * Creates a plain object from a HttpRequest message. Also converts values to other types if specified.
+                         * @param message HttpRequest
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.apihub.v1.HttpOperationDetails.HttpRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this HttpRequest to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for HttpRequest
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    /** Properties of a HttpResponse. */
+                    interface IHttpResponse {
+
+                        /** HttpResponse headers */
+                        headers?: ({ [k: string]: google.cloud.apihub.v1.HttpOperationDetails.IHeader }|null);
+
+                        /** HttpResponse responseCodes */
+                        responseCodes?: ({ [k: string]: (number|Long|string) }|null);
+                    }
+
+                    /** Represents a HttpResponse. */
+                    class HttpResponse implements IHttpResponse {
+
+                        /**
+                         * Constructs a new HttpResponse.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.apihub.v1.HttpOperationDetails.IHttpResponse);
+
+                        /** HttpResponse headers. */
+                        public headers: { [k: string]: google.cloud.apihub.v1.HttpOperationDetails.IHeader };
+
+                        /** HttpResponse responseCodes. */
+                        public responseCodes: { [k: string]: (number|Long|string) };
+
+                        /**
+                         * Creates a new HttpResponse instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns HttpResponse instance
+                         */
+                        public static create(properties?: google.cloud.apihub.v1.HttpOperationDetails.IHttpResponse): google.cloud.apihub.v1.HttpOperationDetails.HttpResponse;
+
+                        /**
+                         * Encodes the specified HttpResponse message. Does not implicitly {@link google.cloud.apihub.v1.HttpOperationDetails.HttpResponse.verify|verify} messages.
+                         * @param message HttpResponse message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.apihub.v1.HttpOperationDetails.IHttpResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified HttpResponse message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.HttpOperationDetails.HttpResponse.verify|verify} messages.
+                         * @param message HttpResponse message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.apihub.v1.HttpOperationDetails.IHttpResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes a HttpResponse message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns HttpResponse
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.HttpOperationDetails.HttpResponse;
+
+                        /**
+                         * Decodes a HttpResponse message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns HttpResponse
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.HttpOperationDetails.HttpResponse;
+
+                        /**
+                         * Verifies a HttpResponse message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates a HttpResponse message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns HttpResponse
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.HttpOperationDetails.HttpResponse;
+
+                        /**
+                         * Creates a plain object from a HttpResponse message. Also converts values to other types if specified.
+                         * @param message HttpResponse
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.apihub.v1.HttpOperationDetails.HttpResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this HttpResponse to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for HttpResponse
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    /** DataType enum. */
+                    enum DataType {
+                        DATA_TYPE_UNSPECIFIED = 0,
+                        BOOL = 1,
+                        INTEGER = 2,
+                        FLOAT = 3,
+                        STRING = 4,
+                        UUID = 5
+                    }
+                }
+
                 /** Represents an ApiHub */
                 class ApiHub extends $protobuf.rpc.Service {
 
@@ -227,6 +9232,20 @@ export namespace google {
                      * @returns Promise
                      */
                     public getSpecContents(request: google.cloud.apihub.v1.IGetSpecContentsRequest): Promise<google.cloud.apihub.v1.SpecContents>;
+
+                    /**
+                     * Calls FetchAdditionalSpecContent.
+                     * @param request FetchAdditionalSpecContentRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and FetchAdditionalSpecContentResponse
+                     */
+                    public fetchAdditionalSpecContent(request: google.cloud.apihub.v1.IFetchAdditionalSpecContentRequest, callback: google.cloud.apihub.v1.ApiHub.FetchAdditionalSpecContentCallback): void;
+
+                    /**
+                     * Calls FetchAdditionalSpecContent.
+                     * @param request FetchAdditionalSpecContentRequest message or plain object
+                     * @returns Promise
+                     */
+                    public fetchAdditionalSpecContent(request: google.cloud.apihub.v1.IFetchAdditionalSpecContentRequest): Promise<google.cloud.apihub.v1.FetchAdditionalSpecContentResponse>;
 
                     /**
                      * Calls ListSpecs.
@@ -577,6 +9596,34 @@ export namespace google {
                      * @returns Promise
                      */
                     public listExternalApis(request: google.cloud.apihub.v1.IListExternalApisRequest): Promise<google.cloud.apihub.v1.ListExternalApisResponse>;
+
+                    /**
+                     * Calls RetrieveApiViews.
+                     * @param request RetrieveApiViewsRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and RetrieveApiViewsResponse
+                     */
+                    public retrieveApiViews(request: google.cloud.apihub.v1.IRetrieveApiViewsRequest, callback: google.cloud.apihub.v1.ApiHub.RetrieveApiViewsCallback): void;
+
+                    /**
+                     * Calls RetrieveApiViews.
+                     * @param request RetrieveApiViewsRequest message or plain object
+                     * @returns Promise
+                     */
+                    public retrieveApiViews(request: google.cloud.apihub.v1.IRetrieveApiViewsRequest): Promise<google.cloud.apihub.v1.RetrieveApiViewsResponse>;
+
+                    /**
+                     * Calls ConfigureAndDeployServer.
+                     * @param request ConfigureAndDeployServerRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public configureAndDeployServer(request: google.cloud.apihub.v1.IConfigureAndDeployServerRequest, callback: google.cloud.apihub.v1.ApiHub.ConfigureAndDeployServerCallback): void;
+
+                    /**
+                     * Calls ConfigureAndDeployServer.
+                     * @param request ConfigureAndDeployServerRequest message or plain object
+                     * @returns Promise
+                     */
+                    public configureAndDeployServer(request: google.cloud.apihub.v1.IConfigureAndDeployServerRequest): Promise<google.longrunning.Operation>;
                 }
 
                 namespace ApiHub {
@@ -671,6 +9718,13 @@ export namespace google {
                      * @param [response] SpecContents
                      */
                     type GetSpecContentsCallback = (error: (Error|null), response?: google.cloud.apihub.v1.SpecContents) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.apihub.v1.ApiHub|fetchAdditionalSpecContent}.
+                     * @param error Error, if any
+                     * @param [response] FetchAdditionalSpecContentResponse
+                     */
+                    type FetchAdditionalSpecContentCallback = (error: (Error|null), response?: google.cloud.apihub.v1.FetchAdditionalSpecContentResponse) => void;
 
                     /**
                      * Callback as used by {@link google.cloud.apihub.v1.ApiHub|listSpecs}.
@@ -846,6 +9900,20 @@ export namespace google {
                      * @param [response] ListExternalApisResponse
                      */
                     type ListExternalApisCallback = (error: (Error|null), response?: google.cloud.apihub.v1.ListExternalApisResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.apihub.v1.ApiHub|retrieveApiViews}.
+                     * @param error Error, if any
+                     * @param [response] RetrieveApiViewsResponse
+                     */
+                    type RetrieveApiViewsCallback = (error: (Error|null), response?: google.cloud.apihub.v1.RetrieveApiViewsResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.apihub.v1.ApiHub|configureAndDeployServer}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type ConfigureAndDeployServerCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
                 }
 
                 /** Represents an ApiHubDependencies */
@@ -975,6 +10043,13 @@ export namespace google {
                      * @param [response] ListDependenciesResponse
                      */
                     type ListDependenciesCallback = (error: (Error|null), response?: google.cloud.apihub.v1.ListDependenciesResponse) => void;
+                }
+
+                /** ApiViewType enum. */
+                enum ApiViewType {
+                    API_VIEW_TYPE_UNSPECIFIED = 0,
+                    MCP_SERVER = 1,
+                    MCP_TOOL = 2
                 }
 
                 /** Properties of a CreateApiRequest. */
@@ -2952,6 +12027,206 @@ export namespace google {
 
                     /**
                      * Gets the default type url for GetSpecContentsRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a FetchAdditionalSpecContentRequest. */
+                interface IFetchAdditionalSpecContentRequest {
+
+                    /** FetchAdditionalSpecContentRequest name */
+                    name?: (string|null);
+
+                    /** FetchAdditionalSpecContentRequest specContentType */
+                    specContentType?: (google.cloud.apihub.v1.SpecContentType|keyof typeof google.cloud.apihub.v1.SpecContentType|null);
+                }
+
+                /** Represents a FetchAdditionalSpecContentRequest. */
+                class FetchAdditionalSpecContentRequest implements IFetchAdditionalSpecContentRequest {
+
+                    /**
+                     * Constructs a new FetchAdditionalSpecContentRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IFetchAdditionalSpecContentRequest);
+
+                    /** FetchAdditionalSpecContentRequest name. */
+                    public name: string;
+
+                    /** FetchAdditionalSpecContentRequest specContentType. */
+                    public specContentType: (google.cloud.apihub.v1.SpecContentType|keyof typeof google.cloud.apihub.v1.SpecContentType);
+
+                    /**
+                     * Creates a new FetchAdditionalSpecContentRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns FetchAdditionalSpecContentRequest instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IFetchAdditionalSpecContentRequest): google.cloud.apihub.v1.FetchAdditionalSpecContentRequest;
+
+                    /**
+                     * Encodes the specified FetchAdditionalSpecContentRequest message. Does not implicitly {@link google.cloud.apihub.v1.FetchAdditionalSpecContentRequest.verify|verify} messages.
+                     * @param message FetchAdditionalSpecContentRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IFetchAdditionalSpecContentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified FetchAdditionalSpecContentRequest message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.FetchAdditionalSpecContentRequest.verify|verify} messages.
+                     * @param message FetchAdditionalSpecContentRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IFetchAdditionalSpecContentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a FetchAdditionalSpecContentRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns FetchAdditionalSpecContentRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.FetchAdditionalSpecContentRequest;
+
+                    /**
+                     * Decodes a FetchAdditionalSpecContentRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns FetchAdditionalSpecContentRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.FetchAdditionalSpecContentRequest;
+
+                    /**
+                     * Verifies a FetchAdditionalSpecContentRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a FetchAdditionalSpecContentRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns FetchAdditionalSpecContentRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.FetchAdditionalSpecContentRequest;
+
+                    /**
+                     * Creates a plain object from a FetchAdditionalSpecContentRequest message. Also converts values to other types if specified.
+                     * @param message FetchAdditionalSpecContentRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.FetchAdditionalSpecContentRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this FetchAdditionalSpecContentRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for FetchAdditionalSpecContentRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a FetchAdditionalSpecContentResponse. */
+                interface IFetchAdditionalSpecContentResponse {
+
+                    /** FetchAdditionalSpecContentResponse additionalSpecContent */
+                    additionalSpecContent?: (google.cloud.apihub.v1.IAdditionalSpecContent|null);
+                }
+
+                /** Represents a FetchAdditionalSpecContentResponse. */
+                class FetchAdditionalSpecContentResponse implements IFetchAdditionalSpecContentResponse {
+
+                    /**
+                     * Constructs a new FetchAdditionalSpecContentResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IFetchAdditionalSpecContentResponse);
+
+                    /** FetchAdditionalSpecContentResponse additionalSpecContent. */
+                    public additionalSpecContent?: (google.cloud.apihub.v1.IAdditionalSpecContent|null);
+
+                    /**
+                     * Creates a new FetchAdditionalSpecContentResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns FetchAdditionalSpecContentResponse instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IFetchAdditionalSpecContentResponse): google.cloud.apihub.v1.FetchAdditionalSpecContentResponse;
+
+                    /**
+                     * Encodes the specified FetchAdditionalSpecContentResponse message. Does not implicitly {@link google.cloud.apihub.v1.FetchAdditionalSpecContentResponse.verify|verify} messages.
+                     * @param message FetchAdditionalSpecContentResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IFetchAdditionalSpecContentResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified FetchAdditionalSpecContentResponse message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.FetchAdditionalSpecContentResponse.verify|verify} messages.
+                     * @param message FetchAdditionalSpecContentResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IFetchAdditionalSpecContentResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a FetchAdditionalSpecContentResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns FetchAdditionalSpecContentResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.FetchAdditionalSpecContentResponse;
+
+                    /**
+                     * Decodes a FetchAdditionalSpecContentResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns FetchAdditionalSpecContentResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.FetchAdditionalSpecContentResponse;
+
+                    /**
+                     * Verifies a FetchAdditionalSpecContentResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a FetchAdditionalSpecContentResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns FetchAdditionalSpecContentResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.FetchAdditionalSpecContentResponse;
+
+                    /**
+                     * Creates a plain object from a FetchAdditionalSpecContentResponse message. Also converts values to other types if specified.
+                     * @param message FetchAdditionalSpecContentResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.FetchAdditionalSpecContentResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this FetchAdditionalSpecContentResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for FetchAdditionalSpecContentResponse
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
@@ -6620,2691 +15895,877 @@ export namespace google {
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
-                /** LintState enum. */
-                enum LintState {
-                    LINT_STATE_UNSPECIFIED = 0,
-                    LINT_STATE_SUCCESS = 1,
-                    LINT_STATE_ERROR = 2
+                /** Properties of a RetrieveApiViewsRequest. */
+                interface IRetrieveApiViewsRequest {
+
+                    /** RetrieveApiViewsRequest parent */
+                    parent?: (string|null);
+
+                    /** RetrieveApiViewsRequest filter */
+                    filter?: (string|null);
+
+                    /** RetrieveApiViewsRequest pageSize */
+                    pageSize?: (number|null);
+
+                    /** RetrieveApiViewsRequest pageToken */
+                    pageToken?: (string|null);
+
+                    /** RetrieveApiViewsRequest view */
+                    view?: (google.cloud.apihub.v1.ApiViewType|keyof typeof google.cloud.apihub.v1.ApiViewType|null);
                 }
 
-                /** Linter enum. */
-                enum Linter {
-                    LINTER_UNSPECIFIED = 0,
-                    SPECTRAL = 1,
-                    OTHER = 2
-                }
-
-                /** Severity enum. */
-                enum Severity {
-                    SEVERITY_UNSPECIFIED = 0,
-                    SEVERITY_ERROR = 1,
-                    SEVERITY_WARNING = 2,
-                    SEVERITY_INFO = 3,
-                    SEVERITY_HINT = 4
-                }
-
-                /** AuthType enum. */
-                enum AuthType {
-                    AUTH_TYPE_UNSPECIFIED = 0,
-                    NO_AUTH = 1,
-                    GOOGLE_SERVICE_ACCOUNT = 2,
-                    USER_PASSWORD = 3,
-                    API_KEY = 4,
-                    OAUTH2_CLIENT_CREDENTIALS = 5
-                }
-
-                /** PluginCategory enum. */
-                enum PluginCategory {
-                    PLUGIN_CATEGORY_UNSPECIFIED = 0,
-                    API_GATEWAY = 1,
-                    API_PRODUCER = 2
-                }
-
-                /** Properties of an Api. */
-                interface IApi {
-
-                    /** Api name */
-                    name?: (string|null);
-
-                    /** Api displayName */
-                    displayName?: (string|null);
-
-                    /** Api description */
-                    description?: (string|null);
-
-                    /** Api documentation */
-                    documentation?: (google.cloud.apihub.v1.IDocumentation|null);
-
-                    /** Api owner */
-                    owner?: (google.cloud.apihub.v1.IOwner|null);
-
-                    /** Api versions */
-                    versions?: (string[]|null);
-
-                    /** Api createTime */
-                    createTime?: (google.protobuf.ITimestamp|null);
-
-                    /** Api updateTime */
-                    updateTime?: (google.protobuf.ITimestamp|null);
-
-                    /** Api targetUser */
-                    targetUser?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Api team */
-                    team?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Api businessUnit */
-                    businessUnit?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Api maturityLevel */
-                    maturityLevel?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Api attributes */
-                    attributes?: ({ [k: string]: google.cloud.apihub.v1.IAttributeValues }|null);
-
-                    /** Api apiStyle */
-                    apiStyle?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Api selectedVersion */
-                    selectedVersion?: (string|null);
-
-                    /** Api apiRequirements */
-                    apiRequirements?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Api fingerprint */
-                    fingerprint?: (string|null);
-
-                    /** Api sourceMetadata */
-                    sourceMetadata?: (google.cloud.apihub.v1.ISourceMetadata[]|null);
-
-                    /** Api apiFunctionalRequirements */
-                    apiFunctionalRequirements?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Api apiTechnicalRequirements */
-                    apiTechnicalRequirements?: (google.cloud.apihub.v1.IAttributeValues|null);
-                }
-
-                /** Represents an Api. */
-                class Api implements IApi {
+                /** Represents a RetrieveApiViewsRequest. */
+                class RetrieveApiViewsRequest implements IRetrieveApiViewsRequest {
 
                     /**
-                     * Constructs a new Api.
+                     * Constructs a new RetrieveApiViewsRequest.
                      * @param [properties] Properties to set
                      */
-                    constructor(properties?: google.cloud.apihub.v1.IApi);
+                    constructor(properties?: google.cloud.apihub.v1.IRetrieveApiViewsRequest);
 
-                    /** Api name. */
-                    public name: string;
+                    /** RetrieveApiViewsRequest parent. */
+                    public parent: string;
 
-                    /** Api displayName. */
-                    public displayName: string;
+                    /** RetrieveApiViewsRequest filter. */
+                    public filter: string;
 
-                    /** Api description. */
-                    public description: string;
+                    /** RetrieveApiViewsRequest pageSize. */
+                    public pageSize: number;
 
-                    /** Api documentation. */
-                    public documentation?: (google.cloud.apihub.v1.IDocumentation|null);
+                    /** RetrieveApiViewsRequest pageToken. */
+                    public pageToken: string;
 
-                    /** Api owner. */
-                    public owner?: (google.cloud.apihub.v1.IOwner|null);
-
-                    /** Api versions. */
-                    public versions: string[];
-
-                    /** Api createTime. */
-                    public createTime?: (google.protobuf.ITimestamp|null);
-
-                    /** Api updateTime. */
-                    public updateTime?: (google.protobuf.ITimestamp|null);
-
-                    /** Api targetUser. */
-                    public targetUser?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Api team. */
-                    public team?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Api businessUnit. */
-                    public businessUnit?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Api maturityLevel. */
-                    public maturityLevel?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Api attributes. */
-                    public attributes: { [k: string]: google.cloud.apihub.v1.IAttributeValues };
-
-                    /** Api apiStyle. */
-                    public apiStyle?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Api selectedVersion. */
-                    public selectedVersion: string;
-
-                    /** Api apiRequirements. */
-                    public apiRequirements?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Api fingerprint. */
-                    public fingerprint: string;
-
-                    /** Api sourceMetadata. */
-                    public sourceMetadata: google.cloud.apihub.v1.ISourceMetadata[];
-
-                    /** Api apiFunctionalRequirements. */
-                    public apiFunctionalRequirements?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Api apiTechnicalRequirements. */
-                    public apiTechnicalRequirements?: (google.cloud.apihub.v1.IAttributeValues|null);
+                    /** RetrieveApiViewsRequest view. */
+                    public view: (google.cloud.apihub.v1.ApiViewType|keyof typeof google.cloud.apihub.v1.ApiViewType);
 
                     /**
-                     * Creates a new Api instance using the specified properties.
+                     * Creates a new RetrieveApiViewsRequest instance using the specified properties.
                      * @param [properties] Properties to set
-                     * @returns Api instance
+                     * @returns RetrieveApiViewsRequest instance
                      */
-                    public static create(properties?: google.cloud.apihub.v1.IApi): google.cloud.apihub.v1.Api;
+                    public static create(properties?: google.cloud.apihub.v1.IRetrieveApiViewsRequest): google.cloud.apihub.v1.RetrieveApiViewsRequest;
 
                     /**
-                     * Encodes the specified Api message. Does not implicitly {@link google.cloud.apihub.v1.Api.verify|verify} messages.
-                     * @param message Api message or plain object to encode
+                     * Encodes the specified RetrieveApiViewsRequest message. Does not implicitly {@link google.cloud.apihub.v1.RetrieveApiViewsRequest.verify|verify} messages.
+                     * @param message RetrieveApiViewsRequest message or plain object to encode
                      * @param [writer] Writer to encode to
                      * @returns Writer
                      */
-                    public static encode(message: google.cloud.apihub.v1.IApi, writer?: $protobuf.Writer): $protobuf.Writer;
+                    public static encode(message: google.cloud.apihub.v1.IRetrieveApiViewsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
 
                     /**
-                     * Encodes the specified Api message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Api.verify|verify} messages.
-                     * @param message Api message or plain object to encode
+                     * Encodes the specified RetrieveApiViewsRequest message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.RetrieveApiViewsRequest.verify|verify} messages.
+                     * @param message RetrieveApiViewsRequest message or plain object to encode
                      * @param [writer] Writer to encode to
                      * @returns Writer
                      */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.IApi, writer?: $protobuf.Writer): $protobuf.Writer;
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IRetrieveApiViewsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
 
                     /**
-                     * Decodes an Api message from the specified reader or buffer.
+                     * Decodes a RetrieveApiViewsRequest message from the specified reader or buffer.
                      * @param reader Reader or buffer to decode from
                      * @param [length] Message length if known beforehand
-                     * @returns Api
+                     * @returns RetrieveApiViewsRequest
                      * @throws {Error} If the payload is not a reader or valid buffer
                      * @throws {$protobuf.util.ProtocolError} If required fields are missing
                      */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Api;
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.RetrieveApiViewsRequest;
 
                     /**
-                     * Decodes an Api message from the specified reader or buffer, length delimited.
+                     * Decodes a RetrieveApiViewsRequest message from the specified reader or buffer, length delimited.
                      * @param reader Reader or buffer to decode from
-                     * @returns Api
+                     * @returns RetrieveApiViewsRequest
                      * @throws {Error} If the payload is not a reader or valid buffer
                      * @throws {$protobuf.util.ProtocolError} If required fields are missing
                      */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Api;
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.RetrieveApiViewsRequest;
 
                     /**
-                     * Verifies an Api message.
+                     * Verifies a RetrieveApiViewsRequest message.
                      * @param message Plain object to verify
                      * @returns `null` if valid, otherwise the reason why it is not
                      */
                     public static verify(message: { [k: string]: any }): (string|null);
 
                     /**
-                     * Creates an Api message from a plain object. Also converts values to their respective internal types.
+                     * Creates a RetrieveApiViewsRequest message from a plain object. Also converts values to their respective internal types.
                      * @param object Plain object
-                     * @returns Api
+                     * @returns RetrieveApiViewsRequest
                      */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Api;
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.RetrieveApiViewsRequest;
 
                     /**
-                     * Creates a plain object from an Api message. Also converts values to other types if specified.
-                     * @param message Api
+                     * Creates a plain object from a RetrieveApiViewsRequest message. Also converts values to other types if specified.
+                     * @param message RetrieveApiViewsRequest
                      * @param [options] Conversion options
                      * @returns Plain object
                      */
-                    public static toObject(message: google.cloud.apihub.v1.Api, options?: $protobuf.IConversionOptions): { [k: string]: any };
+                    public static toObject(message: google.cloud.apihub.v1.RetrieveApiViewsRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
                     /**
-                     * Converts this Api to JSON.
+                     * Converts this RetrieveApiViewsRequest to JSON.
                      * @returns JSON object
                      */
                     public toJSON(): { [k: string]: any };
 
                     /**
-                     * Gets the default type url for Api
+                     * Gets the default type url for RetrieveApiViewsRequest
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
-                /** Properties of a Version. */
-                interface IVersion {
+                /** Properties of an ApiView. */
+                interface IApiView {
 
-                    /** Version name */
-                    name?: (string|null);
+                    /** ApiView mcpServerView */
+                    mcpServerView?: (google.cloud.apihub.v1.IFlattenedApiVersionDeploymentView|null);
 
-                    /** Version displayName */
-                    displayName?: (string|null);
-
-                    /** Version description */
-                    description?: (string|null);
-
-                    /** Version documentation */
-                    documentation?: (google.cloud.apihub.v1.IDocumentation|null);
-
-                    /** Version specs */
-                    specs?: (string[]|null);
-
-                    /** Version apiOperations */
-                    apiOperations?: (string[]|null);
-
-                    /** Version definitions */
-                    definitions?: (string[]|null);
-
-                    /** Version deployments */
-                    deployments?: (string[]|null);
-
-                    /** Version createTime */
-                    createTime?: (google.protobuf.ITimestamp|null);
-
-                    /** Version updateTime */
-                    updateTime?: (google.protobuf.ITimestamp|null);
-
-                    /** Version lifecycle */
-                    lifecycle?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Version compliance */
-                    compliance?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Version accreditation */
-                    accreditation?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Version attributes */
-                    attributes?: ({ [k: string]: google.cloud.apihub.v1.IAttributeValues }|null);
-
-                    /** Version selectedDeployment */
-                    selectedDeployment?: (string|null);
-
-                    /** Version sourceMetadata */
-                    sourceMetadata?: (google.cloud.apihub.v1.ISourceMetadata[]|null);
+                    /** ApiView mcpToolView */
+                    mcpToolView?: (google.cloud.apihub.v1.IFlattenedApiVersionOperationDeploymentView|null);
                 }
 
-                /** Represents a Version. */
-                class Version implements IVersion {
+                /** Represents an ApiView. */
+                class ApiView implements IApiView {
 
                     /**
-                     * Constructs a new Version.
+                     * Constructs a new ApiView.
                      * @param [properties] Properties to set
                      */
-                    constructor(properties?: google.cloud.apihub.v1.IVersion);
+                    constructor(properties?: google.cloud.apihub.v1.IApiView);
 
-                    /** Version name. */
-                    public name: string;
+                    /** ApiView mcpServerView. */
+                    public mcpServerView?: (google.cloud.apihub.v1.IFlattenedApiVersionDeploymentView|null);
 
-                    /** Version displayName. */
-                    public displayName: string;
+                    /** ApiView mcpToolView. */
+                    public mcpToolView?: (google.cloud.apihub.v1.IFlattenedApiVersionOperationDeploymentView|null);
 
-                    /** Version description. */
-                    public description: string;
-
-                    /** Version documentation. */
-                    public documentation?: (google.cloud.apihub.v1.IDocumentation|null);
-
-                    /** Version specs. */
-                    public specs: string[];
-
-                    /** Version apiOperations. */
-                    public apiOperations: string[];
-
-                    /** Version definitions. */
-                    public definitions: string[];
-
-                    /** Version deployments. */
-                    public deployments: string[];
-
-                    /** Version createTime. */
-                    public createTime?: (google.protobuf.ITimestamp|null);
-
-                    /** Version updateTime. */
-                    public updateTime?: (google.protobuf.ITimestamp|null);
-
-                    /** Version lifecycle. */
-                    public lifecycle?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Version compliance. */
-                    public compliance?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Version accreditation. */
-                    public accreditation?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Version attributes. */
-                    public attributes: { [k: string]: google.cloud.apihub.v1.IAttributeValues };
-
-                    /** Version selectedDeployment. */
-                    public selectedDeployment: string;
-
-                    /** Version sourceMetadata. */
-                    public sourceMetadata: google.cloud.apihub.v1.ISourceMetadata[];
+                    /** ApiView view. */
+                    public view?: ("mcpServerView"|"mcpToolView");
 
                     /**
-                     * Creates a new Version instance using the specified properties.
+                     * Creates a new ApiView instance using the specified properties.
                      * @param [properties] Properties to set
-                     * @returns Version instance
+                     * @returns ApiView instance
                      */
-                    public static create(properties?: google.cloud.apihub.v1.IVersion): google.cloud.apihub.v1.Version;
+                    public static create(properties?: google.cloud.apihub.v1.IApiView): google.cloud.apihub.v1.ApiView;
 
                     /**
-                     * Encodes the specified Version message. Does not implicitly {@link google.cloud.apihub.v1.Version.verify|verify} messages.
-                     * @param message Version message or plain object to encode
+                     * Encodes the specified ApiView message. Does not implicitly {@link google.cloud.apihub.v1.ApiView.verify|verify} messages.
+                     * @param message ApiView message or plain object to encode
                      * @param [writer] Writer to encode to
                      * @returns Writer
                      */
-                    public static encode(message: google.cloud.apihub.v1.IVersion, writer?: $protobuf.Writer): $protobuf.Writer;
+                    public static encode(message: google.cloud.apihub.v1.IApiView, writer?: $protobuf.Writer): $protobuf.Writer;
 
                     /**
-                     * Encodes the specified Version message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Version.verify|verify} messages.
-                     * @param message Version message or plain object to encode
+                     * Encodes the specified ApiView message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ApiView.verify|verify} messages.
+                     * @param message ApiView message or plain object to encode
                      * @param [writer] Writer to encode to
                      * @returns Writer
                      */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.IVersion, writer?: $protobuf.Writer): $protobuf.Writer;
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IApiView, writer?: $protobuf.Writer): $protobuf.Writer;
 
                     /**
-                     * Decodes a Version message from the specified reader or buffer.
+                     * Decodes an ApiView message from the specified reader or buffer.
                      * @param reader Reader or buffer to decode from
                      * @param [length] Message length if known beforehand
-                     * @returns Version
+                     * @returns ApiView
                      * @throws {Error} If the payload is not a reader or valid buffer
                      * @throws {$protobuf.util.ProtocolError} If required fields are missing
                      */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Version;
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ApiView;
 
                     /**
-                     * Decodes a Version message from the specified reader or buffer, length delimited.
+                     * Decodes an ApiView message from the specified reader or buffer, length delimited.
                      * @param reader Reader or buffer to decode from
-                     * @returns Version
+                     * @returns ApiView
                      * @throws {Error} If the payload is not a reader or valid buffer
                      * @throws {$protobuf.util.ProtocolError} If required fields are missing
                      */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Version;
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ApiView;
 
                     /**
-                     * Verifies a Version message.
+                     * Verifies an ApiView message.
                      * @param message Plain object to verify
                      * @returns `null` if valid, otherwise the reason why it is not
                      */
                     public static verify(message: { [k: string]: any }): (string|null);
 
                     /**
-                     * Creates a Version message from a plain object. Also converts values to their respective internal types.
+                     * Creates an ApiView message from a plain object. Also converts values to their respective internal types.
                      * @param object Plain object
-                     * @returns Version
+                     * @returns ApiView
                      */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Version;
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ApiView;
 
                     /**
-                     * Creates a plain object from a Version message. Also converts values to other types if specified.
-                     * @param message Version
+                     * Creates a plain object from an ApiView message. Also converts values to other types if specified.
+                     * @param message ApiView
                      * @param [options] Conversion options
                      * @returns Plain object
                      */
-                    public static toObject(message: google.cloud.apihub.v1.Version, options?: $protobuf.IConversionOptions): { [k: string]: any };
+                    public static toObject(message: google.cloud.apihub.v1.ApiView, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
                     /**
-                     * Converts this Version to JSON.
+                     * Converts this ApiView to JSON.
                      * @returns JSON object
                      */
                     public toJSON(): { [k: string]: any };
 
                     /**
-                     * Gets the default type url for Version
+                     * Gets the default type url for ApiView
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
-                /** Properties of a Spec. */
-                interface ISpec {
+                /** Properties of a FlattenedApiVersionDeploymentView. */
+                interface IFlattenedApiVersionDeploymentView {
 
-                    /** Spec name */
-                    name?: (string|null);
+                    /** FlattenedApiVersionDeploymentView api */
+                    api?: (google.cloud.apihub.v1.IApi|null);
 
-                    /** Spec displayName */
-                    displayName?: (string|null);
+                    /** FlattenedApiVersionDeploymentView version */
+                    version?: (google.cloud.apihub.v1.IVersion|null);
 
-                    /** Spec specType */
-                    specType?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Spec contents */
-                    contents?: (google.cloud.apihub.v1.ISpecContents|null);
-
-                    /** Spec details */
-                    details?: (google.cloud.apihub.v1.ISpecDetails|null);
-
-                    /** Spec sourceUri */
-                    sourceUri?: (string|null);
-
-                    /** Spec createTime */
-                    createTime?: (google.protobuf.ITimestamp|null);
-
-                    /** Spec updateTime */
-                    updateTime?: (google.protobuf.ITimestamp|null);
-
-                    /** Spec lintResponse */
-                    lintResponse?: (google.cloud.apihub.v1.ILintResponse|null);
-
-                    /** Spec attributes */
-                    attributes?: ({ [k: string]: google.cloud.apihub.v1.IAttributeValues }|null);
-
-                    /** Spec documentation */
-                    documentation?: (google.cloud.apihub.v1.IDocumentation|null);
-
-                    /** Spec parsingMode */
-                    parsingMode?: (google.cloud.apihub.v1.Spec.ParsingMode|keyof typeof google.cloud.apihub.v1.Spec.ParsingMode|null);
-
-                    /** Spec sourceMetadata */
-                    sourceMetadata?: (google.cloud.apihub.v1.ISourceMetadata[]|null);
+                    /** FlattenedApiVersionDeploymentView deployment */
+                    deployment?: (google.cloud.apihub.v1.IDeployment|null);
                 }
 
-                /** Represents a Spec. */
-                class Spec implements ISpec {
+                /** Represents a FlattenedApiVersionDeploymentView. */
+                class FlattenedApiVersionDeploymentView implements IFlattenedApiVersionDeploymentView {
 
                     /**
-                     * Constructs a new Spec.
+                     * Constructs a new FlattenedApiVersionDeploymentView.
                      * @param [properties] Properties to set
                      */
-                    constructor(properties?: google.cloud.apihub.v1.ISpec);
+                    constructor(properties?: google.cloud.apihub.v1.IFlattenedApiVersionDeploymentView);
 
-                    /** Spec name. */
-                    public name: string;
+                    /** FlattenedApiVersionDeploymentView api. */
+                    public api?: (google.cloud.apihub.v1.IApi|null);
 
-                    /** Spec displayName. */
-                    public displayName: string;
+                    /** FlattenedApiVersionDeploymentView version. */
+                    public version?: (google.cloud.apihub.v1.IVersion|null);
 
-                    /** Spec specType. */
-                    public specType?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Spec contents. */
-                    public contents?: (google.cloud.apihub.v1.ISpecContents|null);
-
-                    /** Spec details. */
-                    public details?: (google.cloud.apihub.v1.ISpecDetails|null);
-
-                    /** Spec sourceUri. */
-                    public sourceUri: string;
-
-                    /** Spec createTime. */
-                    public createTime?: (google.protobuf.ITimestamp|null);
-
-                    /** Spec updateTime. */
-                    public updateTime?: (google.protobuf.ITimestamp|null);
-
-                    /** Spec lintResponse. */
-                    public lintResponse?: (google.cloud.apihub.v1.ILintResponse|null);
-
-                    /** Spec attributes. */
-                    public attributes: { [k: string]: google.cloud.apihub.v1.IAttributeValues };
-
-                    /** Spec documentation. */
-                    public documentation?: (google.cloud.apihub.v1.IDocumentation|null);
-
-                    /** Spec parsingMode. */
-                    public parsingMode: (google.cloud.apihub.v1.Spec.ParsingMode|keyof typeof google.cloud.apihub.v1.Spec.ParsingMode);
-
-                    /** Spec sourceMetadata. */
-                    public sourceMetadata: google.cloud.apihub.v1.ISourceMetadata[];
+                    /** FlattenedApiVersionDeploymentView deployment. */
+                    public deployment?: (google.cloud.apihub.v1.IDeployment|null);
 
                     /**
-                     * Creates a new Spec instance using the specified properties.
+                     * Creates a new FlattenedApiVersionDeploymentView instance using the specified properties.
                      * @param [properties] Properties to set
-                     * @returns Spec instance
+                     * @returns FlattenedApiVersionDeploymentView instance
                      */
-                    public static create(properties?: google.cloud.apihub.v1.ISpec): google.cloud.apihub.v1.Spec;
+                    public static create(properties?: google.cloud.apihub.v1.IFlattenedApiVersionDeploymentView): google.cloud.apihub.v1.FlattenedApiVersionDeploymentView;
 
                     /**
-                     * Encodes the specified Spec message. Does not implicitly {@link google.cloud.apihub.v1.Spec.verify|verify} messages.
-                     * @param message Spec message or plain object to encode
+                     * Encodes the specified FlattenedApiVersionDeploymentView message. Does not implicitly {@link google.cloud.apihub.v1.FlattenedApiVersionDeploymentView.verify|verify} messages.
+                     * @param message FlattenedApiVersionDeploymentView message or plain object to encode
                      * @param [writer] Writer to encode to
                      * @returns Writer
                      */
-                    public static encode(message: google.cloud.apihub.v1.ISpec, writer?: $protobuf.Writer): $protobuf.Writer;
+                    public static encode(message: google.cloud.apihub.v1.IFlattenedApiVersionDeploymentView, writer?: $protobuf.Writer): $protobuf.Writer;
 
                     /**
-                     * Encodes the specified Spec message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Spec.verify|verify} messages.
-                     * @param message Spec message or plain object to encode
+                     * Encodes the specified FlattenedApiVersionDeploymentView message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.FlattenedApiVersionDeploymentView.verify|verify} messages.
+                     * @param message FlattenedApiVersionDeploymentView message or plain object to encode
                      * @param [writer] Writer to encode to
                      * @returns Writer
                      */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.ISpec, writer?: $protobuf.Writer): $protobuf.Writer;
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IFlattenedApiVersionDeploymentView, writer?: $protobuf.Writer): $protobuf.Writer;
 
                     /**
-                     * Decodes a Spec message from the specified reader or buffer.
+                     * Decodes a FlattenedApiVersionDeploymentView message from the specified reader or buffer.
                      * @param reader Reader or buffer to decode from
                      * @param [length] Message length if known beforehand
-                     * @returns Spec
+                     * @returns FlattenedApiVersionDeploymentView
                      * @throws {Error} If the payload is not a reader or valid buffer
                      * @throws {$protobuf.util.ProtocolError} If required fields are missing
                      */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Spec;
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.FlattenedApiVersionDeploymentView;
 
                     /**
-                     * Decodes a Spec message from the specified reader or buffer, length delimited.
+                     * Decodes a FlattenedApiVersionDeploymentView message from the specified reader or buffer, length delimited.
                      * @param reader Reader or buffer to decode from
-                     * @returns Spec
+                     * @returns FlattenedApiVersionDeploymentView
                      * @throws {Error} If the payload is not a reader or valid buffer
                      * @throws {$protobuf.util.ProtocolError} If required fields are missing
                      */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Spec;
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.FlattenedApiVersionDeploymentView;
 
                     /**
-                     * Verifies a Spec message.
+                     * Verifies a FlattenedApiVersionDeploymentView message.
                      * @param message Plain object to verify
                      * @returns `null` if valid, otherwise the reason why it is not
                      */
                     public static verify(message: { [k: string]: any }): (string|null);
 
                     /**
-                     * Creates a Spec message from a plain object. Also converts values to their respective internal types.
+                     * Creates a FlattenedApiVersionDeploymentView message from a plain object. Also converts values to their respective internal types.
                      * @param object Plain object
-                     * @returns Spec
+                     * @returns FlattenedApiVersionDeploymentView
                      */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Spec;
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.FlattenedApiVersionDeploymentView;
 
                     /**
-                     * Creates a plain object from a Spec message. Also converts values to other types if specified.
-                     * @param message Spec
+                     * Creates a plain object from a FlattenedApiVersionDeploymentView message. Also converts values to other types if specified.
+                     * @param message FlattenedApiVersionDeploymentView
                      * @param [options] Conversion options
                      * @returns Plain object
                      */
-                    public static toObject(message: google.cloud.apihub.v1.Spec, options?: $protobuf.IConversionOptions): { [k: string]: any };
+                    public static toObject(message: google.cloud.apihub.v1.FlattenedApiVersionDeploymentView, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
                     /**
-                     * Converts this Spec to JSON.
+                     * Converts this FlattenedApiVersionDeploymentView to JSON.
                      * @returns JSON object
                      */
                     public toJSON(): { [k: string]: any };
 
                     /**
-                     * Gets the default type url for Spec
+                     * Gets the default type url for FlattenedApiVersionDeploymentView
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
-                namespace Spec {
+                /** Properties of a FlattenedApiVersionOperationDeploymentView. */
+                interface IFlattenedApiVersionOperationDeploymentView {
 
-                    /** ParsingMode enum. */
-                    enum ParsingMode {
-                        PARSING_MODE_UNSPECIFIED = 0,
-                        RELAXED = 1,
-                        STRICT = 2
-                    }
+                    /** FlattenedApiVersionOperationDeploymentView api */
+                    api?: (google.cloud.apihub.v1.IApi|null);
+
+                    /** FlattenedApiVersionOperationDeploymentView version */
+                    version?: (google.cloud.apihub.v1.IVersion|null);
+
+                    /** FlattenedApiVersionOperationDeploymentView apiOperation */
+                    apiOperation?: (google.cloud.apihub.v1.IApiOperation|null);
+
+                    /** FlattenedApiVersionOperationDeploymentView deployment */
+                    deployment?: (google.cloud.apihub.v1.IDeployment|null);
                 }
 
-                /** Properties of a Deployment. */
-                interface IDeployment {
-
-                    /** Deployment name */
-                    name?: (string|null);
-
-                    /** Deployment displayName */
-                    displayName?: (string|null);
-
-                    /** Deployment description */
-                    description?: (string|null);
-
-                    /** Deployment documentation */
-                    documentation?: (google.cloud.apihub.v1.IDocumentation|null);
-
-                    /** Deployment deploymentType */
-                    deploymentType?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Deployment resourceUri */
-                    resourceUri?: (string|null);
-
-                    /** Deployment endpoints */
-                    endpoints?: (string[]|null);
-
-                    /** Deployment apiVersions */
-                    apiVersions?: (string[]|null);
-
-                    /** Deployment createTime */
-                    createTime?: (google.protobuf.ITimestamp|null);
-
-                    /** Deployment updateTime */
-                    updateTime?: (google.protobuf.ITimestamp|null);
-
-                    /** Deployment slo */
-                    slo?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Deployment environment */
-                    environment?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Deployment attributes */
-                    attributes?: ({ [k: string]: google.cloud.apihub.v1.IAttributeValues }|null);
-
-                    /** Deployment sourceMetadata */
-                    sourceMetadata?: (google.cloud.apihub.v1.ISourceMetadata[]|null);
-
-                    /** Deployment managementUrl */
-                    managementUrl?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Deployment sourceUri */
-                    sourceUri?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Deployment sourceProject */
-                    sourceProject?: (string|null);
-
-                    /** Deployment sourceEnvironment */
-                    sourceEnvironment?: (string|null);
-                }
-
-                /** Represents a Deployment. */
-                class Deployment implements IDeployment {
+                /** Represents a FlattenedApiVersionOperationDeploymentView. */
+                class FlattenedApiVersionOperationDeploymentView implements IFlattenedApiVersionOperationDeploymentView {
 
                     /**
-                     * Constructs a new Deployment.
+                     * Constructs a new FlattenedApiVersionOperationDeploymentView.
                      * @param [properties] Properties to set
                      */
-                    constructor(properties?: google.cloud.apihub.v1.IDeployment);
+                    constructor(properties?: google.cloud.apihub.v1.IFlattenedApiVersionOperationDeploymentView);
 
-                    /** Deployment name. */
-                    public name: string;
+                    /** FlattenedApiVersionOperationDeploymentView api. */
+                    public api?: (google.cloud.apihub.v1.IApi|null);
 
-                    /** Deployment displayName. */
-                    public displayName: string;
+                    /** FlattenedApiVersionOperationDeploymentView version. */
+                    public version?: (google.cloud.apihub.v1.IVersion|null);
 
-                    /** Deployment description. */
-                    public description: string;
+                    /** FlattenedApiVersionOperationDeploymentView apiOperation. */
+                    public apiOperation?: (google.cloud.apihub.v1.IApiOperation|null);
 
-                    /** Deployment documentation. */
-                    public documentation?: (google.cloud.apihub.v1.IDocumentation|null);
-
-                    /** Deployment deploymentType. */
-                    public deploymentType?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Deployment resourceUri. */
-                    public resourceUri: string;
-
-                    /** Deployment endpoints. */
-                    public endpoints: string[];
-
-                    /** Deployment apiVersions. */
-                    public apiVersions: string[];
-
-                    /** Deployment createTime. */
-                    public createTime?: (google.protobuf.ITimestamp|null);
-
-                    /** Deployment updateTime. */
-                    public updateTime?: (google.protobuf.ITimestamp|null);
-
-                    /** Deployment slo. */
-                    public slo?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Deployment environment. */
-                    public environment?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Deployment attributes. */
-                    public attributes: { [k: string]: google.cloud.apihub.v1.IAttributeValues };
-
-                    /** Deployment sourceMetadata. */
-                    public sourceMetadata: google.cloud.apihub.v1.ISourceMetadata[];
-
-                    /** Deployment managementUrl. */
-                    public managementUrl?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Deployment sourceUri. */
-                    public sourceUri?: (google.cloud.apihub.v1.IAttributeValues|null);
-
-                    /** Deployment sourceProject. */
-                    public sourceProject: string;
-
-                    /** Deployment sourceEnvironment. */
-                    public sourceEnvironment: string;
+                    /** FlattenedApiVersionOperationDeploymentView deployment. */
+                    public deployment?: (google.cloud.apihub.v1.IDeployment|null);
 
                     /**
-                     * Creates a new Deployment instance using the specified properties.
+                     * Creates a new FlattenedApiVersionOperationDeploymentView instance using the specified properties.
                      * @param [properties] Properties to set
-                     * @returns Deployment instance
+                     * @returns FlattenedApiVersionOperationDeploymentView instance
                      */
-                    public static create(properties?: google.cloud.apihub.v1.IDeployment): google.cloud.apihub.v1.Deployment;
+                    public static create(properties?: google.cloud.apihub.v1.IFlattenedApiVersionOperationDeploymentView): google.cloud.apihub.v1.FlattenedApiVersionOperationDeploymentView;
 
                     /**
-                     * Encodes the specified Deployment message. Does not implicitly {@link google.cloud.apihub.v1.Deployment.verify|verify} messages.
-                     * @param message Deployment message or plain object to encode
+                     * Encodes the specified FlattenedApiVersionOperationDeploymentView message. Does not implicitly {@link google.cloud.apihub.v1.FlattenedApiVersionOperationDeploymentView.verify|verify} messages.
+                     * @param message FlattenedApiVersionOperationDeploymentView message or plain object to encode
                      * @param [writer] Writer to encode to
                      * @returns Writer
                      */
-                    public static encode(message: google.cloud.apihub.v1.IDeployment, writer?: $protobuf.Writer): $protobuf.Writer;
+                    public static encode(message: google.cloud.apihub.v1.IFlattenedApiVersionOperationDeploymentView, writer?: $protobuf.Writer): $protobuf.Writer;
 
                     /**
-                     * Encodes the specified Deployment message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Deployment.verify|verify} messages.
-                     * @param message Deployment message or plain object to encode
+                     * Encodes the specified FlattenedApiVersionOperationDeploymentView message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.FlattenedApiVersionOperationDeploymentView.verify|verify} messages.
+                     * @param message FlattenedApiVersionOperationDeploymentView message or plain object to encode
                      * @param [writer] Writer to encode to
                      * @returns Writer
                      */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.IDeployment, writer?: $protobuf.Writer): $protobuf.Writer;
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IFlattenedApiVersionOperationDeploymentView, writer?: $protobuf.Writer): $protobuf.Writer;
 
                     /**
-                     * Decodes a Deployment message from the specified reader or buffer.
+                     * Decodes a FlattenedApiVersionOperationDeploymentView message from the specified reader or buffer.
                      * @param reader Reader or buffer to decode from
                      * @param [length] Message length if known beforehand
-                     * @returns Deployment
+                     * @returns FlattenedApiVersionOperationDeploymentView
                      * @throws {Error} If the payload is not a reader or valid buffer
                      * @throws {$protobuf.util.ProtocolError} If required fields are missing
                      */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Deployment;
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.FlattenedApiVersionOperationDeploymentView;
 
                     /**
-                     * Decodes a Deployment message from the specified reader or buffer, length delimited.
+                     * Decodes a FlattenedApiVersionOperationDeploymentView message from the specified reader or buffer, length delimited.
                      * @param reader Reader or buffer to decode from
-                     * @returns Deployment
+                     * @returns FlattenedApiVersionOperationDeploymentView
                      * @throws {Error} If the payload is not a reader or valid buffer
                      * @throws {$protobuf.util.ProtocolError} If required fields are missing
                      */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Deployment;
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.FlattenedApiVersionOperationDeploymentView;
 
                     /**
-                     * Verifies a Deployment message.
+                     * Verifies a FlattenedApiVersionOperationDeploymentView message.
                      * @param message Plain object to verify
                      * @returns `null` if valid, otherwise the reason why it is not
                      */
                     public static verify(message: { [k: string]: any }): (string|null);
 
                     /**
-                     * Creates a Deployment message from a plain object. Also converts values to their respective internal types.
+                     * Creates a FlattenedApiVersionOperationDeploymentView message from a plain object. Also converts values to their respective internal types.
                      * @param object Plain object
-                     * @returns Deployment
+                     * @returns FlattenedApiVersionOperationDeploymentView
                      */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Deployment;
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.FlattenedApiVersionOperationDeploymentView;
 
                     /**
-                     * Creates a plain object from a Deployment message. Also converts values to other types if specified.
-                     * @param message Deployment
+                     * Creates a plain object from a FlattenedApiVersionOperationDeploymentView message. Also converts values to other types if specified.
+                     * @param message FlattenedApiVersionOperationDeploymentView
                      * @param [options] Conversion options
                      * @returns Plain object
                      */
-                    public static toObject(message: google.cloud.apihub.v1.Deployment, options?: $protobuf.IConversionOptions): { [k: string]: any };
+                    public static toObject(message: google.cloud.apihub.v1.FlattenedApiVersionOperationDeploymentView, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
                     /**
-                     * Converts this Deployment to JSON.
+                     * Converts this FlattenedApiVersionOperationDeploymentView to JSON.
                      * @returns JSON object
                      */
                     public toJSON(): { [k: string]: any };
 
                     /**
-                     * Gets the default type url for Deployment
+                     * Gets the default type url for FlattenedApiVersionOperationDeploymentView
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
-                /** Properties of an ApiOperation. */
-                interface IApiOperation {
+                /** Properties of a RetrieveApiViewsResponse. */
+                interface IRetrieveApiViewsResponse {
 
-                    /** ApiOperation name */
-                    name?: (string|null);
+                    /** RetrieveApiViewsResponse apiViews */
+                    apiViews?: (google.cloud.apihub.v1.IApiView[]|null);
 
-                    /** ApiOperation spec */
-                    spec?: (string|null);
-
-                    /** ApiOperation details */
-                    details?: (google.cloud.apihub.v1.IOperationDetails|null);
-
-                    /** ApiOperation createTime */
-                    createTime?: (google.protobuf.ITimestamp|null);
-
-                    /** ApiOperation updateTime */
-                    updateTime?: (google.protobuf.ITimestamp|null);
-
-                    /** ApiOperation attributes */
-                    attributes?: ({ [k: string]: google.cloud.apihub.v1.IAttributeValues }|null);
-
-                    /** ApiOperation sourceMetadata */
-                    sourceMetadata?: (google.cloud.apihub.v1.ISourceMetadata[]|null);
+                    /** RetrieveApiViewsResponse nextPageToken */
+                    nextPageToken?: (string|null);
                 }
 
-                /** Represents an ApiOperation. */
-                class ApiOperation implements IApiOperation {
+                /** Represents a RetrieveApiViewsResponse. */
+                class RetrieveApiViewsResponse implements IRetrieveApiViewsResponse {
 
                     /**
-                     * Constructs a new ApiOperation.
+                     * Constructs a new RetrieveApiViewsResponse.
                      * @param [properties] Properties to set
                      */
-                    constructor(properties?: google.cloud.apihub.v1.IApiOperation);
+                    constructor(properties?: google.cloud.apihub.v1.IRetrieveApiViewsResponse);
 
-                    /** ApiOperation name. */
-                    public name: string;
+                    /** RetrieveApiViewsResponse apiViews. */
+                    public apiViews: google.cloud.apihub.v1.IApiView[];
 
-                    /** ApiOperation spec. */
-                    public spec: string;
-
-                    /** ApiOperation details. */
-                    public details?: (google.cloud.apihub.v1.IOperationDetails|null);
-
-                    /** ApiOperation createTime. */
-                    public createTime?: (google.protobuf.ITimestamp|null);
-
-                    /** ApiOperation updateTime. */
-                    public updateTime?: (google.protobuf.ITimestamp|null);
-
-                    /** ApiOperation attributes. */
-                    public attributes: { [k: string]: google.cloud.apihub.v1.IAttributeValues };
-
-                    /** ApiOperation sourceMetadata. */
-                    public sourceMetadata: google.cloud.apihub.v1.ISourceMetadata[];
+                    /** RetrieveApiViewsResponse nextPageToken. */
+                    public nextPageToken: string;
 
                     /**
-                     * Creates a new ApiOperation instance using the specified properties.
+                     * Creates a new RetrieveApiViewsResponse instance using the specified properties.
                      * @param [properties] Properties to set
-                     * @returns ApiOperation instance
+                     * @returns RetrieveApiViewsResponse instance
                      */
-                    public static create(properties?: google.cloud.apihub.v1.IApiOperation): google.cloud.apihub.v1.ApiOperation;
+                    public static create(properties?: google.cloud.apihub.v1.IRetrieveApiViewsResponse): google.cloud.apihub.v1.RetrieveApiViewsResponse;
 
                     /**
-                     * Encodes the specified ApiOperation message. Does not implicitly {@link google.cloud.apihub.v1.ApiOperation.verify|verify} messages.
-                     * @param message ApiOperation message or plain object to encode
+                     * Encodes the specified RetrieveApiViewsResponse message. Does not implicitly {@link google.cloud.apihub.v1.RetrieveApiViewsResponse.verify|verify} messages.
+                     * @param message RetrieveApiViewsResponse message or plain object to encode
                      * @param [writer] Writer to encode to
                      * @returns Writer
                      */
-                    public static encode(message: google.cloud.apihub.v1.IApiOperation, writer?: $protobuf.Writer): $protobuf.Writer;
+                    public static encode(message: google.cloud.apihub.v1.IRetrieveApiViewsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
 
                     /**
-                     * Encodes the specified ApiOperation message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ApiOperation.verify|verify} messages.
-                     * @param message ApiOperation message or plain object to encode
+                     * Encodes the specified RetrieveApiViewsResponse message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.RetrieveApiViewsResponse.verify|verify} messages.
+                     * @param message RetrieveApiViewsResponse message or plain object to encode
                      * @param [writer] Writer to encode to
                      * @returns Writer
                      */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.IApiOperation, writer?: $protobuf.Writer): $protobuf.Writer;
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IRetrieveApiViewsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
 
                     /**
-                     * Decodes an ApiOperation message from the specified reader or buffer.
+                     * Decodes a RetrieveApiViewsResponse message from the specified reader or buffer.
                      * @param reader Reader or buffer to decode from
                      * @param [length] Message length if known beforehand
-                     * @returns ApiOperation
+                     * @returns RetrieveApiViewsResponse
                      * @throws {Error} If the payload is not a reader or valid buffer
                      * @throws {$protobuf.util.ProtocolError} If required fields are missing
                      */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ApiOperation;
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.RetrieveApiViewsResponse;
 
                     /**
-                     * Decodes an ApiOperation message from the specified reader or buffer, length delimited.
+                     * Decodes a RetrieveApiViewsResponse message from the specified reader or buffer, length delimited.
                      * @param reader Reader or buffer to decode from
-                     * @returns ApiOperation
+                     * @returns RetrieveApiViewsResponse
                      * @throws {Error} If the payload is not a reader or valid buffer
                      * @throws {$protobuf.util.ProtocolError} If required fields are missing
                      */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ApiOperation;
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.RetrieveApiViewsResponse;
 
                     /**
-                     * Verifies an ApiOperation message.
+                     * Verifies a RetrieveApiViewsResponse message.
                      * @param message Plain object to verify
                      * @returns `null` if valid, otherwise the reason why it is not
                      */
                     public static verify(message: { [k: string]: any }): (string|null);
 
                     /**
-                     * Creates an ApiOperation message from a plain object. Also converts values to their respective internal types.
+                     * Creates a RetrieveApiViewsResponse message from a plain object. Also converts values to their respective internal types.
                      * @param object Plain object
-                     * @returns ApiOperation
+                     * @returns RetrieveApiViewsResponse
                      */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ApiOperation;
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.RetrieveApiViewsResponse;
 
                     /**
-                     * Creates a plain object from an ApiOperation message. Also converts values to other types if specified.
-                     * @param message ApiOperation
+                     * Creates a plain object from a RetrieveApiViewsResponse message. Also converts values to other types if specified.
+                     * @param message RetrieveApiViewsResponse
                      * @param [options] Conversion options
                      * @returns Plain object
                      */
-                    public static toObject(message: google.cloud.apihub.v1.ApiOperation, options?: $protobuf.IConversionOptions): { [k: string]: any };
+                    public static toObject(message: google.cloud.apihub.v1.RetrieveApiViewsResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
                     /**
-                     * Converts this ApiOperation to JSON.
+                     * Converts this RetrieveApiViewsResponse to JSON.
                      * @returns JSON object
                      */
                     public toJSON(): { [k: string]: any };
 
                     /**
-                     * Gets the default type url for ApiOperation
+                     * Gets the default type url for RetrieveApiViewsResponse
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
-                /** Properties of a Definition. */
-                interface IDefinition {
+                /** Properties of a ConfigureAndDeployServerRequest. */
+                interface IConfigureAndDeployServerRequest {
 
-                    /** Definition schema */
-                    schema?: (google.cloud.apihub.v1.ISchema|null);
+                    /** ConfigureAndDeployServerRequest mcpServerConfig */
+                    mcpServerConfig?: (google.cloud.apihub.v1.IMcpServerConfig|null);
 
-                    /** Definition name */
-                    name?: (string|null);
-
-                    /** Definition spec */
-                    spec?: (string|null);
-
-                    /** Definition type */
-                    type?: (google.cloud.apihub.v1.Definition.Type|keyof typeof google.cloud.apihub.v1.Definition.Type|null);
-
-                    /** Definition createTime */
-                    createTime?: (google.protobuf.ITimestamp|null);
-
-                    /** Definition updateTime */
-                    updateTime?: (google.protobuf.ITimestamp|null);
-
-                    /** Definition attributes */
-                    attributes?: ({ [k: string]: google.cloud.apihub.v1.IAttributeValues }|null);
+                    /** ConfigureAndDeployServerRequest parent */
+                    parent?: (string|null);
                 }
 
-                /** Represents a Definition. */
-                class Definition implements IDefinition {
+                /** Represents a ConfigureAndDeployServerRequest. */
+                class ConfigureAndDeployServerRequest implements IConfigureAndDeployServerRequest {
 
                     /**
-                     * Constructs a new Definition.
+                     * Constructs a new ConfigureAndDeployServerRequest.
                      * @param [properties] Properties to set
                      */
-                    constructor(properties?: google.cloud.apihub.v1.IDefinition);
+                    constructor(properties?: google.cloud.apihub.v1.IConfigureAndDeployServerRequest);
 
-                    /** Definition schema. */
-                    public schema?: (google.cloud.apihub.v1.ISchema|null);
+                    /** ConfigureAndDeployServerRequest mcpServerConfig. */
+                    public mcpServerConfig?: (google.cloud.apihub.v1.IMcpServerConfig|null);
 
-                    /** Definition name. */
-                    public name: string;
+                    /** ConfigureAndDeployServerRequest parent. */
+                    public parent: string;
 
-                    /** Definition spec. */
-                    public spec: string;
-
-                    /** Definition type. */
-                    public type: (google.cloud.apihub.v1.Definition.Type|keyof typeof google.cloud.apihub.v1.Definition.Type);
-
-                    /** Definition createTime. */
-                    public createTime?: (google.protobuf.ITimestamp|null);
-
-                    /** Definition updateTime. */
-                    public updateTime?: (google.protobuf.ITimestamp|null);
-
-                    /** Definition attributes. */
-                    public attributes: { [k: string]: google.cloud.apihub.v1.IAttributeValues };
-
-                    /** Definition value. */
-                    public value?: "schema";
+                    /** ConfigureAndDeployServerRequest serverConfig. */
+                    public serverConfig?: "mcpServerConfig";
 
                     /**
-                     * Creates a new Definition instance using the specified properties.
+                     * Creates a new ConfigureAndDeployServerRequest instance using the specified properties.
                      * @param [properties] Properties to set
-                     * @returns Definition instance
+                     * @returns ConfigureAndDeployServerRequest instance
                      */
-                    public static create(properties?: google.cloud.apihub.v1.IDefinition): google.cloud.apihub.v1.Definition;
+                    public static create(properties?: google.cloud.apihub.v1.IConfigureAndDeployServerRequest): google.cloud.apihub.v1.ConfigureAndDeployServerRequest;
 
                     /**
-                     * Encodes the specified Definition message. Does not implicitly {@link google.cloud.apihub.v1.Definition.verify|verify} messages.
-                     * @param message Definition message or plain object to encode
+                     * Encodes the specified ConfigureAndDeployServerRequest message. Does not implicitly {@link google.cloud.apihub.v1.ConfigureAndDeployServerRequest.verify|verify} messages.
+                     * @param message ConfigureAndDeployServerRequest message or plain object to encode
                      * @param [writer] Writer to encode to
                      * @returns Writer
                      */
-                    public static encode(message: google.cloud.apihub.v1.IDefinition, writer?: $protobuf.Writer): $protobuf.Writer;
+                    public static encode(message: google.cloud.apihub.v1.IConfigureAndDeployServerRequest, writer?: $protobuf.Writer): $protobuf.Writer;
 
                     /**
-                     * Encodes the specified Definition message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Definition.verify|verify} messages.
-                     * @param message Definition message or plain object to encode
+                     * Encodes the specified ConfigureAndDeployServerRequest message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ConfigureAndDeployServerRequest.verify|verify} messages.
+                     * @param message ConfigureAndDeployServerRequest message or plain object to encode
                      * @param [writer] Writer to encode to
                      * @returns Writer
                      */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.IDefinition, writer?: $protobuf.Writer): $protobuf.Writer;
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IConfigureAndDeployServerRequest, writer?: $protobuf.Writer): $protobuf.Writer;
 
                     /**
-                     * Decodes a Definition message from the specified reader or buffer.
+                     * Decodes a ConfigureAndDeployServerRequest message from the specified reader or buffer.
                      * @param reader Reader or buffer to decode from
                      * @param [length] Message length if known beforehand
-                     * @returns Definition
+                     * @returns ConfigureAndDeployServerRequest
                      * @throws {Error} If the payload is not a reader or valid buffer
                      * @throws {$protobuf.util.ProtocolError} If required fields are missing
                      */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Definition;
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ConfigureAndDeployServerRequest;
 
                     /**
-                     * Decodes a Definition message from the specified reader or buffer, length delimited.
+                     * Decodes a ConfigureAndDeployServerRequest message from the specified reader or buffer, length delimited.
                      * @param reader Reader or buffer to decode from
-                     * @returns Definition
+                     * @returns ConfigureAndDeployServerRequest
                      * @throws {Error} If the payload is not a reader or valid buffer
                      * @throws {$protobuf.util.ProtocolError} If required fields are missing
                      */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Definition;
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ConfigureAndDeployServerRequest;
 
                     /**
-                     * Verifies a Definition message.
+                     * Verifies a ConfigureAndDeployServerRequest message.
                      * @param message Plain object to verify
                      * @returns `null` if valid, otherwise the reason why it is not
                      */
                     public static verify(message: { [k: string]: any }): (string|null);
 
                     /**
-                     * Creates a Definition message from a plain object. Also converts values to their respective internal types.
+                     * Creates a ConfigureAndDeployServerRequest message from a plain object. Also converts values to their respective internal types.
                      * @param object Plain object
-                     * @returns Definition
+                     * @returns ConfigureAndDeployServerRequest
                      */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Definition;
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ConfigureAndDeployServerRequest;
 
                     /**
-                     * Creates a plain object from a Definition message. Also converts values to other types if specified.
-                     * @param message Definition
+                     * Creates a plain object from a ConfigureAndDeployServerRequest message. Also converts values to other types if specified.
+                     * @param message ConfigureAndDeployServerRequest
                      * @param [options] Conversion options
                      * @returns Plain object
                      */
-                    public static toObject(message: google.cloud.apihub.v1.Definition, options?: $protobuf.IConversionOptions): { [k: string]: any };
+                    public static toObject(message: google.cloud.apihub.v1.ConfigureAndDeployServerRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
                     /**
-                     * Converts this Definition to JSON.
+                     * Converts this ConfigureAndDeployServerRequest to JSON.
                      * @returns JSON object
                      */
                     public toJSON(): { [k: string]: any };
 
                     /**
-                     * Gets the default type url for Definition
+                     * Gets the default type url for ConfigureAndDeployServerRequest
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
-                namespace Definition {
+                /** Properties of a McpServerConfig. */
+                interface IMcpServerConfig {
 
-                    /** Type enum. */
-                    enum Type {
-                        TYPE_UNSPECIFIED = 0,
-                        SCHEMA = 1
-                    }
+                    /** McpServerConfig apigeeXTargetDetails */
+                    apigeeXTargetDetails?: (google.cloud.apihub.v1.IApigeeXTargetDetails|null);
+
+                    /** McpServerConfig tools */
+                    tools?: (google.cloud.apihub.v1.McpServerConfig.IMcpToolConfig[]|null);
                 }
 
-                /** Properties of an Attribute. */
-                interface IAttribute {
-
-                    /** Attribute name */
-                    name?: (string|null);
-
-                    /** Attribute displayName */
-                    displayName?: (string|null);
-
-                    /** Attribute description */
-                    description?: (string|null);
-
-                    /** Attribute definitionType */
-                    definitionType?: (google.cloud.apihub.v1.Attribute.DefinitionType|keyof typeof google.cloud.apihub.v1.Attribute.DefinitionType|null);
-
-                    /** Attribute scope */
-                    scope?: (google.cloud.apihub.v1.Attribute.Scope|keyof typeof google.cloud.apihub.v1.Attribute.Scope|null);
-
-                    /** Attribute dataType */
-                    dataType?: (google.cloud.apihub.v1.Attribute.DataType|keyof typeof google.cloud.apihub.v1.Attribute.DataType|null);
-
-                    /** Attribute allowedValues */
-                    allowedValues?: (google.cloud.apihub.v1.Attribute.IAllowedValue[]|null);
-
-                    /** Attribute cardinality */
-                    cardinality?: (number|null);
-
-                    /** Attribute mandatory */
-                    mandatory?: (boolean|null);
-
-                    /** Attribute createTime */
-                    createTime?: (google.protobuf.ITimestamp|null);
-
-                    /** Attribute updateTime */
-                    updateTime?: (google.protobuf.ITimestamp|null);
-                }
-
-                /** Represents an Attribute. */
-                class Attribute implements IAttribute {
+                /** Represents a McpServerConfig. */
+                class McpServerConfig implements IMcpServerConfig {
 
                     /**
-                     * Constructs a new Attribute.
+                     * Constructs a new McpServerConfig.
                      * @param [properties] Properties to set
                      */
-                    constructor(properties?: google.cloud.apihub.v1.IAttribute);
+                    constructor(properties?: google.cloud.apihub.v1.IMcpServerConfig);
 
-                    /** Attribute name. */
-                    public name: string;
+                    /** McpServerConfig apigeeXTargetDetails. */
+                    public apigeeXTargetDetails?: (google.cloud.apihub.v1.IApigeeXTargetDetails|null);
 
-                    /** Attribute displayName. */
-                    public displayName: string;
+                    /** McpServerConfig tools. */
+                    public tools: google.cloud.apihub.v1.McpServerConfig.IMcpToolConfig[];
 
-                    /** Attribute description. */
-                    public description: string;
-
-                    /** Attribute definitionType. */
-                    public definitionType: (google.cloud.apihub.v1.Attribute.DefinitionType|keyof typeof google.cloud.apihub.v1.Attribute.DefinitionType);
-
-                    /** Attribute scope. */
-                    public scope: (google.cloud.apihub.v1.Attribute.Scope|keyof typeof google.cloud.apihub.v1.Attribute.Scope);
-
-                    /** Attribute dataType. */
-                    public dataType: (google.cloud.apihub.v1.Attribute.DataType|keyof typeof google.cloud.apihub.v1.Attribute.DataType);
-
-                    /** Attribute allowedValues. */
-                    public allowedValues: google.cloud.apihub.v1.Attribute.IAllowedValue[];
-
-                    /** Attribute cardinality. */
-                    public cardinality: number;
-
-                    /** Attribute mandatory. */
-                    public mandatory: boolean;
-
-                    /** Attribute createTime. */
-                    public createTime?: (google.protobuf.ITimestamp|null);
-
-                    /** Attribute updateTime. */
-                    public updateTime?: (google.protobuf.ITimestamp|null);
+                    /** McpServerConfig target. */
+                    public target?: "apigeeXTargetDetails";
 
                     /**
-                     * Creates a new Attribute instance using the specified properties.
+                     * Creates a new McpServerConfig instance using the specified properties.
                      * @param [properties] Properties to set
-                     * @returns Attribute instance
+                     * @returns McpServerConfig instance
                      */
-                    public static create(properties?: google.cloud.apihub.v1.IAttribute): google.cloud.apihub.v1.Attribute;
+                    public static create(properties?: google.cloud.apihub.v1.IMcpServerConfig): google.cloud.apihub.v1.McpServerConfig;
 
                     /**
-                     * Encodes the specified Attribute message. Does not implicitly {@link google.cloud.apihub.v1.Attribute.verify|verify} messages.
-                     * @param message Attribute message or plain object to encode
+                     * Encodes the specified McpServerConfig message. Does not implicitly {@link google.cloud.apihub.v1.McpServerConfig.verify|verify} messages.
+                     * @param message McpServerConfig message or plain object to encode
                      * @param [writer] Writer to encode to
                      * @returns Writer
                      */
-                    public static encode(message: google.cloud.apihub.v1.IAttribute, writer?: $protobuf.Writer): $protobuf.Writer;
+                    public static encode(message: google.cloud.apihub.v1.IMcpServerConfig, writer?: $protobuf.Writer): $protobuf.Writer;
 
                     /**
-                     * Encodes the specified Attribute message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Attribute.verify|verify} messages.
-                     * @param message Attribute message or plain object to encode
+                     * Encodes the specified McpServerConfig message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.McpServerConfig.verify|verify} messages.
+                     * @param message McpServerConfig message or plain object to encode
                      * @param [writer] Writer to encode to
                      * @returns Writer
                      */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.IAttribute, writer?: $protobuf.Writer): $protobuf.Writer;
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IMcpServerConfig, writer?: $protobuf.Writer): $protobuf.Writer;
 
                     /**
-                     * Decodes an Attribute message from the specified reader or buffer.
+                     * Decodes a McpServerConfig message from the specified reader or buffer.
                      * @param reader Reader or buffer to decode from
                      * @param [length] Message length if known beforehand
-                     * @returns Attribute
+                     * @returns McpServerConfig
                      * @throws {Error} If the payload is not a reader or valid buffer
                      * @throws {$protobuf.util.ProtocolError} If required fields are missing
                      */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Attribute;
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.McpServerConfig;
 
                     /**
-                     * Decodes an Attribute message from the specified reader or buffer, length delimited.
+                     * Decodes a McpServerConfig message from the specified reader or buffer, length delimited.
                      * @param reader Reader or buffer to decode from
-                     * @returns Attribute
+                     * @returns McpServerConfig
                      * @throws {Error} If the payload is not a reader or valid buffer
                      * @throws {$protobuf.util.ProtocolError} If required fields are missing
                      */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Attribute;
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.McpServerConfig;
 
                     /**
-                     * Verifies an Attribute message.
+                     * Verifies a McpServerConfig message.
                      * @param message Plain object to verify
                      * @returns `null` if valid, otherwise the reason why it is not
                      */
                     public static verify(message: { [k: string]: any }): (string|null);
 
                     /**
-                     * Creates an Attribute message from a plain object. Also converts values to their respective internal types.
+                     * Creates a McpServerConfig message from a plain object. Also converts values to their respective internal types.
                      * @param object Plain object
-                     * @returns Attribute
+                     * @returns McpServerConfig
                      */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Attribute;
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.McpServerConfig;
 
                     /**
-                     * Creates a plain object from an Attribute message. Also converts values to other types if specified.
-                     * @param message Attribute
+                     * Creates a plain object from a McpServerConfig message. Also converts values to other types if specified.
+                     * @param message McpServerConfig
                      * @param [options] Conversion options
                      * @returns Plain object
                      */
-                    public static toObject(message: google.cloud.apihub.v1.Attribute, options?: $protobuf.IConversionOptions): { [k: string]: any };
+                    public static toObject(message: google.cloud.apihub.v1.McpServerConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
                     /**
-                     * Converts this Attribute to JSON.
+                     * Converts this McpServerConfig to JSON.
                      * @returns JSON object
                      */
                     public toJSON(): { [k: string]: any };
 
                     /**
-                     * Gets the default type url for Attribute
+                     * Gets the default type url for McpServerConfig
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
-                namespace Attribute {
+                namespace McpServerConfig {
 
-                    /** Properties of an AllowedValue. */
-                    interface IAllowedValue {
+                    /** Properties of a McpToolConfig. */
+                    interface IMcpToolConfig {
 
-                        /** AllowedValue id */
-                        id?: (string|null);
+                        /** McpToolConfig toolId */
+                        toolId?: (string|null);
 
-                        /** AllowedValue displayName */
-                        displayName?: (string|null);
-
-                        /** AllowedValue description */
+                        /** McpToolConfig description */
                         description?: (string|null);
 
-                        /** AllowedValue immutable */
-                        immutable?: (boolean|null);
+                        /** McpToolConfig operation */
+                        operation?: (google.cloud.apihub.v1.IOperationConfig|null);
                     }
 
-                    /** Represents an AllowedValue. */
-                    class AllowedValue implements IAllowedValue {
+                    /** Represents a McpToolConfig. */
+                    class McpToolConfig implements IMcpToolConfig {
 
                         /**
-                         * Constructs a new AllowedValue.
+                         * Constructs a new McpToolConfig.
                          * @param [properties] Properties to set
                          */
-                        constructor(properties?: google.cloud.apihub.v1.Attribute.IAllowedValue);
+                        constructor(properties?: google.cloud.apihub.v1.McpServerConfig.IMcpToolConfig);
 
-                        /** AllowedValue id. */
-                        public id: string;
+                        /** McpToolConfig toolId. */
+                        public toolId: string;
 
-                        /** AllowedValue displayName. */
-                        public displayName: string;
-
-                        /** AllowedValue description. */
+                        /** McpToolConfig description. */
                         public description: string;
 
-                        /** AllowedValue immutable. */
-                        public immutable: boolean;
+                        /** McpToolConfig operation. */
+                        public operation?: (google.cloud.apihub.v1.IOperationConfig|null);
 
                         /**
-                         * Creates a new AllowedValue instance using the specified properties.
+                         * Creates a new McpToolConfig instance using the specified properties.
                          * @param [properties] Properties to set
-                         * @returns AllowedValue instance
+                         * @returns McpToolConfig instance
                          */
-                        public static create(properties?: google.cloud.apihub.v1.Attribute.IAllowedValue): google.cloud.apihub.v1.Attribute.AllowedValue;
+                        public static create(properties?: google.cloud.apihub.v1.McpServerConfig.IMcpToolConfig): google.cloud.apihub.v1.McpServerConfig.McpToolConfig;
 
                         /**
-                         * Encodes the specified AllowedValue message. Does not implicitly {@link google.cloud.apihub.v1.Attribute.AllowedValue.verify|verify} messages.
-                         * @param message AllowedValue message or plain object to encode
+                         * Encodes the specified McpToolConfig message. Does not implicitly {@link google.cloud.apihub.v1.McpServerConfig.McpToolConfig.verify|verify} messages.
+                         * @param message McpToolConfig message or plain object to encode
                          * @param [writer] Writer to encode to
                          * @returns Writer
                          */
-                        public static encode(message: google.cloud.apihub.v1.Attribute.IAllowedValue, writer?: $protobuf.Writer): $protobuf.Writer;
+                        public static encode(message: google.cloud.apihub.v1.McpServerConfig.IMcpToolConfig, writer?: $protobuf.Writer): $protobuf.Writer;
 
                         /**
-                         * Encodes the specified AllowedValue message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Attribute.AllowedValue.verify|verify} messages.
-                         * @param message AllowedValue message or plain object to encode
+                         * Encodes the specified McpToolConfig message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.McpServerConfig.McpToolConfig.verify|verify} messages.
+                         * @param message McpToolConfig message or plain object to encode
                          * @param [writer] Writer to encode to
                          * @returns Writer
                          */
-                        public static encodeDelimited(message: google.cloud.apihub.v1.Attribute.IAllowedValue, writer?: $protobuf.Writer): $protobuf.Writer;
+                        public static encodeDelimited(message: google.cloud.apihub.v1.McpServerConfig.IMcpToolConfig, writer?: $protobuf.Writer): $protobuf.Writer;
 
                         /**
-                         * Decodes an AllowedValue message from the specified reader or buffer.
+                         * Decodes a McpToolConfig message from the specified reader or buffer.
                          * @param reader Reader or buffer to decode from
                          * @param [length] Message length if known beforehand
-                         * @returns AllowedValue
+                         * @returns McpToolConfig
                          * @throws {Error} If the payload is not a reader or valid buffer
                          * @throws {$protobuf.util.ProtocolError} If required fields are missing
                          */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Attribute.AllowedValue;
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.McpServerConfig.McpToolConfig;
 
                         /**
-                         * Decodes an AllowedValue message from the specified reader or buffer, length delimited.
+                         * Decodes a McpToolConfig message from the specified reader or buffer, length delimited.
                          * @param reader Reader or buffer to decode from
-                         * @returns AllowedValue
+                         * @returns McpToolConfig
                          * @throws {Error} If the payload is not a reader or valid buffer
                          * @throws {$protobuf.util.ProtocolError} If required fields are missing
                          */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Attribute.AllowedValue;
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.McpServerConfig.McpToolConfig;
 
                         /**
-                         * Verifies an AllowedValue message.
+                         * Verifies a McpToolConfig message.
                          * @param message Plain object to verify
                          * @returns `null` if valid, otherwise the reason why it is not
                          */
                         public static verify(message: { [k: string]: any }): (string|null);
 
                         /**
-                         * Creates an AllowedValue message from a plain object. Also converts values to their respective internal types.
+                         * Creates a McpToolConfig message from a plain object. Also converts values to their respective internal types.
                          * @param object Plain object
-                         * @returns AllowedValue
+                         * @returns McpToolConfig
                          */
-                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Attribute.AllowedValue;
+                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.McpServerConfig.McpToolConfig;
 
                         /**
-                         * Creates a plain object from an AllowedValue message. Also converts values to other types if specified.
-                         * @param message AllowedValue
+                         * Creates a plain object from a McpToolConfig message. Also converts values to other types if specified.
+                         * @param message McpToolConfig
                          * @param [options] Conversion options
                          * @returns Plain object
                          */
-                        public static toObject(message: google.cloud.apihub.v1.Attribute.AllowedValue, options?: $protobuf.IConversionOptions): { [k: string]: any };
+                        public static toObject(message: google.cloud.apihub.v1.McpServerConfig.McpToolConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
                         /**
-                         * Converts this AllowedValue to JSON.
+                         * Converts this McpToolConfig to JSON.
                          * @returns JSON object
                          */
                         public toJSON(): { [k: string]: any };
 
                         /**
-                         * Gets the default type url for AllowedValue
-                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                         * @returns The default type url
-                         */
-                        public static getTypeUrl(typeUrlPrefix?: string): string;
-                    }
-
-                    /** DefinitionType enum. */
-                    enum DefinitionType {
-                        DEFINITION_TYPE_UNSPECIFIED = 0,
-                        SYSTEM_DEFINED = 1,
-                        USER_DEFINED = 2
-                    }
-
-                    /** Scope enum. */
-                    enum Scope {
-                        SCOPE_UNSPECIFIED = 0,
-                        API = 1,
-                        VERSION = 2,
-                        SPEC = 3,
-                        API_OPERATION = 4,
-                        DEPLOYMENT = 5,
-                        DEPENDENCY = 6,
-                        DEFINITION = 7,
-                        EXTERNAL_API = 8,
-                        PLUGIN = 9
-                    }
-
-                    /** DataType enum. */
-                    enum DataType {
-                        DATA_TYPE_UNSPECIFIED = 0,
-                        ENUM = 1,
-                        JSON = 2,
-                        STRING = 3,
-                        URI = 4
-                    }
-                }
-
-                /** Properties of a SpecContents. */
-                interface ISpecContents {
-
-                    /** SpecContents contents */
-                    contents?: (Uint8Array|Buffer|string|null);
-
-                    /** SpecContents mimeType */
-                    mimeType?: (string|null);
-                }
-
-                /** Represents a SpecContents. */
-                class SpecContents implements ISpecContents {
-
-                    /**
-                     * Constructs a new SpecContents.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.apihub.v1.ISpecContents);
-
-                    /** SpecContents contents. */
-                    public contents: (Uint8Array|Buffer|string);
-
-                    /** SpecContents mimeType. */
-                    public mimeType: string;
-
-                    /**
-                     * Creates a new SpecContents instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns SpecContents instance
-                     */
-                    public static create(properties?: google.cloud.apihub.v1.ISpecContents): google.cloud.apihub.v1.SpecContents;
-
-                    /**
-                     * Encodes the specified SpecContents message. Does not implicitly {@link google.cloud.apihub.v1.SpecContents.verify|verify} messages.
-                     * @param message SpecContents message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.apihub.v1.ISpecContents, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified SpecContents message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.SpecContents.verify|verify} messages.
-                     * @param message SpecContents message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.ISpecContents, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a SpecContents message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns SpecContents
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.SpecContents;
-
-                    /**
-                     * Decodes a SpecContents message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns SpecContents
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.SpecContents;
-
-                    /**
-                     * Verifies a SpecContents message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a SpecContents message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns SpecContents
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.SpecContents;
-
-                    /**
-                     * Creates a plain object from a SpecContents message. Also converts values to other types if specified.
-                     * @param message SpecContents
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.apihub.v1.SpecContents, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this SpecContents to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for SpecContents
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of a SpecDetails. */
-                interface ISpecDetails {
-
-                    /** SpecDetails openApiSpecDetails */
-                    openApiSpecDetails?: (google.cloud.apihub.v1.IOpenApiSpecDetails|null);
-
-                    /** SpecDetails description */
-                    description?: (string|null);
-                }
-
-                /** Represents a SpecDetails. */
-                class SpecDetails implements ISpecDetails {
-
-                    /**
-                     * Constructs a new SpecDetails.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.apihub.v1.ISpecDetails);
-
-                    /** SpecDetails openApiSpecDetails. */
-                    public openApiSpecDetails?: (google.cloud.apihub.v1.IOpenApiSpecDetails|null);
-
-                    /** SpecDetails description. */
-                    public description: string;
-
-                    /** SpecDetails details. */
-                    public details?: "openApiSpecDetails";
-
-                    /**
-                     * Creates a new SpecDetails instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns SpecDetails instance
-                     */
-                    public static create(properties?: google.cloud.apihub.v1.ISpecDetails): google.cloud.apihub.v1.SpecDetails;
-
-                    /**
-                     * Encodes the specified SpecDetails message. Does not implicitly {@link google.cloud.apihub.v1.SpecDetails.verify|verify} messages.
-                     * @param message SpecDetails message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.apihub.v1.ISpecDetails, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified SpecDetails message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.SpecDetails.verify|verify} messages.
-                     * @param message SpecDetails message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.ISpecDetails, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a SpecDetails message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns SpecDetails
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.SpecDetails;
-
-                    /**
-                     * Decodes a SpecDetails message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns SpecDetails
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.SpecDetails;
-
-                    /**
-                     * Verifies a SpecDetails message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a SpecDetails message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns SpecDetails
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.SpecDetails;
-
-                    /**
-                     * Creates a plain object from a SpecDetails message. Also converts values to other types if specified.
-                     * @param message SpecDetails
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.apihub.v1.SpecDetails, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this SpecDetails to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for SpecDetails
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of an OpenApiSpecDetails. */
-                interface IOpenApiSpecDetails {
-
-                    /** OpenApiSpecDetails format */
-                    format?: (google.cloud.apihub.v1.OpenApiSpecDetails.Format|keyof typeof google.cloud.apihub.v1.OpenApiSpecDetails.Format|null);
-
-                    /** OpenApiSpecDetails version */
-                    version?: (string|null);
-
-                    /** OpenApiSpecDetails owner */
-                    owner?: (google.cloud.apihub.v1.IOwner|null);
-                }
-
-                /** Represents an OpenApiSpecDetails. */
-                class OpenApiSpecDetails implements IOpenApiSpecDetails {
-
-                    /**
-                     * Constructs a new OpenApiSpecDetails.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.apihub.v1.IOpenApiSpecDetails);
-
-                    /** OpenApiSpecDetails format. */
-                    public format: (google.cloud.apihub.v1.OpenApiSpecDetails.Format|keyof typeof google.cloud.apihub.v1.OpenApiSpecDetails.Format);
-
-                    /** OpenApiSpecDetails version. */
-                    public version: string;
-
-                    /** OpenApiSpecDetails owner. */
-                    public owner?: (google.cloud.apihub.v1.IOwner|null);
-
-                    /**
-                     * Creates a new OpenApiSpecDetails instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns OpenApiSpecDetails instance
-                     */
-                    public static create(properties?: google.cloud.apihub.v1.IOpenApiSpecDetails): google.cloud.apihub.v1.OpenApiSpecDetails;
-
-                    /**
-                     * Encodes the specified OpenApiSpecDetails message. Does not implicitly {@link google.cloud.apihub.v1.OpenApiSpecDetails.verify|verify} messages.
-                     * @param message OpenApiSpecDetails message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.apihub.v1.IOpenApiSpecDetails, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified OpenApiSpecDetails message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.OpenApiSpecDetails.verify|verify} messages.
-                     * @param message OpenApiSpecDetails message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.IOpenApiSpecDetails, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes an OpenApiSpecDetails message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns OpenApiSpecDetails
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.OpenApiSpecDetails;
-
-                    /**
-                     * Decodes an OpenApiSpecDetails message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns OpenApiSpecDetails
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.OpenApiSpecDetails;
-
-                    /**
-                     * Verifies an OpenApiSpecDetails message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates an OpenApiSpecDetails message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns OpenApiSpecDetails
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.OpenApiSpecDetails;
-
-                    /**
-                     * Creates a plain object from an OpenApiSpecDetails message. Also converts values to other types if specified.
-                     * @param message OpenApiSpecDetails
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.apihub.v1.OpenApiSpecDetails, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this OpenApiSpecDetails to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for OpenApiSpecDetails
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                namespace OpenApiSpecDetails {
-
-                    /** Format enum. */
-                    enum Format {
-                        FORMAT_UNSPECIFIED = 0,
-                        OPEN_API_SPEC_2_0 = 1,
-                        OPEN_API_SPEC_3_0 = 2,
-                        OPEN_API_SPEC_3_1 = 3
-                    }
-                }
-
-                /** Properties of an OperationDetails. */
-                interface IOperationDetails {
-
-                    /** OperationDetails httpOperation */
-                    httpOperation?: (google.cloud.apihub.v1.IHttpOperation|null);
-
-                    /** OperationDetails description */
-                    description?: (string|null);
-
-                    /** OperationDetails documentation */
-                    documentation?: (google.cloud.apihub.v1.IDocumentation|null);
-
-                    /** OperationDetails deprecated */
-                    deprecated?: (boolean|null);
-                }
-
-                /** Represents an OperationDetails. */
-                class OperationDetails implements IOperationDetails {
-
-                    /**
-                     * Constructs a new OperationDetails.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.apihub.v1.IOperationDetails);
-
-                    /** OperationDetails httpOperation. */
-                    public httpOperation?: (google.cloud.apihub.v1.IHttpOperation|null);
-
-                    /** OperationDetails description. */
-                    public description: string;
-
-                    /** OperationDetails documentation. */
-                    public documentation?: (google.cloud.apihub.v1.IDocumentation|null);
-
-                    /** OperationDetails deprecated. */
-                    public deprecated: boolean;
-
-                    /** OperationDetails operation. */
-                    public operation?: "httpOperation";
-
-                    /**
-                     * Creates a new OperationDetails instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns OperationDetails instance
-                     */
-                    public static create(properties?: google.cloud.apihub.v1.IOperationDetails): google.cloud.apihub.v1.OperationDetails;
-
-                    /**
-                     * Encodes the specified OperationDetails message. Does not implicitly {@link google.cloud.apihub.v1.OperationDetails.verify|verify} messages.
-                     * @param message OperationDetails message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.apihub.v1.IOperationDetails, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified OperationDetails message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.OperationDetails.verify|verify} messages.
-                     * @param message OperationDetails message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.IOperationDetails, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes an OperationDetails message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns OperationDetails
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.OperationDetails;
-
-                    /**
-                     * Decodes an OperationDetails message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns OperationDetails
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.OperationDetails;
-
-                    /**
-                     * Verifies an OperationDetails message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates an OperationDetails message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns OperationDetails
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.OperationDetails;
-
-                    /**
-                     * Creates a plain object from an OperationDetails message. Also converts values to other types if specified.
-                     * @param message OperationDetails
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.apihub.v1.OperationDetails, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this OperationDetails to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for OperationDetails
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of a HttpOperation. */
-                interface IHttpOperation {
-
-                    /** HttpOperation path */
-                    path?: (google.cloud.apihub.v1.IPath|null);
-
-                    /** HttpOperation method */
-                    method?: (google.cloud.apihub.v1.HttpOperation.Method|keyof typeof google.cloud.apihub.v1.HttpOperation.Method|null);
-                }
-
-                /** Represents a HttpOperation. */
-                class HttpOperation implements IHttpOperation {
-
-                    /**
-                     * Constructs a new HttpOperation.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.apihub.v1.IHttpOperation);
-
-                    /** HttpOperation path. */
-                    public path?: (google.cloud.apihub.v1.IPath|null);
-
-                    /** HttpOperation method. */
-                    public method: (google.cloud.apihub.v1.HttpOperation.Method|keyof typeof google.cloud.apihub.v1.HttpOperation.Method);
-
-                    /**
-                     * Creates a new HttpOperation instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns HttpOperation instance
-                     */
-                    public static create(properties?: google.cloud.apihub.v1.IHttpOperation): google.cloud.apihub.v1.HttpOperation;
-
-                    /**
-                     * Encodes the specified HttpOperation message. Does not implicitly {@link google.cloud.apihub.v1.HttpOperation.verify|verify} messages.
-                     * @param message HttpOperation message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.apihub.v1.IHttpOperation, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified HttpOperation message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.HttpOperation.verify|verify} messages.
-                     * @param message HttpOperation message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.IHttpOperation, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a HttpOperation message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns HttpOperation
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.HttpOperation;
-
-                    /**
-                     * Decodes a HttpOperation message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns HttpOperation
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.HttpOperation;
-
-                    /**
-                     * Verifies a HttpOperation message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a HttpOperation message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns HttpOperation
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.HttpOperation;
-
-                    /**
-                     * Creates a plain object from a HttpOperation message. Also converts values to other types if specified.
-                     * @param message HttpOperation
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.apihub.v1.HttpOperation, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this HttpOperation to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for HttpOperation
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                namespace HttpOperation {
-
-                    /** Method enum. */
-                    enum Method {
-                        METHOD_UNSPECIFIED = 0,
-                        GET = 1,
-                        PUT = 2,
-                        POST = 3,
-                        DELETE = 4,
-                        OPTIONS = 5,
-                        HEAD = 6,
-                        PATCH = 7,
-                        TRACE = 8
-                    }
-                }
-
-                /** Properties of a Path. */
-                interface IPath {
-
-                    /** Path path */
-                    path?: (string|null);
-
-                    /** Path description */
-                    description?: (string|null);
-                }
-
-                /** Represents a Path. */
-                class Path implements IPath {
-
-                    /**
-                     * Constructs a new Path.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.apihub.v1.IPath);
-
-                    /** Path path. */
-                    public path: string;
-
-                    /** Path description. */
-                    public description: string;
-
-                    /**
-                     * Creates a new Path instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns Path instance
-                     */
-                    public static create(properties?: google.cloud.apihub.v1.IPath): google.cloud.apihub.v1.Path;
-
-                    /**
-                     * Encodes the specified Path message. Does not implicitly {@link google.cloud.apihub.v1.Path.verify|verify} messages.
-                     * @param message Path message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.apihub.v1.IPath, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified Path message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Path.verify|verify} messages.
-                     * @param message Path message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.IPath, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a Path message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns Path
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Path;
-
-                    /**
-                     * Decodes a Path message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns Path
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Path;
-
-                    /**
-                     * Verifies a Path message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a Path message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns Path
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Path;
-
-                    /**
-                     * Creates a plain object from a Path message. Also converts values to other types if specified.
-                     * @param message Path
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.apihub.v1.Path, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this Path to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for Path
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of a Schema. */
-                interface ISchema {
-
-                    /** Schema displayName */
-                    displayName?: (string|null);
-
-                    /** Schema rawValue */
-                    rawValue?: (Uint8Array|Buffer|string|null);
-                }
-
-                /** Represents a Schema. */
-                class Schema implements ISchema {
-
-                    /**
-                     * Constructs a new Schema.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.apihub.v1.ISchema);
-
-                    /** Schema displayName. */
-                    public displayName: string;
-
-                    /** Schema rawValue. */
-                    public rawValue: (Uint8Array|Buffer|string);
-
-                    /**
-                     * Creates a new Schema instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns Schema instance
-                     */
-                    public static create(properties?: google.cloud.apihub.v1.ISchema): google.cloud.apihub.v1.Schema;
-
-                    /**
-                     * Encodes the specified Schema message. Does not implicitly {@link google.cloud.apihub.v1.Schema.verify|verify} messages.
-                     * @param message Schema message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.apihub.v1.ISchema, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified Schema message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Schema.verify|verify} messages.
-                     * @param message Schema message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.ISchema, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a Schema message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns Schema
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Schema;
-
-                    /**
-                     * Decodes a Schema message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns Schema
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Schema;
-
-                    /**
-                     * Verifies a Schema message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a Schema message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns Schema
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Schema;
-
-                    /**
-                     * Creates a plain object from a Schema message. Also converts values to other types if specified.
-                     * @param message Schema
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.apihub.v1.Schema, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this Schema to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for Schema
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of an Owner. */
-                interface IOwner {
-
-                    /** Owner displayName */
-                    displayName?: (string|null);
-
-                    /** Owner email */
-                    email?: (string|null);
-                }
-
-                /** Represents an Owner. */
-                class Owner implements IOwner {
-
-                    /**
-                     * Constructs a new Owner.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.apihub.v1.IOwner);
-
-                    /** Owner displayName. */
-                    public displayName: string;
-
-                    /** Owner email. */
-                    public email: string;
-
-                    /**
-                     * Creates a new Owner instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns Owner instance
-                     */
-                    public static create(properties?: google.cloud.apihub.v1.IOwner): google.cloud.apihub.v1.Owner;
-
-                    /**
-                     * Encodes the specified Owner message. Does not implicitly {@link google.cloud.apihub.v1.Owner.verify|verify} messages.
-                     * @param message Owner message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.apihub.v1.IOwner, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified Owner message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Owner.verify|verify} messages.
-                     * @param message Owner message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.IOwner, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes an Owner message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns Owner
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Owner;
-
-                    /**
-                     * Decodes an Owner message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns Owner
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Owner;
-
-                    /**
-                     * Verifies an Owner message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates an Owner message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns Owner
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Owner;
-
-                    /**
-                     * Creates a plain object from an Owner message. Also converts values to other types if specified.
-                     * @param message Owner
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.apihub.v1.Owner, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this Owner to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for Owner
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of a Documentation. */
-                interface IDocumentation {
-
-                    /** Documentation externalUri */
-                    externalUri?: (string|null);
-                }
-
-                /** Represents a Documentation. */
-                class Documentation implements IDocumentation {
-
-                    /**
-                     * Constructs a new Documentation.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.apihub.v1.IDocumentation);
-
-                    /** Documentation externalUri. */
-                    public externalUri: string;
-
-                    /**
-                     * Creates a new Documentation instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns Documentation instance
-                     */
-                    public static create(properties?: google.cloud.apihub.v1.IDocumentation): google.cloud.apihub.v1.Documentation;
-
-                    /**
-                     * Encodes the specified Documentation message. Does not implicitly {@link google.cloud.apihub.v1.Documentation.verify|verify} messages.
-                     * @param message Documentation message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.apihub.v1.IDocumentation, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified Documentation message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Documentation.verify|verify} messages.
-                     * @param message Documentation message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.IDocumentation, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a Documentation message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns Documentation
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Documentation;
-
-                    /**
-                     * Decodes a Documentation message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns Documentation
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Documentation;
-
-                    /**
-                     * Verifies a Documentation message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a Documentation message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns Documentation
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Documentation;
-
-                    /**
-                     * Creates a plain object from a Documentation message. Also converts values to other types if specified.
-                     * @param message Documentation
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.apihub.v1.Documentation, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this Documentation to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for Documentation
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of an AttributeValues. */
-                interface IAttributeValues {
-
-                    /** AttributeValues enumValues */
-                    enumValues?: (google.cloud.apihub.v1.AttributeValues.IEnumAttributeValues|null);
-
-                    /** AttributeValues stringValues */
-                    stringValues?: (google.cloud.apihub.v1.AttributeValues.IStringAttributeValues|null);
-
-                    /** AttributeValues jsonValues */
-                    jsonValues?: (google.cloud.apihub.v1.AttributeValues.IStringAttributeValues|null);
-
-                    /** AttributeValues uriValues */
-                    uriValues?: (google.cloud.apihub.v1.AttributeValues.IStringAttributeValues|null);
-
-                    /** AttributeValues attribute */
-                    attribute?: (string|null);
-                }
-
-                /** Represents an AttributeValues. */
-                class AttributeValues implements IAttributeValues {
-
-                    /**
-                     * Constructs a new AttributeValues.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.apihub.v1.IAttributeValues);
-
-                    /** AttributeValues enumValues. */
-                    public enumValues?: (google.cloud.apihub.v1.AttributeValues.IEnumAttributeValues|null);
-
-                    /** AttributeValues stringValues. */
-                    public stringValues?: (google.cloud.apihub.v1.AttributeValues.IStringAttributeValues|null);
-
-                    /** AttributeValues jsonValues. */
-                    public jsonValues?: (google.cloud.apihub.v1.AttributeValues.IStringAttributeValues|null);
-
-                    /** AttributeValues uriValues. */
-                    public uriValues?: (google.cloud.apihub.v1.AttributeValues.IStringAttributeValues|null);
-
-                    /** AttributeValues attribute. */
-                    public attribute: string;
-
-                    /** AttributeValues Value. */
-                    public Value?: ("enumValues"|"stringValues"|"jsonValues"|"uriValues");
-
-                    /**
-                     * Creates a new AttributeValues instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns AttributeValues instance
-                     */
-                    public static create(properties?: google.cloud.apihub.v1.IAttributeValues): google.cloud.apihub.v1.AttributeValues;
-
-                    /**
-                     * Encodes the specified AttributeValues message. Does not implicitly {@link google.cloud.apihub.v1.AttributeValues.verify|verify} messages.
-                     * @param message AttributeValues message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.apihub.v1.IAttributeValues, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified AttributeValues message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.AttributeValues.verify|verify} messages.
-                     * @param message AttributeValues message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.IAttributeValues, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes an AttributeValues message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns AttributeValues
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.AttributeValues;
-
-                    /**
-                     * Decodes an AttributeValues message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns AttributeValues
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.AttributeValues;
-
-                    /**
-                     * Verifies an AttributeValues message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates an AttributeValues message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns AttributeValues
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.AttributeValues;
-
-                    /**
-                     * Creates a plain object from an AttributeValues message. Also converts values to other types if specified.
-                     * @param message AttributeValues
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.apihub.v1.AttributeValues, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this AttributeValues to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for AttributeValues
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                namespace AttributeValues {
-
-                    /** Properties of an EnumAttributeValues. */
-                    interface IEnumAttributeValues {
-
-                        /** EnumAttributeValues values */
-                        values?: (google.cloud.apihub.v1.Attribute.IAllowedValue[]|null);
-                    }
-
-                    /** Represents an EnumAttributeValues. */
-                    class EnumAttributeValues implements IEnumAttributeValues {
-
-                        /**
-                         * Constructs a new EnumAttributeValues.
-                         * @param [properties] Properties to set
-                         */
-                        constructor(properties?: google.cloud.apihub.v1.AttributeValues.IEnumAttributeValues);
-
-                        /** EnumAttributeValues values. */
-                        public values: google.cloud.apihub.v1.Attribute.IAllowedValue[];
-
-                        /**
-                         * Creates a new EnumAttributeValues instance using the specified properties.
-                         * @param [properties] Properties to set
-                         * @returns EnumAttributeValues instance
-                         */
-                        public static create(properties?: google.cloud.apihub.v1.AttributeValues.IEnumAttributeValues): google.cloud.apihub.v1.AttributeValues.EnumAttributeValues;
-
-                        /**
-                         * Encodes the specified EnumAttributeValues message. Does not implicitly {@link google.cloud.apihub.v1.AttributeValues.EnumAttributeValues.verify|verify} messages.
-                         * @param message EnumAttributeValues message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encode(message: google.cloud.apihub.v1.AttributeValues.IEnumAttributeValues, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Encodes the specified EnumAttributeValues message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.AttributeValues.EnumAttributeValues.verify|verify} messages.
-                         * @param message EnumAttributeValues message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encodeDelimited(message: google.cloud.apihub.v1.AttributeValues.IEnumAttributeValues, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Decodes an EnumAttributeValues message from the specified reader or buffer.
-                         * @param reader Reader or buffer to decode from
-                         * @param [length] Message length if known beforehand
-                         * @returns EnumAttributeValues
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.AttributeValues.EnumAttributeValues;
-
-                        /**
-                         * Decodes an EnumAttributeValues message from the specified reader or buffer, length delimited.
-                         * @param reader Reader or buffer to decode from
-                         * @returns EnumAttributeValues
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.AttributeValues.EnumAttributeValues;
-
-                        /**
-                         * Verifies an EnumAttributeValues message.
-                         * @param message Plain object to verify
-                         * @returns `null` if valid, otherwise the reason why it is not
-                         */
-                        public static verify(message: { [k: string]: any }): (string|null);
-
-                        /**
-                         * Creates an EnumAttributeValues message from a plain object. Also converts values to their respective internal types.
-                         * @param object Plain object
-                         * @returns EnumAttributeValues
-                         */
-                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.AttributeValues.EnumAttributeValues;
-
-                        /**
-                         * Creates a plain object from an EnumAttributeValues message. Also converts values to other types if specified.
-                         * @param message EnumAttributeValues
-                         * @param [options] Conversion options
-                         * @returns Plain object
-                         */
-                        public static toObject(message: google.cloud.apihub.v1.AttributeValues.EnumAttributeValues, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                        /**
-                         * Converts this EnumAttributeValues to JSON.
-                         * @returns JSON object
-                         */
-                        public toJSON(): { [k: string]: any };
-
-                        /**
-                         * Gets the default type url for EnumAttributeValues
-                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                         * @returns The default type url
-                         */
-                        public static getTypeUrl(typeUrlPrefix?: string): string;
-                    }
-
-                    /** Properties of a StringAttributeValues. */
-                    interface IStringAttributeValues {
-
-                        /** StringAttributeValues values */
-                        values?: (string[]|null);
-                    }
-
-                    /** Represents a StringAttributeValues. */
-                    class StringAttributeValues implements IStringAttributeValues {
-
-                        /**
-                         * Constructs a new StringAttributeValues.
-                         * @param [properties] Properties to set
-                         */
-                        constructor(properties?: google.cloud.apihub.v1.AttributeValues.IStringAttributeValues);
-
-                        /** StringAttributeValues values. */
-                        public values: string[];
-
-                        /**
-                         * Creates a new StringAttributeValues instance using the specified properties.
-                         * @param [properties] Properties to set
-                         * @returns StringAttributeValues instance
-                         */
-                        public static create(properties?: google.cloud.apihub.v1.AttributeValues.IStringAttributeValues): google.cloud.apihub.v1.AttributeValues.StringAttributeValues;
-
-                        /**
-                         * Encodes the specified StringAttributeValues message. Does not implicitly {@link google.cloud.apihub.v1.AttributeValues.StringAttributeValues.verify|verify} messages.
-                         * @param message StringAttributeValues message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encode(message: google.cloud.apihub.v1.AttributeValues.IStringAttributeValues, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Encodes the specified StringAttributeValues message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.AttributeValues.StringAttributeValues.verify|verify} messages.
-                         * @param message StringAttributeValues message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encodeDelimited(message: google.cloud.apihub.v1.AttributeValues.IStringAttributeValues, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Decodes a StringAttributeValues message from the specified reader or buffer.
-                         * @param reader Reader or buffer to decode from
-                         * @param [length] Message length if known beforehand
-                         * @returns StringAttributeValues
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.AttributeValues.StringAttributeValues;
-
-                        /**
-                         * Decodes a StringAttributeValues message from the specified reader or buffer, length delimited.
-                         * @param reader Reader or buffer to decode from
-                         * @returns StringAttributeValues
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.AttributeValues.StringAttributeValues;
-
-                        /**
-                         * Verifies a StringAttributeValues message.
-                         * @param message Plain object to verify
-                         * @returns `null` if valid, otherwise the reason why it is not
-                         */
-                        public static verify(message: { [k: string]: any }): (string|null);
-
-                        /**
-                         * Creates a StringAttributeValues message from a plain object. Also converts values to their respective internal types.
-                         * @param object Plain object
-                         * @returns StringAttributeValues
-                         */
-                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.AttributeValues.StringAttributeValues;
-
-                        /**
-                         * Creates a plain object from a StringAttributeValues message. Also converts values to other types if specified.
-                         * @param message StringAttributeValues
-                         * @param [options] Conversion options
-                         * @returns Plain object
-                         */
-                        public static toObject(message: google.cloud.apihub.v1.AttributeValues.StringAttributeValues, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                        /**
-                         * Converts this StringAttributeValues to JSON.
-                         * @returns JSON object
-                         */
-                        public toJSON(): { [k: string]: any };
-
-                        /**
-                         * Gets the default type url for StringAttributeValues
+                         * Gets the default type url for McpToolConfig
                          * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                          * @returns The default type url
                          */
@@ -9312,624 +16773,226 @@ export namespace google {
                     }
                 }
 
-                /** Properties of a Dependency. */
-                interface IDependency {
+                /** Properties of an ApigeeXTargetDetails. */
+                interface IApigeeXTargetDetails {
 
-                    /** Dependency name */
-                    name?: (string|null);
+                    /** ApigeeXTargetDetails environment */
+                    environment?: (string|null);
 
-                    /** Dependency consumer */
-                    consumer?: (google.cloud.apihub.v1.IDependencyEntityReference|null);
+                    /** ApigeeXTargetDetails proxy */
+                    proxy?: (string|null);
 
-                    /** Dependency supplier */
-                    supplier?: (google.cloud.apihub.v1.IDependencyEntityReference|null);
+                    /** ApigeeXTargetDetails targetProject */
+                    targetProject?: (string|null);
 
-                    /** Dependency state */
-                    state?: (google.cloud.apihub.v1.Dependency.State|keyof typeof google.cloud.apihub.v1.Dependency.State|null);
+                    /** ApigeeXTargetDetails metadata */
+                    metadata?: (google.cloud.apihub.v1.ApigeeXTargetDetails.IMetaData|null);
 
-                    /** Dependency description */
-                    description?: (string|null);
-
-                    /** Dependency discoveryMode */
-                    discoveryMode?: (google.cloud.apihub.v1.Dependency.DiscoveryMode|keyof typeof google.cloud.apihub.v1.Dependency.DiscoveryMode|null);
-
-                    /** Dependency errorDetail */
-                    errorDetail?: (google.cloud.apihub.v1.IDependencyErrorDetail|null);
-
-                    /** Dependency createTime */
-                    createTime?: (google.protobuf.ITimestamp|null);
-
-                    /** Dependency updateTime */
-                    updateTime?: (google.protobuf.ITimestamp|null);
-
-                    /** Dependency attributes */
-                    attributes?: ({ [k: string]: google.cloud.apihub.v1.IAttributeValues }|null);
+                    /** ApigeeXTargetDetails deployedRevision */
+                    deployedRevision?: (string|null);
                 }
 
-                /** Represents a Dependency. */
-                class Dependency implements IDependency {
+                /** Represents an ApigeeXTargetDetails. */
+                class ApigeeXTargetDetails implements IApigeeXTargetDetails {
 
                     /**
-                     * Constructs a new Dependency.
+                     * Constructs a new ApigeeXTargetDetails.
                      * @param [properties] Properties to set
                      */
-                    constructor(properties?: google.cloud.apihub.v1.IDependency);
+                    constructor(properties?: google.cloud.apihub.v1.IApigeeXTargetDetails);
 
-                    /** Dependency name. */
-                    public name: string;
+                    /** ApigeeXTargetDetails environment. */
+                    public environment: string;
 
-                    /** Dependency consumer. */
-                    public consumer?: (google.cloud.apihub.v1.IDependencyEntityReference|null);
+                    /** ApigeeXTargetDetails proxy. */
+                    public proxy: string;
 
-                    /** Dependency supplier. */
-                    public supplier?: (google.cloud.apihub.v1.IDependencyEntityReference|null);
+                    /** ApigeeXTargetDetails targetProject. */
+                    public targetProject: string;
 
-                    /** Dependency state. */
-                    public state: (google.cloud.apihub.v1.Dependency.State|keyof typeof google.cloud.apihub.v1.Dependency.State);
+                    /** ApigeeXTargetDetails metadata. */
+                    public metadata?: (google.cloud.apihub.v1.ApigeeXTargetDetails.IMetaData|null);
 
-                    /** Dependency description. */
-                    public description: string;
-
-                    /** Dependency discoveryMode. */
-                    public discoveryMode: (google.cloud.apihub.v1.Dependency.DiscoveryMode|keyof typeof google.cloud.apihub.v1.Dependency.DiscoveryMode);
-
-                    /** Dependency errorDetail. */
-                    public errorDetail?: (google.cloud.apihub.v1.IDependencyErrorDetail|null);
-
-                    /** Dependency createTime. */
-                    public createTime?: (google.protobuf.ITimestamp|null);
-
-                    /** Dependency updateTime. */
-                    public updateTime?: (google.protobuf.ITimestamp|null);
-
-                    /** Dependency attributes. */
-                    public attributes: { [k: string]: google.cloud.apihub.v1.IAttributeValues };
+                    /** ApigeeXTargetDetails deployedRevision. */
+                    public deployedRevision: string;
 
                     /**
-                     * Creates a new Dependency instance using the specified properties.
+                     * Creates a new ApigeeXTargetDetails instance using the specified properties.
                      * @param [properties] Properties to set
-                     * @returns Dependency instance
+                     * @returns ApigeeXTargetDetails instance
                      */
-                    public static create(properties?: google.cloud.apihub.v1.IDependency): google.cloud.apihub.v1.Dependency;
+                    public static create(properties?: google.cloud.apihub.v1.IApigeeXTargetDetails): google.cloud.apihub.v1.ApigeeXTargetDetails;
 
                     /**
-                     * Encodes the specified Dependency message. Does not implicitly {@link google.cloud.apihub.v1.Dependency.verify|verify} messages.
-                     * @param message Dependency message or plain object to encode
+                     * Encodes the specified ApigeeXTargetDetails message. Does not implicitly {@link google.cloud.apihub.v1.ApigeeXTargetDetails.verify|verify} messages.
+                     * @param message ApigeeXTargetDetails message or plain object to encode
                      * @param [writer] Writer to encode to
                      * @returns Writer
                      */
-                    public static encode(message: google.cloud.apihub.v1.IDependency, writer?: $protobuf.Writer): $protobuf.Writer;
+                    public static encode(message: google.cloud.apihub.v1.IApigeeXTargetDetails, writer?: $protobuf.Writer): $protobuf.Writer;
 
                     /**
-                     * Encodes the specified Dependency message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Dependency.verify|verify} messages.
-                     * @param message Dependency message or plain object to encode
+                     * Encodes the specified ApigeeXTargetDetails message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ApigeeXTargetDetails.verify|verify} messages.
+                     * @param message ApigeeXTargetDetails message or plain object to encode
                      * @param [writer] Writer to encode to
                      * @returns Writer
                      */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.IDependency, writer?: $protobuf.Writer): $protobuf.Writer;
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IApigeeXTargetDetails, writer?: $protobuf.Writer): $protobuf.Writer;
 
                     /**
-                     * Decodes a Dependency message from the specified reader or buffer.
+                     * Decodes an ApigeeXTargetDetails message from the specified reader or buffer.
                      * @param reader Reader or buffer to decode from
                      * @param [length] Message length if known beforehand
-                     * @returns Dependency
+                     * @returns ApigeeXTargetDetails
                      * @throws {Error} If the payload is not a reader or valid buffer
                      * @throws {$protobuf.util.ProtocolError} If required fields are missing
                      */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Dependency;
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ApigeeXTargetDetails;
 
                     /**
-                     * Decodes a Dependency message from the specified reader or buffer, length delimited.
+                     * Decodes an ApigeeXTargetDetails message from the specified reader or buffer, length delimited.
                      * @param reader Reader or buffer to decode from
-                     * @returns Dependency
+                     * @returns ApigeeXTargetDetails
                      * @throws {Error} If the payload is not a reader or valid buffer
                      * @throws {$protobuf.util.ProtocolError} If required fields are missing
                      */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Dependency;
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ApigeeXTargetDetails;
 
                     /**
-                     * Verifies a Dependency message.
+                     * Verifies an ApigeeXTargetDetails message.
                      * @param message Plain object to verify
                      * @returns `null` if valid, otherwise the reason why it is not
                      */
                     public static verify(message: { [k: string]: any }): (string|null);
 
                     /**
-                     * Creates a Dependency message from a plain object. Also converts values to their respective internal types.
+                     * Creates an ApigeeXTargetDetails message from a plain object. Also converts values to their respective internal types.
                      * @param object Plain object
-                     * @returns Dependency
+                     * @returns ApigeeXTargetDetails
                      */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Dependency;
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ApigeeXTargetDetails;
 
                     /**
-                     * Creates a plain object from a Dependency message. Also converts values to other types if specified.
-                     * @param message Dependency
+                     * Creates a plain object from an ApigeeXTargetDetails message. Also converts values to other types if specified.
+                     * @param message ApigeeXTargetDetails
                      * @param [options] Conversion options
                      * @returns Plain object
                      */
-                    public static toObject(message: google.cloud.apihub.v1.Dependency, options?: $protobuf.IConversionOptions): { [k: string]: any };
+                    public static toObject(message: google.cloud.apihub.v1.ApigeeXTargetDetails, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
                     /**
-                     * Converts this Dependency to JSON.
+                     * Converts this ApigeeXTargetDetails to JSON.
                      * @returns JSON object
                      */
                     public toJSON(): { [k: string]: any };
 
                     /**
-                     * Gets the default type url for Dependency
+                     * Gets the default type url for ApigeeXTargetDetails
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
-                namespace Dependency {
+                namespace ApigeeXTargetDetails {
 
-                    /** State enum. */
-                    enum State {
-                        STATE_UNSPECIFIED = 0,
-                        PROPOSED = 1,
-                        VALIDATED = 2
+                    /** Properties of a MetaData. */
+                    interface IMetaData {
+
+                        /** MetaData displayName */
+                        displayName?: (string|null);
+
+                        /** MetaData description */
+                        description?: (string|null);
                     }
 
-                    /** DiscoveryMode enum. */
-                    enum DiscoveryMode {
-                        DISCOVERY_MODE_UNSPECIFIED = 0,
-                        MANUAL = 1
-                    }
-                }
-
-                /** Properties of a DependencyEntityReference. */
-                interface IDependencyEntityReference {
-
-                    /** DependencyEntityReference operationResourceName */
-                    operationResourceName?: (string|null);
-
-                    /** DependencyEntityReference externalApiResourceName */
-                    externalApiResourceName?: (string|null);
-
-                    /** DependencyEntityReference displayName */
-                    displayName?: (string|null);
-                }
-
-                /** Represents a DependencyEntityReference. */
-                class DependencyEntityReference implements IDependencyEntityReference {
-
-                    /**
-                     * Constructs a new DependencyEntityReference.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.apihub.v1.IDependencyEntityReference);
-
-                    /** DependencyEntityReference operationResourceName. */
-                    public operationResourceName?: (string|null);
-
-                    /** DependencyEntityReference externalApiResourceName. */
-                    public externalApiResourceName?: (string|null);
-
-                    /** DependencyEntityReference displayName. */
-                    public displayName: string;
-
-                    /** DependencyEntityReference identifier. */
-                    public identifier?: ("operationResourceName"|"externalApiResourceName");
-
-                    /**
-                     * Creates a new DependencyEntityReference instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns DependencyEntityReference instance
-                     */
-                    public static create(properties?: google.cloud.apihub.v1.IDependencyEntityReference): google.cloud.apihub.v1.DependencyEntityReference;
-
-                    /**
-                     * Encodes the specified DependencyEntityReference message. Does not implicitly {@link google.cloud.apihub.v1.DependencyEntityReference.verify|verify} messages.
-                     * @param message DependencyEntityReference message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.apihub.v1.IDependencyEntityReference, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified DependencyEntityReference message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.DependencyEntityReference.verify|verify} messages.
-                     * @param message DependencyEntityReference message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.IDependencyEntityReference, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a DependencyEntityReference message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns DependencyEntityReference
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.DependencyEntityReference;
-
-                    /**
-                     * Decodes a DependencyEntityReference message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns DependencyEntityReference
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.DependencyEntityReference;
-
-                    /**
-                     * Verifies a DependencyEntityReference message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a DependencyEntityReference message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns DependencyEntityReference
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.DependencyEntityReference;
-
-                    /**
-                     * Creates a plain object from a DependencyEntityReference message. Also converts values to other types if specified.
-                     * @param message DependencyEntityReference
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.apihub.v1.DependencyEntityReference, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this DependencyEntityReference to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for DependencyEntityReference
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of a DependencyErrorDetail. */
-                interface IDependencyErrorDetail {
-
-                    /** DependencyErrorDetail error */
-                    error?: (google.cloud.apihub.v1.DependencyErrorDetail.Error|keyof typeof google.cloud.apihub.v1.DependencyErrorDetail.Error|null);
-
-                    /** DependencyErrorDetail errorTime */
-                    errorTime?: (google.protobuf.ITimestamp|null);
-                }
-
-                /** Represents a DependencyErrorDetail. */
-                class DependencyErrorDetail implements IDependencyErrorDetail {
-
-                    /**
-                     * Constructs a new DependencyErrorDetail.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.apihub.v1.IDependencyErrorDetail);
-
-                    /** DependencyErrorDetail error. */
-                    public error: (google.cloud.apihub.v1.DependencyErrorDetail.Error|keyof typeof google.cloud.apihub.v1.DependencyErrorDetail.Error);
-
-                    /** DependencyErrorDetail errorTime. */
-                    public errorTime?: (google.protobuf.ITimestamp|null);
-
-                    /**
-                     * Creates a new DependencyErrorDetail instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns DependencyErrorDetail instance
-                     */
-                    public static create(properties?: google.cloud.apihub.v1.IDependencyErrorDetail): google.cloud.apihub.v1.DependencyErrorDetail;
-
-                    /**
-                     * Encodes the specified DependencyErrorDetail message. Does not implicitly {@link google.cloud.apihub.v1.DependencyErrorDetail.verify|verify} messages.
-                     * @param message DependencyErrorDetail message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.apihub.v1.IDependencyErrorDetail, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified DependencyErrorDetail message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.DependencyErrorDetail.verify|verify} messages.
-                     * @param message DependencyErrorDetail message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.IDependencyErrorDetail, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a DependencyErrorDetail message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns DependencyErrorDetail
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.DependencyErrorDetail;
-
-                    /**
-                     * Decodes a DependencyErrorDetail message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns DependencyErrorDetail
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.DependencyErrorDetail;
-
-                    /**
-                     * Verifies a DependencyErrorDetail message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a DependencyErrorDetail message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns DependencyErrorDetail
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.DependencyErrorDetail;
-
-                    /**
-                     * Creates a plain object from a DependencyErrorDetail message. Also converts values to other types if specified.
-                     * @param message DependencyErrorDetail
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.apihub.v1.DependencyErrorDetail, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this DependencyErrorDetail to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for DependencyErrorDetail
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                namespace DependencyErrorDetail {
-
-                    /** Error enum. */
-                    enum Error {
-                        ERROR_UNSPECIFIED = 0,
-                        SUPPLIER_NOT_FOUND = 1,
-                        SUPPLIER_RECREATED = 2
-                    }
-                }
-
-                /** Properties of a LintResponse. */
-                interface ILintResponse {
-
-                    /** LintResponse issues */
-                    issues?: (google.cloud.apihub.v1.IIssue[]|null);
-
-                    /** LintResponse summary */
-                    summary?: (google.cloud.apihub.v1.LintResponse.ISummaryEntry[]|null);
-
-                    /** LintResponse state */
-                    state?: (google.cloud.apihub.v1.LintState|keyof typeof google.cloud.apihub.v1.LintState|null);
-
-                    /** LintResponse source */
-                    source?: (string|null);
-
-                    /** LintResponse linter */
-                    linter?: (google.cloud.apihub.v1.Linter|keyof typeof google.cloud.apihub.v1.Linter|null);
-
-                    /** LintResponse createTime */
-                    createTime?: (google.protobuf.ITimestamp|null);
-                }
-
-                /** Represents a LintResponse. */
-                class LintResponse implements ILintResponse {
-
-                    /**
-                     * Constructs a new LintResponse.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.apihub.v1.ILintResponse);
-
-                    /** LintResponse issues. */
-                    public issues: google.cloud.apihub.v1.IIssue[];
-
-                    /** LintResponse summary. */
-                    public summary: google.cloud.apihub.v1.LintResponse.ISummaryEntry[];
-
-                    /** LintResponse state. */
-                    public state: (google.cloud.apihub.v1.LintState|keyof typeof google.cloud.apihub.v1.LintState);
-
-                    /** LintResponse source. */
-                    public source: string;
-
-                    /** LintResponse linter. */
-                    public linter: (google.cloud.apihub.v1.Linter|keyof typeof google.cloud.apihub.v1.Linter);
-
-                    /** LintResponse createTime. */
-                    public createTime?: (google.protobuf.ITimestamp|null);
-
-                    /**
-                     * Creates a new LintResponse instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns LintResponse instance
-                     */
-                    public static create(properties?: google.cloud.apihub.v1.ILintResponse): google.cloud.apihub.v1.LintResponse;
-
-                    /**
-                     * Encodes the specified LintResponse message. Does not implicitly {@link google.cloud.apihub.v1.LintResponse.verify|verify} messages.
-                     * @param message LintResponse message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.apihub.v1.ILintResponse, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified LintResponse message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.LintResponse.verify|verify} messages.
-                     * @param message LintResponse message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.ILintResponse, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a LintResponse message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns LintResponse
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.LintResponse;
-
-                    /**
-                     * Decodes a LintResponse message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns LintResponse
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.LintResponse;
-
-                    /**
-                     * Verifies a LintResponse message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a LintResponse message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns LintResponse
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.LintResponse;
-
-                    /**
-                     * Creates a plain object from a LintResponse message. Also converts values to other types if specified.
-                     * @param message LintResponse
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.apihub.v1.LintResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this LintResponse to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for LintResponse
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                namespace LintResponse {
-
-                    /** Properties of a SummaryEntry. */
-                    interface ISummaryEntry {
-
-                        /** SummaryEntry severity */
-                        severity?: (google.cloud.apihub.v1.Severity|keyof typeof google.cloud.apihub.v1.Severity|null);
-
-                        /** SummaryEntry count */
-                        count?: (number|null);
-                    }
-
-                    /** Represents a SummaryEntry. */
-                    class SummaryEntry implements ISummaryEntry {
+                    /** Represents a MetaData. */
+                    class MetaData implements IMetaData {
 
                         /**
-                         * Constructs a new SummaryEntry.
+                         * Constructs a new MetaData.
                          * @param [properties] Properties to set
                          */
-                        constructor(properties?: google.cloud.apihub.v1.LintResponse.ISummaryEntry);
+                        constructor(properties?: google.cloud.apihub.v1.ApigeeXTargetDetails.IMetaData);
 
-                        /** SummaryEntry severity. */
-                        public severity: (google.cloud.apihub.v1.Severity|keyof typeof google.cloud.apihub.v1.Severity);
+                        /** MetaData displayName. */
+                        public displayName: string;
 
-                        /** SummaryEntry count. */
-                        public count: number;
+                        /** MetaData description. */
+                        public description: string;
 
                         /**
-                         * Creates a new SummaryEntry instance using the specified properties.
+                         * Creates a new MetaData instance using the specified properties.
                          * @param [properties] Properties to set
-                         * @returns SummaryEntry instance
+                         * @returns MetaData instance
                          */
-                        public static create(properties?: google.cloud.apihub.v1.LintResponse.ISummaryEntry): google.cloud.apihub.v1.LintResponse.SummaryEntry;
+                        public static create(properties?: google.cloud.apihub.v1.ApigeeXTargetDetails.IMetaData): google.cloud.apihub.v1.ApigeeXTargetDetails.MetaData;
 
                         /**
-                         * Encodes the specified SummaryEntry message. Does not implicitly {@link google.cloud.apihub.v1.LintResponse.SummaryEntry.verify|verify} messages.
-                         * @param message SummaryEntry message or plain object to encode
+                         * Encodes the specified MetaData message. Does not implicitly {@link google.cloud.apihub.v1.ApigeeXTargetDetails.MetaData.verify|verify} messages.
+                         * @param message MetaData message or plain object to encode
                          * @param [writer] Writer to encode to
                          * @returns Writer
                          */
-                        public static encode(message: google.cloud.apihub.v1.LintResponse.ISummaryEntry, writer?: $protobuf.Writer): $protobuf.Writer;
+                        public static encode(message: google.cloud.apihub.v1.ApigeeXTargetDetails.IMetaData, writer?: $protobuf.Writer): $protobuf.Writer;
 
                         /**
-                         * Encodes the specified SummaryEntry message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.LintResponse.SummaryEntry.verify|verify} messages.
-                         * @param message SummaryEntry message or plain object to encode
+                         * Encodes the specified MetaData message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ApigeeXTargetDetails.MetaData.verify|verify} messages.
+                         * @param message MetaData message or plain object to encode
                          * @param [writer] Writer to encode to
                          * @returns Writer
                          */
-                        public static encodeDelimited(message: google.cloud.apihub.v1.LintResponse.ISummaryEntry, writer?: $protobuf.Writer): $protobuf.Writer;
+                        public static encodeDelimited(message: google.cloud.apihub.v1.ApigeeXTargetDetails.IMetaData, writer?: $protobuf.Writer): $protobuf.Writer;
 
                         /**
-                         * Decodes a SummaryEntry message from the specified reader or buffer.
+                         * Decodes a MetaData message from the specified reader or buffer.
                          * @param reader Reader or buffer to decode from
                          * @param [length] Message length if known beforehand
-                         * @returns SummaryEntry
+                         * @returns MetaData
                          * @throws {Error} If the payload is not a reader or valid buffer
                          * @throws {$protobuf.util.ProtocolError} If required fields are missing
                          */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.LintResponse.SummaryEntry;
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ApigeeXTargetDetails.MetaData;
 
                         /**
-                         * Decodes a SummaryEntry message from the specified reader or buffer, length delimited.
+                         * Decodes a MetaData message from the specified reader or buffer, length delimited.
                          * @param reader Reader or buffer to decode from
-                         * @returns SummaryEntry
+                         * @returns MetaData
                          * @throws {Error} If the payload is not a reader or valid buffer
                          * @throws {$protobuf.util.ProtocolError} If required fields are missing
                          */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.LintResponse.SummaryEntry;
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ApigeeXTargetDetails.MetaData;
 
                         /**
-                         * Verifies a SummaryEntry message.
+                         * Verifies a MetaData message.
                          * @param message Plain object to verify
                          * @returns `null` if valid, otherwise the reason why it is not
                          */
                         public static verify(message: { [k: string]: any }): (string|null);
 
                         /**
-                         * Creates a SummaryEntry message from a plain object. Also converts values to their respective internal types.
+                         * Creates a MetaData message from a plain object. Also converts values to their respective internal types.
                          * @param object Plain object
-                         * @returns SummaryEntry
+                         * @returns MetaData
                          */
-                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.LintResponse.SummaryEntry;
+                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ApigeeXTargetDetails.MetaData;
 
                         /**
-                         * Creates a plain object from a SummaryEntry message. Also converts values to other types if specified.
-                         * @param message SummaryEntry
+                         * Creates a plain object from a MetaData message. Also converts values to other types if specified.
+                         * @param message MetaData
                          * @param [options] Conversion options
                          * @returns Plain object
                          */
-                        public static toObject(message: google.cloud.apihub.v1.LintResponse.SummaryEntry, options?: $protobuf.IConversionOptions): { [k: string]: any };
+                        public static toObject(message: google.cloud.apihub.v1.ApigeeXTargetDetails.MetaData, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
                         /**
-                         * Converts this SummaryEntry to JSON.
+                         * Converts this MetaData to JSON.
                          * @returns JSON object
                          */
                         public toJSON(): { [k: string]: any };
 
                         /**
-                         * Gets the default type url for SummaryEntry
+                         * Gets the default type url for MetaData
                          * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                          * @returns The default type url
                          */
@@ -9937,1679 +17000,217 @@ export namespace google {
                     }
                 }
 
-                /** Properties of an Issue. */
-                interface IIssue {
+                /** Properties of an OperationConfig. */
+                interface IOperationConfig {
 
-                    /** Issue code */
-                    code?: (string|null);
+                    /** OperationConfig operation */
+                    operation?: (string|null);
 
-                    /** Issue path */
-                    path?: (string[]|null);
-
-                    /** Issue message */
-                    message?: (string|null);
-
-                    /** Issue severity */
-                    severity?: (google.cloud.apihub.v1.Severity|keyof typeof google.cloud.apihub.v1.Severity|null);
-
-                    /** Issue range */
-                    range?: (google.cloud.apihub.v1.IRange|null);
+                    /** OperationConfig httpOperation */
+                    httpOperation?: (google.cloud.apihub.v1.OperationConfig.IHttpOperationConfig|null);
                 }
 
-                /** Represents an Issue. */
-                class Issue implements IIssue {
+                /** Represents an OperationConfig. */
+                class OperationConfig implements IOperationConfig {
 
                     /**
-                     * Constructs a new Issue.
+                     * Constructs a new OperationConfig.
                      * @param [properties] Properties to set
                      */
-                    constructor(properties?: google.cloud.apihub.v1.IIssue);
+                    constructor(properties?: google.cloud.apihub.v1.IOperationConfig);
 
-                    /** Issue code. */
-                    public code: string;
+                    /** OperationConfig operation. */
+                    public operation?: (string|null);
 
-                    /** Issue path. */
-                    public path: string[];
+                    /** OperationConfig httpOperation. */
+                    public httpOperation?: (google.cloud.apihub.v1.OperationConfig.IHttpOperationConfig|null);
 
-                    /** Issue message. */
-                    public message: string;
-
-                    /** Issue severity. */
-                    public severity: (google.cloud.apihub.v1.Severity|keyof typeof google.cloud.apihub.v1.Severity);
-
-                    /** Issue range. */
-                    public range?: (google.cloud.apihub.v1.IRange|null);
+                    /** OperationConfig identifier. */
+                    public identifier?: ("operation"|"httpOperation");
 
                     /**
-                     * Creates a new Issue instance using the specified properties.
+                     * Creates a new OperationConfig instance using the specified properties.
                      * @param [properties] Properties to set
-                     * @returns Issue instance
+                     * @returns OperationConfig instance
                      */
-                    public static create(properties?: google.cloud.apihub.v1.IIssue): google.cloud.apihub.v1.Issue;
+                    public static create(properties?: google.cloud.apihub.v1.IOperationConfig): google.cloud.apihub.v1.OperationConfig;
 
                     /**
-                     * Encodes the specified Issue message. Does not implicitly {@link google.cloud.apihub.v1.Issue.verify|verify} messages.
-                     * @param message Issue message or plain object to encode
+                     * Encodes the specified OperationConfig message. Does not implicitly {@link google.cloud.apihub.v1.OperationConfig.verify|verify} messages.
+                     * @param message OperationConfig message or plain object to encode
                      * @param [writer] Writer to encode to
                      * @returns Writer
                      */
-                    public static encode(message: google.cloud.apihub.v1.IIssue, writer?: $protobuf.Writer): $protobuf.Writer;
+                    public static encode(message: google.cloud.apihub.v1.IOperationConfig, writer?: $protobuf.Writer): $protobuf.Writer;
 
                     /**
-                     * Encodes the specified Issue message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Issue.verify|verify} messages.
-                     * @param message Issue message or plain object to encode
+                     * Encodes the specified OperationConfig message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.OperationConfig.verify|verify} messages.
+                     * @param message OperationConfig message or plain object to encode
                      * @param [writer] Writer to encode to
                      * @returns Writer
                      */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.IIssue, writer?: $protobuf.Writer): $protobuf.Writer;
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IOperationConfig, writer?: $protobuf.Writer): $protobuf.Writer;
 
                     /**
-                     * Decodes an Issue message from the specified reader or buffer.
+                     * Decodes an OperationConfig message from the specified reader or buffer.
                      * @param reader Reader or buffer to decode from
                      * @param [length] Message length if known beforehand
-                     * @returns Issue
+                     * @returns OperationConfig
                      * @throws {Error} If the payload is not a reader or valid buffer
                      * @throws {$protobuf.util.ProtocolError} If required fields are missing
                      */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Issue;
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.OperationConfig;
 
                     /**
-                     * Decodes an Issue message from the specified reader or buffer, length delimited.
+                     * Decodes an OperationConfig message from the specified reader or buffer, length delimited.
                      * @param reader Reader or buffer to decode from
-                     * @returns Issue
+                     * @returns OperationConfig
                      * @throws {Error} If the payload is not a reader or valid buffer
                      * @throws {$protobuf.util.ProtocolError} If required fields are missing
                      */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Issue;
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.OperationConfig;
 
                     /**
-                     * Verifies an Issue message.
+                     * Verifies an OperationConfig message.
                      * @param message Plain object to verify
                      * @returns `null` if valid, otherwise the reason why it is not
                      */
                     public static verify(message: { [k: string]: any }): (string|null);
 
                     /**
-                     * Creates an Issue message from a plain object. Also converts values to their respective internal types.
+                     * Creates an OperationConfig message from a plain object. Also converts values to their respective internal types.
                      * @param object Plain object
-                     * @returns Issue
+                     * @returns OperationConfig
                      */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Issue;
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.OperationConfig;
 
                     /**
-                     * Creates a plain object from an Issue message. Also converts values to other types if specified.
-                     * @param message Issue
+                     * Creates a plain object from an OperationConfig message. Also converts values to other types if specified.
+                     * @param message OperationConfig
                      * @param [options] Conversion options
                      * @returns Plain object
                      */
-                    public static toObject(message: google.cloud.apihub.v1.Issue, options?: $protobuf.IConversionOptions): { [k: string]: any };
+                    public static toObject(message: google.cloud.apihub.v1.OperationConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
                     /**
-                     * Converts this Issue to JSON.
+                     * Converts this OperationConfig to JSON.
                      * @returns JSON object
                      */
                     public toJSON(): { [k: string]: any };
 
                     /**
-                     * Gets the default type url for Issue
+                     * Gets the default type url for OperationConfig
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
-                /** Properties of a Range. */
-                interface IRange {
+                namespace OperationConfig {
 
-                    /** Range start */
-                    start?: (google.cloud.apihub.v1.IPoint|null);
+                    /** Properties of a HttpOperationConfig. */
+                    interface IHttpOperationConfig {
 
-                    /** Range end */
-                    end?: (google.cloud.apihub.v1.IPoint|null);
-                }
+                        /** HttpOperationConfig spec */
+                        spec?: (string|null);
 
-                /** Represents a Range. */
-                class Range implements IRange {
+                        /** HttpOperationConfig path */
+                        path?: (string|null);
 
-                    /**
-                     * Constructs a new Range.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.apihub.v1.IRange);
-
-                    /** Range start. */
-                    public start?: (google.cloud.apihub.v1.IPoint|null);
-
-                    /** Range end. */
-                    public end?: (google.cloud.apihub.v1.IPoint|null);
-
-                    /**
-                     * Creates a new Range instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns Range instance
-                     */
-                    public static create(properties?: google.cloud.apihub.v1.IRange): google.cloud.apihub.v1.Range;
-
-                    /**
-                     * Encodes the specified Range message. Does not implicitly {@link google.cloud.apihub.v1.Range.verify|verify} messages.
-                     * @param message Range message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.apihub.v1.IRange, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified Range message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Range.verify|verify} messages.
-                     * @param message Range message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.IRange, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a Range message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns Range
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Range;
-
-                    /**
-                     * Decodes a Range message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns Range
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Range;
-
-                    /**
-                     * Verifies a Range message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a Range message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns Range
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Range;
-
-                    /**
-                     * Creates a plain object from a Range message. Also converts values to other types if specified.
-                     * @param message Range
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.apihub.v1.Range, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this Range to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for Range
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of a Point. */
-                interface IPoint {
-
-                    /** Point line */
-                    line?: (number|null);
-
-                    /** Point character */
-                    character?: (number|null);
-                }
-
-                /** Represents a Point. */
-                class Point implements IPoint {
-
-                    /**
-                     * Constructs a new Point.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.apihub.v1.IPoint);
-
-                    /** Point line. */
-                    public line: number;
-
-                    /** Point character. */
-                    public character: number;
-
-                    /**
-                     * Creates a new Point instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns Point instance
-                     */
-                    public static create(properties?: google.cloud.apihub.v1.IPoint): google.cloud.apihub.v1.Point;
-
-                    /**
-                     * Encodes the specified Point message. Does not implicitly {@link google.cloud.apihub.v1.Point.verify|verify} messages.
-                     * @param message Point message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.apihub.v1.IPoint, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified Point message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Point.verify|verify} messages.
-                     * @param message Point message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.IPoint, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a Point message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns Point
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Point;
-
-                    /**
-                     * Decodes a Point message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns Point
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Point;
-
-                    /**
-                     * Verifies a Point message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a Point message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns Point
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Point;
-
-                    /**
-                     * Creates a plain object from a Point message. Also converts values to other types if specified.
-                     * @param message Point
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.apihub.v1.Point, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this Point to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for Point
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of an OperationMetadata. */
-                interface IOperationMetadata {
-
-                    /** OperationMetadata createTime */
-                    createTime?: (google.protobuf.ITimestamp|null);
-
-                    /** OperationMetadata endTime */
-                    endTime?: (google.protobuf.ITimestamp|null);
-
-                    /** OperationMetadata target */
-                    target?: (string|null);
-
-                    /** OperationMetadata verb */
-                    verb?: (string|null);
-
-                    /** OperationMetadata statusMessage */
-                    statusMessage?: (string|null);
-
-                    /** OperationMetadata requestedCancellation */
-                    requestedCancellation?: (boolean|null);
-
-                    /** OperationMetadata apiVersion */
-                    apiVersion?: (string|null);
-                }
-
-                /** Represents an OperationMetadata. */
-                class OperationMetadata implements IOperationMetadata {
-
-                    /**
-                     * Constructs a new OperationMetadata.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.apihub.v1.IOperationMetadata);
-
-                    /** OperationMetadata createTime. */
-                    public createTime?: (google.protobuf.ITimestamp|null);
-
-                    /** OperationMetadata endTime. */
-                    public endTime?: (google.protobuf.ITimestamp|null);
-
-                    /** OperationMetadata target. */
-                    public target: string;
-
-                    /** OperationMetadata verb. */
-                    public verb: string;
-
-                    /** OperationMetadata statusMessage. */
-                    public statusMessage: string;
-
-                    /** OperationMetadata requestedCancellation. */
-                    public requestedCancellation: boolean;
-
-                    /** OperationMetadata apiVersion. */
-                    public apiVersion: string;
-
-                    /**
-                     * Creates a new OperationMetadata instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns OperationMetadata instance
-                     */
-                    public static create(properties?: google.cloud.apihub.v1.IOperationMetadata): google.cloud.apihub.v1.OperationMetadata;
-
-                    /**
-                     * Encodes the specified OperationMetadata message. Does not implicitly {@link google.cloud.apihub.v1.OperationMetadata.verify|verify} messages.
-                     * @param message OperationMetadata message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.apihub.v1.IOperationMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified OperationMetadata message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.OperationMetadata.verify|verify} messages.
-                     * @param message OperationMetadata message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.IOperationMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes an OperationMetadata message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns OperationMetadata
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.OperationMetadata;
-
-                    /**
-                     * Decodes an OperationMetadata message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns OperationMetadata
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.OperationMetadata;
-
-                    /**
-                     * Verifies an OperationMetadata message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates an OperationMetadata message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns OperationMetadata
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.OperationMetadata;
-
-                    /**
-                     * Creates a plain object from an OperationMetadata message. Also converts values to other types if specified.
-                     * @param message OperationMetadata
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.apihub.v1.OperationMetadata, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this OperationMetadata to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for OperationMetadata
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of an ApiHubInstance. */
-                interface IApiHubInstance {
-
-                    /** ApiHubInstance name */
-                    name?: (string|null);
-
-                    /** ApiHubInstance createTime */
-                    createTime?: (google.protobuf.ITimestamp|null);
-
-                    /** ApiHubInstance updateTime */
-                    updateTime?: (google.protobuf.ITimestamp|null);
-
-                    /** ApiHubInstance state */
-                    state?: (google.cloud.apihub.v1.ApiHubInstance.State|keyof typeof google.cloud.apihub.v1.ApiHubInstance.State|null);
-
-                    /** ApiHubInstance stateMessage */
-                    stateMessage?: (string|null);
-
-                    /** ApiHubInstance config */
-                    config?: (google.cloud.apihub.v1.ApiHubInstance.IConfig|null);
-
-                    /** ApiHubInstance labels */
-                    labels?: ({ [k: string]: string }|null);
-
-                    /** ApiHubInstance description */
-                    description?: (string|null);
-                }
-
-                /** Represents an ApiHubInstance. */
-                class ApiHubInstance implements IApiHubInstance {
-
-                    /**
-                     * Constructs a new ApiHubInstance.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.apihub.v1.IApiHubInstance);
-
-                    /** ApiHubInstance name. */
-                    public name: string;
-
-                    /** ApiHubInstance createTime. */
-                    public createTime?: (google.protobuf.ITimestamp|null);
-
-                    /** ApiHubInstance updateTime. */
-                    public updateTime?: (google.protobuf.ITimestamp|null);
-
-                    /** ApiHubInstance state. */
-                    public state: (google.cloud.apihub.v1.ApiHubInstance.State|keyof typeof google.cloud.apihub.v1.ApiHubInstance.State);
-
-                    /** ApiHubInstance stateMessage. */
-                    public stateMessage: string;
-
-                    /** ApiHubInstance config. */
-                    public config?: (google.cloud.apihub.v1.ApiHubInstance.IConfig|null);
-
-                    /** ApiHubInstance labels. */
-                    public labels: { [k: string]: string };
-
-                    /** ApiHubInstance description. */
-                    public description: string;
-
-                    /**
-                     * Creates a new ApiHubInstance instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns ApiHubInstance instance
-                     */
-                    public static create(properties?: google.cloud.apihub.v1.IApiHubInstance): google.cloud.apihub.v1.ApiHubInstance;
-
-                    /**
-                     * Encodes the specified ApiHubInstance message. Does not implicitly {@link google.cloud.apihub.v1.ApiHubInstance.verify|verify} messages.
-                     * @param message ApiHubInstance message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.apihub.v1.IApiHubInstance, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified ApiHubInstance message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ApiHubInstance.verify|verify} messages.
-                     * @param message ApiHubInstance message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.IApiHubInstance, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes an ApiHubInstance message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns ApiHubInstance
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ApiHubInstance;
-
-                    /**
-                     * Decodes an ApiHubInstance message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns ApiHubInstance
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ApiHubInstance;
-
-                    /**
-                     * Verifies an ApiHubInstance message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates an ApiHubInstance message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns ApiHubInstance
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ApiHubInstance;
-
-                    /**
-                     * Creates a plain object from an ApiHubInstance message. Also converts values to other types if specified.
-                     * @param message ApiHubInstance
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.apihub.v1.ApiHubInstance, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this ApiHubInstance to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for ApiHubInstance
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                namespace ApiHubInstance {
-
-                    /** Properties of a Config. */
-                    interface IConfig {
-
-                        /** Config cmekKeyName */
-                        cmekKeyName?: (string|null);
-
-                        /** Config disableSearch */
-                        disableSearch?: (boolean|null);
-
-                        /** Config vertexLocation */
-                        vertexLocation?: (string|null);
-
-                        /** Config encryptionType */
-                        encryptionType?: (google.cloud.apihub.v1.ApiHubInstance.Config.EncryptionType|keyof typeof google.cloud.apihub.v1.ApiHubInstance.Config.EncryptionType|null);
+                        /** HttpOperationConfig method */
+                        method?: (google.cloud.apihub.v1.HttpOperation.Method|keyof typeof google.cloud.apihub.v1.HttpOperation.Method|null);
                     }
 
-                    /** Represents a Config. */
-                    class Config implements IConfig {
+                    /** Represents a HttpOperationConfig. */
+                    class HttpOperationConfig implements IHttpOperationConfig {
 
                         /**
-                         * Constructs a new Config.
+                         * Constructs a new HttpOperationConfig.
                          * @param [properties] Properties to set
                          */
-                        constructor(properties?: google.cloud.apihub.v1.ApiHubInstance.IConfig);
+                        constructor(properties?: google.cloud.apihub.v1.OperationConfig.IHttpOperationConfig);
 
-                        /** Config cmekKeyName. */
-                        public cmekKeyName: string;
+                        /** HttpOperationConfig spec. */
+                        public spec: string;
 
-                        /** Config disableSearch. */
-                        public disableSearch: boolean;
+                        /** HttpOperationConfig path. */
+                        public path: string;
 
-                        /** Config vertexLocation. */
-                        public vertexLocation: string;
-
-                        /** Config encryptionType. */
-                        public encryptionType: (google.cloud.apihub.v1.ApiHubInstance.Config.EncryptionType|keyof typeof google.cloud.apihub.v1.ApiHubInstance.Config.EncryptionType);
+                        /** HttpOperationConfig method. */
+                        public method: (google.cloud.apihub.v1.HttpOperation.Method|keyof typeof google.cloud.apihub.v1.HttpOperation.Method);
 
                         /**
-                         * Creates a new Config instance using the specified properties.
+                         * Creates a new HttpOperationConfig instance using the specified properties.
                          * @param [properties] Properties to set
-                         * @returns Config instance
+                         * @returns HttpOperationConfig instance
                          */
-                        public static create(properties?: google.cloud.apihub.v1.ApiHubInstance.IConfig): google.cloud.apihub.v1.ApiHubInstance.Config;
+                        public static create(properties?: google.cloud.apihub.v1.OperationConfig.IHttpOperationConfig): google.cloud.apihub.v1.OperationConfig.HttpOperationConfig;
 
                         /**
-                         * Encodes the specified Config message. Does not implicitly {@link google.cloud.apihub.v1.ApiHubInstance.Config.verify|verify} messages.
-                         * @param message Config message or plain object to encode
+                         * Encodes the specified HttpOperationConfig message. Does not implicitly {@link google.cloud.apihub.v1.OperationConfig.HttpOperationConfig.verify|verify} messages.
+                         * @param message HttpOperationConfig message or plain object to encode
                          * @param [writer] Writer to encode to
                          * @returns Writer
                          */
-                        public static encode(message: google.cloud.apihub.v1.ApiHubInstance.IConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+                        public static encode(message: google.cloud.apihub.v1.OperationConfig.IHttpOperationConfig, writer?: $protobuf.Writer): $protobuf.Writer;
 
                         /**
-                         * Encodes the specified Config message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ApiHubInstance.Config.verify|verify} messages.
-                         * @param message Config message or plain object to encode
+                         * Encodes the specified HttpOperationConfig message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.OperationConfig.HttpOperationConfig.verify|verify} messages.
+                         * @param message HttpOperationConfig message or plain object to encode
                          * @param [writer] Writer to encode to
                          * @returns Writer
                          */
-                        public static encodeDelimited(message: google.cloud.apihub.v1.ApiHubInstance.IConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+                        public static encodeDelimited(message: google.cloud.apihub.v1.OperationConfig.IHttpOperationConfig, writer?: $protobuf.Writer): $protobuf.Writer;
 
                         /**
-                         * Decodes a Config message from the specified reader or buffer.
+                         * Decodes a HttpOperationConfig message from the specified reader or buffer.
                          * @param reader Reader or buffer to decode from
                          * @param [length] Message length if known beforehand
-                         * @returns Config
+                         * @returns HttpOperationConfig
                          * @throws {Error} If the payload is not a reader or valid buffer
                          * @throws {$protobuf.util.ProtocolError} If required fields are missing
                          */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ApiHubInstance.Config;
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.OperationConfig.HttpOperationConfig;
 
                         /**
-                         * Decodes a Config message from the specified reader or buffer, length delimited.
+                         * Decodes a HttpOperationConfig message from the specified reader or buffer, length delimited.
                          * @param reader Reader or buffer to decode from
-                         * @returns Config
+                         * @returns HttpOperationConfig
                          * @throws {Error} If the payload is not a reader or valid buffer
                          * @throws {$protobuf.util.ProtocolError} If required fields are missing
                          */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ApiHubInstance.Config;
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.OperationConfig.HttpOperationConfig;
 
                         /**
-                         * Verifies a Config message.
+                         * Verifies a HttpOperationConfig message.
                          * @param message Plain object to verify
                          * @returns `null` if valid, otherwise the reason why it is not
                          */
                         public static verify(message: { [k: string]: any }): (string|null);
 
                         /**
-                         * Creates a Config message from a plain object. Also converts values to their respective internal types.
+                         * Creates a HttpOperationConfig message from a plain object. Also converts values to their respective internal types.
                          * @param object Plain object
-                         * @returns Config
+                         * @returns HttpOperationConfig
                          */
-                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ApiHubInstance.Config;
+                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.OperationConfig.HttpOperationConfig;
 
                         /**
-                         * Creates a plain object from a Config message. Also converts values to other types if specified.
-                         * @param message Config
+                         * Creates a plain object from a HttpOperationConfig message. Also converts values to other types if specified.
+                         * @param message HttpOperationConfig
                          * @param [options] Conversion options
                          * @returns Plain object
                          */
-                        public static toObject(message: google.cloud.apihub.v1.ApiHubInstance.Config, options?: $protobuf.IConversionOptions): { [k: string]: any };
+                        public static toObject(message: google.cloud.apihub.v1.OperationConfig.HttpOperationConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
                         /**
-                         * Converts this Config to JSON.
+                         * Converts this HttpOperationConfig to JSON.
                          * @returns JSON object
                          */
                         public toJSON(): { [k: string]: any };
 
                         /**
-                         * Gets the default type url for Config
-                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                         * @returns The default type url
-                         */
-                        public static getTypeUrl(typeUrlPrefix?: string): string;
-                    }
-
-                    namespace Config {
-
-                        /** EncryptionType enum. */
-                        enum EncryptionType {
-                            ENCRYPTION_TYPE_UNSPECIFIED = 0,
-                            GMEK = 1,
-                            CMEK = 2
-                        }
-                    }
-
-                    /** State enum. */
-                    enum State {
-                        STATE_UNSPECIFIED = 0,
-                        INACTIVE = 1,
-                        CREATING = 2,
-                        ACTIVE = 3,
-                        UPDATING = 4,
-                        DELETING = 5,
-                        FAILED = 6
-                    }
-                }
-
-                /** Properties of an ExternalApi. */
-                interface IExternalApi {
-
-                    /** ExternalApi name */
-                    name?: (string|null);
-
-                    /** ExternalApi displayName */
-                    displayName?: (string|null);
-
-                    /** ExternalApi description */
-                    description?: (string|null);
-
-                    /** ExternalApi endpoints */
-                    endpoints?: (string[]|null);
-
-                    /** ExternalApi paths */
-                    paths?: (string[]|null);
-
-                    /** ExternalApi documentation */
-                    documentation?: (google.cloud.apihub.v1.IDocumentation|null);
-
-                    /** ExternalApi attributes */
-                    attributes?: ({ [k: string]: google.cloud.apihub.v1.IAttributeValues }|null);
-
-                    /** ExternalApi createTime */
-                    createTime?: (google.protobuf.ITimestamp|null);
-
-                    /** ExternalApi updateTime */
-                    updateTime?: (google.protobuf.ITimestamp|null);
-                }
-
-                /** Represents an ExternalApi. */
-                class ExternalApi implements IExternalApi {
-
-                    /**
-                     * Constructs a new ExternalApi.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.apihub.v1.IExternalApi);
-
-                    /** ExternalApi name. */
-                    public name: string;
-
-                    /** ExternalApi displayName. */
-                    public displayName: string;
-
-                    /** ExternalApi description. */
-                    public description: string;
-
-                    /** ExternalApi endpoints. */
-                    public endpoints: string[];
-
-                    /** ExternalApi paths. */
-                    public paths: string[];
-
-                    /** ExternalApi documentation. */
-                    public documentation?: (google.cloud.apihub.v1.IDocumentation|null);
-
-                    /** ExternalApi attributes. */
-                    public attributes: { [k: string]: google.cloud.apihub.v1.IAttributeValues };
-
-                    /** ExternalApi createTime. */
-                    public createTime?: (google.protobuf.ITimestamp|null);
-
-                    /** ExternalApi updateTime. */
-                    public updateTime?: (google.protobuf.ITimestamp|null);
-
-                    /**
-                     * Creates a new ExternalApi instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns ExternalApi instance
-                     */
-                    public static create(properties?: google.cloud.apihub.v1.IExternalApi): google.cloud.apihub.v1.ExternalApi;
-
-                    /**
-                     * Encodes the specified ExternalApi message. Does not implicitly {@link google.cloud.apihub.v1.ExternalApi.verify|verify} messages.
-                     * @param message ExternalApi message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.apihub.v1.IExternalApi, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified ExternalApi message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ExternalApi.verify|verify} messages.
-                     * @param message ExternalApi message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.IExternalApi, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes an ExternalApi message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns ExternalApi
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ExternalApi;
-
-                    /**
-                     * Decodes an ExternalApi message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns ExternalApi
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ExternalApi;
-
-                    /**
-                     * Verifies an ExternalApi message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates an ExternalApi message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns ExternalApi
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ExternalApi;
-
-                    /**
-                     * Creates a plain object from an ExternalApi message. Also converts values to other types if specified.
-                     * @param message ExternalApi
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.apihub.v1.ExternalApi, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this ExternalApi to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for ExternalApi
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of a ConfigValueOption. */
-                interface IConfigValueOption {
-
-                    /** ConfigValueOption id */
-                    id?: (string|null);
-
-                    /** ConfigValueOption displayName */
-                    displayName?: (string|null);
-
-                    /** ConfigValueOption description */
-                    description?: (string|null);
-                }
-
-                /** Represents a ConfigValueOption. */
-                class ConfigValueOption implements IConfigValueOption {
-
-                    /**
-                     * Constructs a new ConfigValueOption.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.apihub.v1.IConfigValueOption);
-
-                    /** ConfigValueOption id. */
-                    public id: string;
-
-                    /** ConfigValueOption displayName. */
-                    public displayName: string;
-
-                    /** ConfigValueOption description. */
-                    public description: string;
-
-                    /**
-                     * Creates a new ConfigValueOption instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns ConfigValueOption instance
-                     */
-                    public static create(properties?: google.cloud.apihub.v1.IConfigValueOption): google.cloud.apihub.v1.ConfigValueOption;
-
-                    /**
-                     * Encodes the specified ConfigValueOption message. Does not implicitly {@link google.cloud.apihub.v1.ConfigValueOption.verify|verify} messages.
-                     * @param message ConfigValueOption message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.apihub.v1.IConfigValueOption, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified ConfigValueOption message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ConfigValueOption.verify|verify} messages.
-                     * @param message ConfigValueOption message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.IConfigValueOption, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a ConfigValueOption message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns ConfigValueOption
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ConfigValueOption;
-
-                    /**
-                     * Decodes a ConfigValueOption message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns ConfigValueOption
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ConfigValueOption;
-
-                    /**
-                     * Verifies a ConfigValueOption message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a ConfigValueOption message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns ConfigValueOption
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ConfigValueOption;
-
-                    /**
-                     * Creates a plain object from a ConfigValueOption message. Also converts values to other types if specified.
-                     * @param message ConfigValueOption
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.apihub.v1.ConfigValueOption, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this ConfigValueOption to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for ConfigValueOption
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of a Secret. */
-                interface ISecret {
-
-                    /** Secret secretVersion */
-                    secretVersion?: (string|null);
-                }
-
-                /** Represents a Secret. */
-                class Secret implements ISecret {
-
-                    /**
-                     * Constructs a new Secret.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.apihub.v1.ISecret);
-
-                    /** Secret secretVersion. */
-                    public secretVersion: string;
-
-                    /**
-                     * Creates a new Secret instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns Secret instance
-                     */
-                    public static create(properties?: google.cloud.apihub.v1.ISecret): google.cloud.apihub.v1.Secret;
-
-                    /**
-                     * Encodes the specified Secret message. Does not implicitly {@link google.cloud.apihub.v1.Secret.verify|verify} messages.
-                     * @param message Secret message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.apihub.v1.ISecret, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified Secret message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.Secret.verify|verify} messages.
-                     * @param message Secret message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.ISecret, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a Secret message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns Secret
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.Secret;
-
-                    /**
-                     * Decodes a Secret message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns Secret
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.Secret;
-
-                    /**
-                     * Verifies a Secret message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a Secret message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns Secret
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.Secret;
-
-                    /**
-                     * Creates a plain object from a Secret message. Also converts values to other types if specified.
-                     * @param message Secret
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.apihub.v1.Secret, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this Secret to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for Secret
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                /** Properties of a ConfigVariableTemplate. */
-                interface IConfigVariableTemplate {
-
-                    /** ConfigVariableTemplate id */
-                    id?: (string|null);
-
-                    /** ConfigVariableTemplate valueType */
-                    valueType?: (google.cloud.apihub.v1.ConfigVariableTemplate.ValueType|keyof typeof google.cloud.apihub.v1.ConfigVariableTemplate.ValueType|null);
-
-                    /** ConfigVariableTemplate description */
-                    description?: (string|null);
-
-                    /** ConfigVariableTemplate validationRegex */
-                    validationRegex?: (string|null);
-
-                    /** ConfigVariableTemplate required */
-                    required?: (boolean|null);
-
-                    /** ConfigVariableTemplate enumOptions */
-                    enumOptions?: (google.cloud.apihub.v1.IConfigValueOption[]|null);
-
-                    /** ConfigVariableTemplate multiSelectOptions */
-                    multiSelectOptions?: (google.cloud.apihub.v1.IConfigValueOption[]|null);
-                }
-
-                /** Represents a ConfigVariableTemplate. */
-                class ConfigVariableTemplate implements IConfigVariableTemplate {
-
-                    /**
-                     * Constructs a new ConfigVariableTemplate.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.apihub.v1.IConfigVariableTemplate);
-
-                    /** ConfigVariableTemplate id. */
-                    public id: string;
-
-                    /** ConfigVariableTemplate valueType. */
-                    public valueType: (google.cloud.apihub.v1.ConfigVariableTemplate.ValueType|keyof typeof google.cloud.apihub.v1.ConfigVariableTemplate.ValueType);
-
-                    /** ConfigVariableTemplate description. */
-                    public description: string;
-
-                    /** ConfigVariableTemplate validationRegex. */
-                    public validationRegex: string;
-
-                    /** ConfigVariableTemplate required. */
-                    public required: boolean;
-
-                    /** ConfigVariableTemplate enumOptions. */
-                    public enumOptions: google.cloud.apihub.v1.IConfigValueOption[];
-
-                    /** ConfigVariableTemplate multiSelectOptions. */
-                    public multiSelectOptions: google.cloud.apihub.v1.IConfigValueOption[];
-
-                    /**
-                     * Creates a new ConfigVariableTemplate instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns ConfigVariableTemplate instance
-                     */
-                    public static create(properties?: google.cloud.apihub.v1.IConfigVariableTemplate): google.cloud.apihub.v1.ConfigVariableTemplate;
-
-                    /**
-                     * Encodes the specified ConfigVariableTemplate message. Does not implicitly {@link google.cloud.apihub.v1.ConfigVariableTemplate.verify|verify} messages.
-                     * @param message ConfigVariableTemplate message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.apihub.v1.IConfigVariableTemplate, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified ConfigVariableTemplate message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ConfigVariableTemplate.verify|verify} messages.
-                     * @param message ConfigVariableTemplate message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.IConfigVariableTemplate, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a ConfigVariableTemplate message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns ConfigVariableTemplate
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ConfigVariableTemplate;
-
-                    /**
-                     * Decodes a ConfigVariableTemplate message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns ConfigVariableTemplate
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ConfigVariableTemplate;
-
-                    /**
-                     * Verifies a ConfigVariableTemplate message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a ConfigVariableTemplate message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns ConfigVariableTemplate
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ConfigVariableTemplate;
-
-                    /**
-                     * Creates a plain object from a ConfigVariableTemplate message. Also converts values to other types if specified.
-                     * @param message ConfigVariableTemplate
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.apihub.v1.ConfigVariableTemplate, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this ConfigVariableTemplate to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for ConfigVariableTemplate
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                namespace ConfigVariableTemplate {
-
-                    /** ValueType enum. */
-                    enum ValueType {
-                        VALUE_TYPE_UNSPECIFIED = 0,
-                        STRING = 1,
-                        INT = 2,
-                        BOOL = 3,
-                        SECRET = 4,
-                        ENUM = 5,
-                        MULTI_SELECT = 6,
-                        MULTI_STRING = 7,
-                        MULTI_INT = 8
-                    }
-                }
-
-                /** Properties of a ConfigVariable. */
-                interface IConfigVariable {
-
-                    /** ConfigVariable stringValue */
-                    stringValue?: (string|null);
-
-                    /** ConfigVariable intValue */
-                    intValue?: (number|Long|string|null);
-
-                    /** ConfigVariable boolValue */
-                    boolValue?: (boolean|null);
-
-                    /** ConfigVariable secretValue */
-                    secretValue?: (google.cloud.apihub.v1.ISecret|null);
-
-                    /** ConfigVariable enumValue */
-                    enumValue?: (google.cloud.apihub.v1.IConfigValueOption|null);
-
-                    /** ConfigVariable multiSelectValues */
-                    multiSelectValues?: (google.cloud.apihub.v1.ConfigVariable.IMultiSelectValues|null);
-
-                    /** ConfigVariable multiStringValues */
-                    multiStringValues?: (google.cloud.apihub.v1.ConfigVariable.IMultiStringValues|null);
-
-                    /** ConfigVariable multiIntValues */
-                    multiIntValues?: (google.cloud.apihub.v1.ConfigVariable.IMultiIntValues|null);
-
-                    /** ConfigVariable key */
-                    key?: (string|null);
-                }
-
-                /** Represents a ConfigVariable. */
-                class ConfigVariable implements IConfigVariable {
-
-                    /**
-                     * Constructs a new ConfigVariable.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.apihub.v1.IConfigVariable);
-
-                    /** ConfigVariable stringValue. */
-                    public stringValue?: (string|null);
-
-                    /** ConfigVariable intValue. */
-                    public intValue?: (number|Long|string|null);
-
-                    /** ConfigVariable boolValue. */
-                    public boolValue?: (boolean|null);
-
-                    /** ConfigVariable secretValue. */
-                    public secretValue?: (google.cloud.apihub.v1.ISecret|null);
-
-                    /** ConfigVariable enumValue. */
-                    public enumValue?: (google.cloud.apihub.v1.IConfigValueOption|null);
-
-                    /** ConfigVariable multiSelectValues. */
-                    public multiSelectValues?: (google.cloud.apihub.v1.ConfigVariable.IMultiSelectValues|null);
-
-                    /** ConfigVariable multiStringValues. */
-                    public multiStringValues?: (google.cloud.apihub.v1.ConfigVariable.IMultiStringValues|null);
-
-                    /** ConfigVariable multiIntValues. */
-                    public multiIntValues?: (google.cloud.apihub.v1.ConfigVariable.IMultiIntValues|null);
-
-                    /** ConfigVariable key. */
-                    public key: string;
-
-                    /** ConfigVariable value. */
-                    public value?: ("stringValue"|"intValue"|"boolValue"|"secretValue"|"enumValue"|"multiSelectValues"|"multiStringValues"|"multiIntValues");
-
-                    /**
-                     * Creates a new ConfigVariable instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns ConfigVariable instance
-                     */
-                    public static create(properties?: google.cloud.apihub.v1.IConfigVariable): google.cloud.apihub.v1.ConfigVariable;
-
-                    /**
-                     * Encodes the specified ConfigVariable message. Does not implicitly {@link google.cloud.apihub.v1.ConfigVariable.verify|verify} messages.
-                     * @param message ConfigVariable message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.apihub.v1.IConfigVariable, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified ConfigVariable message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ConfigVariable.verify|verify} messages.
-                     * @param message ConfigVariable message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.IConfigVariable, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a ConfigVariable message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns ConfigVariable
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ConfigVariable;
-
-                    /**
-                     * Decodes a ConfigVariable message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns ConfigVariable
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ConfigVariable;
-
-                    /**
-                     * Verifies a ConfigVariable message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a ConfigVariable message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns ConfigVariable
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ConfigVariable;
-
-                    /**
-                     * Creates a plain object from a ConfigVariable message. Also converts values to other types if specified.
-                     * @param message ConfigVariable
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.apihub.v1.ConfigVariable, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this ConfigVariable to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for ConfigVariable
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                namespace ConfigVariable {
-
-                    /** Properties of a MultiSelectValues. */
-                    interface IMultiSelectValues {
-
-                        /** MultiSelectValues values */
-                        values?: (google.cloud.apihub.v1.IConfigValueOption[]|null);
-                    }
-
-                    /** Represents a MultiSelectValues. */
-                    class MultiSelectValues implements IMultiSelectValues {
-
-                        /**
-                         * Constructs a new MultiSelectValues.
-                         * @param [properties] Properties to set
-                         */
-                        constructor(properties?: google.cloud.apihub.v1.ConfigVariable.IMultiSelectValues);
-
-                        /** MultiSelectValues values. */
-                        public values: google.cloud.apihub.v1.IConfigValueOption[];
-
-                        /**
-                         * Creates a new MultiSelectValues instance using the specified properties.
-                         * @param [properties] Properties to set
-                         * @returns MultiSelectValues instance
-                         */
-                        public static create(properties?: google.cloud.apihub.v1.ConfigVariable.IMultiSelectValues): google.cloud.apihub.v1.ConfigVariable.MultiSelectValues;
-
-                        /**
-                         * Encodes the specified MultiSelectValues message. Does not implicitly {@link google.cloud.apihub.v1.ConfigVariable.MultiSelectValues.verify|verify} messages.
-                         * @param message MultiSelectValues message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encode(message: google.cloud.apihub.v1.ConfigVariable.IMultiSelectValues, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Encodes the specified MultiSelectValues message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ConfigVariable.MultiSelectValues.verify|verify} messages.
-                         * @param message MultiSelectValues message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encodeDelimited(message: google.cloud.apihub.v1.ConfigVariable.IMultiSelectValues, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Decodes a MultiSelectValues message from the specified reader or buffer.
-                         * @param reader Reader or buffer to decode from
-                         * @param [length] Message length if known beforehand
-                         * @returns MultiSelectValues
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ConfigVariable.MultiSelectValues;
-
-                        /**
-                         * Decodes a MultiSelectValues message from the specified reader or buffer, length delimited.
-                         * @param reader Reader or buffer to decode from
-                         * @returns MultiSelectValues
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ConfigVariable.MultiSelectValues;
-
-                        /**
-                         * Verifies a MultiSelectValues message.
-                         * @param message Plain object to verify
-                         * @returns `null` if valid, otherwise the reason why it is not
-                         */
-                        public static verify(message: { [k: string]: any }): (string|null);
-
-                        /**
-                         * Creates a MultiSelectValues message from a plain object. Also converts values to their respective internal types.
-                         * @param object Plain object
-                         * @returns MultiSelectValues
-                         */
-                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ConfigVariable.MultiSelectValues;
-
-                        /**
-                         * Creates a plain object from a MultiSelectValues message. Also converts values to other types if specified.
-                         * @param message MultiSelectValues
-                         * @param [options] Conversion options
-                         * @returns Plain object
-                         */
-                        public static toObject(message: google.cloud.apihub.v1.ConfigVariable.MultiSelectValues, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                        /**
-                         * Converts this MultiSelectValues to JSON.
-                         * @returns JSON object
-                         */
-                        public toJSON(): { [k: string]: any };
-
-                        /**
-                         * Gets the default type url for MultiSelectValues
-                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                         * @returns The default type url
-                         */
-                        public static getTypeUrl(typeUrlPrefix?: string): string;
-                    }
-
-                    /** Properties of a MultiStringValues. */
-                    interface IMultiStringValues {
-
-                        /** MultiStringValues values */
-                        values?: (string[]|null);
-                    }
-
-                    /** Represents a MultiStringValues. */
-                    class MultiStringValues implements IMultiStringValues {
-
-                        /**
-                         * Constructs a new MultiStringValues.
-                         * @param [properties] Properties to set
-                         */
-                        constructor(properties?: google.cloud.apihub.v1.ConfigVariable.IMultiStringValues);
-
-                        /** MultiStringValues values. */
-                        public values: string[];
-
-                        /**
-                         * Creates a new MultiStringValues instance using the specified properties.
-                         * @param [properties] Properties to set
-                         * @returns MultiStringValues instance
-                         */
-                        public static create(properties?: google.cloud.apihub.v1.ConfigVariable.IMultiStringValues): google.cloud.apihub.v1.ConfigVariable.MultiStringValues;
-
-                        /**
-                         * Encodes the specified MultiStringValues message. Does not implicitly {@link google.cloud.apihub.v1.ConfigVariable.MultiStringValues.verify|verify} messages.
-                         * @param message MultiStringValues message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encode(message: google.cloud.apihub.v1.ConfigVariable.IMultiStringValues, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Encodes the specified MultiStringValues message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ConfigVariable.MultiStringValues.verify|verify} messages.
-                         * @param message MultiStringValues message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encodeDelimited(message: google.cloud.apihub.v1.ConfigVariable.IMultiStringValues, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Decodes a MultiStringValues message from the specified reader or buffer.
-                         * @param reader Reader or buffer to decode from
-                         * @param [length] Message length if known beforehand
-                         * @returns MultiStringValues
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ConfigVariable.MultiStringValues;
-
-                        /**
-                         * Decodes a MultiStringValues message from the specified reader or buffer, length delimited.
-                         * @param reader Reader or buffer to decode from
-                         * @returns MultiStringValues
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ConfigVariable.MultiStringValues;
-
-                        /**
-                         * Verifies a MultiStringValues message.
-                         * @param message Plain object to verify
-                         * @returns `null` if valid, otherwise the reason why it is not
-                         */
-                        public static verify(message: { [k: string]: any }): (string|null);
-
-                        /**
-                         * Creates a MultiStringValues message from a plain object. Also converts values to their respective internal types.
-                         * @param object Plain object
-                         * @returns MultiStringValues
-                         */
-                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ConfigVariable.MultiStringValues;
-
-                        /**
-                         * Creates a plain object from a MultiStringValues message. Also converts values to other types if specified.
-                         * @param message MultiStringValues
-                         * @param [options] Conversion options
-                         * @returns Plain object
-                         */
-                        public static toObject(message: google.cloud.apihub.v1.ConfigVariable.MultiStringValues, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                        /**
-                         * Converts this MultiStringValues to JSON.
-                         * @returns JSON object
-                         */
-                        public toJSON(): { [k: string]: any };
-
-                        /**
-                         * Gets the default type url for MultiStringValues
-                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                         * @returns The default type url
-                         */
-                        public static getTypeUrl(typeUrlPrefix?: string): string;
-                    }
-
-                    /** Properties of a MultiIntValues. */
-                    interface IMultiIntValues {
-
-                        /** MultiIntValues values */
-                        values?: (number[]|null);
-                    }
-
-                    /** Represents a MultiIntValues. */
-                    class MultiIntValues implements IMultiIntValues {
-
-                        /**
-                         * Constructs a new MultiIntValues.
-                         * @param [properties] Properties to set
-                         */
-                        constructor(properties?: google.cloud.apihub.v1.ConfigVariable.IMultiIntValues);
-
-                        /** MultiIntValues values. */
-                        public values: number[];
-
-                        /**
-                         * Creates a new MultiIntValues instance using the specified properties.
-                         * @param [properties] Properties to set
-                         * @returns MultiIntValues instance
-                         */
-                        public static create(properties?: google.cloud.apihub.v1.ConfigVariable.IMultiIntValues): google.cloud.apihub.v1.ConfigVariable.MultiIntValues;
-
-                        /**
-                         * Encodes the specified MultiIntValues message. Does not implicitly {@link google.cloud.apihub.v1.ConfigVariable.MultiIntValues.verify|verify} messages.
-                         * @param message MultiIntValues message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encode(message: google.cloud.apihub.v1.ConfigVariable.IMultiIntValues, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Encodes the specified MultiIntValues message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ConfigVariable.MultiIntValues.verify|verify} messages.
-                         * @param message MultiIntValues message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encodeDelimited(message: google.cloud.apihub.v1.ConfigVariable.IMultiIntValues, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Decodes a MultiIntValues message from the specified reader or buffer.
-                         * @param reader Reader or buffer to decode from
-                         * @param [length] Message length if known beforehand
-                         * @returns MultiIntValues
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ConfigVariable.MultiIntValues;
-
-                        /**
-                         * Decodes a MultiIntValues message from the specified reader or buffer, length delimited.
-                         * @param reader Reader or buffer to decode from
-                         * @returns MultiIntValues
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ConfigVariable.MultiIntValues;
-
-                        /**
-                         * Verifies a MultiIntValues message.
-                         * @param message Plain object to verify
-                         * @returns `null` if valid, otherwise the reason why it is not
-                         */
-                        public static verify(message: { [k: string]: any }): (string|null);
-
-                        /**
-                         * Creates a MultiIntValues message from a plain object. Also converts values to their respective internal types.
-                         * @param object Plain object
-                         * @returns MultiIntValues
-                         */
-                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ConfigVariable.MultiIntValues;
-
-                        /**
-                         * Creates a plain object from a MultiIntValues message. Also converts values to other types if specified.
-                         * @param message MultiIntValues
-                         * @param [options] Conversion options
-                         * @returns Plain object
-                         */
-                        public static toObject(message: google.cloud.apihub.v1.ConfigVariable.MultiIntValues, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                        /**
-                         * Converts this MultiIntValues to JSON.
-                         * @returns JSON object
-                         */
-                        public toJSON(): { [k: string]: any };
-
-                        /**
-                         * Gets the default type url for MultiIntValues
+                         * Gets the default type url for HttpOperationConfig
                          * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                          * @returns The default type url
                          */
@@ -11617,1901 +17218,204 @@ export namespace google {
                     }
                 }
 
-                /** Properties of a GoogleServiceAccountConfig. */
-                interface IGoogleServiceAccountConfig {
+                /** Properties of a ConfigureAndDeployServerResponse. */
+                interface IConfigureAndDeployServerResponse {
 
-                    /** GoogleServiceAccountConfig serviceAccount */
-                    serviceAccount?: (string|null);
+                    /** ConfigureAndDeployServerResponse mcpServerDetails */
+                    mcpServerDetails?: (google.cloud.apihub.v1.IMcpServerDetails|null);
                 }
 
-                /** Represents a GoogleServiceAccountConfig. */
-                class GoogleServiceAccountConfig implements IGoogleServiceAccountConfig {
+                /** Represents a ConfigureAndDeployServerResponse. */
+                class ConfigureAndDeployServerResponse implements IConfigureAndDeployServerResponse {
 
                     /**
-                     * Constructs a new GoogleServiceAccountConfig.
+                     * Constructs a new ConfigureAndDeployServerResponse.
                      * @param [properties] Properties to set
                      */
-                    constructor(properties?: google.cloud.apihub.v1.IGoogleServiceAccountConfig);
+                    constructor(properties?: google.cloud.apihub.v1.IConfigureAndDeployServerResponse);
 
-                    /** GoogleServiceAccountConfig serviceAccount. */
-                    public serviceAccount: string;
+                    /** ConfigureAndDeployServerResponse mcpServerDetails. */
+                    public mcpServerDetails?: (google.cloud.apihub.v1.IMcpServerDetails|null);
+
+                    /** ConfigureAndDeployServerResponse serverDetails. */
+                    public serverDetails?: "mcpServerDetails";
 
                     /**
-                     * Creates a new GoogleServiceAccountConfig instance using the specified properties.
+                     * Creates a new ConfigureAndDeployServerResponse instance using the specified properties.
                      * @param [properties] Properties to set
-                     * @returns GoogleServiceAccountConfig instance
+                     * @returns ConfigureAndDeployServerResponse instance
                      */
-                    public static create(properties?: google.cloud.apihub.v1.IGoogleServiceAccountConfig): google.cloud.apihub.v1.GoogleServiceAccountConfig;
+                    public static create(properties?: google.cloud.apihub.v1.IConfigureAndDeployServerResponse): google.cloud.apihub.v1.ConfigureAndDeployServerResponse;
 
                     /**
-                     * Encodes the specified GoogleServiceAccountConfig message. Does not implicitly {@link google.cloud.apihub.v1.GoogleServiceAccountConfig.verify|verify} messages.
-                     * @param message GoogleServiceAccountConfig message or plain object to encode
+                     * Encodes the specified ConfigureAndDeployServerResponse message. Does not implicitly {@link google.cloud.apihub.v1.ConfigureAndDeployServerResponse.verify|verify} messages.
+                     * @param message ConfigureAndDeployServerResponse message or plain object to encode
                      * @param [writer] Writer to encode to
                      * @returns Writer
                      */
-                    public static encode(message: google.cloud.apihub.v1.IGoogleServiceAccountConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+                    public static encode(message: google.cloud.apihub.v1.IConfigureAndDeployServerResponse, writer?: $protobuf.Writer): $protobuf.Writer;
 
                     /**
-                     * Encodes the specified GoogleServiceAccountConfig message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.GoogleServiceAccountConfig.verify|verify} messages.
-                     * @param message GoogleServiceAccountConfig message or plain object to encode
+                     * Encodes the specified ConfigureAndDeployServerResponse message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ConfigureAndDeployServerResponse.verify|verify} messages.
+                     * @param message ConfigureAndDeployServerResponse message or plain object to encode
                      * @param [writer] Writer to encode to
                      * @returns Writer
                      */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.IGoogleServiceAccountConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IConfigureAndDeployServerResponse, writer?: $protobuf.Writer): $protobuf.Writer;
 
                     /**
-                     * Decodes a GoogleServiceAccountConfig message from the specified reader or buffer.
+                     * Decodes a ConfigureAndDeployServerResponse message from the specified reader or buffer.
                      * @param reader Reader or buffer to decode from
                      * @param [length] Message length if known beforehand
-                     * @returns GoogleServiceAccountConfig
+                     * @returns ConfigureAndDeployServerResponse
                      * @throws {Error} If the payload is not a reader or valid buffer
                      * @throws {$protobuf.util.ProtocolError} If required fields are missing
                      */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.GoogleServiceAccountConfig;
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ConfigureAndDeployServerResponse;
 
                     /**
-                     * Decodes a GoogleServiceAccountConfig message from the specified reader or buffer, length delimited.
+                     * Decodes a ConfigureAndDeployServerResponse message from the specified reader or buffer, length delimited.
                      * @param reader Reader or buffer to decode from
-                     * @returns GoogleServiceAccountConfig
+                     * @returns ConfigureAndDeployServerResponse
                      * @throws {Error} If the payload is not a reader or valid buffer
                      * @throws {$protobuf.util.ProtocolError} If required fields are missing
                      */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.GoogleServiceAccountConfig;
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ConfigureAndDeployServerResponse;
 
                     /**
-                     * Verifies a GoogleServiceAccountConfig message.
+                     * Verifies a ConfigureAndDeployServerResponse message.
                      * @param message Plain object to verify
                      * @returns `null` if valid, otherwise the reason why it is not
                      */
                     public static verify(message: { [k: string]: any }): (string|null);
 
                     /**
-                     * Creates a GoogleServiceAccountConfig message from a plain object. Also converts values to their respective internal types.
+                     * Creates a ConfigureAndDeployServerResponse message from a plain object. Also converts values to their respective internal types.
                      * @param object Plain object
-                     * @returns GoogleServiceAccountConfig
+                     * @returns ConfigureAndDeployServerResponse
                      */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.GoogleServiceAccountConfig;
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ConfigureAndDeployServerResponse;
 
                     /**
-                     * Creates a plain object from a GoogleServiceAccountConfig message. Also converts values to other types if specified.
-                     * @param message GoogleServiceAccountConfig
+                     * Creates a plain object from a ConfigureAndDeployServerResponse message. Also converts values to other types if specified.
+                     * @param message ConfigureAndDeployServerResponse
                      * @param [options] Conversion options
                      * @returns Plain object
                      */
-                    public static toObject(message: google.cloud.apihub.v1.GoogleServiceAccountConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+                    public static toObject(message: google.cloud.apihub.v1.ConfigureAndDeployServerResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
                     /**
-                     * Converts this GoogleServiceAccountConfig to JSON.
+                     * Converts this ConfigureAndDeployServerResponse to JSON.
                      * @returns JSON object
                      */
                     public toJSON(): { [k: string]: any };
 
                     /**
-                     * Gets the default type url for GoogleServiceAccountConfig
+                     * Gets the default type url for ConfigureAndDeployServerResponse
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
-                /** Properties of an AuthConfig. */
-                interface IAuthConfig {
+                /** Properties of a McpServerDetails. */
+                interface IMcpServerDetails {
 
-                    /** AuthConfig googleServiceAccountConfig */
-                    googleServiceAccountConfig?: (google.cloud.apihub.v1.IGoogleServiceAccountConfig|null);
-
-                    /** AuthConfig userPasswordConfig */
-                    userPasswordConfig?: (google.cloud.apihub.v1.AuthConfig.IUserPasswordConfig|null);
-
-                    /** AuthConfig apiKeyConfig */
-                    apiKeyConfig?: (google.cloud.apihub.v1.AuthConfig.IApiKeyConfig|null);
-
-                    /** AuthConfig oauth2ClientCredentialsConfig */
-                    oauth2ClientCredentialsConfig?: (google.cloud.apihub.v1.AuthConfig.IOauth2ClientCredentialsConfig|null);
-
-                    /** AuthConfig authType */
-                    authType?: (google.cloud.apihub.v1.AuthType|keyof typeof google.cloud.apihub.v1.AuthType|null);
+                    /** McpServerDetails apigeeXDetails */
+                    apigeeXDetails?: (google.cloud.apihub.v1.IApigeeXTargetDetails|null);
                 }
 
-                /** Represents an AuthConfig. */
-                class AuthConfig implements IAuthConfig {
+                /** Represents a McpServerDetails. */
+                class McpServerDetails implements IMcpServerDetails {
 
                     /**
-                     * Constructs a new AuthConfig.
+                     * Constructs a new McpServerDetails.
                      * @param [properties] Properties to set
                      */
-                    constructor(properties?: google.cloud.apihub.v1.IAuthConfig);
+                    constructor(properties?: google.cloud.apihub.v1.IMcpServerDetails);
 
-                    /** AuthConfig googleServiceAccountConfig. */
-                    public googleServiceAccountConfig?: (google.cloud.apihub.v1.IGoogleServiceAccountConfig|null);
+                    /** McpServerDetails apigeeXDetails. */
+                    public apigeeXDetails?: (google.cloud.apihub.v1.IApigeeXTargetDetails|null);
 
-                    /** AuthConfig userPasswordConfig. */
-                    public userPasswordConfig?: (google.cloud.apihub.v1.AuthConfig.IUserPasswordConfig|null);
-
-                    /** AuthConfig apiKeyConfig. */
-                    public apiKeyConfig?: (google.cloud.apihub.v1.AuthConfig.IApiKeyConfig|null);
-
-                    /** AuthConfig oauth2ClientCredentialsConfig. */
-                    public oauth2ClientCredentialsConfig?: (google.cloud.apihub.v1.AuthConfig.IOauth2ClientCredentialsConfig|null);
-
-                    /** AuthConfig authType. */
-                    public authType: (google.cloud.apihub.v1.AuthType|keyof typeof google.cloud.apihub.v1.AuthType);
-
-                    /** AuthConfig config. */
-                    public config?: ("googleServiceAccountConfig"|"userPasswordConfig"|"apiKeyConfig"|"oauth2ClientCredentialsConfig");
+                    /** McpServerDetails details. */
+                    public details?: "apigeeXDetails";
 
                     /**
-                     * Creates a new AuthConfig instance using the specified properties.
+                     * Creates a new McpServerDetails instance using the specified properties.
                      * @param [properties] Properties to set
-                     * @returns AuthConfig instance
+                     * @returns McpServerDetails instance
                      */
-                    public static create(properties?: google.cloud.apihub.v1.IAuthConfig): google.cloud.apihub.v1.AuthConfig;
+                    public static create(properties?: google.cloud.apihub.v1.IMcpServerDetails): google.cloud.apihub.v1.McpServerDetails;
 
                     /**
-                     * Encodes the specified AuthConfig message. Does not implicitly {@link google.cloud.apihub.v1.AuthConfig.verify|verify} messages.
-                     * @param message AuthConfig message or plain object to encode
+                     * Encodes the specified McpServerDetails message. Does not implicitly {@link google.cloud.apihub.v1.McpServerDetails.verify|verify} messages.
+                     * @param message McpServerDetails message or plain object to encode
                      * @param [writer] Writer to encode to
                      * @returns Writer
                      */
-                    public static encode(message: google.cloud.apihub.v1.IAuthConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+                    public static encode(message: google.cloud.apihub.v1.IMcpServerDetails, writer?: $protobuf.Writer): $protobuf.Writer;
 
                     /**
-                     * Encodes the specified AuthConfig message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.AuthConfig.verify|verify} messages.
-                     * @param message AuthConfig message or plain object to encode
+                     * Encodes the specified McpServerDetails message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.McpServerDetails.verify|verify} messages.
+                     * @param message McpServerDetails message or plain object to encode
                      * @param [writer] Writer to encode to
                      * @returns Writer
                      */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.IAuthConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IMcpServerDetails, writer?: $protobuf.Writer): $protobuf.Writer;
 
                     /**
-                     * Decodes an AuthConfig message from the specified reader or buffer.
+                     * Decodes a McpServerDetails message from the specified reader or buffer.
                      * @param reader Reader or buffer to decode from
                      * @param [length] Message length if known beforehand
-                     * @returns AuthConfig
+                     * @returns McpServerDetails
                      * @throws {Error} If the payload is not a reader or valid buffer
                      * @throws {$protobuf.util.ProtocolError} If required fields are missing
                      */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.AuthConfig;
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.McpServerDetails;
 
                     /**
-                     * Decodes an AuthConfig message from the specified reader or buffer, length delimited.
+                     * Decodes a McpServerDetails message from the specified reader or buffer, length delimited.
                      * @param reader Reader or buffer to decode from
-                     * @returns AuthConfig
+                     * @returns McpServerDetails
                      * @throws {Error} If the payload is not a reader or valid buffer
                      * @throws {$protobuf.util.ProtocolError} If required fields are missing
                      */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.AuthConfig;
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.McpServerDetails;
 
                     /**
-                     * Verifies an AuthConfig message.
+                     * Verifies a McpServerDetails message.
                      * @param message Plain object to verify
                      * @returns `null` if valid, otherwise the reason why it is not
                      */
                     public static verify(message: { [k: string]: any }): (string|null);
 
                     /**
-                     * Creates an AuthConfig message from a plain object. Also converts values to their respective internal types.
+                     * Creates a McpServerDetails message from a plain object. Also converts values to their respective internal types.
                      * @param object Plain object
-                     * @returns AuthConfig
+                     * @returns McpServerDetails
                      */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.AuthConfig;
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.McpServerDetails;
 
                     /**
-                     * Creates a plain object from an AuthConfig message. Also converts values to other types if specified.
-                     * @param message AuthConfig
+                     * Creates a plain object from a McpServerDetails message. Also converts values to other types if specified.
+                     * @param message McpServerDetails
                      * @param [options] Conversion options
                      * @returns Plain object
                      */
-                    public static toObject(message: google.cloud.apihub.v1.AuthConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+                    public static toObject(message: google.cloud.apihub.v1.McpServerDetails, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
                     /**
-                     * Converts this AuthConfig to JSON.
+                     * Converts this McpServerDetails to JSON.
                      * @returns JSON object
                      */
                     public toJSON(): { [k: string]: any };
 
                     /**
-                     * Gets the default type url for AuthConfig
+                     * Gets the default type url for McpServerDetails
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                namespace AuthConfig {
-
-                    /** Properties of a UserPasswordConfig. */
-                    interface IUserPasswordConfig {
-
-                        /** UserPasswordConfig username */
-                        username?: (string|null);
-
-                        /** UserPasswordConfig password */
-                        password?: (google.cloud.apihub.v1.ISecret|null);
-                    }
-
-                    /** Represents a UserPasswordConfig. */
-                    class UserPasswordConfig implements IUserPasswordConfig {
-
-                        /**
-                         * Constructs a new UserPasswordConfig.
-                         * @param [properties] Properties to set
-                         */
-                        constructor(properties?: google.cloud.apihub.v1.AuthConfig.IUserPasswordConfig);
-
-                        /** UserPasswordConfig username. */
-                        public username: string;
-
-                        /** UserPasswordConfig password. */
-                        public password?: (google.cloud.apihub.v1.ISecret|null);
-
-                        /**
-                         * Creates a new UserPasswordConfig instance using the specified properties.
-                         * @param [properties] Properties to set
-                         * @returns UserPasswordConfig instance
-                         */
-                        public static create(properties?: google.cloud.apihub.v1.AuthConfig.IUserPasswordConfig): google.cloud.apihub.v1.AuthConfig.UserPasswordConfig;
-
-                        /**
-                         * Encodes the specified UserPasswordConfig message. Does not implicitly {@link google.cloud.apihub.v1.AuthConfig.UserPasswordConfig.verify|verify} messages.
-                         * @param message UserPasswordConfig message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encode(message: google.cloud.apihub.v1.AuthConfig.IUserPasswordConfig, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Encodes the specified UserPasswordConfig message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.AuthConfig.UserPasswordConfig.verify|verify} messages.
-                         * @param message UserPasswordConfig message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encodeDelimited(message: google.cloud.apihub.v1.AuthConfig.IUserPasswordConfig, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Decodes a UserPasswordConfig message from the specified reader or buffer.
-                         * @param reader Reader or buffer to decode from
-                         * @param [length] Message length if known beforehand
-                         * @returns UserPasswordConfig
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.AuthConfig.UserPasswordConfig;
-
-                        /**
-                         * Decodes a UserPasswordConfig message from the specified reader or buffer, length delimited.
-                         * @param reader Reader or buffer to decode from
-                         * @returns UserPasswordConfig
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.AuthConfig.UserPasswordConfig;
-
-                        /**
-                         * Verifies a UserPasswordConfig message.
-                         * @param message Plain object to verify
-                         * @returns `null` if valid, otherwise the reason why it is not
-                         */
-                        public static verify(message: { [k: string]: any }): (string|null);
-
-                        /**
-                         * Creates a UserPasswordConfig message from a plain object. Also converts values to their respective internal types.
-                         * @param object Plain object
-                         * @returns UserPasswordConfig
-                         */
-                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.AuthConfig.UserPasswordConfig;
-
-                        /**
-                         * Creates a plain object from a UserPasswordConfig message. Also converts values to other types if specified.
-                         * @param message UserPasswordConfig
-                         * @param [options] Conversion options
-                         * @returns Plain object
-                         */
-                        public static toObject(message: google.cloud.apihub.v1.AuthConfig.UserPasswordConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                        /**
-                         * Converts this UserPasswordConfig to JSON.
-                         * @returns JSON object
-                         */
-                        public toJSON(): { [k: string]: any };
-
-                        /**
-                         * Gets the default type url for UserPasswordConfig
-                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                         * @returns The default type url
-                         */
-                        public static getTypeUrl(typeUrlPrefix?: string): string;
-                    }
-
-                    /** Properties of an Oauth2ClientCredentialsConfig. */
-                    interface IOauth2ClientCredentialsConfig {
-
-                        /** Oauth2ClientCredentialsConfig clientId */
-                        clientId?: (string|null);
-
-                        /** Oauth2ClientCredentialsConfig clientSecret */
-                        clientSecret?: (google.cloud.apihub.v1.ISecret|null);
-                    }
-
-                    /** Represents an Oauth2ClientCredentialsConfig. */
-                    class Oauth2ClientCredentialsConfig implements IOauth2ClientCredentialsConfig {
-
-                        /**
-                         * Constructs a new Oauth2ClientCredentialsConfig.
-                         * @param [properties] Properties to set
-                         */
-                        constructor(properties?: google.cloud.apihub.v1.AuthConfig.IOauth2ClientCredentialsConfig);
-
-                        /** Oauth2ClientCredentialsConfig clientId. */
-                        public clientId: string;
-
-                        /** Oauth2ClientCredentialsConfig clientSecret. */
-                        public clientSecret?: (google.cloud.apihub.v1.ISecret|null);
-
-                        /**
-                         * Creates a new Oauth2ClientCredentialsConfig instance using the specified properties.
-                         * @param [properties] Properties to set
-                         * @returns Oauth2ClientCredentialsConfig instance
-                         */
-                        public static create(properties?: google.cloud.apihub.v1.AuthConfig.IOauth2ClientCredentialsConfig): google.cloud.apihub.v1.AuthConfig.Oauth2ClientCredentialsConfig;
-
-                        /**
-                         * Encodes the specified Oauth2ClientCredentialsConfig message. Does not implicitly {@link google.cloud.apihub.v1.AuthConfig.Oauth2ClientCredentialsConfig.verify|verify} messages.
-                         * @param message Oauth2ClientCredentialsConfig message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encode(message: google.cloud.apihub.v1.AuthConfig.IOauth2ClientCredentialsConfig, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Encodes the specified Oauth2ClientCredentialsConfig message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.AuthConfig.Oauth2ClientCredentialsConfig.verify|verify} messages.
-                         * @param message Oauth2ClientCredentialsConfig message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encodeDelimited(message: google.cloud.apihub.v1.AuthConfig.IOauth2ClientCredentialsConfig, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Decodes an Oauth2ClientCredentialsConfig message from the specified reader or buffer.
-                         * @param reader Reader or buffer to decode from
-                         * @param [length] Message length if known beforehand
-                         * @returns Oauth2ClientCredentialsConfig
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.AuthConfig.Oauth2ClientCredentialsConfig;
-
-                        /**
-                         * Decodes an Oauth2ClientCredentialsConfig message from the specified reader or buffer, length delimited.
-                         * @param reader Reader or buffer to decode from
-                         * @returns Oauth2ClientCredentialsConfig
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.AuthConfig.Oauth2ClientCredentialsConfig;
-
-                        /**
-                         * Verifies an Oauth2ClientCredentialsConfig message.
-                         * @param message Plain object to verify
-                         * @returns `null` if valid, otherwise the reason why it is not
-                         */
-                        public static verify(message: { [k: string]: any }): (string|null);
-
-                        /**
-                         * Creates an Oauth2ClientCredentialsConfig message from a plain object. Also converts values to their respective internal types.
-                         * @param object Plain object
-                         * @returns Oauth2ClientCredentialsConfig
-                         */
-                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.AuthConfig.Oauth2ClientCredentialsConfig;
-
-                        /**
-                         * Creates a plain object from an Oauth2ClientCredentialsConfig message. Also converts values to other types if specified.
-                         * @param message Oauth2ClientCredentialsConfig
-                         * @param [options] Conversion options
-                         * @returns Plain object
-                         */
-                        public static toObject(message: google.cloud.apihub.v1.AuthConfig.Oauth2ClientCredentialsConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                        /**
-                         * Converts this Oauth2ClientCredentialsConfig to JSON.
-                         * @returns JSON object
-                         */
-                        public toJSON(): { [k: string]: any };
-
-                        /**
-                         * Gets the default type url for Oauth2ClientCredentialsConfig
-                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                         * @returns The default type url
-                         */
-                        public static getTypeUrl(typeUrlPrefix?: string): string;
-                    }
-
-                    /** Properties of an ApiKeyConfig. */
-                    interface IApiKeyConfig {
-
-                        /** ApiKeyConfig name */
-                        name?: (string|null);
-
-                        /** ApiKeyConfig apiKey */
-                        apiKey?: (google.cloud.apihub.v1.ISecret|null);
-
-                        /** ApiKeyConfig httpElementLocation */
-                        httpElementLocation?: (google.cloud.apihub.v1.AuthConfig.ApiKeyConfig.HttpElementLocation|keyof typeof google.cloud.apihub.v1.AuthConfig.ApiKeyConfig.HttpElementLocation|null);
-                    }
-
-                    /** Represents an ApiKeyConfig. */
-                    class ApiKeyConfig implements IApiKeyConfig {
-
-                        /**
-                         * Constructs a new ApiKeyConfig.
-                         * @param [properties] Properties to set
-                         */
-                        constructor(properties?: google.cloud.apihub.v1.AuthConfig.IApiKeyConfig);
-
-                        /** ApiKeyConfig name. */
-                        public name: string;
-
-                        /** ApiKeyConfig apiKey. */
-                        public apiKey?: (google.cloud.apihub.v1.ISecret|null);
-
-                        /** ApiKeyConfig httpElementLocation. */
-                        public httpElementLocation: (google.cloud.apihub.v1.AuthConfig.ApiKeyConfig.HttpElementLocation|keyof typeof google.cloud.apihub.v1.AuthConfig.ApiKeyConfig.HttpElementLocation);
-
-                        /**
-                         * Creates a new ApiKeyConfig instance using the specified properties.
-                         * @param [properties] Properties to set
-                         * @returns ApiKeyConfig instance
-                         */
-                        public static create(properties?: google.cloud.apihub.v1.AuthConfig.IApiKeyConfig): google.cloud.apihub.v1.AuthConfig.ApiKeyConfig;
-
-                        /**
-                         * Encodes the specified ApiKeyConfig message. Does not implicitly {@link google.cloud.apihub.v1.AuthConfig.ApiKeyConfig.verify|verify} messages.
-                         * @param message ApiKeyConfig message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encode(message: google.cloud.apihub.v1.AuthConfig.IApiKeyConfig, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Encodes the specified ApiKeyConfig message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.AuthConfig.ApiKeyConfig.verify|verify} messages.
-                         * @param message ApiKeyConfig message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encodeDelimited(message: google.cloud.apihub.v1.AuthConfig.IApiKeyConfig, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Decodes an ApiKeyConfig message from the specified reader or buffer.
-                         * @param reader Reader or buffer to decode from
-                         * @param [length] Message length if known beforehand
-                         * @returns ApiKeyConfig
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.AuthConfig.ApiKeyConfig;
-
-                        /**
-                         * Decodes an ApiKeyConfig message from the specified reader or buffer, length delimited.
-                         * @param reader Reader or buffer to decode from
-                         * @returns ApiKeyConfig
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.AuthConfig.ApiKeyConfig;
-
-                        /**
-                         * Verifies an ApiKeyConfig message.
-                         * @param message Plain object to verify
-                         * @returns `null` if valid, otherwise the reason why it is not
-                         */
-                        public static verify(message: { [k: string]: any }): (string|null);
-
-                        /**
-                         * Creates an ApiKeyConfig message from a plain object. Also converts values to their respective internal types.
-                         * @param object Plain object
-                         * @returns ApiKeyConfig
-                         */
-                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.AuthConfig.ApiKeyConfig;
-
-                        /**
-                         * Creates a plain object from an ApiKeyConfig message. Also converts values to other types if specified.
-                         * @param message ApiKeyConfig
-                         * @param [options] Conversion options
-                         * @returns Plain object
-                         */
-                        public static toObject(message: google.cloud.apihub.v1.AuthConfig.ApiKeyConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                        /**
-                         * Converts this ApiKeyConfig to JSON.
-                         * @returns JSON object
-                         */
-                        public toJSON(): { [k: string]: any };
-
-                        /**
-                         * Gets the default type url for ApiKeyConfig
-                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                         * @returns The default type url
-                         */
-                        public static getTypeUrl(typeUrlPrefix?: string): string;
-                    }
-
-                    namespace ApiKeyConfig {
-
-                        /** HttpElementLocation enum. */
-                        enum HttpElementLocation {
-                            HTTP_ELEMENT_LOCATION_UNSPECIFIED = 0,
-                            QUERY = 1,
-                            HEADER = 2,
-                            PATH = 3,
-                            BODY = 4,
-                            COOKIE = 5
-                        }
-                    }
-                }
-
-                /** Properties of a SourceMetadata. */
-                interface ISourceMetadata {
-
-                    /** SourceMetadata pluginInstanceActionSource */
-                    pluginInstanceActionSource?: (google.cloud.apihub.v1.SourceMetadata.IPluginInstanceActionSource|null);
-
-                    /** SourceMetadata sourceType */
-                    sourceType?: (google.cloud.apihub.v1.SourceMetadata.SourceType|keyof typeof google.cloud.apihub.v1.SourceMetadata.SourceType|null);
-
-                    /** SourceMetadata originalResourceId */
-                    originalResourceId?: (string|null);
-
-                    /** SourceMetadata originalResourceCreateTime */
-                    originalResourceCreateTime?: (google.protobuf.ITimestamp|null);
-
-                    /** SourceMetadata originalResourceUpdateTime */
-                    originalResourceUpdateTime?: (google.protobuf.ITimestamp|null);
-                }
-
-                /** Represents a SourceMetadata. */
-                class SourceMetadata implements ISourceMetadata {
-
-                    /**
-                     * Constructs a new SourceMetadata.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.apihub.v1.ISourceMetadata);
-
-                    /** SourceMetadata pluginInstanceActionSource. */
-                    public pluginInstanceActionSource?: (google.cloud.apihub.v1.SourceMetadata.IPluginInstanceActionSource|null);
-
-                    /** SourceMetadata sourceType. */
-                    public sourceType: (google.cloud.apihub.v1.SourceMetadata.SourceType|keyof typeof google.cloud.apihub.v1.SourceMetadata.SourceType);
-
-                    /** SourceMetadata originalResourceId. */
-                    public originalResourceId: string;
-
-                    /** SourceMetadata originalResourceCreateTime. */
-                    public originalResourceCreateTime?: (google.protobuf.ITimestamp|null);
-
-                    /** SourceMetadata originalResourceUpdateTime. */
-                    public originalResourceUpdateTime?: (google.protobuf.ITimestamp|null);
-
-                    /** SourceMetadata source. */
-                    public source?: "pluginInstanceActionSource";
-
-                    /**
-                     * Creates a new SourceMetadata instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns SourceMetadata instance
-                     */
-                    public static create(properties?: google.cloud.apihub.v1.ISourceMetadata): google.cloud.apihub.v1.SourceMetadata;
-
-                    /**
-                     * Encodes the specified SourceMetadata message. Does not implicitly {@link google.cloud.apihub.v1.SourceMetadata.verify|verify} messages.
-                     * @param message SourceMetadata message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.apihub.v1.ISourceMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified SourceMetadata message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.SourceMetadata.verify|verify} messages.
-                     * @param message SourceMetadata message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.ISourceMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a SourceMetadata message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns SourceMetadata
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.SourceMetadata;
-
-                    /**
-                     * Decodes a SourceMetadata message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns SourceMetadata
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.SourceMetadata;
-
-                    /**
-                     * Verifies a SourceMetadata message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a SourceMetadata message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns SourceMetadata
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.SourceMetadata;
-
-                    /**
-                     * Creates a plain object from a SourceMetadata message. Also converts values to other types if specified.
-                     * @param message SourceMetadata
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.apihub.v1.SourceMetadata, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this SourceMetadata to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for SourceMetadata
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                namespace SourceMetadata {
-
-                    /** Properties of a PluginInstanceActionSource. */
-                    interface IPluginInstanceActionSource {
-
-                        /** PluginInstanceActionSource pluginInstance */
-                        pluginInstance?: (string|null);
-
-                        /** PluginInstanceActionSource actionId */
-                        actionId?: (string|null);
-                    }
-
-                    /** Represents a PluginInstanceActionSource. */
-                    class PluginInstanceActionSource implements IPluginInstanceActionSource {
-
-                        /**
-                         * Constructs a new PluginInstanceActionSource.
-                         * @param [properties] Properties to set
-                         */
-                        constructor(properties?: google.cloud.apihub.v1.SourceMetadata.IPluginInstanceActionSource);
-
-                        /** PluginInstanceActionSource pluginInstance. */
-                        public pluginInstance: string;
-
-                        /** PluginInstanceActionSource actionId. */
-                        public actionId: string;
-
-                        /**
-                         * Creates a new PluginInstanceActionSource instance using the specified properties.
-                         * @param [properties] Properties to set
-                         * @returns PluginInstanceActionSource instance
-                         */
-                        public static create(properties?: google.cloud.apihub.v1.SourceMetadata.IPluginInstanceActionSource): google.cloud.apihub.v1.SourceMetadata.PluginInstanceActionSource;
-
-                        /**
-                         * Encodes the specified PluginInstanceActionSource message. Does not implicitly {@link google.cloud.apihub.v1.SourceMetadata.PluginInstanceActionSource.verify|verify} messages.
-                         * @param message PluginInstanceActionSource message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encode(message: google.cloud.apihub.v1.SourceMetadata.IPluginInstanceActionSource, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Encodes the specified PluginInstanceActionSource message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.SourceMetadata.PluginInstanceActionSource.verify|verify} messages.
-                         * @param message PluginInstanceActionSource message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encodeDelimited(message: google.cloud.apihub.v1.SourceMetadata.IPluginInstanceActionSource, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Decodes a PluginInstanceActionSource message from the specified reader or buffer.
-                         * @param reader Reader or buffer to decode from
-                         * @param [length] Message length if known beforehand
-                         * @returns PluginInstanceActionSource
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.SourceMetadata.PluginInstanceActionSource;
-
-                        /**
-                         * Decodes a PluginInstanceActionSource message from the specified reader or buffer, length delimited.
-                         * @param reader Reader or buffer to decode from
-                         * @returns PluginInstanceActionSource
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.SourceMetadata.PluginInstanceActionSource;
-
-                        /**
-                         * Verifies a PluginInstanceActionSource message.
-                         * @param message Plain object to verify
-                         * @returns `null` if valid, otherwise the reason why it is not
-                         */
-                        public static verify(message: { [k: string]: any }): (string|null);
-
-                        /**
-                         * Creates a PluginInstanceActionSource message from a plain object. Also converts values to their respective internal types.
-                         * @param object Plain object
-                         * @returns PluginInstanceActionSource
-                         */
-                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.SourceMetadata.PluginInstanceActionSource;
-
-                        /**
-                         * Creates a plain object from a PluginInstanceActionSource message. Also converts values to other types if specified.
-                         * @param message PluginInstanceActionSource
-                         * @param [options] Conversion options
-                         * @returns Plain object
-                         */
-                        public static toObject(message: google.cloud.apihub.v1.SourceMetadata.PluginInstanceActionSource, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                        /**
-                         * Converts this PluginInstanceActionSource to JSON.
-                         * @returns JSON object
-                         */
-                        public toJSON(): { [k: string]: any };
-
-                        /**
-                         * Gets the default type url for PluginInstanceActionSource
-                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                         * @returns The default type url
-                         */
-                        public static getTypeUrl(typeUrlPrefix?: string): string;
-                    }
-
-                    /** SourceType enum. */
-                    enum SourceType {
-                        SOURCE_TYPE_UNSPECIFIED = 0,
-                        PLUGIN = 1
-                    }
-                }
-
-                /** Properties of a DiscoveredApiObservation. */
-                interface IDiscoveredApiObservation {
-
-                    /** DiscoveredApiObservation name */
-                    name?: (string|null);
-
-                    /** DiscoveredApiObservation style */
-                    style?: (google.cloud.apihub.v1.DiscoveredApiObservation.Style|keyof typeof google.cloud.apihub.v1.DiscoveredApiObservation.Style|null);
-
-                    /** DiscoveredApiObservation serverIps */
-                    serverIps?: (string[]|null);
-
-                    /** DiscoveredApiObservation hostname */
-                    hostname?: (string|null);
-
-                    /** DiscoveredApiObservation lastEventDetectedTime */
-                    lastEventDetectedTime?: (google.protobuf.ITimestamp|null);
-
-                    /** DiscoveredApiObservation sourceLocations */
-                    sourceLocations?: (string[]|null);
-
-                    /** DiscoveredApiObservation apiOperationCount */
-                    apiOperationCount?: (number|Long|string|null);
-
-                    /** DiscoveredApiObservation origin */
-                    origin?: (string|null);
-
-                    /** DiscoveredApiObservation sourceTypes */
-                    sourceTypes?: (google.cloud.apihub.v1.DiscoveredApiObservation.SourceType[]|null);
-
-                    /** DiscoveredApiObservation knownOperationsCount */
-                    knownOperationsCount?: (number|Long|string|null);
-
-                    /** DiscoveredApiObservation unknownOperationsCount */
-                    unknownOperationsCount?: (number|Long|string|null);
-
-                    /** DiscoveredApiObservation createTime */
-                    createTime?: (google.protobuf.ITimestamp|null);
-
-                    /** DiscoveredApiObservation updateTime */
-                    updateTime?: (google.protobuf.ITimestamp|null);
-
-                    /** DiscoveredApiObservation sourceMetadata */
-                    sourceMetadata?: (google.cloud.apihub.v1.ISourceMetadata|null);
-                }
-
-                /** Represents a DiscoveredApiObservation. */
-                class DiscoveredApiObservation implements IDiscoveredApiObservation {
-
-                    /**
-                     * Constructs a new DiscoveredApiObservation.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.apihub.v1.IDiscoveredApiObservation);
-
-                    /** DiscoveredApiObservation name. */
-                    public name: string;
-
-                    /** DiscoveredApiObservation style. */
-                    public style: (google.cloud.apihub.v1.DiscoveredApiObservation.Style|keyof typeof google.cloud.apihub.v1.DiscoveredApiObservation.Style);
-
-                    /** DiscoveredApiObservation serverIps. */
-                    public serverIps: string[];
-
-                    /** DiscoveredApiObservation hostname. */
-                    public hostname: string;
-
-                    /** DiscoveredApiObservation lastEventDetectedTime. */
-                    public lastEventDetectedTime?: (google.protobuf.ITimestamp|null);
-
-                    /** DiscoveredApiObservation sourceLocations. */
-                    public sourceLocations: string[];
-
-                    /** DiscoveredApiObservation apiOperationCount. */
-                    public apiOperationCount: (number|Long|string);
-
-                    /** DiscoveredApiObservation origin. */
-                    public origin: string;
-
-                    /** DiscoveredApiObservation sourceTypes. */
-                    public sourceTypes: google.cloud.apihub.v1.DiscoveredApiObservation.SourceType[];
-
-                    /** DiscoveredApiObservation knownOperationsCount. */
-                    public knownOperationsCount: (number|Long|string);
-
-                    /** DiscoveredApiObservation unknownOperationsCount. */
-                    public unknownOperationsCount: (number|Long|string);
-
-                    /** DiscoveredApiObservation createTime. */
-                    public createTime?: (google.protobuf.ITimestamp|null);
-
-                    /** DiscoveredApiObservation updateTime. */
-                    public updateTime?: (google.protobuf.ITimestamp|null);
-
-                    /** DiscoveredApiObservation sourceMetadata. */
-                    public sourceMetadata?: (google.cloud.apihub.v1.ISourceMetadata|null);
-
-                    /**
-                     * Creates a new DiscoveredApiObservation instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns DiscoveredApiObservation instance
-                     */
-                    public static create(properties?: google.cloud.apihub.v1.IDiscoveredApiObservation): google.cloud.apihub.v1.DiscoveredApiObservation;
-
-                    /**
-                     * Encodes the specified DiscoveredApiObservation message. Does not implicitly {@link google.cloud.apihub.v1.DiscoveredApiObservation.verify|verify} messages.
-                     * @param message DiscoveredApiObservation message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.apihub.v1.IDiscoveredApiObservation, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified DiscoveredApiObservation message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.DiscoveredApiObservation.verify|verify} messages.
-                     * @param message DiscoveredApiObservation message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.IDiscoveredApiObservation, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a DiscoveredApiObservation message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns DiscoveredApiObservation
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.DiscoveredApiObservation;
-
-                    /**
-                     * Decodes a DiscoveredApiObservation message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns DiscoveredApiObservation
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.DiscoveredApiObservation;
-
-                    /**
-                     * Verifies a DiscoveredApiObservation message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a DiscoveredApiObservation message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns DiscoveredApiObservation
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.DiscoveredApiObservation;
-
-                    /**
-                     * Creates a plain object from a DiscoveredApiObservation message. Also converts values to other types if specified.
-                     * @param message DiscoveredApiObservation
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.apihub.v1.DiscoveredApiObservation, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this DiscoveredApiObservation to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for DiscoveredApiObservation
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                namespace DiscoveredApiObservation {
-
-                    /** Style enum. */
-                    enum Style {
-                        STYLE_UNSPECIFIED = 0,
-                        REST = 1,
-                        GRPC = 2,
-                        GRAPHQL = 3
-                    }
-
-                    /** SourceType enum. */
-                    enum SourceType {
-                        SOURCE_TYPE_UNSPECIFIED = 0,
-                        GCP_XLB = 1,
-                        GCP_ILB = 2
-                    }
-                }
-
-                /** Properties of a DiscoveredApiOperation. */
-                interface IDiscoveredApiOperation {
-
-                    /** DiscoveredApiOperation httpOperation */
-                    httpOperation?: (google.cloud.apihub.v1.IHttpOperationDetails|null);
-
-                    /** DiscoveredApiOperation name */
-                    name?: (string|null);
-
-                    /** DiscoveredApiOperation firstSeenTime */
-                    firstSeenTime?: (google.protobuf.ITimestamp|null);
-
-                    /** DiscoveredApiOperation lastSeenTime */
-                    lastSeenTime?: (google.protobuf.ITimestamp|null);
-
-                    /** DiscoveredApiOperation count */
-                    count?: (number|Long|string|null);
-
-                    /** DiscoveredApiOperation classification */
-                    classification?: (google.cloud.apihub.v1.DiscoveredApiOperation.Classification|keyof typeof google.cloud.apihub.v1.DiscoveredApiOperation.Classification|null);
-
-                    /** DiscoveredApiOperation matchResults */
-                    matchResults?: (google.cloud.apihub.v1.DiscoveredApiOperation.IMatchResult[]|null);
-
-                    /** DiscoveredApiOperation sourceMetadata */
-                    sourceMetadata?: (google.cloud.apihub.v1.ISourceMetadata|null);
-
-                    /** DiscoveredApiOperation createTime */
-                    createTime?: (google.protobuf.ITimestamp|null);
-
-                    /** DiscoveredApiOperation updateTime */
-                    updateTime?: (google.protobuf.ITimestamp|null);
-                }
-
-                /** Represents a DiscoveredApiOperation. */
-                class DiscoveredApiOperation implements IDiscoveredApiOperation {
-
-                    /**
-                     * Constructs a new DiscoveredApiOperation.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.apihub.v1.IDiscoveredApiOperation);
-
-                    /** DiscoveredApiOperation httpOperation. */
-                    public httpOperation?: (google.cloud.apihub.v1.IHttpOperationDetails|null);
-
-                    /** DiscoveredApiOperation name. */
-                    public name: string;
-
-                    /** DiscoveredApiOperation firstSeenTime. */
-                    public firstSeenTime?: (google.protobuf.ITimestamp|null);
-
-                    /** DiscoveredApiOperation lastSeenTime. */
-                    public lastSeenTime?: (google.protobuf.ITimestamp|null);
-
-                    /** DiscoveredApiOperation count. */
-                    public count: (number|Long|string);
-
-                    /** DiscoveredApiOperation classification. */
-                    public classification: (google.cloud.apihub.v1.DiscoveredApiOperation.Classification|keyof typeof google.cloud.apihub.v1.DiscoveredApiOperation.Classification);
-
-                    /** DiscoveredApiOperation matchResults. */
-                    public matchResults: google.cloud.apihub.v1.DiscoveredApiOperation.IMatchResult[];
-
-                    /** DiscoveredApiOperation sourceMetadata. */
-                    public sourceMetadata?: (google.cloud.apihub.v1.ISourceMetadata|null);
-
-                    /** DiscoveredApiOperation createTime. */
-                    public createTime?: (google.protobuf.ITimestamp|null);
-
-                    /** DiscoveredApiOperation updateTime. */
-                    public updateTime?: (google.protobuf.ITimestamp|null);
-
-                    /** DiscoveredApiOperation operation. */
-                    public operation?: "httpOperation";
-
-                    /**
-                     * Creates a new DiscoveredApiOperation instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns DiscoveredApiOperation instance
-                     */
-                    public static create(properties?: google.cloud.apihub.v1.IDiscoveredApiOperation): google.cloud.apihub.v1.DiscoveredApiOperation;
-
-                    /**
-                     * Encodes the specified DiscoveredApiOperation message. Does not implicitly {@link google.cloud.apihub.v1.DiscoveredApiOperation.verify|verify} messages.
-                     * @param message DiscoveredApiOperation message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.apihub.v1.IDiscoveredApiOperation, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified DiscoveredApiOperation message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.DiscoveredApiOperation.verify|verify} messages.
-                     * @param message DiscoveredApiOperation message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.IDiscoveredApiOperation, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a DiscoveredApiOperation message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns DiscoveredApiOperation
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.DiscoveredApiOperation;
-
-                    /**
-                     * Decodes a DiscoveredApiOperation message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns DiscoveredApiOperation
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.DiscoveredApiOperation;
-
-                    /**
-                     * Verifies a DiscoveredApiOperation message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a DiscoveredApiOperation message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns DiscoveredApiOperation
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.DiscoveredApiOperation;
-
-                    /**
-                     * Creates a plain object from a DiscoveredApiOperation message. Also converts values to other types if specified.
-                     * @param message DiscoveredApiOperation
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.apihub.v1.DiscoveredApiOperation, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this DiscoveredApiOperation to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for DiscoveredApiOperation
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                namespace DiscoveredApiOperation {
-
-                    /** Properties of a MatchResult. */
-                    interface IMatchResult {
-
-                        /** MatchResult name */
-                        name?: (string|null);
-                    }
-
-                    /** Represents a MatchResult. */
-                    class MatchResult implements IMatchResult {
-
-                        /**
-                         * Constructs a new MatchResult.
-                         * @param [properties] Properties to set
-                         */
-                        constructor(properties?: google.cloud.apihub.v1.DiscoveredApiOperation.IMatchResult);
-
-                        /** MatchResult name. */
-                        public name: string;
-
-                        /**
-                         * Creates a new MatchResult instance using the specified properties.
-                         * @param [properties] Properties to set
-                         * @returns MatchResult instance
-                         */
-                        public static create(properties?: google.cloud.apihub.v1.DiscoveredApiOperation.IMatchResult): google.cloud.apihub.v1.DiscoveredApiOperation.MatchResult;
-
-                        /**
-                         * Encodes the specified MatchResult message. Does not implicitly {@link google.cloud.apihub.v1.DiscoveredApiOperation.MatchResult.verify|verify} messages.
-                         * @param message MatchResult message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encode(message: google.cloud.apihub.v1.DiscoveredApiOperation.IMatchResult, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Encodes the specified MatchResult message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.DiscoveredApiOperation.MatchResult.verify|verify} messages.
-                         * @param message MatchResult message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encodeDelimited(message: google.cloud.apihub.v1.DiscoveredApiOperation.IMatchResult, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Decodes a MatchResult message from the specified reader or buffer.
-                         * @param reader Reader or buffer to decode from
-                         * @param [length] Message length if known beforehand
-                         * @returns MatchResult
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.DiscoveredApiOperation.MatchResult;
-
-                        /**
-                         * Decodes a MatchResult message from the specified reader or buffer, length delimited.
-                         * @param reader Reader or buffer to decode from
-                         * @returns MatchResult
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.DiscoveredApiOperation.MatchResult;
-
-                        /**
-                         * Verifies a MatchResult message.
-                         * @param message Plain object to verify
-                         * @returns `null` if valid, otherwise the reason why it is not
-                         */
-                        public static verify(message: { [k: string]: any }): (string|null);
-
-                        /**
-                         * Creates a MatchResult message from a plain object. Also converts values to their respective internal types.
-                         * @param object Plain object
-                         * @returns MatchResult
-                         */
-                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.DiscoveredApiOperation.MatchResult;
-
-                        /**
-                         * Creates a plain object from a MatchResult message. Also converts values to other types if specified.
-                         * @param message MatchResult
-                         * @param [options] Conversion options
-                         * @returns Plain object
-                         */
-                        public static toObject(message: google.cloud.apihub.v1.DiscoveredApiOperation.MatchResult, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                        /**
-                         * Converts this MatchResult to JSON.
-                         * @returns JSON object
-                         */
-                        public toJSON(): { [k: string]: any };
-
-                        /**
-                         * Gets the default type url for MatchResult
-                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                         * @returns The default type url
-                         */
-                        public static getTypeUrl(typeUrlPrefix?: string): string;
-                    }
-
-                    /** Classification enum. */
-                    enum Classification {
-                        CLASSIFICATION_UNSPECIFIED = 0,
-                        KNOWN = 1,
-                        UNKNOWN = 2
-                    }
-                }
-
-                /** Properties of a HttpOperationDetails. */
-                interface IHttpOperationDetails {
-
-                    /** HttpOperationDetails httpOperation */
-                    httpOperation?: (google.cloud.apihub.v1.IHttpOperation|null);
-
-                    /** HttpOperationDetails pathParams */
-                    pathParams?: (google.cloud.apihub.v1.HttpOperationDetails.IPathParam[]|null);
-
-                    /** HttpOperationDetails queryParams */
-                    queryParams?: ({ [k: string]: google.cloud.apihub.v1.HttpOperationDetails.IQueryParam }|null);
-
-                    /** HttpOperationDetails request */
-                    request?: (google.cloud.apihub.v1.HttpOperationDetails.IHttpRequest|null);
-
-                    /** HttpOperationDetails response */
-                    response?: (google.cloud.apihub.v1.HttpOperationDetails.IHttpResponse|null);
-                }
-
-                /** Represents a HttpOperationDetails. */
-                class HttpOperationDetails implements IHttpOperationDetails {
-
-                    /**
-                     * Constructs a new HttpOperationDetails.
-                     * @param [properties] Properties to set
-                     */
-                    constructor(properties?: google.cloud.apihub.v1.IHttpOperationDetails);
-
-                    /** HttpOperationDetails httpOperation. */
-                    public httpOperation?: (google.cloud.apihub.v1.IHttpOperation|null);
-
-                    /** HttpOperationDetails pathParams. */
-                    public pathParams: google.cloud.apihub.v1.HttpOperationDetails.IPathParam[];
-
-                    /** HttpOperationDetails queryParams. */
-                    public queryParams: { [k: string]: google.cloud.apihub.v1.HttpOperationDetails.IQueryParam };
-
-                    /** HttpOperationDetails request. */
-                    public request?: (google.cloud.apihub.v1.HttpOperationDetails.IHttpRequest|null);
-
-                    /** HttpOperationDetails response. */
-                    public response?: (google.cloud.apihub.v1.HttpOperationDetails.IHttpResponse|null);
-
-                    /**
-                     * Creates a new HttpOperationDetails instance using the specified properties.
-                     * @param [properties] Properties to set
-                     * @returns HttpOperationDetails instance
-                     */
-                    public static create(properties?: google.cloud.apihub.v1.IHttpOperationDetails): google.cloud.apihub.v1.HttpOperationDetails;
-
-                    /**
-                     * Encodes the specified HttpOperationDetails message. Does not implicitly {@link google.cloud.apihub.v1.HttpOperationDetails.verify|verify} messages.
-                     * @param message HttpOperationDetails message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encode(message: google.cloud.apihub.v1.IHttpOperationDetails, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Encodes the specified HttpOperationDetails message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.HttpOperationDetails.verify|verify} messages.
-                     * @param message HttpOperationDetails message or plain object to encode
-                     * @param [writer] Writer to encode to
-                     * @returns Writer
-                     */
-                    public static encodeDelimited(message: google.cloud.apihub.v1.IHttpOperationDetails, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                    /**
-                     * Decodes a HttpOperationDetails message from the specified reader or buffer.
-                     * @param reader Reader or buffer to decode from
-                     * @param [length] Message length if known beforehand
-                     * @returns HttpOperationDetails
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.HttpOperationDetails;
-
-                    /**
-                     * Decodes a HttpOperationDetails message from the specified reader or buffer, length delimited.
-                     * @param reader Reader or buffer to decode from
-                     * @returns HttpOperationDetails
-                     * @throws {Error} If the payload is not a reader or valid buffer
-                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                     */
-                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.HttpOperationDetails;
-
-                    /**
-                     * Verifies a HttpOperationDetails message.
-                     * @param message Plain object to verify
-                     * @returns `null` if valid, otherwise the reason why it is not
-                     */
-                    public static verify(message: { [k: string]: any }): (string|null);
-
-                    /**
-                     * Creates a HttpOperationDetails message from a plain object. Also converts values to their respective internal types.
-                     * @param object Plain object
-                     * @returns HttpOperationDetails
-                     */
-                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.HttpOperationDetails;
-
-                    /**
-                     * Creates a plain object from a HttpOperationDetails message. Also converts values to other types if specified.
-                     * @param message HttpOperationDetails
-                     * @param [options] Conversion options
-                     * @returns Plain object
-                     */
-                    public static toObject(message: google.cloud.apihub.v1.HttpOperationDetails, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                    /**
-                     * Converts this HttpOperationDetails to JSON.
-                     * @returns JSON object
-                     */
-                    public toJSON(): { [k: string]: any };
-
-                    /**
-                     * Gets the default type url for HttpOperationDetails
-                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                     * @returns The default type url
-                     */
-                    public static getTypeUrl(typeUrlPrefix?: string): string;
-                }
-
-                namespace HttpOperationDetails {
-
-                    /** Properties of a PathParam. */
-                    interface IPathParam {
-
-                        /** PathParam position */
-                        position?: (number|null);
-
-                        /** PathParam dataType */
-                        dataType?: (google.cloud.apihub.v1.HttpOperationDetails.DataType|keyof typeof google.cloud.apihub.v1.HttpOperationDetails.DataType|null);
-                    }
-
-                    /** Represents a PathParam. */
-                    class PathParam implements IPathParam {
-
-                        /**
-                         * Constructs a new PathParam.
-                         * @param [properties] Properties to set
-                         */
-                        constructor(properties?: google.cloud.apihub.v1.HttpOperationDetails.IPathParam);
-
-                        /** PathParam position. */
-                        public position: number;
-
-                        /** PathParam dataType. */
-                        public dataType: (google.cloud.apihub.v1.HttpOperationDetails.DataType|keyof typeof google.cloud.apihub.v1.HttpOperationDetails.DataType);
-
-                        /**
-                         * Creates a new PathParam instance using the specified properties.
-                         * @param [properties] Properties to set
-                         * @returns PathParam instance
-                         */
-                        public static create(properties?: google.cloud.apihub.v1.HttpOperationDetails.IPathParam): google.cloud.apihub.v1.HttpOperationDetails.PathParam;
-
-                        /**
-                         * Encodes the specified PathParam message. Does not implicitly {@link google.cloud.apihub.v1.HttpOperationDetails.PathParam.verify|verify} messages.
-                         * @param message PathParam message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encode(message: google.cloud.apihub.v1.HttpOperationDetails.IPathParam, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Encodes the specified PathParam message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.HttpOperationDetails.PathParam.verify|verify} messages.
-                         * @param message PathParam message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encodeDelimited(message: google.cloud.apihub.v1.HttpOperationDetails.IPathParam, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Decodes a PathParam message from the specified reader or buffer.
-                         * @param reader Reader or buffer to decode from
-                         * @param [length] Message length if known beforehand
-                         * @returns PathParam
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.HttpOperationDetails.PathParam;
-
-                        /**
-                         * Decodes a PathParam message from the specified reader or buffer, length delimited.
-                         * @param reader Reader or buffer to decode from
-                         * @returns PathParam
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.HttpOperationDetails.PathParam;
-
-                        /**
-                         * Verifies a PathParam message.
-                         * @param message Plain object to verify
-                         * @returns `null` if valid, otherwise the reason why it is not
-                         */
-                        public static verify(message: { [k: string]: any }): (string|null);
-
-                        /**
-                         * Creates a PathParam message from a plain object. Also converts values to their respective internal types.
-                         * @param object Plain object
-                         * @returns PathParam
-                         */
-                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.HttpOperationDetails.PathParam;
-
-                        /**
-                         * Creates a plain object from a PathParam message. Also converts values to other types if specified.
-                         * @param message PathParam
-                         * @param [options] Conversion options
-                         * @returns Plain object
-                         */
-                        public static toObject(message: google.cloud.apihub.v1.HttpOperationDetails.PathParam, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                        /**
-                         * Converts this PathParam to JSON.
-                         * @returns JSON object
-                         */
-                        public toJSON(): { [k: string]: any };
-
-                        /**
-                         * Gets the default type url for PathParam
-                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                         * @returns The default type url
-                         */
-                        public static getTypeUrl(typeUrlPrefix?: string): string;
-                    }
-
-                    /** Properties of a QueryParam. */
-                    interface IQueryParam {
-
-                        /** QueryParam name */
-                        name?: (string|null);
-
-                        /** QueryParam count */
-                        count?: (number|Long|string|null);
-
-                        /** QueryParam dataType */
-                        dataType?: (google.cloud.apihub.v1.HttpOperationDetails.DataType|keyof typeof google.cloud.apihub.v1.HttpOperationDetails.DataType|null);
-                    }
-
-                    /** Represents a QueryParam. */
-                    class QueryParam implements IQueryParam {
-
-                        /**
-                         * Constructs a new QueryParam.
-                         * @param [properties] Properties to set
-                         */
-                        constructor(properties?: google.cloud.apihub.v1.HttpOperationDetails.IQueryParam);
-
-                        /** QueryParam name. */
-                        public name: string;
-
-                        /** QueryParam count. */
-                        public count: (number|Long|string);
-
-                        /** QueryParam dataType. */
-                        public dataType: (google.cloud.apihub.v1.HttpOperationDetails.DataType|keyof typeof google.cloud.apihub.v1.HttpOperationDetails.DataType);
-
-                        /**
-                         * Creates a new QueryParam instance using the specified properties.
-                         * @param [properties] Properties to set
-                         * @returns QueryParam instance
-                         */
-                        public static create(properties?: google.cloud.apihub.v1.HttpOperationDetails.IQueryParam): google.cloud.apihub.v1.HttpOperationDetails.QueryParam;
-
-                        /**
-                         * Encodes the specified QueryParam message. Does not implicitly {@link google.cloud.apihub.v1.HttpOperationDetails.QueryParam.verify|verify} messages.
-                         * @param message QueryParam message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encode(message: google.cloud.apihub.v1.HttpOperationDetails.IQueryParam, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Encodes the specified QueryParam message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.HttpOperationDetails.QueryParam.verify|verify} messages.
-                         * @param message QueryParam message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encodeDelimited(message: google.cloud.apihub.v1.HttpOperationDetails.IQueryParam, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Decodes a QueryParam message from the specified reader or buffer.
-                         * @param reader Reader or buffer to decode from
-                         * @param [length] Message length if known beforehand
-                         * @returns QueryParam
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.HttpOperationDetails.QueryParam;
-
-                        /**
-                         * Decodes a QueryParam message from the specified reader or buffer, length delimited.
-                         * @param reader Reader or buffer to decode from
-                         * @returns QueryParam
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.HttpOperationDetails.QueryParam;
-
-                        /**
-                         * Verifies a QueryParam message.
-                         * @param message Plain object to verify
-                         * @returns `null` if valid, otherwise the reason why it is not
-                         */
-                        public static verify(message: { [k: string]: any }): (string|null);
-
-                        /**
-                         * Creates a QueryParam message from a plain object. Also converts values to their respective internal types.
-                         * @param object Plain object
-                         * @returns QueryParam
-                         */
-                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.HttpOperationDetails.QueryParam;
-
-                        /**
-                         * Creates a plain object from a QueryParam message. Also converts values to other types if specified.
-                         * @param message QueryParam
-                         * @param [options] Conversion options
-                         * @returns Plain object
-                         */
-                        public static toObject(message: google.cloud.apihub.v1.HttpOperationDetails.QueryParam, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                        /**
-                         * Converts this QueryParam to JSON.
-                         * @returns JSON object
-                         */
-                        public toJSON(): { [k: string]: any };
-
-                        /**
-                         * Gets the default type url for QueryParam
-                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                         * @returns The default type url
-                         */
-                        public static getTypeUrl(typeUrlPrefix?: string): string;
-                    }
-
-                    /** Properties of a Header. */
-                    interface IHeader {
-
-                        /** Header name */
-                        name?: (string|null);
-
-                        /** Header count */
-                        count?: (number|Long|string|null);
-
-                        /** Header dataType */
-                        dataType?: (google.cloud.apihub.v1.HttpOperationDetails.DataType|keyof typeof google.cloud.apihub.v1.HttpOperationDetails.DataType|null);
-                    }
-
-                    /** Represents a Header. */
-                    class Header implements IHeader {
-
-                        /**
-                         * Constructs a new Header.
-                         * @param [properties] Properties to set
-                         */
-                        constructor(properties?: google.cloud.apihub.v1.HttpOperationDetails.IHeader);
-
-                        /** Header name. */
-                        public name: string;
-
-                        /** Header count. */
-                        public count: (number|Long|string);
-
-                        /** Header dataType. */
-                        public dataType: (google.cloud.apihub.v1.HttpOperationDetails.DataType|keyof typeof google.cloud.apihub.v1.HttpOperationDetails.DataType);
-
-                        /**
-                         * Creates a new Header instance using the specified properties.
-                         * @param [properties] Properties to set
-                         * @returns Header instance
-                         */
-                        public static create(properties?: google.cloud.apihub.v1.HttpOperationDetails.IHeader): google.cloud.apihub.v1.HttpOperationDetails.Header;
-
-                        /**
-                         * Encodes the specified Header message. Does not implicitly {@link google.cloud.apihub.v1.HttpOperationDetails.Header.verify|verify} messages.
-                         * @param message Header message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encode(message: google.cloud.apihub.v1.HttpOperationDetails.IHeader, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Encodes the specified Header message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.HttpOperationDetails.Header.verify|verify} messages.
-                         * @param message Header message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encodeDelimited(message: google.cloud.apihub.v1.HttpOperationDetails.IHeader, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Decodes a Header message from the specified reader or buffer.
-                         * @param reader Reader or buffer to decode from
-                         * @param [length] Message length if known beforehand
-                         * @returns Header
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.HttpOperationDetails.Header;
-
-                        /**
-                         * Decodes a Header message from the specified reader or buffer, length delimited.
-                         * @param reader Reader or buffer to decode from
-                         * @returns Header
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.HttpOperationDetails.Header;
-
-                        /**
-                         * Verifies a Header message.
-                         * @param message Plain object to verify
-                         * @returns `null` if valid, otherwise the reason why it is not
-                         */
-                        public static verify(message: { [k: string]: any }): (string|null);
-
-                        /**
-                         * Creates a Header message from a plain object. Also converts values to their respective internal types.
-                         * @param object Plain object
-                         * @returns Header
-                         */
-                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.HttpOperationDetails.Header;
-
-                        /**
-                         * Creates a plain object from a Header message. Also converts values to other types if specified.
-                         * @param message Header
-                         * @param [options] Conversion options
-                         * @returns Plain object
-                         */
-                        public static toObject(message: google.cloud.apihub.v1.HttpOperationDetails.Header, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                        /**
-                         * Converts this Header to JSON.
-                         * @returns JSON object
-                         */
-                        public toJSON(): { [k: string]: any };
-
-                        /**
-                         * Gets the default type url for Header
-                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                         * @returns The default type url
-                         */
-                        public static getTypeUrl(typeUrlPrefix?: string): string;
-                    }
-
-                    /** Properties of a HttpRequest. */
-                    interface IHttpRequest {
-
-                        /** HttpRequest headers */
-                        headers?: ({ [k: string]: google.cloud.apihub.v1.HttpOperationDetails.IHeader }|null);
-                    }
-
-                    /** Represents a HttpRequest. */
-                    class HttpRequest implements IHttpRequest {
-
-                        /**
-                         * Constructs a new HttpRequest.
-                         * @param [properties] Properties to set
-                         */
-                        constructor(properties?: google.cloud.apihub.v1.HttpOperationDetails.IHttpRequest);
-
-                        /** HttpRequest headers. */
-                        public headers: { [k: string]: google.cloud.apihub.v1.HttpOperationDetails.IHeader };
-
-                        /**
-                         * Creates a new HttpRequest instance using the specified properties.
-                         * @param [properties] Properties to set
-                         * @returns HttpRequest instance
-                         */
-                        public static create(properties?: google.cloud.apihub.v1.HttpOperationDetails.IHttpRequest): google.cloud.apihub.v1.HttpOperationDetails.HttpRequest;
-
-                        /**
-                         * Encodes the specified HttpRequest message. Does not implicitly {@link google.cloud.apihub.v1.HttpOperationDetails.HttpRequest.verify|verify} messages.
-                         * @param message HttpRequest message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encode(message: google.cloud.apihub.v1.HttpOperationDetails.IHttpRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Encodes the specified HttpRequest message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.HttpOperationDetails.HttpRequest.verify|verify} messages.
-                         * @param message HttpRequest message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encodeDelimited(message: google.cloud.apihub.v1.HttpOperationDetails.IHttpRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Decodes a HttpRequest message from the specified reader or buffer.
-                         * @param reader Reader or buffer to decode from
-                         * @param [length] Message length if known beforehand
-                         * @returns HttpRequest
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.HttpOperationDetails.HttpRequest;
-
-                        /**
-                         * Decodes a HttpRequest message from the specified reader or buffer, length delimited.
-                         * @param reader Reader or buffer to decode from
-                         * @returns HttpRequest
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.HttpOperationDetails.HttpRequest;
-
-                        /**
-                         * Verifies a HttpRequest message.
-                         * @param message Plain object to verify
-                         * @returns `null` if valid, otherwise the reason why it is not
-                         */
-                        public static verify(message: { [k: string]: any }): (string|null);
-
-                        /**
-                         * Creates a HttpRequest message from a plain object. Also converts values to their respective internal types.
-                         * @param object Plain object
-                         * @returns HttpRequest
-                         */
-                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.HttpOperationDetails.HttpRequest;
-
-                        /**
-                         * Creates a plain object from a HttpRequest message. Also converts values to other types if specified.
-                         * @param message HttpRequest
-                         * @param [options] Conversion options
-                         * @returns Plain object
-                         */
-                        public static toObject(message: google.cloud.apihub.v1.HttpOperationDetails.HttpRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                        /**
-                         * Converts this HttpRequest to JSON.
-                         * @returns JSON object
-                         */
-                        public toJSON(): { [k: string]: any };
-
-                        /**
-                         * Gets the default type url for HttpRequest
-                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                         * @returns The default type url
-                         */
-                        public static getTypeUrl(typeUrlPrefix?: string): string;
-                    }
-
-                    /** Properties of a HttpResponse. */
-                    interface IHttpResponse {
-
-                        /** HttpResponse headers */
-                        headers?: ({ [k: string]: google.cloud.apihub.v1.HttpOperationDetails.IHeader }|null);
-
-                        /** HttpResponse responseCodes */
-                        responseCodes?: ({ [k: string]: (number|Long|string) }|null);
-                    }
-
-                    /** Represents a HttpResponse. */
-                    class HttpResponse implements IHttpResponse {
-
-                        /**
-                         * Constructs a new HttpResponse.
-                         * @param [properties] Properties to set
-                         */
-                        constructor(properties?: google.cloud.apihub.v1.HttpOperationDetails.IHttpResponse);
-
-                        /** HttpResponse headers. */
-                        public headers: { [k: string]: google.cloud.apihub.v1.HttpOperationDetails.IHeader };
-
-                        /** HttpResponse responseCodes. */
-                        public responseCodes: { [k: string]: (number|Long|string) };
-
-                        /**
-                         * Creates a new HttpResponse instance using the specified properties.
-                         * @param [properties] Properties to set
-                         * @returns HttpResponse instance
-                         */
-                        public static create(properties?: google.cloud.apihub.v1.HttpOperationDetails.IHttpResponse): google.cloud.apihub.v1.HttpOperationDetails.HttpResponse;
-
-                        /**
-                         * Encodes the specified HttpResponse message. Does not implicitly {@link google.cloud.apihub.v1.HttpOperationDetails.HttpResponse.verify|verify} messages.
-                         * @param message HttpResponse message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encode(message: google.cloud.apihub.v1.HttpOperationDetails.IHttpResponse, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Encodes the specified HttpResponse message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.HttpOperationDetails.HttpResponse.verify|verify} messages.
-                         * @param message HttpResponse message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encodeDelimited(message: google.cloud.apihub.v1.HttpOperationDetails.IHttpResponse, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Decodes a HttpResponse message from the specified reader or buffer.
-                         * @param reader Reader or buffer to decode from
-                         * @param [length] Message length if known beforehand
-                         * @returns HttpResponse
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.HttpOperationDetails.HttpResponse;
-
-                        /**
-                         * Decodes a HttpResponse message from the specified reader or buffer, length delimited.
-                         * @param reader Reader or buffer to decode from
-                         * @returns HttpResponse
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.HttpOperationDetails.HttpResponse;
-
-                        /**
-                         * Verifies a HttpResponse message.
-                         * @param message Plain object to verify
-                         * @returns `null` if valid, otherwise the reason why it is not
-                         */
-                        public static verify(message: { [k: string]: any }): (string|null);
-
-                        /**
-                         * Creates a HttpResponse message from a plain object. Also converts values to their respective internal types.
-                         * @param object Plain object
-                         * @returns HttpResponse
-                         */
-                        public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.HttpOperationDetails.HttpResponse;
-
-                        /**
-                         * Creates a plain object from a HttpResponse message. Also converts values to other types if specified.
-                         * @param message HttpResponse
-                         * @param [options] Conversion options
-                         * @returns Plain object
-                         */
-                        public static toObject(message: google.cloud.apihub.v1.HttpOperationDetails.HttpResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                        /**
-                         * Converts this HttpResponse to JSON.
-                         * @returns JSON object
-                         */
-                        public toJSON(): { [k: string]: any };
-
-                        /**
-                         * Gets the default type url for HttpResponse
-                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                         * @returns The default type url
-                         */
-                        public static getTypeUrl(typeUrlPrefix?: string): string;
-                    }
-
-                    /** DataType enum. */
-                    enum DataType {
-                        DATA_TYPE_UNSPECIFIED = 0,
-                        BOOL = 1,
-                        INTEGER = 2,
-                        FLOAT = 3,
-                        STRING = 4,
-                        UUID = 5
-                    }
                 }
 
                 /** Represents an ApiHubCollect */
@@ -14146,6 +18050,9 @@ export namespace google {
 
                     /** SpecMetadata originalUpdateTime */
                     originalUpdateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** SpecMetadata deploymentResourceUris */
+                    deploymentResourceUris?: (string[]|null);
                 }
 
                 /** Represents a SpecMetadata. */
@@ -14168,6 +18075,9 @@ export namespace google {
 
                     /** SpecMetadata originalUpdateTime. */
                     public originalUpdateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** SpecMetadata deploymentResourceUris. */
+                    public deploymentResourceUris: string[];
 
                     /**
                      * Creates a new SpecMetadata instance using the specified properties.
@@ -17961,6 +21871,20 @@ export namespace google {
                      * @returns Promise
                      */
                     public deletePluginInstance(request: google.cloud.apihub.v1.IDeletePluginInstanceRequest): Promise<google.longrunning.Operation>;
+
+                    /**
+                     * Calls ManagePluginInstanceSourceData.
+                     * @param request ManagePluginInstanceSourceDataRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ManagePluginInstanceSourceDataResponse
+                     */
+                    public managePluginInstanceSourceData(request: google.cloud.apihub.v1.IManagePluginInstanceSourceDataRequest, callback: google.cloud.apihub.v1.ApiHubPlugin.ManagePluginInstanceSourceDataCallback): void;
+
+                    /**
+                     * Calls ManagePluginInstanceSourceData.
+                     * @param request ManagePluginInstanceSourceDataRequest message or plain object
+                     * @returns Promise
+                     */
+                    public managePluginInstanceSourceData(request: google.cloud.apihub.v1.IManagePluginInstanceSourceDataRequest): Promise<google.cloud.apihub.v1.ManagePluginInstanceSourceDataResponse>;
                 }
 
                 namespace ApiHubPlugin {
@@ -18062,6 +21986,13 @@ export namespace google {
                      * @param [response] Operation
                      */
                     type DeletePluginInstanceCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.apihub.v1.ApiHubPlugin|managePluginInstanceSourceData}.
+                     * @param error Error, if any
+                     * @param [response] ManagePluginInstanceSourceDataResponse
+                     */
+                    type ManagePluginInstanceSourceDataCallback = (error: (Error|null), response?: google.cloud.apihub.v1.ManagePluginInstanceSourceDataResponse) => void;
                 }
 
                 /** ActionType enum. */
@@ -18080,7 +22011,9 @@ export namespace google {
                     CLOUD_API_GATEWAY = 4,
                     CLOUD_ENDPOINTS = 5,
                     API_DISCOVERY = 6,
-                    OTHERS = 7
+                    OTHERS = 7,
+                    AWS_API_GATEWAY = 8,
+                    AZURE_API_MANAGEMENT = 9
                 }
 
                 /** CurationType enum. */
@@ -19295,6 +23228,9 @@ export namespace google {
 
                     /** PluginInstance sourceProjectId */
                     sourceProjectId?: (string|null);
+
+                    /** PluginInstance sourceEnvironmentsConfig */
+                    sourceEnvironmentsConfig?: ({ [k: string]: google.cloud.apihub.v1.ISourceEnvironment }|null);
                 }
 
                 /** Represents a PluginInstance. */
@@ -19335,6 +23271,9 @@ export namespace google {
 
                     /** PluginInstance sourceProjectId. */
                     public sourceProjectId: string;
+
+                    /** PluginInstance sourceEnvironmentsConfig. */
+                    public sourceEnvironmentsConfig: { [k: string]: google.cloud.apihub.v1.ISourceEnvironment };
 
                     /**
                      * Creates a new PluginInstance instance using the specified properties.
@@ -19426,6 +23365,121 @@ export namespace google {
                         FAILED = 5,
                         DELETING = 6
                     }
+                }
+
+                /** Properties of a SourceEnvironment. */
+                interface ISourceEnvironment {
+
+                    /** SourceEnvironment sourceEnvironment */
+                    sourceEnvironment?: (string|null);
+
+                    /** SourceEnvironment sourceEnvironmentUri */
+                    sourceEnvironmentUri?: (string|null);
+
+                    /** SourceEnvironment createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** SourceEnvironment updateTime */
+                    updateTime?: (google.protobuf.ITimestamp|null);
+                }
+
+                /** Represents a SourceEnvironment. */
+                class SourceEnvironment implements ISourceEnvironment {
+
+                    /**
+                     * Constructs a new SourceEnvironment.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.ISourceEnvironment);
+
+                    /** SourceEnvironment sourceEnvironment. */
+                    public sourceEnvironment: string;
+
+                    /** SourceEnvironment sourceEnvironmentUri. */
+                    public sourceEnvironmentUri: string;
+
+                    /** SourceEnvironment createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** SourceEnvironment updateTime. */
+                    public updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /**
+                     * Creates a new SourceEnvironment instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns SourceEnvironment instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.ISourceEnvironment): google.cloud.apihub.v1.SourceEnvironment;
+
+                    /**
+                     * Encodes the specified SourceEnvironment message. Does not implicitly {@link google.cloud.apihub.v1.SourceEnvironment.verify|verify} messages.
+                     * @param message SourceEnvironment message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.ISourceEnvironment, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified SourceEnvironment message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.SourceEnvironment.verify|verify} messages.
+                     * @param message SourceEnvironment message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.ISourceEnvironment, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a SourceEnvironment message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns SourceEnvironment
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.SourceEnvironment;
+
+                    /**
+                     * Decodes a SourceEnvironment message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns SourceEnvironment
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.SourceEnvironment;
+
+                    /**
+                     * Verifies a SourceEnvironment message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a SourceEnvironment message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns SourceEnvironment
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.SourceEnvironment;
+
+                    /**
+                     * Creates a plain object from a SourceEnvironment message. Also converts values to other types if specified.
+                     * @param message SourceEnvironment
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.SourceEnvironment, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this SourceEnvironment to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for SourceEnvironment
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
                 /** Properties of a CurationConfig. */
@@ -19753,6 +23807,9 @@ export namespace google {
 
                         /** LastExecution endTime */
                         endTime?: (google.protobuf.ITimestamp|null);
+
+                        /** LastExecution resultMetadata */
+                        resultMetadata?: (string|null);
                     }
 
                     /** Represents a LastExecution. */
@@ -19775,6 +23832,9 @@ export namespace google {
 
                         /** LastExecution endTime. */
                         public endTime?: (google.protobuf.ITimestamp|null);
+
+                        /** LastExecution resultMetadata. */
+                        public resultMetadata: string;
 
                         /**
                          * Creates a new LastExecution instance using the specified properties.
@@ -21599,6 +25659,237 @@ export namespace google {
                     public static getTypeUrl(typeUrlPrefix?: string): string;
                 }
 
+                /** Properties of a ManagePluginInstanceSourceDataRequest. */
+                interface IManagePluginInstanceSourceDataRequest {
+
+                    /** ManagePluginInstanceSourceDataRequest name */
+                    name?: (string|null);
+
+                    /** ManagePluginInstanceSourceDataRequest dataType */
+                    dataType?: (google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest.DataType|keyof typeof google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest.DataType|null);
+
+                    /** ManagePluginInstanceSourceDataRequest action */
+                    action?: (google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest.Action|keyof typeof google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest.Action|null);
+
+                    /** ManagePluginInstanceSourceDataRequest relativePath */
+                    relativePath?: (string|null);
+
+                    /** ManagePluginInstanceSourceDataRequest data */
+                    data?: (Uint8Array|Buffer|string|null);
+                }
+
+                /** Represents a ManagePluginInstanceSourceDataRequest. */
+                class ManagePluginInstanceSourceDataRequest implements IManagePluginInstanceSourceDataRequest {
+
+                    /**
+                     * Constructs a new ManagePluginInstanceSourceDataRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IManagePluginInstanceSourceDataRequest);
+
+                    /** ManagePluginInstanceSourceDataRequest name. */
+                    public name: string;
+
+                    /** ManagePluginInstanceSourceDataRequest dataType. */
+                    public dataType: (google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest.DataType|keyof typeof google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest.DataType);
+
+                    /** ManagePluginInstanceSourceDataRequest action. */
+                    public action: (google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest.Action|keyof typeof google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest.Action);
+
+                    /** ManagePluginInstanceSourceDataRequest relativePath. */
+                    public relativePath: string;
+
+                    /** ManagePluginInstanceSourceDataRequest data. */
+                    public data: (Uint8Array|Buffer|string);
+
+                    /**
+                     * Creates a new ManagePluginInstanceSourceDataRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ManagePluginInstanceSourceDataRequest instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IManagePluginInstanceSourceDataRequest): google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest;
+
+                    /**
+                     * Encodes the specified ManagePluginInstanceSourceDataRequest message. Does not implicitly {@link google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest.verify|verify} messages.
+                     * @param message ManagePluginInstanceSourceDataRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IManagePluginInstanceSourceDataRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ManagePluginInstanceSourceDataRequest message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest.verify|verify} messages.
+                     * @param message ManagePluginInstanceSourceDataRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IManagePluginInstanceSourceDataRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ManagePluginInstanceSourceDataRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ManagePluginInstanceSourceDataRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest;
+
+                    /**
+                     * Decodes a ManagePluginInstanceSourceDataRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ManagePluginInstanceSourceDataRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest;
+
+                    /**
+                     * Verifies a ManagePluginInstanceSourceDataRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ManagePluginInstanceSourceDataRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ManagePluginInstanceSourceDataRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest;
+
+                    /**
+                     * Creates a plain object from a ManagePluginInstanceSourceDataRequest message. Also converts values to other types if specified.
+                     * @param message ManagePluginInstanceSourceDataRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.ManagePluginInstanceSourceDataRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ManagePluginInstanceSourceDataRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ManagePluginInstanceSourceDataRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace ManagePluginInstanceSourceDataRequest {
+
+                    /** DataType enum. */
+                    enum DataType {
+                        DATA_TYPE_UNSPECIFIED = 0,
+                        PROXY_DEPLOYMENT_MANIFEST = 1,
+                        ENVIRONMENT_MANIFEST = 2,
+                        PROXY_BUNDLE = 3,
+                        SHARED_FLOW_BUNDLE = 4
+                    }
+
+                    /** Action enum. */
+                    enum Action {
+                        ACTION_UNSPECIFIED = 0,
+                        UPLOAD = 1,
+                        DELETE = 2
+                    }
+                }
+
+                /** Properties of a ManagePluginInstanceSourceDataResponse. */
+                interface IManagePluginInstanceSourceDataResponse {
+                }
+
+                /** Represents a ManagePluginInstanceSourceDataResponse. */
+                class ManagePluginInstanceSourceDataResponse implements IManagePluginInstanceSourceDataResponse {
+
+                    /**
+                     * Constructs a new ManagePluginInstanceSourceDataResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IManagePluginInstanceSourceDataResponse);
+
+                    /**
+                     * Creates a new ManagePluginInstanceSourceDataResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ManagePluginInstanceSourceDataResponse instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IManagePluginInstanceSourceDataResponse): google.cloud.apihub.v1.ManagePluginInstanceSourceDataResponse;
+
+                    /**
+                     * Encodes the specified ManagePluginInstanceSourceDataResponse message. Does not implicitly {@link google.cloud.apihub.v1.ManagePluginInstanceSourceDataResponse.verify|verify} messages.
+                     * @param message ManagePluginInstanceSourceDataResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IManagePluginInstanceSourceDataResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ManagePluginInstanceSourceDataResponse message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.ManagePluginInstanceSourceDataResponse.verify|verify} messages.
+                     * @param message ManagePluginInstanceSourceDataResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IManagePluginInstanceSourceDataResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ManagePluginInstanceSourceDataResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ManagePluginInstanceSourceDataResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.ManagePluginInstanceSourceDataResponse;
+
+                    /**
+                     * Decodes a ManagePluginInstanceSourceDataResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ManagePluginInstanceSourceDataResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.ManagePluginInstanceSourceDataResponse;
+
+                    /**
+                     * Verifies a ManagePluginInstanceSourceDataResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ManagePluginInstanceSourceDataResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ManagePluginInstanceSourceDataResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.ManagePluginInstanceSourceDataResponse;
+
+                    /**
+                     * Creates a plain object from a ManagePluginInstanceSourceDataResponse message. Also converts values to other types if specified.
+                     * @param message ManagePluginInstanceSourceDataResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.ManagePluginInstanceSourceDataResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ManagePluginInstanceSourceDataResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ManagePluginInstanceSourceDataResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
                 /** Represents a Provisioning */
                 class Provisioning extends $protobuf.rpc.Service {
 
@@ -21662,6 +25953,20 @@ export namespace google {
                     public getApiHubInstance(request: google.cloud.apihub.v1.IGetApiHubInstanceRequest): Promise<google.cloud.apihub.v1.ApiHubInstance>;
 
                     /**
+                     * Calls UpdateApiHubInstance.
+                     * @param request UpdateApiHubInstanceRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public updateApiHubInstance(request: google.cloud.apihub.v1.IUpdateApiHubInstanceRequest, callback: google.cloud.apihub.v1.Provisioning.UpdateApiHubInstanceCallback): void;
+
+                    /**
+                     * Calls UpdateApiHubInstance.
+                     * @param request UpdateApiHubInstanceRequest message or plain object
+                     * @returns Promise
+                     */
+                    public updateApiHubInstance(request: google.cloud.apihub.v1.IUpdateApiHubInstanceRequest): Promise<google.longrunning.Operation>;
+
+                    /**
                      * Calls LookupApiHubInstance.
                      * @param request LookupApiHubInstanceRequest message or plain object
                      * @param callback Node-style callback called with the error, if any, and LookupApiHubInstanceResponse
@@ -21698,6 +26003,13 @@ export namespace google {
                      * @param [response] ApiHubInstance
                      */
                     type GetApiHubInstanceCallback = (error: (Error|null), response?: google.cloud.apihub.v1.ApiHubInstance) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.apihub.v1.Provisioning|updateApiHubInstance}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type UpdateApiHubInstanceCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
 
                     /**
                      * Callback as used by {@link google.cloud.apihub.v1.Provisioning|lookupApiHubInstance}.
@@ -22198,6 +26510,109 @@ export namespace google {
 
                     /**
                      * Gets the default type url for LookupApiHubInstanceResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an UpdateApiHubInstanceRequest. */
+                interface IUpdateApiHubInstanceRequest {
+
+                    /** UpdateApiHubInstanceRequest apiHubInstance */
+                    apiHubInstance?: (google.cloud.apihub.v1.IApiHubInstance|null);
+
+                    /** UpdateApiHubInstanceRequest updateMask */
+                    updateMask?: (google.protobuf.IFieldMask|null);
+                }
+
+                /** Represents an UpdateApiHubInstanceRequest. */
+                class UpdateApiHubInstanceRequest implements IUpdateApiHubInstanceRequest {
+
+                    /**
+                     * Constructs a new UpdateApiHubInstanceRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.apihub.v1.IUpdateApiHubInstanceRequest);
+
+                    /** UpdateApiHubInstanceRequest apiHubInstance. */
+                    public apiHubInstance?: (google.cloud.apihub.v1.IApiHubInstance|null);
+
+                    /** UpdateApiHubInstanceRequest updateMask. */
+                    public updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /**
+                     * Creates a new UpdateApiHubInstanceRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UpdateApiHubInstanceRequest instance
+                     */
+                    public static create(properties?: google.cloud.apihub.v1.IUpdateApiHubInstanceRequest): google.cloud.apihub.v1.UpdateApiHubInstanceRequest;
+
+                    /**
+                     * Encodes the specified UpdateApiHubInstanceRequest message. Does not implicitly {@link google.cloud.apihub.v1.UpdateApiHubInstanceRequest.verify|verify} messages.
+                     * @param message UpdateApiHubInstanceRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.apihub.v1.IUpdateApiHubInstanceRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UpdateApiHubInstanceRequest message, length delimited. Does not implicitly {@link google.cloud.apihub.v1.UpdateApiHubInstanceRequest.verify|verify} messages.
+                     * @param message UpdateApiHubInstanceRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.apihub.v1.IUpdateApiHubInstanceRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UpdateApiHubInstanceRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UpdateApiHubInstanceRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.apihub.v1.UpdateApiHubInstanceRequest;
+
+                    /**
+                     * Decodes an UpdateApiHubInstanceRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UpdateApiHubInstanceRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.apihub.v1.UpdateApiHubInstanceRequest;
+
+                    /**
+                     * Verifies an UpdateApiHubInstanceRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UpdateApiHubInstanceRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UpdateApiHubInstanceRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.apihub.v1.UpdateApiHubInstanceRequest;
+
+                    /**
+                     * Creates a plain object from an UpdateApiHubInstanceRequest message. Also converts values to other types if specified.
+                     * @param message UpdateApiHubInstanceRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.apihub.v1.UpdateApiHubInstanceRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UpdateApiHubInstanceRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UpdateApiHubInstanceRequest
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
@@ -30503,6 +34918,335 @@ export namespace google {
             public static getTypeUrl(typeUrlPrefix?: string): string;
         }
 
+        /** Properties of a Struct. */
+        interface IStruct {
+
+            /** Struct fields */
+            fields?: ({ [k: string]: google.protobuf.IValue }|null);
+        }
+
+        /** Represents a Struct. */
+        class Struct implements IStruct {
+
+            /**
+             * Constructs a new Struct.
+             * @param [properties] Properties to set
+             */
+            constructor(properties?: google.protobuf.IStruct);
+
+            /** Struct fields. */
+            public fields: { [k: string]: google.protobuf.IValue };
+
+            /**
+             * Creates a new Struct instance using the specified properties.
+             * @param [properties] Properties to set
+             * @returns Struct instance
+             */
+            public static create(properties?: google.protobuf.IStruct): google.protobuf.Struct;
+
+            /**
+             * Encodes the specified Struct message. Does not implicitly {@link google.protobuf.Struct.verify|verify} messages.
+             * @param message Struct message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encode(message: google.protobuf.IStruct, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Encodes the specified Struct message, length delimited. Does not implicitly {@link google.protobuf.Struct.verify|verify} messages.
+             * @param message Struct message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encodeDelimited(message: google.protobuf.IStruct, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Decodes a Struct message from the specified reader or buffer.
+             * @param reader Reader or buffer to decode from
+             * @param [length] Message length if known beforehand
+             * @returns Struct
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.protobuf.Struct;
+
+            /**
+             * Decodes a Struct message from the specified reader or buffer, length delimited.
+             * @param reader Reader or buffer to decode from
+             * @returns Struct
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.protobuf.Struct;
+
+            /**
+             * Verifies a Struct message.
+             * @param message Plain object to verify
+             * @returns `null` if valid, otherwise the reason why it is not
+             */
+            public static verify(message: { [k: string]: any }): (string|null);
+
+            /**
+             * Creates a Struct message from a plain object. Also converts values to their respective internal types.
+             * @param object Plain object
+             * @returns Struct
+             */
+            public static fromObject(object: { [k: string]: any }): google.protobuf.Struct;
+
+            /**
+             * Creates a plain object from a Struct message. Also converts values to other types if specified.
+             * @param message Struct
+             * @param [options] Conversion options
+             * @returns Plain object
+             */
+            public static toObject(message: google.protobuf.Struct, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+            /**
+             * Converts this Struct to JSON.
+             * @returns JSON object
+             */
+            public toJSON(): { [k: string]: any };
+
+            /**
+             * Gets the default type url for Struct
+             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns The default type url
+             */
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+        /** Properties of a Value. */
+        interface IValue {
+
+            /** Value nullValue */
+            nullValue?: (google.protobuf.NullValue|keyof typeof google.protobuf.NullValue|null);
+
+            /** Value numberValue */
+            numberValue?: (number|null);
+
+            /** Value stringValue */
+            stringValue?: (string|null);
+
+            /** Value boolValue */
+            boolValue?: (boolean|null);
+
+            /** Value structValue */
+            structValue?: (google.protobuf.IStruct|null);
+
+            /** Value listValue */
+            listValue?: (google.protobuf.IListValue|null);
+        }
+
+        /** Represents a Value. */
+        class Value implements IValue {
+
+            /**
+             * Constructs a new Value.
+             * @param [properties] Properties to set
+             */
+            constructor(properties?: google.protobuf.IValue);
+
+            /** Value nullValue. */
+            public nullValue?: (google.protobuf.NullValue|keyof typeof google.protobuf.NullValue|null);
+
+            /** Value numberValue. */
+            public numberValue?: (number|null);
+
+            /** Value stringValue. */
+            public stringValue?: (string|null);
+
+            /** Value boolValue. */
+            public boolValue?: (boolean|null);
+
+            /** Value structValue. */
+            public structValue?: (google.protobuf.IStruct|null);
+
+            /** Value listValue. */
+            public listValue?: (google.protobuf.IListValue|null);
+
+            /** Value kind. */
+            public kind?: ("nullValue"|"numberValue"|"stringValue"|"boolValue"|"structValue"|"listValue");
+
+            /**
+             * Creates a new Value instance using the specified properties.
+             * @param [properties] Properties to set
+             * @returns Value instance
+             */
+            public static create(properties?: google.protobuf.IValue): google.protobuf.Value;
+
+            /**
+             * Encodes the specified Value message. Does not implicitly {@link google.protobuf.Value.verify|verify} messages.
+             * @param message Value message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encode(message: google.protobuf.IValue, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Encodes the specified Value message, length delimited. Does not implicitly {@link google.protobuf.Value.verify|verify} messages.
+             * @param message Value message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encodeDelimited(message: google.protobuf.IValue, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Decodes a Value message from the specified reader or buffer.
+             * @param reader Reader or buffer to decode from
+             * @param [length] Message length if known beforehand
+             * @returns Value
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.protobuf.Value;
+
+            /**
+             * Decodes a Value message from the specified reader or buffer, length delimited.
+             * @param reader Reader or buffer to decode from
+             * @returns Value
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.protobuf.Value;
+
+            /**
+             * Verifies a Value message.
+             * @param message Plain object to verify
+             * @returns `null` if valid, otherwise the reason why it is not
+             */
+            public static verify(message: { [k: string]: any }): (string|null);
+
+            /**
+             * Creates a Value message from a plain object. Also converts values to their respective internal types.
+             * @param object Plain object
+             * @returns Value
+             */
+            public static fromObject(object: { [k: string]: any }): google.protobuf.Value;
+
+            /**
+             * Creates a plain object from a Value message. Also converts values to other types if specified.
+             * @param message Value
+             * @param [options] Conversion options
+             * @returns Plain object
+             */
+            public static toObject(message: google.protobuf.Value, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+            /**
+             * Converts this Value to JSON.
+             * @returns JSON object
+             */
+            public toJSON(): { [k: string]: any };
+
+            /**
+             * Gets the default type url for Value
+             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns The default type url
+             */
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+        /** NullValue enum. */
+        enum NullValue {
+            NULL_VALUE = 0
+        }
+
+        /** Properties of a ListValue. */
+        interface IListValue {
+
+            /** ListValue values */
+            values?: (google.protobuf.IValue[]|null);
+        }
+
+        /** Represents a ListValue. */
+        class ListValue implements IListValue {
+
+            /**
+             * Constructs a new ListValue.
+             * @param [properties] Properties to set
+             */
+            constructor(properties?: google.protobuf.IListValue);
+
+            /** ListValue values. */
+            public values: google.protobuf.IValue[];
+
+            /**
+             * Creates a new ListValue instance using the specified properties.
+             * @param [properties] Properties to set
+             * @returns ListValue instance
+             */
+            public static create(properties?: google.protobuf.IListValue): google.protobuf.ListValue;
+
+            /**
+             * Encodes the specified ListValue message. Does not implicitly {@link google.protobuf.ListValue.verify|verify} messages.
+             * @param message ListValue message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encode(message: google.protobuf.IListValue, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Encodes the specified ListValue message, length delimited. Does not implicitly {@link google.protobuf.ListValue.verify|verify} messages.
+             * @param message ListValue message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encodeDelimited(message: google.protobuf.IListValue, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Decodes a ListValue message from the specified reader or buffer.
+             * @param reader Reader or buffer to decode from
+             * @param [length] Message length if known beforehand
+             * @returns ListValue
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.protobuf.ListValue;
+
+            /**
+             * Decodes a ListValue message from the specified reader or buffer, length delimited.
+             * @param reader Reader or buffer to decode from
+             * @returns ListValue
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.protobuf.ListValue;
+
+            /**
+             * Verifies a ListValue message.
+             * @param message Plain object to verify
+             * @returns `null` if valid, otherwise the reason why it is not
+             */
+            public static verify(message: { [k: string]: any }): (string|null);
+
+            /**
+             * Creates a ListValue message from a plain object. Also converts values to their respective internal types.
+             * @param object Plain object
+             * @returns ListValue
+             */
+            public static fromObject(object: { [k: string]: any }): google.protobuf.ListValue;
+
+            /**
+             * Creates a plain object from a ListValue message. Also converts values to other types if specified.
+             * @param message ListValue
+             * @param [options] Conversion options
+             * @returns Plain object
+             */
+            public static toObject(message: google.protobuf.ListValue, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+            /**
+             * Converts this ListValue to JSON.
+             * @returns JSON object
+             */
+            public toJSON(): { [k: string]: any };
+
+            /**
+             * Gets the default type url for ListValue
+             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns The default type url
+             */
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
         /** Properties of a Timestamp. */
         interface ITimestamp {
 
@@ -30600,6 +35344,109 @@ export namespace google {
 
             /**
              * Gets the default type url for Timestamp
+             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+             * @returns The default type url
+             */
+            public static getTypeUrl(typeUrlPrefix?: string): string;
+        }
+
+        /** Properties of an Any. */
+        interface IAny {
+
+            /** Any type_url */
+            type_url?: (string|null);
+
+            /** Any value */
+            value?: (Uint8Array|Buffer|string|null);
+        }
+
+        /** Represents an Any. */
+        class Any implements IAny {
+
+            /**
+             * Constructs a new Any.
+             * @param [properties] Properties to set
+             */
+            constructor(properties?: google.protobuf.IAny);
+
+            /** Any type_url. */
+            public type_url: string;
+
+            /** Any value. */
+            public value: (Uint8Array|Buffer|string);
+
+            /**
+             * Creates a new Any instance using the specified properties.
+             * @param [properties] Properties to set
+             * @returns Any instance
+             */
+            public static create(properties?: google.protobuf.IAny): google.protobuf.Any;
+
+            /**
+             * Encodes the specified Any message. Does not implicitly {@link google.protobuf.Any.verify|verify} messages.
+             * @param message Any message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encode(message: google.protobuf.IAny, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Encodes the specified Any message, length delimited. Does not implicitly {@link google.protobuf.Any.verify|verify} messages.
+             * @param message Any message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            public static encodeDelimited(message: google.protobuf.IAny, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Decodes an Any message from the specified reader or buffer.
+             * @param reader Reader or buffer to decode from
+             * @param [length] Message length if known beforehand
+             * @returns Any
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.protobuf.Any;
+
+            /**
+             * Decodes an Any message from the specified reader or buffer, length delimited.
+             * @param reader Reader or buffer to decode from
+             * @returns Any
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.protobuf.Any;
+
+            /**
+             * Verifies an Any message.
+             * @param message Plain object to verify
+             * @returns `null` if valid, otherwise the reason why it is not
+             */
+            public static verify(message: { [k: string]: any }): (string|null);
+
+            /**
+             * Creates an Any message from a plain object. Also converts values to their respective internal types.
+             * @param object Plain object
+             * @returns Any
+             */
+            public static fromObject(object: { [k: string]: any }): google.protobuf.Any;
+
+            /**
+             * Creates a plain object from an Any message. Also converts values to other types if specified.
+             * @param message Any
+             * @param [options] Conversion options
+             * @returns Plain object
+             */
+            public static toObject(message: google.protobuf.Any, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+            /**
+             * Converts this Any to JSON.
+             * @returns JSON object
+             */
+            public toJSON(): { [k: string]: any };
+
+            /**
+             * Gets the default type url for Any
              * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
              * @returns The default type url
              */
@@ -30788,109 +35635,6 @@ export namespace google {
 
             /**
              * Gets the default type url for FieldMask
-             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-             * @returns The default type url
-             */
-            public static getTypeUrl(typeUrlPrefix?: string): string;
-        }
-
-        /** Properties of an Any. */
-        interface IAny {
-
-            /** Any type_url */
-            type_url?: (string|null);
-
-            /** Any value */
-            value?: (Uint8Array|Buffer|string|null);
-        }
-
-        /** Represents an Any. */
-        class Any implements IAny {
-
-            /**
-             * Constructs a new Any.
-             * @param [properties] Properties to set
-             */
-            constructor(properties?: google.protobuf.IAny);
-
-            /** Any type_url. */
-            public type_url: string;
-
-            /** Any value. */
-            public value: (Uint8Array|Buffer|string);
-
-            /**
-             * Creates a new Any instance using the specified properties.
-             * @param [properties] Properties to set
-             * @returns Any instance
-             */
-            public static create(properties?: google.protobuf.IAny): google.protobuf.Any;
-
-            /**
-             * Encodes the specified Any message. Does not implicitly {@link google.protobuf.Any.verify|verify} messages.
-             * @param message Any message or plain object to encode
-             * @param [writer] Writer to encode to
-             * @returns Writer
-             */
-            public static encode(message: google.protobuf.IAny, writer?: $protobuf.Writer): $protobuf.Writer;
-
-            /**
-             * Encodes the specified Any message, length delimited. Does not implicitly {@link google.protobuf.Any.verify|verify} messages.
-             * @param message Any message or plain object to encode
-             * @param [writer] Writer to encode to
-             * @returns Writer
-             */
-            public static encodeDelimited(message: google.protobuf.IAny, writer?: $protobuf.Writer): $protobuf.Writer;
-
-            /**
-             * Decodes an Any message from the specified reader or buffer.
-             * @param reader Reader or buffer to decode from
-             * @param [length] Message length if known beforehand
-             * @returns Any
-             * @throws {Error} If the payload is not a reader or valid buffer
-             * @throws {$protobuf.util.ProtocolError} If required fields are missing
-             */
-            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.protobuf.Any;
-
-            /**
-             * Decodes an Any message from the specified reader or buffer, length delimited.
-             * @param reader Reader or buffer to decode from
-             * @returns Any
-             * @throws {Error} If the payload is not a reader or valid buffer
-             * @throws {$protobuf.util.ProtocolError} If required fields are missing
-             */
-            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.protobuf.Any;
-
-            /**
-             * Verifies an Any message.
-             * @param message Plain object to verify
-             * @returns `null` if valid, otherwise the reason why it is not
-             */
-            public static verify(message: { [k: string]: any }): (string|null);
-
-            /**
-             * Creates an Any message from a plain object. Also converts values to their respective internal types.
-             * @param object Plain object
-             * @returns Any
-             */
-            public static fromObject(object: { [k: string]: any }): google.protobuf.Any;
-
-            /**
-             * Creates a plain object from an Any message. Also converts values to other types if specified.
-             * @param message Any
-             * @param [options] Conversion options
-             * @returns Plain object
-             */
-            public static toObject(message: google.protobuf.Any, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-            /**
-             * Converts this Any to JSON.
-             * @returns JSON object
-             */
-            public toJSON(): { [k: string]: any };
-
-            /**
-             * Gets the default type url for Any
              * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
              * @returns The default type url
              */

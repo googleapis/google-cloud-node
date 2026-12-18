@@ -158,6 +158,106 @@ describe('Bigtable/Filter', () => {
         endKeyOpen: end.value,
       });
     });
+
+    it('should preserve numeric 0 bounds', () => {
+      const zero = 0 as unknown as fr.BoundData;
+      assert.deepStrictEqual(Filter.createRange(zero, zero, 'Value'), {
+        startValueClosed: 0,
+        endValueClosed: 0,
+      });
+
+      assert.deepStrictEqual(
+        Filter.createRange(
+          {value: 0, inclusive: true},
+          {value: 0, inclusive: false},
+          'Value',
+        ),
+        {
+          startValueClosed: 0,
+          endValueOpen: 0,
+        },
+      );
+
+      assert.deepStrictEqual(
+        fr.Filter.createRange(
+          {value: 0, inclusive: false},
+          {value: 0, inclusive: true},
+          'Value',
+        ),
+        {
+          startValueOpen: Buffer.alloc(8),
+          endValueClosed: Buffer.alloc(8),
+        },
+      );
+    });
+
+    it('should preserve wrapped empty start bounds', () => {
+      const b = 'b' as fr.BoundData;
+      assert.deepStrictEqual(
+        Filter.createRange({value: '', inclusive: false}, b, 'Qualifier'),
+        {
+          startQualifierOpen: '',
+          endQualifierClosed: 'b',
+        },
+      );
+
+      assert.deepStrictEqual(
+        Filter.createRange({value: '', inclusive: true}, b, 'Qualifier'),
+        {
+          startQualifierClosed: '',
+          endQualifierClosed: 'b',
+        },
+      );
+
+      assert.deepStrictEqual(
+        fr.Filter.createRange({value: '', inclusive: false}, null, 'Qualifier'),
+        {
+          startQualifierOpen: Buffer.alloc(0),
+        },
+      );
+    });
+
+    it('should omit empty end bounds so upper end remains unbounded', () => {
+      const a = 'a' as fr.BoundData;
+      assert.deepStrictEqual(
+        Filter.createRange(a, {value: '', inclusive: true}, 'Key'),
+        {
+          startKeyClosed: 'a',
+        },
+      );
+
+      assert.deepStrictEqual(
+        Filter.createRange(a, {value: '', inclusive: false}, 'Key'),
+        {
+          startKeyClosed: 'a',
+        },
+      );
+
+      assert.deepStrictEqual(
+        Filter.createRange(a, {value: Buffer.alloc(0), inclusive: true}, 'Key'),
+        {
+          startKeyClosed: 'a',
+        },
+      );
+
+      assert.deepStrictEqual(
+        Filter.createRange(
+          a,
+          Buffer.alloc(0) as unknown as fr.BoundData,
+          'Key',
+        ),
+        {
+          startKeyClosed: 'a',
+        },
+      );
+    });
+
+    it('should omit BoundData wrappers with null or undefined value', () => {
+      assert.deepStrictEqual(
+        Filter.createRange({inclusive: false}, {value: undefined}, 'Key'),
+        {},
+      );
+    });
   });
 
   describe('parse', () => {
@@ -311,6 +411,34 @@ describe('Bigtable/Filter', () => {
         done();
       };
       filter.column(column);
+    });
+
+    it('should create a column range for numeric 0 bounds', () => {
+      const spy = sandbox.stub(Filter, 'createRange').returns({});
+      const set = sandbox.stub(filter, 'set');
+
+      filter.column({family: 'f', start: 0});
+      filter.column({family: 'f', end: 0});
+      filter.column({family: 'f', start: 0, end: 0});
+
+      assert.deepStrictEqual(spy.args, [
+        [0, undefined, 'Qualifier'],
+        [undefined, 0, 'Qualifier'],
+        [0, 0, 'Qualifier'],
+      ]);
+      assert.strictEqual(set.callCount, 3);
+      assert(set.alwaysCalledWith('columnRangeFilter', sinon.match.any));
+    });
+
+    it('should not create a column range for empty bounds', () => {
+      const spy = sandbox.stub(Filter, 'createRange').returns({});
+      const set = sandbox.stub(filter, 'set');
+
+      filter.column({family: 'f', start: '', end: ''});
+      filter.column({family: 'f'});
+
+      assert.strictEqual(spy.callCount, 0);
+      assert.strictEqual(set.callCount, 0);
     });
   });
 
@@ -599,6 +727,35 @@ describe('Bigtable/Filter', () => {
         done();
       };
       filter.value(value);
+    });
+
+    it('should create a value range for numeric 0 bounds', () => {
+      const spy = sandbox.stub(Filter, 'createRange').returns({});
+      const set = sandbox.stub(filter, 'set');
+      const zero = 0 as unknown as fr.BoundData;
+
+      filter.value({start: zero});
+      filter.value({end: zero});
+      filter.value({start: zero, end: zero});
+
+      assert.deepStrictEqual(spy.args, [
+        [0, undefined, 'Value'],
+        [undefined, 0, 'Value'],
+        [0, 0, 'Value'],
+      ]);
+      assert.strictEqual(set.callCount, 3);
+      assert(set.alwaysCalledWith('valueRangeFilter', sinon.match.any));
+    });
+
+    it('should not create a value range for empty bounds', () => {
+      const spy = sandbox.stub(Filter, 'createRange').returns({});
+      const set = sandbox.stub(filter, 'set');
+      const empty = '' as fr.BoundData;
+
+      filter.value({start: empty, end: empty});
+
+      assert.strictEqual(spy.callCount, 0);
+      assert.strictEqual(set.callCount, 0);
     });
 
     it('should apply the strip label transformer', done => {

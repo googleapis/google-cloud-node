@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.17.1](https://github.com/googleapis/google-cloud-node/compare/geminidataanalytics-v0.17.0...geminidataanalytics-v0.17.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** Bump google-gax minimum version to ^6.18.1 ([#10142](https://github.com/googleapis/google-cloud-node/issues/10142)) ([c148008](https://github.com/googleapis/google-cloud-node/commit/c14800842c5fa7243b348d75bcd10656648b11c2))
+
+## [0.17.0](https://github.com/googleapis/google-cloud-node/compare/geminidataanalytics-v0.16.0...geminidataanalytics-v0.17.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
+## [0.16.0](https://github.com/googleapis/google-cloud-node/compare/geminidataanalytics-v0.15.0...geminidataanalytics-v0.16.0) (2026-12-03)
+
+
+### Features
+
+* Update API sources and regenerate ([#9849](https://github.com/googleapis/google-cloud-node/issues/9849)) ([7144c27](https://github.com/googleapis/google-cloud-node/commit/7144c2745bb0c2bf8f19743c93e34b4bd0d50ba7))
+
 ## [0.15.0](https://github.com/googleapis/google-cloud-node/compare/geminidataanalytics-v0.14.0...geminidataanalytics-v0.15.0) (2026-11-02)
 
 

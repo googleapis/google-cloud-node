@@ -273,13 +273,13 @@ export interface BigQueryOptions extends GoogleAuthOptions {
   userAgent?: string;
   /**
    * The API endpoint of the service used to make requests.
-   * Defaults to `bigquery.googleapis.com`.
+   * Defaults to `bigquery.<universeDomain>`.
    */
   apiEndpoint?: string;
 
   /**
    * The Trusted Cloud Domain (TPC) DNS of the service used to make requests.
-   * Defaults to `googleapis.com`.
+   * Defaults to `GOOGLE_CLOUD_UNIVERSE_DOMAIN` or `googleapis.com`.
    */
   universeDomain?: string;
 
@@ -462,27 +462,36 @@ export class BigQuery extends Service {
   }
 
   constructor(options: BigQueryOptions = {}) {
-    let universeDomain = 'googleapis.com';
+    const universeDomain = BigQuery.sanitizeDomain(
+      options.universeDomain ??
+        (process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN?.trim() || 'googleapis.com'),
+    );
     const servicePath = 'bigquery';
 
-    if (options.universeDomain) {
-      universeDomain = BigQuery.sanitizeDomain(options.universeDomain);
+    if (!universeDomain) {
+      throw new Error('The universe domain cannot be an empty string.');
     }
 
     const EMULATOR_HOST = process.env.BIGQUERY_EMULATOR_HOST;
 
     let apiEndpoint = `https://${servicePath}.${universeDomain}`;
+    let customEndpoint = false;
 
     if (typeof EMULATOR_HOST === 'string') {
       apiEndpoint = BigQuery.sanitizeEndpoint(EMULATOR_HOST);
+      customEndpoint = true;
     }
 
     if (options.apiEndpoint) {
       apiEndpoint = BigQuery.sanitizeEndpoint(options.apiEndpoint);
+      if (!EMULATOR_HOST) {
+        customEndpoint = false;
+      }
     }
 
     options = Object.assign({}, options, {
       apiEndpoint,
+      universeDomain,
     });
 
     const baseUrl = EMULATOR_HOST || `${options.apiEndpoint}/bigquery/v2`;
@@ -490,6 +499,7 @@ export class BigQuery extends Service {
     const config = {
       apiEndpoint: options.apiEndpoint!,
       baseUrl,
+      customEndpoint,
       scopes: ['https://www.googleapis.com/auth/bigquery'],
       packageJson: require('../../package.json'),
       autoRetry: options.autoRetry,
@@ -637,7 +647,7 @@ export class BigQuery extends Service {
   }
 
   private static sanitizeDomain(url: string) {
-    return url.replace(/\/+$/, ''); // Remove trailing slashes
+    return url.trim().replace(/\/+$/, ''); // Remove surrounding whitespace and trailing slashes
   }
 
   /**

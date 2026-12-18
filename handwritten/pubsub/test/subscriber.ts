@@ -380,6 +380,66 @@ describe('Subscriber', () => {
       await done.promise;
     });
 
+    it('should nack incoming messages w/exactly-once if closed before modAck resolves', async () => {
+      const sub = new Subscriber(subscription);
+      sub.open();
+      const subint = getSubInternals(sub);
+      const modAckQueue: FakeModAckQueue = stubs.get('modAckQueue');
+      const modAckDeferred = defer<s.AckResponse>();
+      const modAckStub = sandbox
+        .stub(sub, 'modAckWithResponse')
+        .callsFake(() => {
+          modAckQueue.numInFlightRequests = 1;
+          return modAckDeferred.promise;
+        });
+      sandbox.stub(modAckQueue, 'onDrain').callsFake(async () => {
+        modAckQueue.numInFlightRequests = 0;
+        modAckDeferred.resolve(s.AckResponses.Success);
+      });
+      const addStub = sandbox.stub(subint._inventory, 'add');
+      let flushedNackBeforeClose = false;
+      let queueClosed = false;
+      sandbox.stub(modAckQueue, 'add').callsFake(async (_msg, deadline) => {
+        if (deadline === 0) {
+          modAckQueue.numPendingRequests = 1;
+        }
+        return s.AckResponses.Success;
+      });
+      sandbox.stub(modAckQueue, 'flush').callsFake(async () => {
+        if (modAckQueue.numPendingRequests === 1 && !queueClosed) {
+          flushedNackBeforeClose = true;
+        }
+        modAckQueue.numPendingRequests = 0;
+      });
+      sandbox.stub(modAckQueue, 'close').callsFake(() => {
+        queueClosed = true;
+      });
+      const nackSpy = sandbox.spy(sub, 'nack');
+
+      subint._onData({
+        subscriptionProperties: {
+          exactlyOnceDeliveryEnabled: true,
+          messageOrderingEnabled: false,
+        },
+        receivedMessages: [
+          {
+            ackId: 'ackack',
+            message: {
+              data: 'foo',
+              attributes: {},
+            },
+          },
+        ],
+      });
+
+      await sub.close();
+
+      assert.ok(modAckStub.calledOnce);
+      assert.ok(addStub.notCalled);
+      assert.ok(nackSpy.calledOnce);
+      assert.strictEqual(flushedNackBeforeClose, true);
+    });
+
     it('should ignore empty keepalive responses without receivedMessages', () => {
       const sub = new Subscriber(subscription);
       sub.isOpen = true;
@@ -788,6 +848,78 @@ describe('Subscriber', () => {
         assert.strictEqual(onSpy.callCount, 1);
         clock.tick(3000);
         await prom;
+      });
+
+      it('should dispense and drain flow-controlled pending messages in WaitForProcessing', async () => {
+        clock.restore();
+
+        const realInventory = new LeaseManager(subscriber, {
+          maxMessages: 2,
+          allowExcessMessages: false,
+        });
+        (subscriber as unknown as PublicInventory)._inventory = realInventory;
+
+        subscriber.setOptions({
+          flowControl: {maxMessages: 2, allowExcessMessages: false},
+          closeOptions: {
+            behavior: s.SubscriberCloseBehaviors.WaitForProcessing,
+            timeout: Duration.from({seconds: 5}),
+          },
+        });
+
+        sandbox.stub(ackQueue, 'onFlush').resolves();
+        const nackSpy = sandbox.spy(subscriber, 'nack');
+
+        const totalMessages = 5;
+        const receivedIds: string[] = [];
+        let closePromise: Promise<void> | undefined;
+
+        subscriber.on('message', (msg: s.Message) => {
+          receivedIds.push(msg.id);
+          if (receivedIds.length === 2 && !closePromise) {
+            closePromise = subscriber.close();
+          }
+          msg.ack();
+        });
+
+        for (let i = 0; i < totalMessages; i++) {
+          const msg = new Message(subscriber, {
+            ...RECEIVED_MESSAGE,
+            ackId: `ack-${i}`,
+            message: {
+              ...RECEIVED_MESSAGE.message,
+              messageId: `msg-${i}`,
+            },
+          });
+          realInventory.add(msg);
+        }
+
+        // Wait for initial messages to be dispatched and close() to complete
+        await new Promise(resolve => setImmediate(resolve));
+        assert.ok(closePromise);
+        await closePromise;
+
+        assert.strictEqual(receivedIds.length, totalMessages);
+        assert.strictEqual(realInventory.isEmpty(), true);
+        assert.strictEqual(nackSpy.callCount, 0);
+      });
+
+      it('should report message listener presence from subscription when available', () => {
+        const subEmitter = new EventEmitter();
+        Object.assign(subEmitter, {
+          name: subscription.name,
+          pubsub: subscription.pubsub,
+        });
+        const subWithEmitter = new Subscriber(
+          subEmitter as unknown as Subscription,
+        );
+
+        assert.strictEqual(subWithEmitter.hasMessageListeners(), false);
+        const onMessage = () => {};
+        subEmitter.on('message', onMessage);
+        assert.strictEqual(subWithEmitter.hasMessageListeners(), true);
+        subEmitter.removeListener('message', onMessage);
+        assert.strictEqual(subWithEmitter.hasMessageListeners(), false);
       });
 
       it('should nack remaining messages if timeout is non-zero', async () => {

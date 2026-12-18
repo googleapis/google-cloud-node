@@ -243,6 +243,9 @@ export class ChatServiceClient {
       spaceReadStatePathTemplate: new this._gaxModule.PathTemplate(
         'users/{user}/spaces/{space}/spaceReadState',
       ),
+      streamMessagePathTemplate: new this._gaxModule.PathTemplate(
+        'spaces/{space}/streamMessages/{stream_message}',
+      ),
       threadPathTemplate: new this._gaxModule.PathTemplate(
         'spaces/{space}/threads/{thread}',
       ),
@@ -299,6 +302,11 @@ export class ChatServiceClient {
         'pageToken',
         'nextPageToken',
         'customEmojis',
+      ),
+      listThreads: new this._gaxModule.PageDescriptor(
+        'pageToken',
+        'nextPageToken',
+        'threads',
       ),
       listSpaceEvents: new this._gaxModule.PageDescriptor(
         'pageToken',
@@ -375,6 +383,11 @@ export class ChatServiceClient {
       'updateMessage',
       'deleteMessage',
       'searchMessages',
+      'createStreamMessage',
+      'appendStreamMessageContent',
+      'updateStreamMessage',
+      'commitStreamMessage',
+      'deleteStreamMessage',
       'getAttachment',
       'uploadAttachment',
       'listSpaces',
@@ -402,7 +415,11 @@ export class ChatServiceClient {
       'deleteCustomEmoji',
       'getSpaceReadState',
       'updateSpaceReadState',
+      'updateThreadReadState',
       'getThreadReadState',
+      'getThread',
+      'updateThread',
+      'listThreads',
       'getAvailability',
       'markAsActive',
       'markAsAway',
@@ -1466,6 +1483,698 @@ export class ChatServiceClient {
       });
   }
   /**
+   * Initiates a new stream message in a Google Chat space.
+   *
+   * Requires [app
+   * authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+   * with the authorization scope:
+   *
+   *   - `https://www.googleapis.com/auth/chat.bot`
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The resource name of the space where the stream message will be
+   *   created.
+   *   Format: `spaces/{space}`
+   * @param {google.chat.v1.StreamMessage} request.streamMessage
+   *   Required. The stream message to create.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.chat.v1.StreamMessage|StreamMessage}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/chat_service.create_stream_message.js</caption>
+   * region_tag:chat_v1_generated_ChatService_CreateStreamMessage_async
+   */
+  createStreamMessage(
+    request?: protos.google.chat.v1.ICreateStreamMessageRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.chat.v1.IStreamMessage,
+      protos.google.chat.v1.ICreateStreamMessageRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  createStreamMessage(
+    request: protos.google.chat.v1.ICreateStreamMessageRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.chat.v1.IStreamMessage,
+      protos.google.chat.v1.ICreateStreamMessageRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  createStreamMessage(
+    request: protos.google.chat.v1.ICreateStreamMessageRequest,
+    callback: Callback<
+      protos.google.chat.v1.IStreamMessage,
+      protos.google.chat.v1.ICreateStreamMessageRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  createStreamMessage(
+    request?: protos.google.chat.v1.ICreateStreamMessageRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.chat.v1.IStreamMessage,
+          protos.google.chat.v1.ICreateStreamMessageRequest | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.chat.v1.IStreamMessage,
+      protos.google.chat.v1.ICreateStreamMessageRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.chat.v1.IStreamMessage,
+      protos.google.chat.v1.ICreateStreamMessageRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('createStreamMessage request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.chat.v1.IStreamMessage,
+          protos.google.chat.v1.ICreateStreamMessageRequest | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('createStreamMessage response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .createStreamMessage(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.chat.v1.IStreamMessage,
+          protos.google.chat.v1.ICreateStreamMessageRequest | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('createStreamMessage response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Appends content chunks to an existing stream message in a Google Chat
+   * space.
+   *
+   * Requires [app
+   * authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+   * with the authorization scope:
+   *
+   *   - `https://www.googleapis.com/auth/chat.bot`
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The resource name of the stream message to append content to.
+   *   Format: `spaces/{space}/streamMessages/{stream_message}`
+   * @param {string} request.chunkToken
+   *   Required. Token for appending the next chunk of content, obtained from the
+   *   `next_chunk_token` field of the previous stream response.
+   * @param {string} [request.progressText]
+   *   Optional. Updated plain-text progress status for the stream message.
+   *   Maximum length is 250 characters. If omitted or empty, the existing
+   *   `progress_text` is preserved.
+   * @param {number[]} request.streamContentChunks
+   *   Required. A list of chunks to append to the message.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.chat.v1.StreamMessage|StreamMessage}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/chat_service.append_stream_message_content.js</caption>
+   * region_tag:chat_v1_generated_ChatService_AppendStreamMessageContent_async
+   */
+  appendStreamMessageContent(
+    request?: protos.google.chat.v1.IAppendStreamMessageContentRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.chat.v1.IStreamMessage,
+      protos.google.chat.v1.IAppendStreamMessageContentRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  appendStreamMessageContent(
+    request: protos.google.chat.v1.IAppendStreamMessageContentRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.chat.v1.IStreamMessage,
+      | protos.google.chat.v1.IAppendStreamMessageContentRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  appendStreamMessageContent(
+    request: protos.google.chat.v1.IAppendStreamMessageContentRequest,
+    callback: Callback<
+      protos.google.chat.v1.IStreamMessage,
+      | protos.google.chat.v1.IAppendStreamMessageContentRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  appendStreamMessageContent(
+    request?: protos.google.chat.v1.IAppendStreamMessageContentRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.chat.v1.IStreamMessage,
+          | protos.google.chat.v1.IAppendStreamMessageContentRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.chat.v1.IStreamMessage,
+      | protos.google.chat.v1.IAppendStreamMessageContentRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.chat.v1.IStreamMessage,
+      protos.google.chat.v1.IAppendStreamMessageContentRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('appendStreamMessageContent request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.chat.v1.IStreamMessage,
+          | protos.google.chat.v1.IAppendStreamMessageContentRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('appendStreamMessageContent response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .appendStreamMessageContent(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.chat.v1.IStreamMessage,
+          protos.google.chat.v1.IAppendStreamMessageContentRequest | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('appendStreamMessageContent response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Updates fields in an active stream message in a Google Chat space.
+   *
+   * Requires [app
+   * authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+   * with the authorization scope:
+   *
+   *   - `https://www.googleapis.com/auth/chat.bot`
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.chat.v1.StreamMessage} request.streamMessage
+   *   Required. The stream message with fields to update, including the latest
+   *   `next_chunk_token`.
+   * @param {google.protobuf.FieldMask} request.updateMask
+   *   Required. The field paths to update. Separate multiple values with commas.
+   *
+   *   Currently supported field paths:
+   *
+   *   - `progress_text`
+   *
+   *   - `stream_content_chunks`
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.chat.v1.StreamMessage|StreamMessage}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/chat_service.update_stream_message.js</caption>
+   * region_tag:chat_v1_generated_ChatService_UpdateStreamMessage_async
+   */
+  updateStreamMessage(
+    request?: protos.google.chat.v1.IUpdateStreamMessageRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.chat.v1.IStreamMessage,
+      protos.google.chat.v1.IUpdateStreamMessageRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  updateStreamMessage(
+    request: protos.google.chat.v1.IUpdateStreamMessageRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.chat.v1.IStreamMessage,
+      protos.google.chat.v1.IUpdateStreamMessageRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateStreamMessage(
+    request: protos.google.chat.v1.IUpdateStreamMessageRequest,
+    callback: Callback<
+      protos.google.chat.v1.IStreamMessage,
+      protos.google.chat.v1.IUpdateStreamMessageRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateStreamMessage(
+    request?: protos.google.chat.v1.IUpdateStreamMessageRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.chat.v1.IStreamMessage,
+          protos.google.chat.v1.IUpdateStreamMessageRequest | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.chat.v1.IStreamMessage,
+      protos.google.chat.v1.IUpdateStreamMessageRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.chat.v1.IStreamMessage,
+      protos.google.chat.v1.IUpdateStreamMessageRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        'stream_message.name': request.streamMessage!.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('updateStreamMessage request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.chat.v1.IStreamMessage,
+          protos.google.chat.v1.IUpdateStreamMessageRequest | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('updateStreamMessage response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .updateStreamMessage(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.chat.v1.IStreamMessage,
+          protos.google.chat.v1.IUpdateStreamMessageRequest | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('updateStreamMessage response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Commits an active stream message into a finalized message in a Google Chat
+   * space.
+   *
+   * Requires [app
+   * authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+   * with the authorization scope:
+   *
+   *   - `https://www.googleapis.com/auth/chat.bot`
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The resource name of the stream message to commit.
+   *   Format: `spaces/{space}/streamMessages/{stream_message}`
+   * @param {string} request.chunkToken
+   *   Required. Token for committing the stream message, obtained from the
+   *   `next_chunk_token` field of the previous stream response.
+   * @param {number[]} [request.streamContentChunks]
+   *   Optional. Any final chunks to append before finalizing the message.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.chat.v1.CommitStreamMessageResponse|CommitStreamMessageResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/chat_service.commit_stream_message.js</caption>
+   * region_tag:chat_v1_generated_ChatService_CommitStreamMessage_async
+   */
+  commitStreamMessage(
+    request?: protos.google.chat.v1.ICommitStreamMessageRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.chat.v1.ICommitStreamMessageResponse,
+      protos.google.chat.v1.ICommitStreamMessageRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  commitStreamMessage(
+    request: protos.google.chat.v1.ICommitStreamMessageRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.chat.v1.ICommitStreamMessageResponse,
+      protos.google.chat.v1.ICommitStreamMessageRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  commitStreamMessage(
+    request: protos.google.chat.v1.ICommitStreamMessageRequest,
+    callback: Callback<
+      protos.google.chat.v1.ICommitStreamMessageResponse,
+      protos.google.chat.v1.ICommitStreamMessageRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  commitStreamMessage(
+    request?: protos.google.chat.v1.ICommitStreamMessageRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.chat.v1.ICommitStreamMessageResponse,
+          protos.google.chat.v1.ICommitStreamMessageRequest | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.chat.v1.ICommitStreamMessageResponse,
+      protos.google.chat.v1.ICommitStreamMessageRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.chat.v1.ICommitStreamMessageResponse,
+      protos.google.chat.v1.ICommitStreamMessageRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('commitStreamMessage request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.chat.v1.ICommitStreamMessageResponse,
+          protos.google.chat.v1.ICommitStreamMessageRequest | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('commitStreamMessage response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .commitStreamMessage(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.chat.v1.ICommitStreamMessageResponse,
+          protos.google.chat.v1.ICommitStreamMessageRequest | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('commitStreamMessage response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Deletes an active stream message in a Google Chat space.
+   *
+   * Requires [app
+   * authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+   * with the authorization scope:
+   *
+   *   - `https://www.googleapis.com/auth/chat.bot`
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The resource name of the stream message to delete.
+   *   Format: `spaces/{space}/streamMessages/{stream_message}`
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.protobuf.Empty|Empty}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/chat_service.delete_stream_message.js</caption>
+   * region_tag:chat_v1_generated_ChatService_DeleteStreamMessage_async
+   */
+  deleteStreamMessage(
+    request?: protos.google.chat.v1.IDeleteStreamMessageRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.protobuf.IEmpty,
+      protos.google.chat.v1.IDeleteStreamMessageRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  deleteStreamMessage(
+    request: protos.google.chat.v1.IDeleteStreamMessageRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.protobuf.IEmpty,
+      protos.google.chat.v1.IDeleteStreamMessageRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  deleteStreamMessage(
+    request: protos.google.chat.v1.IDeleteStreamMessageRequest,
+    callback: Callback<
+      protos.google.protobuf.IEmpty,
+      protos.google.chat.v1.IDeleteStreamMessageRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  deleteStreamMessage(
+    request?: protos.google.chat.v1.IDeleteStreamMessageRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.protobuf.IEmpty,
+          protos.google.chat.v1.IDeleteStreamMessageRequest | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.protobuf.IEmpty,
+      protos.google.chat.v1.IDeleteStreamMessageRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.protobuf.IEmpty,
+      protos.google.chat.v1.IDeleteStreamMessageRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('deleteStreamMessage request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.protobuf.IEmpty,
+          protos.google.chat.v1.IDeleteStreamMessageRequest | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('deleteStreamMessage response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .deleteStreamMessage(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.protobuf.IEmpty,
+          protos.google.chat.v1.IDeleteStreamMessageRequest | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('deleteStreamMessage response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
    * Gets the metadata of a message attachment. The attachment data is fetched
    * using the [media
    * API](https://developers.google.com/workspace/chat/api/reference/rest/v1/media/download).
@@ -1607,14 +2316,26 @@ export class ChatServiceClient {
    * [Upload media as a file
    * attachment](https://developers.google.com/workspace/chat/upload-media-attachments).
    *
-   * Requires user
-   * [authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
-   * with one of the following [authorization
-   * scopes](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+   * Supports the following types of
+   * [authentication](https://developers.google.com/workspace/chat/authenticate-authorize):
    *
-   *   - `https://www.googleapis.com/auth/chat.messages.create`
-   *   - `https://www.googleapis.com/auth/chat.messages`
-   *   - `https://www.googleapis.com/auth/chat.import` (import mode spaces only)
+   * - [App
+   * authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+   * with the authorization scope:
+   *     - `https://www.googleapis.com/auth/chat.bot`
+   * - [User
+   * authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+   * with one of the following authorization scopes:
+   *     - `https://www.googleapis.com/auth/chat.messages.create`
+   *     - `https://www.googleapis.com/auth/chat.messages`
+   *     - `https://www.googleapis.com/auth/chat.import` (import mode spaces
+   *     only)
+   *
+   * App authentication is only supported for private apps, which are Chat apps
+   * that aren't published publicly to the Google Workspace Marketplace and are
+   * only available to a single Google Workspace organization. Private apps can
+   * only upload attachments to spaces and direct messages that belong to that
+   * organization and don't allow external users.
    *
    * You can upload attachments up to 200 MB. Certain file types aren't
    * supported. For details, see [File types blocked by Google
@@ -4918,6 +5639,170 @@ export class ChatServiceClient {
       });
   }
   /**
+   * Updates a user's read state within a thread, used to identify read and
+   * unread messages. For an example, see [Update a user's thread read
+   * state](https://developers.google.com/workspace/chat/update-thread-read-state).
+   *
+   * Requires [user
+   * authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+   * with the [authorization
+   * scope](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+   *
+   *   - `https://www.googleapis.com/auth/chat.users.readstate`
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.chat.v1.ThreadReadState} request.threadReadState
+   *   Required. The thread read state and fields to update.
+   *
+   *   Only supports updating read state for the calling user.
+   *
+   *   To refer to the calling user, set one of the following:
+   *
+   *   - The `me` alias. For example,
+   *   `users/me/spaces/{space}/threads/{thread}/threadReadState`.
+   *
+   *   - Their Workspace email address. For example,
+   *   `users/user@example.com/spaces/{space}/threads/{thread}/threadReadState`.
+   *
+   *   - Their user id. For example,
+   *   `users/123456789/spaces/{space}/threads/{thread}/threadReadState`.
+   *
+   *   Format: `users/{user}/spaces/{space}/threads/{thread}/threadReadState`
+   * @param {google.protobuf.FieldMask} request.updateMask
+   *   Required. The field paths to update. Currently supported field paths:
+   *
+   *   - `last_read_time`
+   *
+   *   When `last_read_time` is before the latest message create time, the thread
+   *   appears as unread in the UI.
+   *
+   *   To mark the thread as read, set `last_read_time` to a timestamp equal to or
+   *   later than the latest message create time. Future timestamps are coerced to
+   *   the current request time. Setting a negative timestamp (before
+   *   `1970-01-01T00:00:00Z`) returns an `INVALID_ARGUMENT` error.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.chat.v1.ThreadReadState|ThreadReadState}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/chat_service.update_thread_read_state.js</caption>
+   * region_tag:chat_v1_generated_ChatService_UpdateThreadReadState_async
+   */
+  updateThreadReadState(
+    request?: protos.google.chat.v1.IUpdateThreadReadStateRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.chat.v1.IThreadReadState,
+      protos.google.chat.v1.IUpdateThreadReadStateRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  updateThreadReadState(
+    request: protos.google.chat.v1.IUpdateThreadReadStateRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.chat.v1.IThreadReadState,
+      protos.google.chat.v1.IUpdateThreadReadStateRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateThreadReadState(
+    request: protos.google.chat.v1.IUpdateThreadReadStateRequest,
+    callback: Callback<
+      protos.google.chat.v1.IThreadReadState,
+      protos.google.chat.v1.IUpdateThreadReadStateRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateThreadReadState(
+    request?: protos.google.chat.v1.IUpdateThreadReadStateRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.chat.v1.IThreadReadState,
+          | protos.google.chat.v1.IUpdateThreadReadStateRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.chat.v1.IThreadReadState,
+      protos.google.chat.v1.IUpdateThreadReadStateRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.chat.v1.IThreadReadState,
+      protos.google.chat.v1.IUpdateThreadReadStateRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        'thread_read_state.name': request.threadReadState!.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('updateThreadReadState request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.chat.v1.IThreadReadState,
+          | protos.google.chat.v1.IUpdateThreadReadStateRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('updateThreadReadState response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .updateThreadReadState(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.chat.v1.IThreadReadState,
+          protos.google.chat.v1.IUpdateThreadReadStateRequest | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('updateThreadReadState response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
    * Returns details about a user's read state within a thread, used to identify
    * read and unread messages. For an example, see [Get details about a user's
    * thread read
@@ -5047,6 +5932,288 @@ export class ChatServiceClient {
           {} | undefined,
         ]) => {
           this._log.debug('getThreadReadState response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Gets details about a thread in a 1:1 App DM space.
+   *
+   * Supports the following types of
+   * [authentication](https://developers.google.com/workspace/chat/authenticate-authorize):
+   *
+   * - [App
+   * authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+   * with the authorization scope:
+   *     - `https://www.googleapis.com/auth/chat.bot`
+   *
+   * Only supported in 1:1 App DM spaces. Calls in other space types or using
+   * user authentication will return an error.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. Resource name of the thread to retrieve.
+   *
+   *   Format: `spaces/{space}/threads/{thread}`
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.chat.v1.Thread|Thread}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/chat_service.get_thread.js</caption>
+   * region_tag:chat_v1_generated_ChatService_GetThread_async
+   */
+  getThread(
+    request?: protos.google.chat.v1.IGetThreadRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.chat.v1.IThread,
+      protos.google.chat.v1.IGetThreadRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  getThread(
+    request: protos.google.chat.v1.IGetThreadRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.chat.v1.IThread,
+      protos.google.chat.v1.IGetThreadRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getThread(
+    request: protos.google.chat.v1.IGetThreadRequest,
+    callback: Callback<
+      protos.google.chat.v1.IThread,
+      protos.google.chat.v1.IGetThreadRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getThread(
+    request?: protos.google.chat.v1.IGetThreadRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.chat.v1.IThread,
+          protos.google.chat.v1.IGetThreadRequest | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.chat.v1.IThread,
+      protos.google.chat.v1.IGetThreadRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.chat.v1.IThread,
+      protos.google.chat.v1.IGetThreadRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('getThread request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.chat.v1.IThread,
+          protos.google.chat.v1.IGetThreadRequest | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('getThread response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .getThread(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.chat.v1.IThread,
+          protos.google.chat.v1.IGetThreadRequest | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('getThread response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Updates a thread in a 1:1 App DM space.
+   *
+   * Supports the following types of
+   * [authentication](https://developers.google.com/workspace/chat/authenticate-authorize):
+   *
+   * - [App
+   * authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+   * with the authorization scope:
+   *     - `https://www.googleapis.com/auth/chat.bot`
+   *
+   * Only supported in 1:1 App DM spaces. Calls in other space types or using
+   * user authentication will return an error.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.chat.v1.Thread} request.thread
+   *   Required. The thread with updated fields.
+   * @param {google.protobuf.FieldMask} request.updateMask
+   *   Required. The list of fields to update. Specifying `*` or `thread_metadata`
+   *   replaces all `thread_metadata` fields, so the request must include both
+   *   `title` and `icon`. To update a single field, specify
+   *   `thread_metadata.title` or `thread_metadata.icon`.
+   *
+   *   Currently supported field paths:
+   *   - `thread_metadata`
+   *   - `thread_metadata.title`
+   *   - `thread_metadata.icon`
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.chat.v1.Thread|Thread}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/chat_service.update_thread.js</caption>
+   * region_tag:chat_v1_generated_ChatService_UpdateThread_async
+   */
+  updateThread(
+    request?: protos.google.chat.v1.IUpdateThreadRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.chat.v1.IThread,
+      protos.google.chat.v1.IUpdateThreadRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  updateThread(
+    request: protos.google.chat.v1.IUpdateThreadRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.chat.v1.IThread,
+      protos.google.chat.v1.IUpdateThreadRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateThread(
+    request: protos.google.chat.v1.IUpdateThreadRequest,
+    callback: Callback<
+      protos.google.chat.v1.IThread,
+      protos.google.chat.v1.IUpdateThreadRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateThread(
+    request?: protos.google.chat.v1.IUpdateThreadRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.chat.v1.IThread,
+          protos.google.chat.v1.IUpdateThreadRequest | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.chat.v1.IThread,
+      protos.google.chat.v1.IUpdateThreadRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.chat.v1.IThread,
+      protos.google.chat.v1.IUpdateThreadRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        'thread.name': request.thread!.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('updateThread request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.chat.v1.IThread,
+          protos.google.chat.v1.IUpdateThreadRequest | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('updateThread response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .updateThread(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.chat.v1.IThread,
+          protos.google.chat.v1.IUpdateThreadRequest | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('updateThread response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -11030,6 +12197,239 @@ export class ChatServiceClient {
     ) as AsyncIterable<protos.google.chat.v1.ICustomEmoji>;
   }
   /**
+   * Lists threads in a 1:1 App DM space.
+   *
+   * Supports the following types of
+   * [authentication](https://developers.google.com/workspace/chat/authenticate-authorize):
+   *
+   * - [App
+   * authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+   * with the authorization scope:
+   *     - `https://www.googleapis.com/auth/chat.bot`
+   *
+   * Only supported in 1:1 App DM spaces. Calls in other space types or using
+   * user authentication will return an error.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The resource name of the space to list threads from.
+   *   Format: `spaces/{space}`
+   * @param {number} [request.pageSize]
+   *   Optional. The maximum number of threads to return. The service may return
+   *   fewer than this value. If unspecified, at most 50 threads will be returned.
+   *   The maximum value is 1000; values above 1000 will be coerced to 1000.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token received from a previous `ListThreads` call. Provide
+   *   this to retrieve the subsequent page.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.chat.v1.Thread|Thread}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `listThreadsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listThreads(
+    request?: protos.google.chat.v1.IListThreadsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.chat.v1.IThread[],
+      protos.google.chat.v1.IListThreadsRequest | null,
+      protos.google.chat.v1.IListThreadsResponse,
+    ]
+  >;
+  listThreads(
+    request: protos.google.chat.v1.IListThreadsRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.chat.v1.IListThreadsRequest,
+      protos.google.chat.v1.IListThreadsResponse | null | undefined,
+      protos.google.chat.v1.IThread
+    >,
+  ): void;
+  listThreads(
+    request: protos.google.chat.v1.IListThreadsRequest,
+    callback: PaginationCallback<
+      protos.google.chat.v1.IListThreadsRequest,
+      protos.google.chat.v1.IListThreadsResponse | null | undefined,
+      protos.google.chat.v1.IThread
+    >,
+  ): void;
+  listThreads(
+    request?: protos.google.chat.v1.IListThreadsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.chat.v1.IListThreadsRequest,
+          protos.google.chat.v1.IListThreadsResponse | null | undefined,
+          protos.google.chat.v1.IThread
+        >,
+    callback?: PaginationCallback<
+      protos.google.chat.v1.IListThreadsRequest,
+      protos.google.chat.v1.IListThreadsResponse | null | undefined,
+      protos.google.chat.v1.IThread
+    >,
+  ): Promise<
+    [
+      protos.google.chat.v1.IThread[],
+      protos.google.chat.v1.IListThreadsRequest | null,
+      protos.google.chat.v1.IListThreadsResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.chat.v1.IListThreadsRequest,
+          protos.google.chat.v1.IListThreadsResponse | null | undefined,
+          protos.google.chat.v1.IThread
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug('listThreads values %j', values);
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('listThreads request %j', request);
+    return this.innerApiCalls
+      .listThreads(request, options, wrappedCallback)
+      ?.then(
+        ([response, input, output]: [
+          protos.google.chat.v1.IThread[],
+          protos.google.chat.v1.IListThreadsRequest | null,
+          protos.google.chat.v1.IListThreadsResponse,
+        ]) => {
+          this._log.debug('listThreads values %j', response);
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `listThreads`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The resource name of the space to list threads from.
+   *   Format: `spaces/{space}`
+   * @param {number} [request.pageSize]
+   *   Optional. The maximum number of threads to return. The service may return
+   *   fewer than this value. If unspecified, at most 50 threads will be returned.
+   *   The maximum value is 1000; values above 1000 will be coerced to 1000.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token received from a previous `ListThreads` call. Provide
+   *   this to retrieve the subsequent page.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.chat.v1.Thread|Thread} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `listThreadsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listThreadsStream(
+    request?: protos.google.chat.v1.IListThreadsRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listThreads'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listThreads stream %j', request);
+    return this.descriptors.page.listThreads.createStream(
+      this.innerApiCalls.listThreads as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `listThreads`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The resource name of the space to list threads from.
+   *   Format: `spaces/{space}`
+   * @param {number} [request.pageSize]
+   *   Optional. The maximum number of threads to return. The service may return
+   *   fewer than this value. If unspecified, at most 50 threads will be returned.
+   *   The maximum value is 1000; values above 1000 will be coerced to 1000.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token received from a previous `ListThreads` call. Provide
+   *   this to retrieve the subsequent page.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.chat.v1.Thread|Thread}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/chat_service.list_threads.js</caption>
+   * region_tag:chat_v1_generated_ChatService_ListThreads_async
+   */
+  listThreadsAsync(
+    request?: protos.google.chat.v1.IListThreadsRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.chat.v1.IThread> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listThreads'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listThreads iterate %j', request);
+    return this.descriptors.page.listThreads.asyncIterate(
+      this.innerApiCalls['listThreads'] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.chat.v1.IThread>;
+  }
+  /**
    * Lists events from a Google Chat space. For each event, the
    * [payload](https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.spaceEvents#SpaceEvent.FIELDS.oneof_payload)
    * contains the most recent version of the Chat resource. For example, if you
@@ -12627,6 +14027,44 @@ export class ChatServiceClient {
     return this.pathTemplates.spaceReadStatePathTemplate.match(
       spaceReadStateName,
     ).space;
+  }
+
+  /**
+   * Return a fully-qualified streamMessage resource name string.
+   *
+   * @param {string} space
+   * @param {string} stream_message
+   * @returns {string} Resource name string.
+   */
+  streamMessagePath(space: string, streamMessage: string) {
+    return this.pathTemplates.streamMessagePathTemplate.render({
+      space: space,
+      stream_message: streamMessage,
+    });
+  }
+
+  /**
+   * Parse the space from StreamMessage resource.
+   *
+   * @param {string} streamMessageName
+   *   A fully-qualified path representing StreamMessage resource.
+   * @returns {string} A string representing the space.
+   */
+  matchSpaceFromStreamMessageName(streamMessageName: string) {
+    return this.pathTemplates.streamMessagePathTemplate.match(streamMessageName)
+      .space;
+  }
+
+  /**
+   * Parse the stream_message from StreamMessage resource.
+   *
+   * @param {string} streamMessageName
+   *   A fully-qualified path representing StreamMessage resource.
+   * @returns {string} A string representing the stream_message.
+   */
+  matchStreamMessageFromStreamMessageName(streamMessageName: string) {
+    return this.pathTemplates.streamMessagePathTemplate.match(streamMessageName)
+      .stream_message;
   }
 
   /**

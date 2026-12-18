@@ -981,6 +981,10 @@
                           "type": "string",
                           "id": 30
                         },
+                        "darkIconBackgroundColor": {
+                          "type": "string",
+                          "id": 102
+                        },
                         "takeout": {
                           "type": "bool",
                           "id": 33,
