@@ -635,6 +635,10 @@ describe('LeaseManager', () => {
       const received: Message[] = [];
       subscriber.on('message', (message: Message) => {
         received.push(message);
+        if (message === (big as unknown as Message)) {
+          leaseManager.remove(big as {} as Message);
+          return;
+        }
         if (received.length === 4) {
           assert.strictEqual(received[0], big as unknown as Message);
           assert.strictEqual(received[1], small1 as unknown as Message);
@@ -650,8 +654,6 @@ describe('LeaseManager', () => {
       leaseManager.add(small2 as {} as Message);
       leaseManager.add(small3 as {} as Message);
       assert.strictEqual(leaseManager.pending, 3);
-
-      leaseManager.remove(big as {} as Message);
     });
 
     it('should dispense a pending message', done => {
