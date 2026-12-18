@@ -5,6 +5,14 @@
 
 [1]: https://www.npmjs.com/package/@google-cloud/bigtable?activeTab=versions
 
+## [7.6.4](https://github.com/googleapis/google-cloud-node/compare/bigtable-v7.6.3...bigtable-v7.6.4) (2026-12-16)
+
+
+### Bug Fixes
+
+* **bigtable:** Compute prefix range bounds on UTF-8 bytes ([#10126](https://github.com/googleapis/google-cloud-node/issues/10126)) ([e67b504](https://github.com/googleapis/google-cloud-node/commit/e67b50410bb181de1e0ed1a3263d7511bf515dca))
+* **bigtable:** Restore original Filter range TypeScript signatures ([#10154](https://github.com/googleapis/google-cloud-node/issues/10154)) ([09d9ded](https://github.com/googleapis/google-cloud-node/commit/09d9dede47df21f023547c8112b0c72bd4e11dea))
+
 ## [7.6.3](https://github.com/googleapis/google-cloud-node/compare/bigtable-v7.6.2...bigtable-v7.6.3) (2026-12-15)
 
 
