@@ -29,7 +29,10 @@ import {
   partialResultStream,
   ResumeToken,
   Row,
+  RowOptions,
   decodeRowsDirect,
+  isNonRetryableRequestStream,
+  markNonRetryableRequestStream,
 } from './partial-result-stream';
 import {Session} from './session';
 import {Key} from './table';
@@ -60,7 +63,17 @@ import {
   DeadlineError,
   RunTransactionOptions,
   isRetryableInternalError,
+  isRetryableTransactionError,
 } from './transaction-runner';
+import {
+  cloneError,
+  createFirstStatementFailedError,
+  createManualFirstStatementFailedError,
+  createMissingTransactionIdError,
+  createSilentDestroyedStream,
+  hasTransactionId,
+  toBatchUpdateError,
+} from './inline-begin';
 import {
   injectRequestIDIntoHeaders,
   nextNthRequest,
@@ -73,6 +86,8 @@ export type Rows = Array<Row | Json>;
 type ResultStats = ResultSetStats | IResultSetStats;
 type ResultMetadata = ResultSetMetadata | IResultSetMetadata;
 const RETRY_INFO_TYPE = 'type.googleapis.com/google.rpc.retryinfo';
+const NOOP_RELEASE_INLINE_BEGIN = (): boolean => false;
+const PRECONDITION_OK = {kind: 'ok'} as const;
 
 let nextAffinityId = 0;
 
@@ -336,8 +351,12 @@ export class Snapshot extends EventEmitter {
   protected _options!: spannerClient.spanner.v1.ITransactionOptions;
   protected _seqno = 1;
   protected _waitingRequests: Array<(err?: Error) => void>;
-  protected _inlineBeginStarted;
+  protected _inlineBeginStarted: boolean;
+  protected _firstStatementFailed = false;
+  protected _firstStatementError: Error | null = null;
+  protected _inlineBeginAbortedError: ServiceError | null = null;
   protected _useInRunner = false;
+  protected _abortInterceptor?: (err: grpc.ServiceError) => void;
   protected _latestPreCommitToken:
     | spannerClient.spanner.v1.IMultiplexedSessionPrecommitToken
     | undefined
@@ -683,9 +702,6 @@ export class Snapshot extends EventEmitter {
 
     const session = this.session.formattedName_!;
     const options = this._options;
-    if (this._options.readWrite) {
-      this._inlineBeginStarted = true;
-    }
     if (this.multiplexedSessionPreviousTransactionId) {
       options.readWrite!.multiplexedSessionPreviousTransactionId =
         this.multiplexedSessionPreviousTransactionId;
@@ -714,6 +730,9 @@ export class Snapshot extends EventEmitter {
         ...this._traceConfig,
       },
       span => {
+        if (!this._tryStartExplicitBegin(span, callback!)) {
+          return;
+        }
         span.addEvent('Begin Transaction');
 
         this.request(
@@ -732,10 +751,29 @@ export class Snapshot extends EventEmitter {
             resp: spannerClient.spanner.v1.ITransaction,
           ) => {
             if (err) {
-              this._inlineBeginStarted = false;
+              if (!this.ended) {
+                this._inlineBeginStarted = false;
+                this._releaseWaitingRequests(err);
+              }
               setSpanError(span, err);
-              this._releaseWaitingRequests(err);
+            } else if (this.ended) {
+              const endedError = new Error(
+                'Transaction has ended.',
+              ) as grpc.ServiceError;
+              setSpanError(span, endedError);
+              span.end();
+              callback!(endedError, resp);
+              return;
             } else {
+              if (!hasTransactionId(resp)) {
+                const missingIdError = createMissingTransactionIdError();
+                this._inlineBeginStarted = false;
+                this._releaseWaitingRequests(missingIdError);
+                setSpanError(span, missingIdError);
+                span.end();
+                callback!(missingIdError, resp);
+                return;
+              }
               this._updatePrecommitToken(resp);
               this._update(resp, span);
             }
@@ -1017,8 +1055,8 @@ export class Snapshot extends EventEmitter {
         });
       };
 
-      const resultStream = partialResultStream(
-        this._wrapWithIdWaiter(makeRequest),
+      return this._createManagedResultStream(
+        makeRequest,
         {
           json,
           jsonOptions,
@@ -1026,46 +1064,370 @@ export class Snapshot extends EventEmitter {
           columnsMetadata,
           gaxOptions,
         },
-      )
-        ?.on('response', response => {
-          this._updatePrecommitToken(response);
-          if (response.metadata && response.metadata!.transaction && !this.id) {
-            this._update(response.metadata!.transaction, span);
-          }
-        })
-        .on('error', err => {
-          setSpanError(span, err);
-          const wasAborted = isErrorAborted(err);
-          if (!this.id && this._useInRunner && !wasAborted) {
-            // TODO: resolve https://github.com/googleapis/nodejs-spanner/issues/2170
-            void this.begin();
-          } else {
-            if (wasAborted) {
-              span.addEvent('Stream broken. Not safe to retry', {
-                'transaction.id': this.id?.toString(),
-              });
-            }
-          }
-          span.end();
-        })
-        .on('end', err => {
-          if (err) {
-            setSpanError(span, err);
-          }
-          span.end();
-        });
-
-      if (resultStream instanceof Stream) {
-        finished(resultStream, err => {
-          if (err) {
-            setSpanError(span, err);
-          }
-          span.end();
-        });
-      }
-
-      return resultStream;
+        span,
+      );
     });
+  }
+
+  /**
+   * Creates a partial-result stream for a read or query, wiring up
+   * inline-begin tracking, transaction ID extraction from the first chunk, and
+   * error/end cleanup.
+   *
+   * @private
+   */
+  protected _createManagedResultStream(
+    makeRequest: (resumeToken?: ResumeToken) => Readable,
+    rowOptions: RowOptions,
+    span: Span,
+    bindReleaseOwnership?: (release: () => boolean) => void,
+  ): PartialResultStream {
+    let wrappedMakeRequest = makeRequest;
+    let releaseInlineBeginOwnership = NOOP_RELEASE_INLINE_BEGIN;
+    if (!this.id && this._options.readWrite) {
+      const wrapped = this._wrapWithIdWaiter(makeRequest, err => {
+        setSpanError(span, err);
+        span.end();
+      });
+      wrappedMakeRequest = wrapped.makeRequest;
+      releaseInlineBeginOwnership = wrapped.releaseInlineBeginOwnership;
+    }
+    bindReleaseOwnership?.(releaseInlineBeginOwnership);
+
+    const resultStream = partialResultStream(
+      wrappedMakeRequest,
+      rowOptions,
+      this._createRawChunkHandler(span),
+    )
+      ?.on('response', response => {
+        this._updatePrecommitToken(response);
+        if (!this.id && hasTransactionId(response.metadata?.transaction)) {
+          this._update(response.metadata.transaction, span);
+        }
+      })
+      .on('error', err => {
+        setSpanError(span, err as Error);
+        this._handleStatementError(err as Error, releaseInlineBeginOwnership());
+        span.end();
+      })
+      .on('end', err => {
+        if (err) {
+          setSpanError(span, err as Error);
+        }
+        this._recoverInlineBegin(releaseInlineBeginOwnership());
+        span.end();
+      });
+
+    if (resultStream instanceof Stream) {
+      finished(resultStream, err => {
+        const ownsInlineBegin = releaseInlineBeginOwnership();
+        if (err) {
+          setSpanError(span, err);
+          if (ownsInlineBegin) {
+            this._handleStatementError(err, true);
+          }
+        } else {
+          this._recoverInlineBegin(ownsInlineBegin);
+        }
+        span.end();
+      });
+    }
+
+    return resultStream;
+  }
+
+  /**
+   * Handles parameter-encoding errors that fail before any RPC is sent.
+   * Releases inline-begin ownership so the transaction can still be used, and
+   * returns a destroyed stream with the error.
+   *
+   * @private
+   */
+  protected _createEncodingErrorStream(
+    err: Error,
+    releaseInlineBeginOwnership: () => boolean,
+    span?: Span,
+  ): Readable {
+    if (releaseInlineBeginOwnership()) {
+      this._inlineBeginStarted = false;
+    }
+    const errorStream = new PassThrough();
+    markNonRetryableRequestStream(errorStream);
+    if (span) {
+      setSpanErrorAndException(span, err);
+      span.end();
+    }
+    setImmediate(() => errorStream.destroy(err));
+    return errorStream;
+  }
+
+  /**
+   * Checks whether a call can start before a transaction ID exists.
+   *
+   * If the transaction has already ended or failed to start, or if the first
+   * statement is still running, this either fails right away, triggers a runner
+   * retry, or queues `onInlineBeginReady` to run once the first statement
+   * finishes, and returns `true`. Returns `false` if the caller can proceed
+   * immediately.
+   *
+   * @private
+   */
+  protected _coordinatePendingInlineBegin(
+    span: Span,
+    onError: (err: grpc.ServiceError) => void,
+    onInlineBeginReady: () => void,
+    options?: {
+      waitIfInFlight?: boolean;
+      transformError?: (err: grpc.ServiceError) => grpc.ServiceError;
+    },
+  ): boolean {
+    const formatError = (err: Error): grpc.ServiceError =>
+      options?.transformError
+        ? options.transformError(err as grpc.ServiceError)
+        : (err as grpc.ServiceError);
+
+    const precondition = this._checkInlineBeginPreconditions();
+    if (precondition.kind === 'intercepted') {
+      const formattedError = formatError(precondition.error);
+      setSpanError(span, formattedError);
+      span.end();
+      precondition.interceptor(formattedError);
+      return true;
+    }
+    if (precondition.kind === 'failed') {
+      const formattedError = formatError(precondition.error);
+      setSpanError(span, formattedError);
+      span.end();
+      onError(formattedError);
+      return true;
+    }
+
+    const shouldWait = options?.waitIfInFlight ?? true;
+    if (shouldWait && this._inlineBeginStarted) {
+      this._waitingRequests.push(err => {
+        if (err) {
+          const formattedError = formatError(err);
+          setSpanError(span, formattedError);
+          span.end();
+          if (this._abortInterceptor && isRetryableTransactionError(err)) {
+            this._abortInterceptor(formattedError);
+            return;
+          }
+          onError(formattedError);
+          return;
+        }
+        onInlineBeginReady();
+      });
+      return true;
+    }
+
+    return false;
+  }
+
+  /**
+   * Checks whether `begin()` should send a `BeginTransaction` RPC or wait on /
+   * fail from an existing inline-begin state. Returns `true` if `begin()`
+   * should send the RPC, or `false` if it was already handled or queued.
+   *
+   * @private
+   */
+  protected _tryStartExplicitBegin(
+    span: Span,
+    callback: BeginTransactionCallback,
+  ): boolean {
+    if (
+      !this.id &&
+      this._coordinatePendingInlineBegin(
+        span,
+        err => callback(err),
+        () => {
+          span.end();
+          callback(null, this.metadata!);
+        },
+        {waitIfInFlight: Boolean(this._options.readWrite)},
+      )
+    ) {
+      return false;
+    }
+    if (this._options.readWrite) {
+      this._inlineBeginStarted = true;
+    }
+    return true;
+  }
+
+  /**
+   * Registers a callback used by callback-mode `runTransaction` to retry
+   * immediately when a call fails locally with a retryable error (without
+   * sending an RPC).
+   *
+   * @private
+   */
+  _setAbortInterceptor(interceptor: (err: grpc.ServiceError) => void): void {
+    this._abortInterceptor = interceptor;
+  }
+
+  /**
+   * Returns a callback that records the transaction ID and precommit token as
+   * soon as the first chunk arrives, before the stream buffers chunks waiting
+   * for a resume token.
+   *
+   * @private
+   */
+  protected _createRawChunkHandler(
+    span: Span,
+  ): ((chunk: google.spanner.v1.PartialResultSet) => void) | undefined {
+    if (this.id || !this._options.readWrite) {
+      return undefined;
+    }
+    return (chunk: google.spanner.v1.PartialResultSet) => {
+      if (this.id) {
+        return;
+      }
+      this._updatePrecommitToken(chunk);
+      if (hasTransactionId(chunk.metadata?.transaction)) {
+        this._update(chunk.metadata.transaction, span);
+      }
+    };
+  }
+
+  /**
+   * Builds the error returned when a caller keeps using a transaction whose
+   * first statement failed. Returns a retryable `ABORTED` error inside
+   * `runTransaction` / `runTransactionAsync`, or `FAILED_PRECONDITION` on a
+   * manual transaction.
+   *
+   * @private
+   */
+  protected _createFirstStatementFailedError(): grpc.ServiceError {
+    const cause = this._firstStatementError ?? undefined;
+    return this._useInRunner
+      ? createFirstStatementFailedError(cause)
+      : createManualFirstStatementFailedError(cause);
+  }
+
+  /**
+   * Returns a new error if the first statement failed without starting a
+   * transaction, or `null` otherwise.
+   *
+   * @private
+   */
+  protected _getInlineBeginFailureError(): grpc.ServiceError | null {
+    if (this._firstStatementFailed) {
+      return this._createFirstStatementFailedError();
+    }
+    if (this._inlineBeginAbortedError) {
+      return cloneError(this._inlineBeginAbortedError);
+    }
+    return null;
+  }
+
+  /**
+   * Checks whether the transaction has already ended or failed to start before
+   * allowing a new call to run.
+   *
+   * @private
+   */
+  protected _checkInlineBeginPreconditions():
+    | typeof PRECONDITION_OK
+    | {
+        kind: 'intercepted';
+        error: grpc.ServiceError;
+        interceptor: (err: grpc.ServiceError) => void;
+      }
+    | {kind: 'failed'; error: grpc.ServiceError} {
+    if (this.ended) {
+      if (
+        this._abortInterceptor &&
+        this._inlineBeginAbortedError &&
+        isRetryableTransactionError(this._inlineBeginAbortedError)
+      ) {
+        return {
+          kind: 'intercepted',
+          error: cloneError(this._inlineBeginAbortedError),
+          interceptor: this._abortInterceptor,
+        };
+      }
+      return {
+        kind: 'failed',
+        error: new Error('Transaction has ended.') as grpc.ServiceError,
+      };
+    }
+    const inlineBeginFailure = this._getInlineBeginFailureError();
+    if (inlineBeginFailure) {
+      if (
+        this._abortInterceptor &&
+        isRetryableTransactionError(inlineBeginFailure)
+      ) {
+        return {
+          kind: 'intercepted',
+          error: inlineBeginFailure,
+          interceptor: this._abortInterceptor,
+        };
+      }
+      return {kind: 'failed', error: inlineBeginFailure};
+    }
+    return PRECONDITION_OK;
+  }
+
+  /**
+   * Marks the transaction as failed to start if the first statement finishes
+   * without returning a transaction ID, and wakes any waiting calls with an
+   * error so later calls do not start a separate transaction.
+   *
+   * @private
+   */
+  protected _recoverInlineBegin(ownsInlineBegin: boolean): void {
+    if (!ownsInlineBegin || this.id || this.ended) {
+      return;
+    }
+    this._inlineBeginStarted = false;
+    this._firstStatementFailed = true;
+    this._firstStatementError = new Error(
+      'Statement did not return a transaction ID.',
+    );
+    this._releaseWaitingRequests(this._createFirstStatementFailedError());
+  }
+
+  /**
+   * Updates inline-begin state when a statement fails.
+   *
+   * If the first statement failed before returning a transaction ID, Spanner
+   * did not start a transaction. We mark the transaction as failed so any
+   * waiting or follow-up calls fail right away instead of starting a new
+   * transaction without the first statement.
+   *
+   * @private
+   */
+  protected _handleStatementError(
+    error: Error,
+    ownsInlineBegin: boolean,
+  ): void {
+    const wasAborted = isErrorAborted(error);
+    if (!this.id && !this.ended && this._options.readWrite && ownsInlineBegin) {
+      this._inlineBeginStarted = false;
+      let waiterError: grpc.ServiceError;
+      if (wasAborted) {
+        this._inlineBeginAbortedError = normalizeError(error);
+        waiterError = this._inlineBeginAbortedError;
+      } else {
+        this._firstStatementFailed = true;
+        this._firstStatementError = error;
+        waiterError = this._createFirstStatementFailedError();
+      }
+      // Wake waiting calls on the next tick so the first statement settles
+      // with its original error before waiting calls (like batchUpdate or
+      // commit) fail.
+      setImmediate(() => {
+        if (!this.ended && !this.id) {
+          this._releaseWaitingRequests(waiterError);
+        }
+      });
+      return;
+    }
+
+    if (!wasAborted) {
+      this._recoverInlineBegin(ownsInlineBegin);
+    }
   }
 
   /**
@@ -1121,7 +1483,37 @@ export class Snapshot extends EventEmitter {
     this.ended = true;
     this._releaseWaitingRequests(new Error('Transaction has ended.'));
     process.nextTick(() => this.emit('end'));
+    this._unbindAffinity();
+  }
 
+  /**
+   * Discards a failed transaction attempt before the runner retries. Marks the
+   * transaction as ended, unbinds channel affinity without emitting `'end'`,
+   * and releases queued waiters with the retryable error.
+   *
+   * In callback mode, `TransactionRunner#_interceptErrors` intercepts
+   * retryable errors before they reach `_handleStatementError`, so `_discard()`
+   * is what drains any queued waiters and lets the abort interceptor silence
+   * their callbacks.
+   *
+   * @private
+   */
+  _discard(err: grpc.ServiceError): void {
+    if (this.ended) {
+      return;
+    }
+
+    this.ended = true;
+    this._inlineBeginStarted = false;
+    const normalizedError = normalizeError(err);
+    if (!this._inlineBeginAbortedError) {
+      this._inlineBeginAbortedError = normalizedError;
+    }
+    this._releaseWaitingRequests(normalizedError);
+    this._unbindAffinity();
+  }
+
+  private _unbindAffinity(): void {
     if (this._affinityKey) {
       const database = this.session?.parent as Database;
       const spanner = database?.parent?.parent as Spanner;
@@ -1421,7 +1813,7 @@ export class Snapshot extends EventEmitter {
           .on('response', response => {
             if (response.metadata) {
               metadata = response.metadata;
-              if (metadata.transaction && !this.id) {
+              if (!this.id && hasTransactionId(metadata.transaction)) {
                 this._update(metadata.transaction, span);
               }
             }
@@ -1571,6 +1963,7 @@ export class Snapshot extends EventEmitter {
         );
       };
 
+      let releaseInlineBeginOwnership = NOOP_RELEASE_INLINE_BEGIN;
       const makeRequest = (resumeToken?: ResumeToken): Readable => {
         attempt++;
         if (!resumeToken) {
@@ -1593,11 +1986,10 @@ export class Snapshot extends EventEmitter {
           try {
             sanitizeRequest();
           } catch (e) {
-            const errorStream = new PassThrough();
-            setImmediate(() => {
-              errorStream.destroy(e as Error);
-            });
-            return errorStream;
+            return this._createEncodingErrorStream(
+              e as Error,
+              releaseInlineBeginOwnership,
+            );
           }
         }
 
@@ -1624,7 +2016,23 @@ export class Snapshot extends EventEmitter {
       };
 
       const retryableCodes = [grpc.status.UNAVAILABLE];
-      const wrappedMakeRequest = this._wrapWithIdWaiter(makeRequest);
+      let wrappedMakeRequest = makeRequest;
+      if (!this.id && this._options.readWrite) {
+        const wrapped = this._wrapWithIdWaiter(makeRequest, err => {
+          if (completed) {
+            return;
+          }
+          completed = true;
+          setSpanError(streamSpan, err);
+          streamSpan.end();
+          if (runSpan) {
+            setSpanError(runSpan, err);
+            runSpan.end();
+          }
+        });
+        wrappedMakeRequest = wrapped.makeRequest;
+        releaseInlineBeginOwnership = wrapped.releaseInlineBeginOwnership;
+      }
       const startTime = Date.now();
       const timeout = gaxOptions?.timeout ?? Infinity;
 
@@ -1640,6 +2048,7 @@ export class Snapshot extends EventEmitter {
             maxRetries = 10;
           }
           if (
+            !isNonRetryableRequestStream(requestStream) &&
             elapsed < timeout &&
             attempt <= maxRetries &&
             err.code &&
@@ -1654,15 +2063,7 @@ export class Snapshot extends EventEmitter {
             return;
           }
 
-          const wasAborted = isErrorAborted(err);
-          if (!this.id && this._useInRunner && !wasAborted) {
-            streamSpan.addEvent('Stream broken. Safe to retry');
-            void this.begin();
-          } else if (wasAborted) {
-            streamSpan.addEvent('Stream broken. Not safe to retry', {
-              'transaction.id': this.id?.toString(),
-            });
-          }
+          this._handleStatementError(err, releaseInlineBeginOwnership());
 
           const finalError = elapsed >= timeout ? new DeadlineError(err) : err;
           complete(finalError);
@@ -1670,6 +2071,7 @@ export class Snapshot extends EventEmitter {
 
         const onEnd = () => {
           requestStream.removeListener('error', onError);
+          this._recoverInlineBegin(releaseInlineBeginOwnership());
           complete(null, []);
         };
 
@@ -1679,10 +2081,14 @@ export class Snapshot extends EventEmitter {
 
           if (firstChunk.last && !firstChunk.chunkedValue) {
             // ⚡ FAST-PATH: Complete result in single chunk!
-            if (firstChunk.metadata?.transaction && !this.id) {
+            if (
+              !this.id &&
+              hasTransactionId(firstChunk.metadata?.transaction)
+            ) {
               this._update(firstChunk.metadata.transaction, streamSpan);
             }
             this._updatePrecommitToken(firstChunk);
+            this._recoverInlineBegin(releaseInlineBeginOwnership());
 
             let rows: Rows;
             try {
@@ -1723,7 +2129,7 @@ export class Snapshot extends EventEmitter {
           }
 
           // 🌊 FALLBACK PATH: Multi-chunk query!
-          if (firstChunk.metadata?.transaction && !this.id) {
+          if (!this.id && hasTransactionId(firstChunk.metadata?.transaction)) {
             this._update(firstChunk.metadata.transaction, streamSpan);
           }
           this._updatePrecommitToken(firstChunk);
@@ -1762,18 +2168,25 @@ export class Snapshot extends EventEmitter {
           let stats: google.spanner.v1.ResultSetStats;
           let metadata: google.spanner.v1.ResultSetMetadata;
 
-          const fallbackStream = partialResultStream(fallbackMakeRequest, {
-            json,
-            jsonOptions,
-            maxResumeRetries,
-            columnsMetadata,
-            gaxOptions,
-          });
+          const fallbackStream = partialResultStream(
+            fallbackMakeRequest,
+            {
+              json,
+              jsonOptions,
+              maxResumeRetries,
+              columnsMetadata,
+              gaxOptions,
+            },
+            this._createRawChunkHandler(streamSpan),
+          );
 
           fallbackStream
             .on('response', response => {
               this._updatePrecommitToken(response);
-              if (response.metadata?.transaction && !this.id) {
+              if (
+                !this.id &&
+                hasTransactionId(response.metadata?.transaction)
+              ) {
                 this._update(response.metadata.transaction, streamSpan);
               }
               if (response.metadata) {
@@ -1782,8 +2195,17 @@ export class Snapshot extends EventEmitter {
             })
             .on('data', row => rows.push(row))
             .on('stats', _stats => (stats = _stats))
-            .on('error', err => complete(err as Error, rows, stats, metadata))
-            .on('end', () => complete(null, rows, stats, metadata));
+            .on('error', err => {
+              this._handleStatementError(
+                err as Error,
+                releaseInlineBeginOwnership(),
+              );
+              complete(err as Error, rows, stats, metadata);
+            })
+            .on('end', () => {
+              this._recoverInlineBegin(releaseInlineBeginOwnership());
+              complete(null, rows, stats, metadata);
+            });
         };
 
         requestStream.once('error', onError);
@@ -1986,6 +2408,7 @@ export class Snapshot extends EventEmitter {
       let attempt = 0;
       const database = this.session.parent as Database;
       const nthRequest = nextNthRequest(database);
+      let releaseInlineBeginOwnership = NOOP_RELEASE_INLINE_BEGIN;
       const makeRequest = (resumeToken?: ResumeToken): Readable => {
         attempt++;
 
@@ -2006,11 +2429,11 @@ export class Snapshot extends EventEmitter {
           try {
             sanitizeRequest();
           } catch (e) {
-            const errorStream = new PassThrough();
-            setSpanErrorAndException(span, e as Error);
-            span.end();
-            setImmediate(() => errorStream.destroy(e as Error));
-            return errorStream;
+            return this._createEncodingErrorStream(
+              e as Error,
+              releaseInlineBeginOwnership,
+              span,
+            );
           }
         }
 
@@ -2028,8 +2451,8 @@ export class Snapshot extends EventEmitter {
         });
       };
 
-      const resultStream = partialResultStream(
-        this._wrapWithIdWaiter(makeRequest),
+      return this._createManagedResultStream(
+        makeRequest,
         {
           json,
           jsonOptions,
@@ -2037,46 +2460,11 @@ export class Snapshot extends EventEmitter {
           columnsMetadata,
           gaxOptions,
         },
-      )
-        .on('response', response => {
-          this._updatePrecommitToken(response);
-          if (response.metadata && response.metadata!.transaction && !this.id) {
-            this._update(response.metadata!.transaction, span);
-          }
-        })
-        .on('error', err => {
-          setSpanError(span, err as Error);
-          const wasAborted = isErrorAborted(err);
-          if (!this.id && this._useInRunner && !wasAborted) {
-            span.addEvent('Stream broken. Safe to retry');
-            // TODO: resolve https://github.com/googleapis/nodejs-spanner/issues/2170
-            void this.begin();
-          } else {
-            if (wasAborted) {
-              span.addEvent('Stream broken. Not safe to retry', {
-                'transaction.id': this.id?.toString(),
-              });
-            }
-          }
-          span.end();
-        })
-        .on('end', err => {
-          if (err) {
-            setSpanError(span, err as Error);
-          }
-          span.end();
-        });
-
-      if (resultStream instanceof Stream) {
-        finished(resultStream, err => {
-          if (err) {
-            setSpanError(span, err);
-          }
-          span.end();
-        });
-      }
-
-      return resultStream;
+        span,
+        release => {
+          releaseInlineBeginOwnership = release;
+        },
+      );
     });
   }
 
@@ -2287,11 +2675,18 @@ export class Snapshot extends EventEmitter {
   protected _update(
     resp: spannerClient.spanner.v1.ITransaction,
     span: Span,
+    releaseWaiters = true,
   ): void {
+    if (!hasTransactionId(resp)) {
+      return;
+    }
     const {id, readTimestamp} = resp;
 
-    this.id = id!;
+    this.id = id;
     this.metadata = resp;
+    this._firstStatementFailed = false;
+    this._firstStatementError = null;
+    this._inlineBeginAbortedError = null;
 
     span.addEvent('Transaction Creation Done', {id: this.id.toString()});
 
@@ -2299,55 +2694,120 @@ export class Snapshot extends EventEmitter {
       this.readTimestampProto = readTimestamp;
       this.readTimestamp = new PreciseDate(readTimestamp as DateStruct);
     }
-    this._releaseWaitingRequests();
+    if (releaseWaiters) {
+      this._releaseWaitingRequests();
+    }
   }
 
   /**
-   * Wrap `makeRequest` function with the lock to make sure the inline begin
-   * transaction can happen only once.
+   * Wraps `makeRequest` so only the first statement sends an inline begin, and
+   * parallel statements wait for the transaction ID.
+   *
+   * Ownership is claimed when the stream is actually read (not when created),
+   * so an unread stream does not block other statements. If the first
+   * statement fails without starting a transaction, waiting and later
+   * statements fail immediately instead of starting a new transaction.
    *
    * @param makeRequest
+   * @param onAbortIntercepted Optional cleanup called to close open spans when
+   *     callback-mode `runTransaction` intercepts a retryable error.
    * @private
    */
   private _wrapWithIdWaiter(
     makeRequest: (resumeToken?: ResumeToken) => Readable,
-  ): (resumeToken?: ResumeToken) => Readable {
-    if (this.id || !this._options.readWrite) {
-      return makeRequest;
-    }
-    if (!this._inlineBeginStarted) {
-      this._inlineBeginStarted = true;
-      return makeRequest;
-    }
-
-    // Queue subsequent requests.
-    return (resumeToken?: ResumeToken): Readable => {
-      if (this.id) {
-        return makeRequest(resumeToken);
+    onAbortIntercepted?: (err: grpc.ServiceError) => void,
+  ): {
+    makeRequest: (resumeToken?: ResumeToken) => Readable;
+    releaseInlineBeginOwnership: () => boolean;
+  } {
+    let ownsInlineBegin = false;
+    const releaseInlineBeginOwnership = (): boolean => {
+      if (!ownsInlineBegin) {
+        return false;
       }
-      const streamProxy = new Readable({
-        read() {},
-      });
+      ownsInlineBegin = false;
+      return true;
+    };
 
-      this._waitingRequests.push((err?: Error) => {
-        if (err) {
-          streamProxy.destroy(err);
-          return;
+    return {
+      releaseInlineBeginOwnership,
+      makeRequest: (resumeToken?: ResumeToken): Readable => {
+        if (this.id) {
+          return makeRequest(resumeToken);
         }
-        makeRequest(resumeToken)
-          .on('data', chunk => streamProxy.emit('data', chunk))
-          .on('error', err => streamProxy.emit('error', err))
-          .on('end', () => streamProxy.emit('end'));
-      });
+        const precondition = this._checkInlineBeginPreconditions();
+        if (precondition.kind === 'intercepted') {
+          onAbortIntercepted?.(precondition.error);
+          precondition.interceptor(precondition.error);
+          return createSilentDestroyedStream();
+        }
+        if (precondition.kind === 'failed') {
+          const failedStream = new PassThrough({objectMode: true});
+          markNonRetryableRequestStream(failedStream);
+          failedStream.destroy(precondition.error);
+          return failedStream;
+        }
+        if (ownsInlineBegin || !this._inlineBeginStarted) {
+          ownsInlineBegin = true;
+          this._inlineBeginStarted = true;
+          return makeRequest(resumeToken);
+        }
 
-      return streamProxy;
+        const waitingRequests = this._waitingRequests;
+        let innerStream: Readable | null = null;
+
+        const waiter = (err?: Error) => {
+          if (err) {
+            if (this._abortInterceptor && isRetryableTransactionError(err)) {
+              const abortedError = err as grpc.ServiceError;
+              onAbortIntercepted?.(abortedError);
+              this._abortInterceptor(abortedError);
+              streamProxy.on('error', () => {});
+              streamProxy.destroy();
+              return;
+            }
+            markNonRetryableRequestStream(streamProxy);
+            streamProxy.destroy(err);
+            return;
+          }
+          innerStream = makeRequest(resumeToken);
+          innerStream
+            .on('error', streamErr => {
+              if (!streamProxy.destroyed) {
+                streamProxy.destroy(streamErr);
+              }
+            })
+            .pipe(streamProxy);
+        };
+
+        const streamProxy = new PassThrough({
+          objectMode: true,
+          destroy(err, callback) {
+            const waiterIndex = waitingRequests.indexOf(waiter);
+            if (waiterIndex !== -1) {
+              waitingRequests.splice(waiterIndex, 1);
+            }
+            if (innerStream) {
+              innerStream.unpipe(streamProxy);
+              innerStream.on('error', () => {});
+              if (!innerStream.destroyed) {
+                innerStream.destroy();
+              }
+            }
+            callback(err);
+          },
+        });
+
+        waitingRequests.push(waiter);
+        return streamProxy;
+      },
     };
   }
 
   _releaseWaitingRequests(err?: Error) {
     while (this._waitingRequests.length > 0) {
       const request = this._waitingRequests.shift();
-      request?.(err);
+      request?.(err ? cloneError(err) : undefined);
     }
   }
 
@@ -2684,44 +3144,47 @@ export class Transaction extends Dml {
         return {sql, params, paramTypes};
       });
 
-    const transaction: spannerClient.spanner.v1.ITransactionSelector = {};
-    if (this.id) {
-      transaction.id = this.id as Uint8Array;
-    } else {
-      transaction.begin = this._options;
-    }
-
-    if (!this.id && this._options.readWrite) {
-      this._setPreviousTransactionId(transaction);
-    }
-
     const requestOptionsWithTag = this.configureTagOptions(
       false,
       this.requestOptions?.transactionTag ?? undefined,
       (options as BatchUpdateOptions).requestOptions,
     );
-    const reqOpts: spannerClient.spanner.v1.ExecuteBatchDmlRequest = {
-      session: this.session.formattedName_!,
-      requestOptions: requestOptionsWithTag,
-      transaction,
-      seqno: this._seqno++,
-      statements,
-    } as spannerClient.spanner.v1.ExecuteBatchDmlRequest;
-
-    const database = this.session.parent as Database;
-    const headers = injectRequestIDIntoHeaders(
-      this.commonHeaders_,
-      this.session,
-      nextNthRequest(database),
-      1,
-    );
+    const seqno = this._seqno++;
 
     const traceConfig: traceConfig = {
       ...this._traceConfig,
       transactionTag: requestOptionsWithTag?.transactionTag,
       requestTag: (options as BatchUpdateOptions)?.requestOptions?.requestTag,
     };
-    return startTrace('Transaction.batchUpdate', traceConfig, span => {
+
+    const executeBatchDml = (span: Span, ownsInlineBegin: boolean) => {
+      const transaction: spannerClient.spanner.v1.ITransactionSelector = {};
+      if (this.id) {
+        transaction.id = this.id as Uint8Array;
+      } else {
+        transaction.begin = this._options;
+      }
+
+      if (!this.id && this._options.readWrite) {
+        this._setPreviousTransactionId(transaction);
+      }
+
+      const reqOpts: spannerClient.spanner.v1.ExecuteBatchDmlRequest = {
+        session: this.session.formattedName_!,
+        requestOptions: requestOptionsWithTag,
+        transaction,
+        seqno,
+        statements,
+      } as spannerClient.spanner.v1.ExecuteBatchDmlRequest;
+
+      const database = this.session.parent as Database;
+      const headers = injectRequestIDIntoHeaders(
+        this.commonHeaders_,
+        this.session,
+        nextNthRequest(database),
+        1,
+      );
+
       this.request(
         {
           client: 'SpannerClient',
@@ -2738,7 +3201,9 @@ export class Transaction extends Dml {
 
           if (err) {
             const rowCounts: number[] = [];
+            const baseError = cloneError(err);
             batchUpdateError = Object.assign(err, {rowCounts});
+            this._handleStatementError(baseError, ownsInlineBegin);
             setSpanError(span, batchUpdateError);
             span.end();
             callback!(batchUpdateError, rowCounts, resp);
@@ -2748,9 +3213,14 @@ export class Transaction extends Dml {
           this._updatePrecommitToken(resp);
 
           const {resultSets, status} = resp;
+          const isStatusAborted = status?.code === grpc.status.ABORTED;
           for (const resultSet of resultSets) {
-            if (!this.id && resultSet.metadata?.transaction) {
-              this._update(resultSet.metadata.transaction, span);
+            if (!this.id && hasTransactionId(resultSet.metadata?.transaction)) {
+              this._update(
+                resultSet.metadata.transaction,
+                span,
+                !isStatusAborted,
+              );
             }
           }
           const rowCounts: number[] = resultSets.map(({stats}) => {
@@ -2766,19 +3236,56 @@ export class Transaction extends Dml {
           });
 
           if (status && status.code !== 0) {
-            const error = new Error(status.message!);
-            batchUpdateError = Object.assign(error, {
+            const baseError = Object.assign(new Error(status.message!), {
               code: status.code,
               metadata: Transaction.extractKnownMetadata(status.details!),
+            }) as grpc.ServiceError;
+            batchUpdateError = Object.assign(cloneError(baseError), {
               rowCounts,
             }) as BatchUpdateError;
+            if (!this.id) {
+              this._handleStatementError(baseError, ownsInlineBegin);
+            } else if (isStatusAborted) {
+              this._inlineBeginStarted = false;
+              this._releaseWaitingRequests(baseError);
+            }
             setSpanError(span, batchUpdateError);
+            if (this._abortInterceptor && isStatusAborted) {
+              span.end();
+              this._abortInterceptor(batchUpdateError);
+              return;
+            }
+          } else if (!this.id) {
+            this._recoverInlineBegin(ownsInlineBegin);
           }
 
           span.end();
           callback!(batchUpdateError!, rowCounts, resp);
         },
       );
+    };
+
+    return startTrace('Transaction.batchUpdate', traceConfig, span => {
+      if (this.id || !this._options.readWrite) {
+        executeBatchDml(span, false);
+        return;
+      }
+      if (
+        this._coordinatePendingInlineBegin(
+          span,
+          err =>
+            callback!(
+              err as BatchUpdateError,
+              (err as BatchUpdateError).rowCounts,
+            ),
+          () => executeBatchDml(span, false),
+          {transformError: err => toBatchUpdateError(err, [])},
+        )
+      ) {
+        return;
+      }
+      this._inlineBeginStarted = true;
+      executeBatchDml(span, true);
     });
   }
 
@@ -2905,28 +3412,7 @@ export class Transaction extends Dml {
         ...this._traceConfig,
       },
       span => {
-        if (this.id) {
-          reqOpts.transactionId = this.id as Uint8Array;
-        } else if (!this._useInRunner) {
-          reqOpts.singleUseTransaction = this._options;
-        } else {
-          this._setMutationKey(mutations);
-          this.begin()
-            .then(() => {
-              this.commit(options, (err, resp) => {
-                if (err) {
-                  setSpanError(span, err);
-                }
-                span.end();
-                callback(err, resp);
-              });
-              return null;
-            })
-            .catch(err => {
-              setSpanError(span, err);
-              span.end();
-              callback(err, null);
-            });
+        if (!this._prepareCommitTransaction(reqOpts, options, span, callback)) {
           return;
         }
 
@@ -3013,6 +3499,66 @@ export class Transaction extends Dml {
         );
       },
     );
+  }
+
+  /**
+   * Populates `reqOpts` with the transaction selector for `commit()`.
+   *
+   * Returns `true` when `reqOpts` is ready to send the Commit RPC right away
+   * (either with `this.id` or `singleUseTransaction`), or `false` when the
+   * commit was already handled (failed fast, queued behind an in-flight inline
+   * begin, or deferred until `begin()` completes).
+   *
+   * @private
+   */
+  private _prepareCommitTransaction(
+    reqOpts: CommitRequest,
+    options: CommitOptions | CallOptions,
+    span: Span,
+    callback: CommitCallback,
+  ): boolean {
+    if (this.id) {
+      reqOpts.transactionId = this.id as Uint8Array;
+      return true;
+    }
+
+    const commitWithSpan = () => {
+      this.commit(options, (commitErr, resp) => {
+        if (commitErr) {
+          setSpanError(span, commitErr);
+        }
+        span.end();
+        callback(commitErr, resp);
+      });
+    };
+
+    if (
+      this._coordinatePendingInlineBegin(
+        span,
+        err => callback(err, null),
+        commitWithSpan,
+      )
+    ) {
+      return false;
+    }
+
+    if (!this._useInRunner) {
+      reqOpts.singleUseTransaction = this._options;
+      return true;
+    }
+
+    this._setMutationKey(this._queuedMutations);
+    this.begin()
+      .then(() => {
+        commitWithSpan();
+        return null;
+      })
+      .catch(err => {
+        setSpanError(span, err);
+        span.end();
+        callback(err, null);
+      });
+    return false;
   }
 
   /**
@@ -3319,52 +3865,83 @@ export class Transaction extends Dml {
       CallOptions | spannerClient.spanner.v1.Spanner.RollbackCallback,
     cb?: spannerClient.spanner.v1.Spanner.RollbackCallback,
   ): void | Promise<void> {
-    let gaxOpts =
+    const gaxOpts =
       typeof gaxOptionsOrCallback === 'object' ? gaxOptionsOrCallback : {};
     const callback =
       typeof gaxOptionsOrCallback === 'function' ? gaxOptionsOrCallback : cb!;
 
     return startTrace('Transaction.rollback', this._traceConfig, span => {
       if (!this.id) {
+        if (this._inlineBeginStarted && !this.ended) {
+          this._waitingRequests.push(err => {
+            if (
+              this.ended &&
+              err &&
+              this._abortInterceptor &&
+              isRetryableTransactionError(err)
+            ) {
+              span.end();
+              this._abortInterceptor(err as grpc.ServiceError);
+              return;
+            }
+            if (err || !this.id || this.ended) {
+              span.addEvent('Transaction ID is unknown, nothing to rollback.');
+              span.end();
+              this.end();
+              callback(null);
+              return;
+            }
+            this._sendRollbackRequest(span, gaxOpts, callback);
+          });
+          return;
+        }
         span.addEvent('Transaction ID is unknown, nothing to rollback.');
         span.end();
+        this.end();
         callback(null);
         return;
       }
-
-      const session = this.session.formattedName_!;
-      const transactionId = this.id;
-      const reqOpts: spannerClient.spanner.v1.IRollbackRequest = {
-        session,
-        transactionId,
-      };
-
-      if (this._affinityKey) {
-        if (!gaxOpts || Object.keys(gaxOpts).length === 0) {
-          gaxOpts = this._unbindGaxOpts as any;
-        } else {
-          gaxOpts = injectGaxOpt(gaxOpts, 'unbind', true);
-        }
-      }
-
-      this.request(
-        {
-          client: 'SpannerClient',
-          method: 'rollback',
-          reqOpts,
-          gaxOpts,
-          headers: {...this.commonHeaders_},
-        },
-        (err: null | ServiceError) => {
-          if (err) {
-            setSpanError(span, err);
-          }
-          span.end();
-          this.end();
-          callback!(err);
-        },
-      );
+      this._sendRollbackRequest(span, gaxOpts, callback);
     });
+  }
+
+  private _sendRollbackRequest(
+    span: Span,
+    gaxOpts: CallOptions,
+    callback: spannerClient.spanner.v1.Spanner.RollbackCallback,
+  ): void {
+    const session = this.session.formattedName_!;
+    const transactionId = this.id!;
+    const reqOpts: spannerClient.spanner.v1.IRollbackRequest = {
+      session,
+      transactionId,
+    };
+
+    if (this._affinityKey) {
+      if (!gaxOpts || Object.keys(gaxOpts).length === 0) {
+        gaxOpts = this._unbindGaxOpts as any;
+      } else {
+        gaxOpts = injectGaxOpt(gaxOpts, 'unbind', true);
+      }
+    }
+
+    this.request(
+      {
+        client: 'SpannerClient',
+        method: 'rollback',
+        reqOpts,
+        gaxOpts,
+        headers: {...this.commonHeaders_},
+      },
+      (err: null | ServiceError) => {
+        if (err) {
+          setSpanError(span, err);
+        }
+        span.end();
+        this.end();
+        callback!(err);
+      },
+    );
   }
 
   /**
