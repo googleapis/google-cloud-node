@@ -341,6 +341,8 @@ describe('MessageQueues', () => {
 
         messageQueue.setOptions({maxMilliseconds: delay});
         void messageQueue.add(new FakeMessage() as Message);
+        messageQueue.numInRetryRequests = 1;
+        assert.ok(messageQueue.bytes > 0);
         const flushPromise = messageQueue.onFlush();
         const drainPromise = messageQueue.onDrain();
 
@@ -348,6 +350,10 @@ describe('MessageQueues', () => {
         clock.tick(delay * 2);
 
         assert.strictEqual(flushSpy.callCount, 0);
+        assert.strictEqual(messageQueue.bytes, 0);
+        assert.strictEqual(messageQueue.numPendingRequests, 0);
+        assert.strictEqual(messageQueue.numInFlightRequests, 0);
+        assert.strictEqual(messageQueue.numInRetryRequests, 0);
         await flushPromise;
         await drainPromise;
       });

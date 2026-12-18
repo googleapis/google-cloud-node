@@ -177,7 +177,11 @@ export abstract class MessageQueue {
 
     let requests = this._requests;
     this._requests = [];
-    this.numInFlightRequests = this.numPendingRequests = 0;
+    this.bytes = 0;
+    this.numInFlightRequests =
+      this.numPendingRequests =
+      this.numInRetryRequests =
+        0;
     requests = requests.concat(this._retrier.close());
     this._settleClosedRequests(requests);
 
