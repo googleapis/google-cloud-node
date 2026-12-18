@@ -343,6 +343,10 @@ export interface CoreOptions {
   multipart?: RequestPart[];
   forever?: boolean;
   pool?: HttpsAgentOptions | HttpAgentOptions;
+  /**
+   * Redirect handling mode for HTTP 3xx responses. Defaults to `'manual'`.
+   */
+  redirect?: 'follow' | 'manual' | 'error';
 }
 
 export interface OptionsWithUri extends CoreOptions {
@@ -396,7 +400,7 @@ interface Headers {
 function requestToFetchOptions(reqOpts: Options) {
   const options: f.RequestInit = {
     method: reqOpts.method || 'GET',
-    redirect: 'manual',
+    redirect: reqOpts.redirect ?? 'manual',
     ...(reqOpts.timeout && {timeout: reqOpts.timeout}),
     ...(typeof reqOpts.gzip === 'boolean' && {compress: reqOpts.gzip}),
   };
