@@ -2048,7 +2048,15 @@ describe('grpc-fallback', () => {
       assert.strictEqual(err.httpStatusCode, 500);
     });
 
-    it('should reject 3xx redirects against real loopback servers without contacting target', async () => {
+    async function withRedirectLoopback(
+      fn: (ctx: {
+        stub: Awaited<ReturnType<GrpcClient['createStub']>>;
+        targetOrigin: string;
+        setStatus: (status: number) => void;
+        resetHits: () => void;
+        getHits: () => {originHits: number; targetHits: number};
+      }) => Promise<void>,
+    ) {
       const savedEnv: Record<string, string | undefined> = {
         HTTP_PROXY: process.env.HTTP_PROXY,
         http_proxy: process.env.http_proxy,
@@ -2107,28 +2115,18 @@ describe('grpc-fallback', () => {
           servicePath: '127.0.0.1',
           port: originPort,
         });
-
-        for (const status of [301, 302, 303, 307, 308]) {
-          originHits = 0;
-          targetHits = 0;
-          currentStatus = status;
-
-          const err = await new Promise<GoogleError>(resolve => {
-            stub.echo(
-              {content: 'secret-payload'},
-              {'x-goog-api-key': ['secret-api-key']},
-              {},
-              (callErr?: Error) => resolve(callErr as GoogleError),
-            );
-          });
-
-          assert(err instanceof GoogleError);
-          assert.strictEqual(err.code, Status.UNKNOWN);
-          assert.strictEqual(err.httpStatusCode, status);
-          assert(!err.message.includes(targetOrigin));
-          assert.strictEqual(originHits, 1);
-          assert.strictEqual(targetHits, 0);
-        }
+        await fn({
+          stub,
+          targetOrigin,
+          setStatus: status => {
+            currentStatus = status;
+          },
+          resetHits: () => {
+            originHits = 0;
+            targetHits = 0;
+          },
+          getHits: () => ({originHits, targetHits}),
+        });
       } finally {
         for (const [key, value] of Object.entries(savedEnv)) {
           if (value === undefined) {
@@ -2144,6 +2142,75 @@ describe('grpc-fallback', () => {
           new Promise<void>(resolve => targetServer.close(() => resolve())),
         ]);
       }
+    }
+
+    it('should reject 3xx redirects against real loopback servers without contacting target', async () => {
+      await withRedirectLoopback(
+        async ({stub, targetOrigin, setStatus, resetHits, getHits}) => {
+          for (const status of [301, 302, 303, 307, 308]) {
+            resetHits();
+            setStatus(status);
+
+            const err = await new Promise<GoogleError>(resolve => {
+              stub.echo(
+                {content: 'secret-payload'},
+                {'x-goog-api-key': ['secret-api-key']},
+                {},
+                (callErr?: Error) => resolve(callErr as GoogleError),
+              );
+            });
+
+            assert(err instanceof GoogleError);
+            assert.strictEqual(err.code, Status.UNKNOWN);
+            assert.strictEqual(err.httpStatusCode, status);
+            assert(!err.message.includes(targetOrigin));
+            assert.deepStrictEqual(getHits(), {originHits: 1, targetHits: 0});
+          }
+        },
+      );
+    });
+
+    it('should not retry 3xx redirects through createApiCall even when UNKNOWN is retryable', async () => {
+      await withRedirectLoopback(
+        async ({stub, targetOrigin, setStatus, resetHits, getHits}) => {
+          const apiCall = createApiCall(
+            Promise.resolve(stub.echo as unknown as GRPCCall),
+            new CallSettings({timeout: 5000}),
+          );
+          const retry = {
+            retryCodes: [Status.UNKNOWN],
+            backoffSettings: {
+              initialRetryDelayMillis: 5,
+              retryDelayMultiplier: 1,
+              maxRetryDelayMillis: 5,
+              maxRetries: 2,
+            },
+          };
+
+          for (const status of [301, 302, 303, 307, 308]) {
+            resetHits();
+            setStatus(status);
+
+            await assert.rejects(
+              apiCall(
+                {content: 'secret-payload'},
+                {retry},
+              ) as unknown as Promise<unknown>,
+              (err: unknown) => {
+                assert(err instanceof GoogleError);
+                assert.strictEqual(err.code, Status.UNKNOWN);
+                assert.strictEqual(err.httpStatusCode, status);
+                assert(!err.message.includes(targetOrigin));
+                assert.deepStrictEqual(getHits(), {
+                  originHits: 1,
+                  targetHits: 0,
+                });
+                return true;
+              },
+            );
+          }
+        },
+      );
     });
   });
 });
