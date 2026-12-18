@@ -33,7 +33,7 @@ export class FilterError extends Error {
 export interface Column {
   name?: string | RegExp;
   cellLimit?: number;
-  start?: BoundData | string | number | Uint8Array;
+  start?: BoundData;
   end?: {};
   family?: BoundData;
 }
@@ -74,8 +74,8 @@ export interface Row {
 
 export interface ValueFilter {
   value?: string;
-  start?: BoundData | string | number | Uint8Array;
-  end?: BoundData | string | number | Uint8Array;
+  start?: BoundData;
+  end?: BoundData;
   strip?: boolean;
 }
 
@@ -221,8 +221,8 @@ export class Filter {
    * ```
    */
   static createRange(
-    start: BoundData | string | number | Uint8Array | null | undefined,
-    end: BoundData | string | number | Uint8Array | null | undefined,
+    start: BoundData | null,
+    end: BoundData | null,
     key: string,
   ) {
     const range = {};
@@ -488,8 +488,8 @@ export class Filter {
     if (hasBound(col.start) || hasBound(col.end)) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const range: any = Filter.createRange(
-        col.start,
-        col.end as BoundData | string | number | Uint8Array | undefined,
+        col.start!,
+        col.end! as BoundData,
         'Qualifier',
       );
 
@@ -1033,7 +1033,7 @@ export class Filter {
     }
 
     if (hasBound(v.start) || hasBound(v.end)) {
-      const range = Filter.createRange(v.start, v.end, 'Value');
+      const range = Filter.createRange(v.start!, v.end!, 'Value');
       this.set('valueRangeFilter', range);
     }
 

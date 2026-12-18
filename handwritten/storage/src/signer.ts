@@ -283,7 +283,6 @@ export class URLSigner {
           this.storage.universeDomain,
           blobToSign,
           config.signingEndpoint?.toString(),
-          {showCustomEndpointHint: this.storage.showCustomEndpointHint},
         );
         const credentials = await auth.getCredentials();
 
@@ -398,7 +397,6 @@ export class URLSigner {
           this.storage.universeDomain,
           blobToSign,
           config.signingEndpoint?.toString(),
-          {showCustomEndpointHint: this.storage.showCustomEndpointHint},
         );
         const signatureHex = Buffer.from(signature, 'base64').toString('hex');
         const signedQuery: Query = Object.assign({}, queryParams, {
