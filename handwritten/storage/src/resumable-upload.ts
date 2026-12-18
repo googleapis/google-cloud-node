@@ -31,6 +31,7 @@ import * as crypto from 'crypto';
 import {GCCL_GCS_CMD_KEY, decorateHeaders} from './nodejs-common/util.js';
 import {
   assertUniverseDomain,
+  augmentError,
   buildGoogleAuthOptions,
   isCustomEndpoint,
   normalizeUniverseDomain,
@@ -1165,7 +1166,7 @@ export class Upload extends Writable {
   // the response body.
   private async responseHandler(resp: GaxiosResponse) {
     if (resp.data.error) {
-      this.destroy(resp.data.error);
+      this.destroy(augmentError(resp.data.error));
       return;
     }
 
@@ -1401,13 +1402,17 @@ export class Upload extends Writable {
     }
 
     await assertUniverseDomain(this.authClient, this.universeDomain);
-    const res = await this.authClient.request<{error?: object}>(
-      combinedReqOpts,
-    );
-    if (res.data && res.data.error) {
-      throw res.data.error;
+    try {
+      const res = await this.authClient.request<{error?: object}>(
+        combinedReqOpts,
+      );
+      if (res.data && res.data.error) {
+        throw res.data.error;
+      }
+      return res;
+    } catch (e) {
+      throw augmentError(e);
     }
-    return res;
   }
 
   private async makeRequestStream(reqOpts: GaxiosOptions) {
@@ -1445,7 +1450,12 @@ export class Upload extends Writable {
     }
 
     await assertUniverseDomain(this.authClient, this.universeDomain);
-    const res = await this.authClient.request(combinedReqOpts);
+    let res: GaxiosResponse;
+    try {
+      res = await this.authClient.request(combinedReqOpts);
+    } catch (e) {
+      throw augmentError(e);
+    }
     const successfulRequest = await this.onResponse(res);
     this.removeListener('error', errorCallback);
 

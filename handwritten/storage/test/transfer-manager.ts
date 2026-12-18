@@ -1187,5 +1187,100 @@ describe('Transfer Manager', () => {
       assert.strictEqual(fakeHelper.uploadPart.calledOnce, true);
       assert.strictEqual(assertionMade, true);
     });
+
+    describe('error augmentation', () => {
+      const cpuStarvationHint =
+        ' (Hint: This may be caused by severe CPU starvation or network throttling in constrained environments like Kubernetes.)';
+      const tokenExpirationHint =
+        ' (Hint: If this occurs intermittently under heavy load, check your container for CPU starvation which can cause tokens to expire in flight.)';
+
+      it('should augment non-retryable 401 errors when bailing', async () => {
+        const authError = new GaxiosError(
+          'Invalid Credentials',
+          {
+            headers: new Headers(),
+            url: new URL('https://storage.googleapis.com/test'),
+          },
+          {
+            bodyUsed: true,
+            config: {
+              headers: new Headers(),
+              url: new URL('https://storage.googleapis.com/test'),
+            },
+            data: {},
+            headers: new Headers(),
+            status: 401,
+            statusText: 'Unauthorized',
+          } as unknown as GaxiosResponse,
+        );
+        const authClient = new GoogleAuth({
+          credentials: {
+            type: 'service_account',
+            client_email: 'test@example.iam.gserviceaccount.com',
+            private_key: 'not-a-real-key',
+          },
+        });
+        const requestStub = sandbox.stub(authClient, 'request');
+        requestStub.rejects(authError);
+        transferManager.bucket.storage.storageTransport.authClient = authClient;
+
+        await assert.rejects(
+          transferManager.uploadFileInChunks(filePath, {
+            autoAbortFailure: false,
+          }),
+          (err: Error) => {
+            assert.ok(err instanceof MultiPartUploadError);
+            assert.strictEqual(
+              err.message,
+              `Invalid Credentials${tokenExpirationHint}`,
+            );
+            return true;
+          },
+        );
+        assert.strictEqual(requestStub.calledOnce, true);
+      });
+
+      it('should augment retryable fetch timeout errors when throwing for retry', async () => {
+        const cause = Object.assign(new Error('Connect Timeout Error'), {
+          code: 'UND_ERR_CONNECT_TIMEOUT',
+        });
+        const fetchError = new (
+          TypeError as unknown as new (
+            message: string,
+            options?: {cause?: unknown},
+          ) => TypeError & {cause?: unknown}
+        )('fetch failed', {cause});
+        const retryableErrorFn = sandbox.stub().returns(true);
+        transferManager.bucket.storage.retryOptions = {
+          ...transferManager.bucket.storage.retryOptions,
+          autoRetry: true,
+          maxRetries: 0,
+          retryableErrorFn,
+        };
+        const authClient = new GoogleAuth({
+          credentials: {
+            type: 'service_account',
+            client_email: 'test@example.iam.gserviceaccount.com',
+            private_key: 'not-a-real-key',
+          },
+        });
+        const requestStub = sandbox.stub(authClient, 'request');
+        requestStub.rejects(fetchError);
+        transferManager.bucket.storage.storageTransport.authClient = authClient;
+
+        await assert.rejects(
+          transferManager.uploadFileInChunks(filePath, {
+            autoAbortFailure: false,
+          }),
+          (err: Error) => {
+            assert.ok(err instanceof MultiPartUploadError);
+            assert.strictEqual(err.message, `fetch failed${cpuStarvationHint}`);
+            return true;
+          },
+        );
+        assert.strictEqual(retryableErrorFn.calledOnce, true);
+        assert.strictEqual(requestStub.calledOnce, true);
+      });
+    });
   });
 });

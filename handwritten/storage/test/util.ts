@@ -27,6 +27,7 @@ import {
 } from 'google-auth-library';
 import {
   assertUniverseDomain,
+  augmentError,
   buildGoogleAuthOptions,
   isCustomEndpoint,
   normalizeUniverseDomain,
@@ -1375,6 +1376,89 @@ describe('universe domain', () => {
           return true;
         },
       );
+    });
+  });
+
+  describe('augmentError', () => {
+    const cpuStarvationHint =
+      ' (Hint: This may be caused by severe CPU starvation or network throttling in constrained environments like Kubernetes.)';
+    const tokenExpirationHint =
+      ' (Hint: If this occurs intermittently under heavy load, check your container for CPU starvation which can cause tokens to expire in flight.)';
+
+    const createFetchError = (cause: unknown): TypeError & {cause?: unknown} =>
+      new (
+        TypeError as unknown as new (
+          message: string,
+          options?: {cause?: unknown},
+        ) => TypeError & {cause?: unknown}
+      )('fetch failed', {cause});
+
+    const createErrorWithCause = (
+      message: string,
+      cause: unknown,
+    ): Error & {cause?: unknown} =>
+      new (
+        Error as unknown as new (
+          message: string,
+          options?: {cause?: unknown},
+        ) => Error & {cause?: unknown}
+      )(message, {cause});
+
+    for (const tlsMessage of [
+      'Client network socket disconnected before secure TLS connection was established',
+      'TLS handshake timeout',
+      'TLS handshake timed out',
+    ]) {
+      it(`should append CPU starvation hint for TLS disconnect/timeout cause: "${tlsMessage}"`, () => {
+        const fetchError = createFetchError(new Error(tlsMessage));
+        const augmented = augmentError(fetchError);
+        assert.strictEqual(
+          augmented.message,
+          `fetch failed${cpuStarvationHint}`,
+        );
+      });
+    }
+
+    for (const unrelatedTlsMessage of [
+      'TLS certificate verification failed',
+      'TLSv1 alert protocol version',
+      'TLS protocol error',
+      'TLS handshake failed: wrong version number',
+    ]) {
+      it(`should not append CPU starvation hint for unrelated TLS cause: "${unrelatedTlsMessage}"`, () => {
+        const fetchError = createFetchError(new Error(unrelatedTlsMessage));
+        const augmented = augmentError(fetchError);
+        assert.strictEqual(augmented.message, 'fetch failed');
+      });
+    }
+
+    it('should not append duplicate hints when called repeatedly on a 401 error', () => {
+      const err = Object.assign(new Error('Invalid Credentials'), {
+        status: 401,
+      });
+
+      const first = augmentError(err);
+      const second = augmentError(first);
+
+      assert.strictEqual(second, first);
+      assert.strictEqual(
+        second.message,
+        `Invalid Credentials${tokenExpirationHint}`,
+      );
+    });
+
+    it('should not append duplicate hints when called repeatedly on a wrapped fetch timeout error', () => {
+      const undiciCause = Object.assign(new Error('Connect Timeout Error'), {
+        code: 'UND_ERR_CONNECT_TIMEOUT',
+      });
+      const fetchError = createFetchError(undiciCause);
+      const wrappedError = createErrorWithCause('Request failed', fetchError);
+
+      const first = augmentError(wrappedError);
+      const second = augmentError(first);
+
+      assert.strictEqual(second, first);
+      assert.strictEqual(second.message, `Request failed${cpuStarvationHint}`);
     });
   });
 });
