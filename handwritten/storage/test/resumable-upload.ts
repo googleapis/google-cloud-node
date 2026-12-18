@@ -2871,6 +2871,15 @@ describe('resumable-upload', () => {
           "If you haven't configured the universe domain explicitly, googleapis.com is the default."
         );
       }
+      let universeSandbox: sinon.SinonSandbox;
+
+      beforeEach(() => {
+        universeSandbox = sinon.createSandbox();
+      });
+
+      afterEach(() => {
+        universeSandbox.restore();
+      });
 
       it('should not make a request with credentials of another universe domain', async () => {
         up = upload({
@@ -2985,55 +2994,100 @@ describe('resumable-upload', () => {
         );
       });
 
-      it('should reject conflicting authConfig.clientOptions.universeDomain', () => {
-        assert.throws(
-          () =>
-            upload({
-              bucket: BUCKET,
-              file: FILE,
-              universeDomain: 'googleapis.com',
-              authConfig: {
-                clientOptions: {universeDomain: 'other-universe.test'},
-                keyFile,
-              },
-              retryOptions: RETRY_OPTIONS,
-            }),
-          /The configured universe domain \(googleapis\.com\) does not match the universe domain in clientOptions \(other-universe\.test\)\./,
+      it('should not throw in constructor and fail closed on request when authConfig.clientOptions.universeDomain conflicts', async () => {
+        const conflictingUp = upload({
+          bucket: BUCKET,
+          file: FILE,
+          universeDomain: 'googleapis.com',
+          authConfig: {
+            clientOptions: {universeDomain: 'other-universe.test'},
+            keyFile,
+          },
+          retryOptions: RETRY_OPTIONS,
+        });
+        const requestStub = universeSandbox.stub(
+          conflictingUp.authClient,
+          'request',
         );
+
+        await assert.rejects(conflictingUp.makeRequest(REQ_OPTS), {
+          message: mismatchMessage('googleapis.com', 'other-universe.test'),
+        });
+        assert.strictEqual(requestStub.called, false);
       });
 
-      it('should reject conflicting authConfig.clientOptions.universe_domain', () => {
-        assert.throws(
-          () =>
-            upload({
-              bucket: BUCKET,
-              file: FILE,
-              universeDomain: 'googleapis.com',
-              authConfig: {
-                clientOptions: {universe_domain: 'other-universe.test'},
-                keyFile,
-              },
-              retryOptions: RETRY_OPTIONS,
-            }),
-          /The configured universe domain \(googleapis\.com\) does not match the universe domain in clientOptions \(other-universe\.test\)\./,
+      it('should not throw in constructor and fail closed on request when authConfig.clientOptions.universe_domain conflicts', async () => {
+        const conflictingUp = upload({
+          bucket: BUCKET,
+          file: FILE,
+          universeDomain: 'googleapis.com',
+          authConfig: {
+            clientOptions: {universe_domain: 'other-universe.test'},
+            keyFile,
+          },
+          retryOptions: RETRY_OPTIONS,
+        });
+        const requestStub = universeSandbox.stub(
+          conflictingUp.authClient,
+          'request',
         );
+
+        await assert.rejects(conflictingUp.makeRequest(REQ_OPTS), {
+          message: mismatchMessage('googleapis.com', 'other-universe.test'),
+        });
+        assert.strictEqual(requestStub.called, false);
       });
 
-      it('should reject conflicting authConfig.clientOptions.universeDomain when GOOGLE_CLOUD_UNIVERSE_DOMAIN differs', () => {
+      it('should not throw in constructor and fail closed on request when authConfig.clientOptions.universeDomain conflicts with GOOGLE_CLOUD_UNIVERSE_DOMAIN', async () => {
         process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-universe.test';
-        assert.throws(
-          () =>
-            upload({
-              bucket: BUCKET,
-              file: FILE,
-              authConfig: {
-                clientOptions: {universeDomain: 'other-universe.test'},
-                keyFile,
-              },
-              retryOptions: RETRY_OPTIONS,
-            }),
-          /The configured universe domain \(env-universe\.test\) does not match the universe domain in clientOptions \(other-universe\.test\)\./,
+        const conflictingUp = upload({
+          bucket: BUCKET,
+          file: FILE,
+          authConfig: {
+            clientOptions: {universeDomain: 'other-universe.test'},
+            credentials: {
+              type: 'service_account',
+              client_email: 'test@example.iam.gserviceaccount.com',
+              private_key: 'not-a-real-key',
+              universe_domain: 'env-universe.test',
+            },
+          },
+          retryOptions: RETRY_OPTIONS,
+        });
+        const requestStub = universeSandbox.stub(
+          conflictingUp.authClient,
+          'request',
         );
+
+        await assert.rejects(conflictingUp.makeRequest(REQ_OPTS), {
+          message: mismatchMessage('env-universe.test', 'other-universe.test'),
+        });
+        assert.strictEqual(requestStub.called, false);
+      });
+
+      it('should not throw in constructor and fail closed on request when authConfig.clientOptions.universeDomain and universe_domain conflict', async () => {
+        const conflictingUp = upload({
+          bucket: BUCKET,
+          file: FILE,
+          universeDomain: 'googleapis.com',
+          authConfig: {
+            clientOptions: {
+              universeDomain: 'other-universe.test',
+              universe_domain: 'googleapis.com',
+            },
+            keyFile,
+          },
+          retryOptions: RETRY_OPTIONS,
+        });
+        const requestStub = universeSandbox.stub(
+          conflictingUp.authClient,
+          'request',
+        );
+
+        await assert.rejects(conflictingUp.makeRequest(REQ_OPTS), {
+          message: mismatchMessage('googleapis.com', 'other-universe.test'),
+        });
+        assert.strictEqual(requestStub.called, false);
       });
 
       it('should not reject conflicting authConfig.clientOptions when using an unauthenticated custom apiEndpoint', () => {

@@ -375,13 +375,16 @@ describe('universe domain', () => {
       );
     });
 
-    it('should use the universe domain of the client, not the one given to its auth object', async () => {
+    it('should reject when universeDomain on the auth object conflicts with its auth client', async () => {
       const auth = new GoogleAuth({
         authClient: new OAuth2Client(),
         universeDomain: OTHER_UNIVERSE,
       });
 
-      await assertUniverseDomain(auth, DEFAULT_UNIVERSE);
+      await assert.rejects(
+        assertUniverseDomain(auth, DEFAULT_UNIVERSE),
+        MISMATCH,
+      );
       await assert.rejects(
         assertUniverseDomain(auth, OTHER_UNIVERSE),
         MISMATCH,
@@ -603,6 +606,26 @@ describe('universe domain', () => {
         assert.strictEqual(metadataUniverse.called, false);
       });
 
+      it('should reject internal clientOptions universeDomain vs universe_domain conflict for Compute credentials', async () => {
+        const conflictingAuth = new GoogleAuth({
+          authClient: new Compute(),
+          clientOptions: {
+            universeDomain: 'a.test',
+            universe_domain: 'b.test',
+          },
+        });
+        await assert.rejects(
+          assertUniverseDomain(conflictingAuth, 'b.test'),
+          MISMATCH,
+        );
+        await assert.rejects(
+          assertUniverseDomain(conflictingAuth, 'a.test'),
+          MISMATCH,
+        );
+        assert.strictEqual(lookup.called, false);
+        assert.strictEqual(metadataUniverse.called, false);
+      });
+
       it('should ignore non-string values in googleAuth.clientOptions for Compute credentials', async () => {
         const nonStringClientOptionsAuth = {
           clientOptions: {universeDomain: null, universe_domain: 123},
@@ -759,6 +782,122 @@ describe('universe domain', () => {
         MISMATCH,
       );
     });
+
+    const clientOptionsMismatchCases: Array<
+      [string, () => GoogleAuth, string, string]
+    > = [
+      [
+        'mismatched clientOptions.universeDomain',
+        () =>
+          new GoogleAuth({
+            credentials: serviceAccount('a.test'),
+            clientOptions: {universeDomain: 'b.test'},
+          }),
+        'a.test',
+        'b.test',
+      ],
+      [
+        'mismatched clientOptions.universe_domain',
+        () =>
+          new GoogleAuth({
+            credentials: serviceAccount('a.test'),
+            clientOptions: {universe_domain: 'b.test'},
+          }),
+        'a.test',
+        'b.test',
+      ],
+      [
+        'conflicting clientOptions universeDomain vs universe_domain (matching universe_domain)',
+        () =>
+          new GoogleAuth({
+            credentials: serviceAccount('b.test'),
+            clientOptions: {
+              universeDomain: 'a.test',
+              universe_domain: 'b.test',
+            },
+          }),
+        'b.test',
+        'a.test',
+      ],
+      [
+        'conflicting clientOptions universeDomain vs universe_domain (matching universeDomain)',
+        () =>
+          new GoogleAuth({
+            credentials: serviceAccount('a.test'),
+            clientOptions: {
+              universeDomain: 'a.test',
+              universe_domain: 'b.test',
+            },
+          }),
+        'a.test',
+        'b.test',
+      ],
+      [
+        'empty clientOptions.universeDomain',
+        () =>
+          new GoogleAuth({
+            credentials: serviceAccount('a.test'),
+            clientOptions: {universeDomain: ''},
+          }),
+        'a.test',
+        '',
+      ],
+      [
+        'empty clientOptions.universe_domain',
+        () =>
+          new GoogleAuth({
+            credentials: serviceAccount('a.test'),
+            clientOptions: {universe_domain: ''},
+          }),
+        'a.test',
+        '',
+      ],
+      [
+        'API-key client with conflicting clientOptions.universeDomain',
+        () =>
+          new GoogleAuth({
+            projectId: 'test-project',
+            apiKey: 'test-api-key',
+            clientOptions: {universeDomain: 'b.test'},
+          }),
+        'a.test',
+        'b.test',
+      ],
+      [
+        'API-key client with conflicting clientOptions universeDomain vs universe_domain',
+        () =>
+          new GoogleAuth({
+            projectId: 'test-project',
+            apiKey: 'test-api-key',
+            clientOptions: {
+              universeDomain: 'a.test',
+              universe_domain: 'b.test',
+            },
+          }),
+        'b.test',
+        'a.test',
+      ],
+    ];
+
+    for (const [
+      label,
+      createAuth,
+      target,
+      expectedFound,
+    ] of clientOptionsMismatchCases) {
+      it(`should reject ${label}`, async () => {
+        await assert.rejects(
+          assertUniverseDomain(createAuth(), target),
+          (err: Error) => {
+            assert.strictEqual(
+              err.message,
+              mismatchMessage(target, expectedFound),
+            );
+            return true;
+          },
+        );
+      });
+    }
   });
 
   describe('assertUniverseDomainIfKnown', () => {
@@ -1244,7 +1383,7 @@ describe('universe domain', () => {
       );
     });
 
-    it('should skip clientOptions universe conflict check and strip universe keys when authClient is provided while still cloning clientOptions', () => {
+    it('should strip clientOptions universe keys when authClient is provided while still cloning clientOptions', () => {
       const frozen = Object.freeze({
         quotaProjectId: 'my-proj',
         universeDomain: OTHER_UNIVERSE,
@@ -1303,77 +1442,99 @@ describe('universe domain', () => {
       assert.strictEqual('universe_domain' in result.clientOptions!, false);
     });
 
-    it('should reject conflicting clientOptions.universeDomain when defaulting to googleapis.com', () => {
-      assert.throws(
-        () =>
-          buildGoogleAuthOptions(
-            {clientOptions: {universeDomain: OTHER_UNIVERSE}},
-            undefined,
-          ),
-        (err: Error) => {
-          assert.strictEqual(
-            err.message,
-            `The configured universe domain (${DEFAULT_UNIVERSE}) does not match the universe domain in clientOptions (${OTHER_UNIVERSE}). ` +
-              "If you haven't configured the universe domain explicitly, googleapis.com is the default. " +
-              'Set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN instead of clientOptions.',
-          );
-          return true;
-        },
+    it('should forward conflicting clientOptions.universeDomain without throwing when defaulting to googleapis.com', () => {
+      const result = buildGoogleAuthOptions(
+        {clientOptions: {universeDomain: OTHER_UNIVERSE}},
+        undefined,
+      );
+
+      assert.strictEqual('universeDomain' in result, false);
+      assert.strictEqual(
+        (result.clientOptions as {universeDomain?: string}).universeDomain,
+        OTHER_UNIVERSE,
       );
     });
 
-    it('should reject conflicting clientOptions.universeDomain when universeDomain is configured', () => {
-      assert.throws(
-        () =>
-          buildGoogleAuthOptions(
-            {clientOptions: {universeDomain: ' another.test '}},
-            OTHER_UNIVERSE,
-          ),
-        (err: Error) => {
-          assert.strictEqual(
-            err.message,
-            `The configured universe domain (${OTHER_UNIVERSE}) does not match the universe domain in clientOptions (another.test). ` +
-              'Set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN instead of clientOptions.',
-          );
-          return true;
-        },
+    it('should forward conflicting clientOptions.universeDomain without throwing when universeDomain is configured', () => {
+      const result = buildGoogleAuthOptions(
+        {clientOptions: {universeDomain: ' another.test '}},
+        OTHER_UNIVERSE,
+      );
+
+      assert.strictEqual('universeDomain' in result, false);
+      assert.strictEqual(
+        (result.clientOptions as {universeDomain?: string}).universeDomain,
+        'another.test',
       );
     });
 
-    it('should reject conflicting clientOptions.universe_domain when defaulting to googleapis.com', () => {
-      assert.throws(
-        () =>
-          buildGoogleAuthOptions(
-            {clientOptions: {universe_domain: OTHER_UNIVERSE}},
-            undefined,
-          ),
-        (err: Error) => {
-          assert.strictEqual(
-            err.message,
-            `The configured universe domain (${DEFAULT_UNIVERSE}) does not match the universe domain in clientOptions (${OTHER_UNIVERSE}). ` +
-              "If you haven't configured the universe domain explicitly, googleapis.com is the default. " +
-              'Set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN instead of clientOptions.',
-          );
-          return true;
-        },
+    it('should forward conflicting clientOptions.universe_domain without throwing when defaulting to googleapis.com', () => {
+      const result = buildGoogleAuthOptions(
+        {clientOptions: {universe_domain: OTHER_UNIVERSE}},
+        undefined,
+      );
+
+      assert.strictEqual('universeDomain' in result, false);
+      assert.strictEqual(
+        (result.clientOptions as {universe_domain?: string}).universe_domain,
+        OTHER_UNIVERSE,
       );
     });
 
-    it('should reject conflicting clientOptions.universe_domain when universeDomain is configured', () => {
-      assert.throws(
-        () =>
-          buildGoogleAuthOptions(
-            {clientOptions: {universe_domain: ' another.test '}},
-            OTHER_UNIVERSE,
-          ),
-        (err: Error) => {
-          assert.strictEqual(
-            err.message,
-            `The configured universe domain (${OTHER_UNIVERSE}) does not match the universe domain in clientOptions (another.test). ` +
-              'Set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN instead of clientOptions.',
-          );
-          return true;
+    it('should forward conflicting clientOptions.universe_domain without throwing when universeDomain is configured', () => {
+      const result = buildGoogleAuthOptions(
+        {clientOptions: {universe_domain: ' another.test '}},
+        OTHER_UNIVERSE,
+      );
+
+      assert.strictEqual('universeDomain' in result, false);
+      assert.strictEqual(
+        (result.clientOptions as {universe_domain?: string}).universe_domain,
+        'another.test',
+      );
+    });
+
+    it('should forward internally conflicting clientOptions.universeDomain and clientOptions.universe_domain without throwing', () => {
+      const result = buildGoogleAuthOptions(
+        {
+          clientOptions: {
+            universeDomain: ' a.test ',
+            universe_domain: ' b.test ',
+          },
         },
+        'b.test',
+      );
+
+      assert.strictEqual('universeDomain' in result, false);
+      assert.strictEqual(
+        (result.clientOptions as {universeDomain?: string}).universeDomain,
+        'a.test',
+      );
+      assert.strictEqual(
+        (result.clientOptions as {universe_domain?: string}).universe_domain,
+        'b.test',
+      );
+    });
+
+    it('should strip top-level universeDomain and forward conflicting clientOptions for API-key clients', async () => {
+      const result = buildGoogleAuthOptions(
+        {
+          projectId: 'test-project',
+          apiKey: 'test-api-key',
+          universeDomain: 'a.test',
+          clientOptions: {universeDomain: 'b.test'},
+        },
+        'a.test',
+      );
+
+      assert.strictEqual('universeDomain' in result, false);
+      assert.strictEqual(
+        (result.clientOptions as {universeDomain?: string}).universeDomain,
+        'b.test',
+      );
+      await assert.rejects(
+        assertUniverseDomain(new GoogleAuth(result), 'a.test'),
+        MISMATCH,
       );
     });
   });
