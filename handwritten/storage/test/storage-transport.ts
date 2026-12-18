@@ -1051,7 +1051,7 @@ describe('Storage Transport', () => {
         errors: [{reason: 'backendError'}],
       };
       const circularResponse = {
-        status: 500,
+        status: 502,
         data: {error: circularApiError},
       } as unknown as GaxiosResponse;
       const circularErr = Object.assign(new Error('Circular failure'), {
@@ -1092,7 +1092,7 @@ describe('Storage Transport', () => {
         code?: unknown;
         errors?: unknown;
       };
-      assert.strictEqual(decoratedCircularErr.code, circularApiError.code);
+      assert.strictEqual(decoratedCircularErr.code, circularResponse.status);
       assert.deepStrictEqual(
         decoratedCircularErr.errors,
         circularApiError.errors,
@@ -1152,6 +1152,62 @@ describe('Storage Transport', () => {
       assert.strictEqual(capturedResp, partialResponse);
       assert.strictEqual(capturedErr!.code, 'READ_ONLY');
       assert.deepStrictEqual(capturedErr!.errors, apiErrors);
+      assert.strictEqual(capturedErr!.message, 'Conflict details');
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should still enrich writable fields when error errors is read-only', async () => {
+      const originalErrors = [{reason: 'existing'}];
+      const apiErrors = [{reason: 'conflict'}];
+      const partialResponse = {
+        status: 409,
+        data: {
+          error: {
+            code: 409,
+            message: 'Conflict details',
+            errors: apiErrors,
+          },
+        },
+      } as unknown as GaxiosResponse;
+      const partialErr: Error & {
+        response: GaxiosResponse;
+        code?: unknown;
+        errors?: unknown;
+      } = Object.assign(new Error('Original conflict'), {
+        response: partialResponse,
+      });
+      Object.defineProperty(partialErr, 'errors', {
+        value: originalErrors,
+        writable: false,
+        enumerable: true,
+        configurable: true,
+      });
+
+      (authClientStub.request as sinon.SinonStub).rejects(partialErr);
+
+      let calls = 0;
+      let capturedErr: typeof partialErr | null | undefined;
+      let capturedData: unknown;
+      let capturedResp: GaxiosResponse | undefined;
+
+      const result = await transport.makeRequest(
+        {url: '/b/my-bucket'},
+        (err, data, resp) => {
+          calls++;
+          capturedErr = err as unknown as typeof partialErr;
+          capturedData = data;
+          capturedResp = resp;
+        },
+      );
+      await flushMacroTask();
+
+      assert.strictEqual(result, undefined);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(capturedErr, partialErr);
+      assert.strictEqual(capturedData, null);
+      assert.strictEqual(capturedResp, partialResponse);
+      assert.strictEqual(capturedErr!.code, partialResponse.status);
+      assert.strictEqual(capturedErr!.errors, originalErrors);
       assert.strictEqual(capturedErr!.message, 'Conflict details');
       assert.strictEqual(unhandledRejections.length, 0);
     });
