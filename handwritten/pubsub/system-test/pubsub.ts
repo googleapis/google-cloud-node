@@ -622,12 +622,21 @@ describe('pubsub', () => {
     });
 
     it('should wait for flow-controlled messages to process on close with WaitForProcessing', async () => {
-      const maxMessages = 3;
+      const maxMessages = 1;
 
       const pop = await subPop('wfp', 1);
+      // Publish a batch in parallel so live Pub/Sub delivers multiple messages
+      // in the initial StreamingPullResponse, populating client-side _pending.
+      await Promise.all(
+        Array.from({length: 25}, (_, i) =>
+          pop.topic.publishMessage({data: Buffer.from(`wfp-${i}`)}),
+        ),
+      );
+      await new Promise(r => setTimeout(r, 2000));
+
       const subscription = pop.topic.subscription(pop.testSubs[0].name, {
         useLegacyFlowControl: true,
-        streamingOptions: {maxStreams: 1},
+        streamingOptions: {maxStreams: 2},
         flowControl: {maxMessages, allowExcessMessages: false},
         closeOptions: {
           behavior: SubscriptionCloseBehaviors.WaitForProcessing,
@@ -638,22 +647,43 @@ describe('pubsub', () => {
       const received: Message[] = [];
       let closePromise: Promise<void> | undefined;
       let closeStart = 0;
+      let receivedAtClose = 0;
+      let pendingAtClose = 0;
 
       try {
         await new Promise<void>((resolve, reject) => {
           subscription.on('error', reject);
           subscription.on('message', msg => {
             received.push(msg);
-            if (received.length === maxMessages && !closePromise) {
+            const inventory = (
+              subscription as unknown as {
+                _subscriber?: {_inventory?: {pending: number}};
+              }
+            )._subscriber?._inventory;
+            const pending = inventory?.pending ?? 0;
+            if (
+              received.length >= maxMessages &&
+              !closePromise &&
+              (pending > 0 || received.length >= 10)
+            ) {
+              receivedAtClose = received.length;
+              pendingAtClose = pending;
               closeStart = Date.now();
               closePromise = subscription.close().then(resolve, reject);
             }
-            setTimeout(() => msg.ack(), 50);
+            setTimeout(() => msg.ack(), 20);
           });
         });
 
         await closePromise;
-        assert.ok(received.length > maxMessages);
+        assert.ok(
+          pendingAtClose > 0,
+          `Expected pending flow-controlled messages at close, got ${pendingAtClose}`,
+        );
+        assert.ok(
+          received.length >= receivedAtClose + pendingAtClose,
+          `Expected at least ${receivedAtClose + pendingAtClose} messages drained during WaitForProcessing close, got ${received.length}`,
+        );
         assert.ok(Date.now() - closeStart < 15000);
       } finally {
         subscription.removeAllListeners();
