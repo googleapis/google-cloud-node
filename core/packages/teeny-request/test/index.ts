@@ -804,7 +804,7 @@ describe('teeny', () => {
       originHits++;
       req.resume();
       res.writeHead(currentStatus, {
-        location: `${targetOrigin}/exfil`,
+        location: `${targetOrigin}/redirect-target`,
         connection: 'close',
       });
       res.end();
