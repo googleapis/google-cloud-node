@@ -152,6 +152,9 @@ describe('signer', () => {
           });
 
           it(`should not sign ${version} URLs with credentials of another universe domain`, async () => {
+            const mismatchMessage = (configured: string, found: string) =>
+              `The configured universe domain (${configured}) does not match the universe domain found in the credentials (${found}). ` +
+              "If you haven't configured the universe domain explicitly, googleapis.com is the default.";
             const {sign: optionSign, urlSigner: optionSigner} = createSignerFor(
               new GoogleAuth({
                 authClient: new Compute(),
@@ -161,7 +164,14 @@ describe('signer', () => {
 
             await assert.rejects(
               optionSigner.getSignedUrl({...CONFIG, version}),
-              /does not match the universe domain found in the credentials/,
+              (err: Error) => {
+                assert.ok(err instanceof SigningError);
+                assert.strictEqual(
+                  err.message,
+                  mismatchMessage(OTHER_UNIVERSE, DEFAULT_UNIVERSE),
+                );
+                return true;
+              },
             );
             assert.strictEqual(optionSign.called, false);
 
@@ -176,7 +186,14 @@ describe('signer', () => {
 
             await assert.rejects(
               computeSigner.getSignedUrl({...CONFIG, version}),
-              /does not match the universe domain found in the credentials/,
+              (err: Error) => {
+                assert.ok(err instanceof SigningError);
+                assert.strictEqual(
+                  err.message,
+                  mismatchMessage(OTHER_UNIVERSE, 'another-universe.test'),
+                );
+                return true;
+              },
             );
             assert.strictEqual(computeSign.called, false);
             assert.strictEqual(lookup.called, false);
