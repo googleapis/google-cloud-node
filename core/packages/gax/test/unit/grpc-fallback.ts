@@ -2051,11 +2051,13 @@ describe('grpc-fallback', () => {
     async function withRedirectLoopback(
       fn: (ctx: {
         stub: Awaited<ReturnType<GrpcClient['createStub']>>;
+        identityStub: Awaited<ReturnType<GrpcClient['createStub']>>;
         targetOrigin: string;
         setStatus: (status: number) => void;
         setBody: (body: ((location: string) => string) | undefined) => void;
         resetHits: () => void;
         getHits: () => {originHits: number; targetHits: number};
+        getOriginMethods: () => string[];
       }) => Promise<void>,
     ) {
       const savedEnv: Record<string, string | undefined> = {
@@ -2073,6 +2075,7 @@ describe('grpc-fallback', () => {
 
       let originHits = 0;
       let targetHits = 0;
+      let originMethods: string[] = [];
       let currentStatus = 307;
       let currentBody: ((location: string) => string) | undefined;
       let targetOrigin = '';
@@ -2084,10 +2087,13 @@ describe('grpc-fallback', () => {
           'content-type': 'application/json',
           connection: 'close',
         });
-        res.end(JSON.stringify({content: 'leaked'}));
+        res.end(JSON.stringify({content: 'target-response'}));
       });
       const originServer = http.createServer((req, res) => {
         originHits++;
+        if (req.method) {
+          originMethods.push(req.method);
+        }
         req.resume();
         const location = `${targetOrigin}${req.url || '/v1beta1/echo:echo'}`;
         const body = currentBody?.(location);
@@ -2123,8 +2129,17 @@ describe('grpc-fallback', () => {
           servicePath: '127.0.0.1',
           port: originPort,
         });
+        const identityStub = await realGrpc.createStub(
+          protos.lookupService('Identity'),
+          {
+            protocol: 'http',
+            servicePath: '127.0.0.1',
+            port: originPort,
+          },
+        );
         await fn({
           stub,
+          identityStub,
           targetOrigin,
           setStatus: status => {
             currentStatus = status;
@@ -2135,8 +2150,10 @@ describe('grpc-fallback', () => {
           resetHits: () => {
             originHits = 0;
             targetHits = 0;
+            originMethods = [];
           },
           getHits: () => ({originHits, targetHits}),
+          getOriginMethods: () => [...originMethods],
         });
       } finally {
         for (const [key, value] of Object.entries(savedEnv)) {
@@ -2157,25 +2174,54 @@ describe('grpc-fallback', () => {
 
     it('should reject 3xx redirects against real loopback servers without contacting target', async () => {
       await withRedirectLoopback(
-        async ({stub, targetOrigin, setStatus, resetHits, getHits}) => {
-          for (const status of [301, 302, 303, 307, 308]) {
-            resetHits();
-            setStatus(status);
+        async ({
+          stub,
+          identityStub,
+          targetOrigin,
+          setStatus,
+          resetHits,
+          getHits,
+          getOriginMethods,
+        }) => {
+          const cases = [
+            {
+              expectedMethod: 'POST',
+              invoke: (cb: (callErr?: Error) => void) =>
+                stub.echo(
+                  {content: 'secret-payload'},
+                  {'x-goog-api-key': ['secret-api-key']},
+                  {},
+                  cb,
+                ),
+            },
+            {
+              expectedMethod: 'GET',
+              invoke: (cb: (callErr?: Error) => void) =>
+                identityStub.getUser(
+                  {name: 'users/123'},
+                  {'x-goog-api-key': ['secret-api-key']},
+                  {},
+                  cb,
+                ),
+            },
+          ];
 
-            const err = await new Promise<GoogleError>(resolve => {
-              stub.echo(
-                {content: 'secret-payload'},
-                {'x-goog-api-key': ['secret-api-key']},
-                {},
-                (callErr?: Error) => resolve(callErr as GoogleError),
-              );
-            });
+          for (const {expectedMethod, invoke} of cases) {
+            for (const status of [301, 302, 303, 307, 308]) {
+              resetHits();
+              setStatus(status);
 
-            assert(err instanceof GoogleError);
-            assert.strictEqual(err.code, Status.UNKNOWN);
-            assert.strictEqual(err.httpStatusCode, status);
-            assert(!err.message.includes(targetOrigin));
-            assert.deepStrictEqual(getHits(), {originHits: 1, targetHits: 0});
+              const err = await new Promise<GoogleError>(resolve => {
+                invoke((callErr?: Error) => resolve(callErr as GoogleError));
+              });
+
+              assert(err instanceof GoogleError);
+              assert.strictEqual(err.code, Status.UNKNOWN);
+              assert.strictEqual(err.httpStatusCode, status);
+              assert(!err.message.includes(targetOrigin));
+              assert.deepStrictEqual(getHits(), {originHits: 1, targetHits: 0});
+              assert.deepStrictEqual(getOriginMethods(), [expectedMethod]);
+            }
           }
         },
       );
@@ -2222,11 +2268,33 @@ describe('grpc-fallback', () => {
 
     it('should not retry 3xx redirects through createApiCall even when UNKNOWN is retryable', async () => {
       await withRedirectLoopback(
-        async ({stub, targetOrigin, setStatus, resetHits, getHits}) => {
-          const apiCall = createApiCall(
-            Promise.resolve(stub.echo as unknown as GRPCCall),
-            new CallSettings({timeout: 5000}),
-          );
+        async ({
+          stub,
+          identityStub,
+          targetOrigin,
+          setStatus,
+          resetHits,
+          getHits,
+          getOriginMethods,
+        }) => {
+          const cases = [
+            {
+              expectedMethod: 'POST',
+              apiCall: createApiCall(
+                Promise.resolve(stub.echo as unknown as GRPCCall),
+                new CallSettings({timeout: 5000}),
+              ),
+              request: {content: 'secret-payload'},
+            },
+            {
+              expectedMethod: 'GET',
+              apiCall: createApiCall(
+                Promise.resolve(identityStub.getUser as unknown as GRPCCall),
+                new CallSettings({timeout: 5000}),
+              ),
+              request: {name: 'users/123'},
+            },
+          ];
           const retry = {
             retryCodes: [Status.UNKNOWN],
             backoffSettings: {
@@ -2237,27 +2305,27 @@ describe('grpc-fallback', () => {
             },
           };
 
-          for (const status of [301, 302, 303, 307, 308]) {
-            resetHits();
-            setStatus(status);
+          for (const {expectedMethod, apiCall, request} of cases) {
+            for (const status of [301, 302, 303, 307, 308]) {
+              resetHits();
+              setStatus(status);
 
-            await assert.rejects(
-              apiCall(
-                {content: 'secret-payload'},
-                {retry},
-              ) as unknown as Promise<unknown>,
-              (err: unknown) => {
-                assert(err instanceof GoogleError);
-                assert.strictEqual(err.code, Status.UNKNOWN);
-                assert.strictEqual(err.httpStatusCode, status);
-                assert(!err.message.includes(targetOrigin));
-                assert.deepStrictEqual(getHits(), {
-                  originHits: 1,
-                  targetHits: 0,
-                });
-                return true;
-              },
-            );
+              await assert.rejects(
+                apiCall(request, {retry}) as unknown as Promise<unknown>,
+                (err: unknown) => {
+                  assert(err instanceof GoogleError);
+                  assert.strictEqual(err.code, Status.UNKNOWN);
+                  assert.strictEqual(err.httpStatusCode, status);
+                  assert(!err.message.includes(targetOrigin));
+                  assert.deepStrictEqual(getHits(), {
+                    originHits: 1,
+                    targetHits: 0,
+                  });
+                  assert.deepStrictEqual(getOriginMethods(), [expectedMethod]);
+                  return true;
+                },
+              );
+            }
           }
         },
       );
