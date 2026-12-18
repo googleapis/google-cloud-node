@@ -544,6 +544,7 @@ export function generateServiceStub(
         method: fetchParameters.method,
         signal: cancelSignal,
         responseType: 'stream', // ensure gaxios returns the data directly so that it handle data/streams itself
+        redirect: 'manual',
         // Error responses must resolve so that they are decoded below into a
         // GoogleError carrying a gRPC status code. 401 and 403 keep rejecting
         // so that the auth client can refresh credentials and retry; if they
