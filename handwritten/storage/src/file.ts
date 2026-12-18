@@ -1892,7 +1892,7 @@ class File extends ServiceObject<File, FileMetadata> {
       }
 
       const reqOpts: StorageRequestOptions = {
-        url: `/storage/v1/b/${this.bucket.name}/o/${encodeURIComponent(this.name)}`,
+        url: `/download/storage/v1/b/${this.bucket.name}/o/${encodeURIComponent(this.name)}`,
         headers,
         queryParameters: query as unknown as StorageQueryParameters,
         responseType: 'stream',
