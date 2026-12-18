@@ -364,12 +364,39 @@ describe('File', () => {
         assert.strictEqual(localStorage.retryOptions.autoRetry, true);
       });
 
+      it('should reject on 403 even when ignoreNotFound is true', async () => {
+        const forbiddenResponse = {status: 403, data: {}} as GaxiosResponse;
+        const error = new GaxiosError(
+          'Forbidden',
+          {} as GaxiosOptionsPrepared,
+          forbiddenResponse,
+        );
+        sandbox
+          .stub(localStorage.storageTransport.authClient, 'getClient')
+          .resolves();
+        sandbox
+          .stub(localStorage.storageTransport.authClient, 'request')
+          .rejects(error);
+
+        await assert.rejects(
+          localFile.delete({ignoreNotFound: true}),
+          (err: Error & {code?: number}) => {
+            assert.strictEqual(err.code, 403);
+            return true;
+          },
+        );
+        assert.strictEqual(localStorage.retryOptions.autoRetry, true);
+      });
+
       it('should return an error if the request fails', done => {
         const error = new GaxiosError('err', {} as GaxiosOptionsPrepared);
 
         sandbox
           .stub(localStorage.storageTransport, 'makeRequest')
-          .rejects(error);
+          .callsFake((_reqOpts, cb) => {
+            cb?.(error);
+            return Promise.resolve({} as GaxiosResponse);
+          });
         localFile.delete((err: Error | null) => {
           assert.strictEqual(err, error);
           assert.strictEqual(localStorage.retryOptions.autoRetry, true);
