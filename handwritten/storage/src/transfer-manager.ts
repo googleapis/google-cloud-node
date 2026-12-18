@@ -297,7 +297,6 @@ export class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
 
   private authClient;
   private universeDomain;
-  private showCustomEndpointHint;
   private xmlParser;
   private xmlBuilder;
   private baseUrl: URL;
@@ -323,7 +322,6 @@ export class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
     this.authClient =
       bucket.storage.storageTransport.authClient || new GoogleAuth();
     this.universeDomain = bucket.storage.universeDomain;
-    this.showCustomEndpointHint = bucket.storage.showCustomEndpointHint;
     this.uploadId = uploadId ?? '';
     this.bucket = bucket;
     this.fileName = fileName;
@@ -426,9 +424,7 @@ export class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
     const initiateUrl = new URL(this.baseUrl.toString());
     initiateUrl.search = 'uploads';
     const url = initiateUrl.toString();
-    await assertUniverseDomain(this.authClient, this.universeDomain, {
-      showCustomEndpointHint: this.showCustomEndpointHint,
-    });
+    await assertUniverseDomain(this.authClient, this.universeDomain);
     return AsyncRetry(async bail => {
       try {
         const res = await this.authClient.request<
@@ -493,9 +489,7 @@ export class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
       headers.set('x-goog-hash', `crc32c=${crc.toString()}`);
     }
 
-    await assertUniverseDomain(this.authClient, this.universeDomain, {
-      showCustomEndpointHint: this.showCustomEndpointHint,
-    });
+    await assertUniverseDomain(this.authClient, this.universeDomain);
     return AsyncRetry(async bail => {
       try {
         const res = await this.authClient.request<MultiPartUploadErrorResponse>(
@@ -536,9 +530,7 @@ export class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
     const body = `<CompleteMultipartUpload>${this.xmlBuilder.build(
       parts,
     )}</CompleteMultipartUpload>`;
-    await assertUniverseDomain(this.authClient, this.universeDomain, {
-      showCustomEndpointHint: this.showCustomEndpointHint,
-    });
+    await assertUniverseDomain(this.authClient, this.universeDomain);
     return AsyncRetry(async bail => {
       try {
         const res = await this.authClient.request<MultiPartUploadErrorResponse>(
@@ -570,9 +562,7 @@ export class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
   async abortUpload(): Promise<void> {
     this.#assertValidUploadId();
     const url = this.#buildRequestUrl({uploadId: this.uploadId});
-    await assertUniverseDomain(this.authClient, this.universeDomain, {
-      showCustomEndpointHint: this.showCustomEndpointHint,
-    });
+    await assertUniverseDomain(this.authClient, this.universeDomain);
     return AsyncRetry(async bail => {
       try {
         const res = await this.authClient.request<MultiPartUploadErrorResponse>(

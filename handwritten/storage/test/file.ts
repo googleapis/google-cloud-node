@@ -4331,11 +4331,18 @@ describe('File', () => {
       });
       const otherFile = new File(new Bucket(storage, 'bucket-name'), FILE_NAME);
 
-      await assert.rejects(otherFile.isPublic(), MISMATCH);
+      await assert.rejects(otherFile.isPublic(), (err: Error) => {
+        assert.strictEqual(
+          err.message,
+          `The configured universe domain (googleapis.com) does not match the universe domain found in the credentials (${OTHER_UNIVERSE_CREDENTIALS.universe_domain}). ` +
+            "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
+        );
+        return true;
+      });
       assert.strictEqual(gaxiosStub.called, false);
     });
 
-    it('should include custom-endpoint guidance hint when only apiEndpoint is set', async () => {
+    it('should emit the standard mismatch error when only apiEndpoint is set', async () => {
       gaxiosStub.resolves({data: {}});
       const storage = new Storage({
         projectId: PROJECT_ID,
@@ -4345,10 +4352,10 @@ describe('File', () => {
       const otherFile = new File(new Bucket(storage, 'bucket-name'), FILE_NAME);
 
       await assert.rejects(otherFile.isPublic(), (err: Error) => {
-        assert.match(err.message, MISMATCH);
-        assert.match(
+        assert.strictEqual(
           err.message,
-          /Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint\./,
+          `The configured universe domain (googleapis.com) does not match the universe domain found in the credentials (${OTHER_UNIVERSE_CREDENTIALS.universe_domain}). ` +
+            "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
         );
         return true;
       });
