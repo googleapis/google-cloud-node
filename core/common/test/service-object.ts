@@ -1181,6 +1181,229 @@ describe('ServiceObject', () => {
       const res = asInternal(serviceObject).request_(opts);
       assert.strictEqual(res, fakeObj);
     });
+
+    describe('URI origin validation', () => {
+      it('should allow same-origin absolute URIs against the root service baseUrl', done => {
+        const rootParent = {
+          baseUrl: 'https://api.example.com/v1',
+          interceptors: [],
+          getRequestInterceptors: () => [],
+          requestStream: () => ({}) as r.Request,
+          request: (
+            reqOpts_: DecorateRequestOptions,
+            callback: BodyResponseCallback,
+          ) => {
+            assert.strictEqual(
+              reqOpts_.uri,
+              'https://api.example.com/v2/profiles/abc',
+            );
+            callback(null, null, {} as r.Response);
+          },
+        } as unknown as Service;
+        const midObj = new ServiceObject({
+          parent: rootParent,
+          baseUrl: '/datasets',
+          id: 'ds1',
+        });
+        const leafObj = new ServiceObject({
+          parent: midObj,
+          baseUrl: '/tables',
+          id: 't1',
+        });
+
+        asInternal(leafObj).request_(
+          {uri: 'https://api.example.com/v2/profiles/abc'},
+          err => {
+            assert.ifError(err);
+            done();
+          },
+        );
+      });
+
+      it('should reject cross-origin and protocol-downgrade absolute URIs before calling parent', async () => {
+        let parentCalled = false;
+        const rootParent = {
+          baseUrl: 'https://api.example.com/v1',
+          interceptors: [],
+          getRequestInterceptors: () => [],
+          requestStream: () => {
+            parentCalled = true;
+            return {} as r.Request;
+          },
+          request: () => {
+            parentCalled = true;
+          },
+        } as unknown as Service;
+
+        const obj = new ServiceObject({
+          parent: rootParent,
+          baseUrl: '/items',
+          id: 'item-1',
+        });
+
+        await assert.rejects(
+          () => obj.request({uri: 'http://other.example.com/items'}),
+          /does not match configured baseUrl origin/,
+        );
+        await assert.rejects(
+          () => obj.request({uri: 'http://api.example.com/v1/items'}),
+          /does not match configured baseUrl origin/,
+        );
+        assert.strictEqual(parentCalled, false);
+      });
+
+      it('should emit error on requestStream for cross-origin absolute URIs', done => {
+        let parentCalled = false;
+        const rootParent = {
+          baseUrl: 'https://api.example.com/v1',
+          interceptors: [],
+          getRequestInterceptors: () => [],
+          requestStream: () => {
+            parentCalled = true;
+            return {} as r.Request;
+          },
+          request: () => {
+            parentCalled = true;
+          },
+        } as unknown as Service;
+
+        const obj = new ServiceObject({
+          parent: rootParent,
+          baseUrl: '/items',
+          id: 'item-1',
+        });
+
+        const reqStream = obj.requestStream({
+          uri: 'http://other.example.com/items',
+        });
+        reqStream.on('error', (err: Error) => {
+          assert.match(err.message, /does not match configured baseUrl origin/);
+          assert.strictEqual(parentCalled, false);
+          done();
+        });
+      });
+
+      const relativeToAbsoluteCases = [
+        {name: 'http:// id', id: 'http://other.example.com/path', uri: ''},
+        {
+          name: 'same-origin https:// id',
+          id: 'https://api.example.com/v1/projects/other/items',
+          uri: '',
+        },
+        {
+          name: 'leading-slash-prefixed http:// id',
+          id: '///http://other.example.com/path',
+          uri: '',
+        },
+        {
+          name: 'uppercase HTTP:// id',
+          id: 'HTTP://other.example.com/path',
+          uri: '',
+        },
+        {
+          name: 'slashless http: id',
+          id: 'http:other.example.com/path',
+          uri: '',
+        },
+        {
+          name: 'percent-encoded http scheme id',
+          id: '%68ttp://other.example.com/path',
+          uri: '',
+        },
+        {
+          name: 'leading-slash-prefixed http:// reqOpts.uri',
+          id: '',
+          uri: '/http://other.example.com/path',
+        },
+      ];
+
+      for (const {name, id, uri} of relativeToAbsoluteCases) {
+        it(`should reject empty-baseUrl relative components resolving to HTTP(S) URL (${name})`, async () => {
+          let parentCalled = false;
+          const rootParent = {
+            baseUrl: 'https://api.example.com/v1',
+            interceptors: [],
+            getRequestInterceptors: () => [],
+            requestStream: () => {
+              parentCalled = true;
+              return {} as r.Request;
+            },
+            request: () => {
+              parentCalled = true;
+            },
+          } as unknown as Service;
+
+          const obj = new ServiceObject({
+            parent: rootParent,
+            baseUrl: '',
+            id,
+          });
+
+          await assert.rejects(
+            () => obj.request({uri}),
+            /Relative request URI components cannot resolve to an absolute HTTP\(S\) URL/,
+          );
+          assert.strictEqual(parentCalled, false);
+        });
+      }
+
+      it('should allow empty-baseUrl IDs starting with http that are not HTTP(S) URLs', done => {
+        const rootParent = {
+          baseUrl: 'https://api.example.com/v1',
+          interceptors: [],
+          getRequestInterceptors: () => [],
+          requestStream: () => ({}) as r.Request,
+          request: (
+            reqOpts_: DecorateRequestOptions,
+            callback: BodyResponseCallback,
+          ) => {
+            assert.strictEqual(reqOpts_.uri, 'http-item-123');
+            callback(null, null, {} as r.Response);
+          },
+        } as unknown as Service;
+
+        const obj = new ServiceObject({
+          parent: rootParent,
+          baseUrl: '',
+          id: 'http-item-123',
+        });
+
+        asInternal(obj).request_({uri: ''}, err => {
+          assert.ifError(err);
+          done();
+        });
+      });
+
+      it('should keep non-empty baseUrl objects scoped when id starts with http://', done => {
+        const rootParent = {
+          baseUrl: 'https://api.example.com/v1',
+          interceptors: [],
+          getRequestInterceptors: () => [],
+          requestStream: () => ({}) as r.Request,
+          request: (
+            reqOpts_: DecorateRequestOptions,
+            callback: BodyResponseCallback,
+          ) => {
+            assert.strictEqual(
+              reqOpts_.uri,
+              'items/http://other.example.com/item',
+            );
+            callback(null, null, {} as r.Response);
+          },
+        } as unknown as Service;
+
+        const obj = new ServiceObject({
+          parent: rootParent,
+          baseUrl: '/items',
+          id: 'http://other.example.com/item',
+        });
+
+        asInternal(obj).request_({uri: ''}, err => {
+          assert.ifError(err);
+          done();
+        });
+      });
+    });
   });
 
   describe('request', () => {

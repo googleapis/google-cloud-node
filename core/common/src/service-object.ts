@@ -28,9 +28,12 @@ import {
   BodyResponseCallback,
   DecorateRequestOptions,
   ResponseBody,
+  deliverRequestError,
   encodeAbsoluteURI,
+  isAbsoluteHttpUri,
   joinURIComponents,
   util,
+  validateAbsoluteUriOrigin,
 } from './util';
 
 export type RequestResponse = [Metadata, Response];
@@ -144,6 +147,33 @@ export interface ResponseCallback {
 
 export type SetMetadataResponse = [Metadata];
 export type SetMetadataOptions = object;
+
+interface ServiceObjectParentWithBaseUrl extends ServiceObjectParent {
+  parent?: ServiceObjectParent;
+  baseUrl?: string;
+}
+
+/**
+ * Walks up the `parent` chain (with cycle detection) to find the top-level
+ * service's `baseUrl`, if present.
+ *
+ * @param {ServiceObjectParent=} parent - The immediate parent object.
+ * @return {string|undefined} The root parent's `baseUrl`, if defined.
+ */
+function getRootBaseUrl(
+  parent: ServiceObjectParent | undefined,
+): string | undefined {
+  const seen = new Set<ServiceObjectParent>();
+  let current: ServiceObjectParentWithBaseUrl | undefined = parent;
+  while (current && !seen.has(current)) {
+    seen.add(current);
+    if (!current.parent) {
+      return current.baseUrl;
+    }
+    current = current.parent;
+  }
+  return undefined;
+}
 
 /**
  * ServiceObject is a base class, meant to be inherited from by a "service
@@ -561,10 +591,22 @@ class ServiceObject<T = any> extends EventEmitter {
       reqOpts.projectId = this.projectId;
     }
 
-    const isAbsoluteUrl = reqOpts.uri.indexOf('http') === 0;
+    const isAbsoluteUrl = isAbsoluteHttpUri(reqOpts.uri);
     const uriComponents = [this.baseUrl, this.id || '', reqOpts.uri];
 
     if (isAbsoluteUrl) {
+      const rootBaseUrl =
+        getRootBaseUrl(this.parent) ??
+        (this.baseUrl && isAbsoluteHttpUri(this.baseUrl)
+          ? this.baseUrl
+          : undefined);
+      if (rootBaseUrl !== undefined) {
+        try {
+          validateAbsoluteUriOrigin(reqOpts.uri, rootBaseUrl);
+        } catch (err) {
+          return deliverRequestError(err as Error, reqOpts, callback);
+        }
+      }
       // Encode only the pathname to preserve protocol, host, and query params.
       // We cannot pass uriComponents through encodeURIPath after splicing
       // because it will percent-encode parts we do not want to encode.
@@ -572,9 +614,19 @@ class ServiceObject<T = any> extends EventEmitter {
     } else {
       // Relative path components contain only path segments (no protocol or host),
       // so we encode each segment directly and join them with '/'.
-      reqOpts.uri = joinURIComponents(
+      const joinedUri = joinURIComponents(
         uriComponents.filter(x => x!.trim()) as string[],
       );
+      if (isAbsoluteHttpUri(joinedUri)) {
+        return deliverRequestError(
+          new Error(
+            'Relative request URI components cannot resolve to an absolute HTTP(S) URL.',
+          ),
+          reqOpts,
+          callback,
+        );
+      }
+      reqOpts.uri = joinedUri;
     }
 
     const childInterceptors = (arrify as unknown as (arg1: any) => [])(
