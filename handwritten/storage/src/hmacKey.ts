@@ -390,15 +390,15 @@ export class HmacKey extends ServiceObject<HmacKey, HmacKeyMetadata> {
     optionsOrCallback: SetMetadataOptions | MetadataCallback<HmacKeyMetadata>,
     cb?: MetadataCallback<HmacKeyMetadata>,
   ): Promise<SetMetadataResponse<HmacKeyMetadata>> | void {
-    // ETag preconditions are not currently supported. Retries should be disabled if the idempotency strategy is not set to RetryAlways
-    if (
-      this.storage.retryOptions.idempotencyStrategy !==
-      IdempotencyStrategy.RetryAlways
-    ) {
-      this.storage.retryOptions.autoRetry = false;
-    }
+    const disableRetry =
+      (!metadata?.etag &&
+        this.storage.retryOptions.idempotencyStrategy ===
+          IdempotencyStrategy.RetryConditional) ||
+      this.storage.retryOptions.idempotencyStrategy ===
+        IdempotencyStrategy.RetryNever;
     const options =
       typeof optionsOrCallback === 'object' ? optionsOrCallback : {};
+    const reqOpts = disableRetry ? {...options, maxRetries: 0} : options;
     cb =
       typeof optionsOrCallback === 'function'
         ? (optionsOrCallback as MetadataCallback<HmacKeyMetadata>)
@@ -407,12 +407,10 @@ export class HmacKey extends ServiceObject<HmacKey, HmacKeyMetadata> {
     void (async () => {
       let resp;
       try {
-        resp = await super.setMetadata(metadata, options);
+        resp = await super.setMetadata(metadata, reqOpts);
       } catch (err) {
         cb!(err as GaxiosError);
         return;
-      } finally {
-        this.storage.retryOptions.autoRetry = this.instanceRetryValue;
       }
       cb!(null, ...resp);
     })();

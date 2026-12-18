@@ -22,6 +22,7 @@ import {
   GaxiosOptionsPrepared,
   Storage,
 } from '../src/index.js';
+import {AvailableServiceObjectMethods} from '../src/bucket.js';
 import {
   StorageRequestOptions,
   StorageTransport,
@@ -4375,6 +4376,52 @@ describe('File', () => {
       assert.strictEqual(isPublic, true);
       assert.strictEqual(gaxiosStub.calledOnce, true);
     });
+
+    it('should configure bounded ms-scaled retryConfig and respect autoRetry', async () => {
+      gaxiosStub.resolves({data: {}});
+      const originalRetryOptions = {...file.storage.retryOptions};
+      file.storage.retryOptions.maxRetries = 2;
+      file.storage.retryOptions.maxRetryDelay = 64;
+      file.storage.retryOptions.totalTimeout = 600;
+      file.storage.retryOptions.autoRetry = true;
+
+      try {
+        await file.isPublic();
+        const {retryConfig} = gaxiosStub.getCall(0).args[0];
+        assert.strictEqual(retryConfig.retry, 2);
+        assert.strictEqual(retryConfig.noResponseRetries, 2);
+        assert.strictEqual(retryConfig.maxRetryDelay, 64_000);
+        assert.strictEqual(retryConfig.totalTimeout, 600_000);
+
+        const err503AtLimit = {
+          response: {status: 503},
+          config: {
+            method: 'GET',
+            url: 'https://storage.googleapis.com/storage/v1/b/b/o/o',
+            retryConfig: {
+              retry: 2,
+              currentRetryAttempt: 2,
+              timeOfFirstRequest: Date.now(),
+            },
+          },
+        } as unknown as GaxiosError;
+        assert.strictEqual(retryConfig.shouldRetry(err503AtLimit), false);
+
+        file.storage.retryOptions.autoRetry = false;
+        await file.isPublic();
+        const {retryConfig: disabledConfig} = gaxiosStub.getCall(1).args[0];
+        assert.strictEqual(disabledConfig.retry, 0);
+        assert.strictEqual(
+          disabledConfig.shouldRetry({
+            response: {status: 503},
+            config: {method: 'GET', url: '/test'},
+          }),
+          false,
+        );
+      } finally {
+        Object.assign(file.storage.retryOptions, originalRetryOptions);
+      }
+    });
   });
 
   describe('moveFileAtomic', () => {
@@ -5255,11 +5302,12 @@ describe('File', () => {
       const options = {resumable: false};
 
       sandbox.stub(file, 'createWriteStream').callsFake(options_ => {
-        const {invocationId, ...rest} = (options_ || {}) as Record<
+        const {invocationId, maxRetries, ...rest} = (options_ || {}) as Record<
           string,
           unknown
         >;
         assert.ok(invocationId);
+        assert.strictEqual(maxRetries, 0);
         assert.deepStrictEqual(rest, {resumable: false});
         const ws = new PassThrough();
         setImmediate(() => ws.emit('finish'));
@@ -6229,6 +6277,46 @@ describe('File', () => {
       await file.startSimpleUpload_(duplexify(), options);
     });
 
+    it('should set reqOpts.maxRetries to 0 when unguarded under RetryConditional or under RetryNever', async () => {
+      const originalStrategy = file.storage.retryOptions.idempotencyStrategy;
+      try {
+        file.storage.retryOptions.idempotencyStrategy =
+          IdempotencyStrategy.RetryConditional;
+        const makeRequestStub = sandbox.stub().resolves({});
+        file.storageTransport.makeRequest = makeRequestStub;
+
+        // Unguarded under RetryConditional -> maxRetries = 0
+        await file.startSimpleUpload_(duplexify(), {});
+        assert.strictEqual(makeRequestStub.getCall(0).args[0].maxRetries, 0);
+
+        // Guarded with ifGenerationMatch under RetryConditional -> maxRetries left undefined
+        await file.startSimpleUpload_(duplexify(), {
+          preconditionOpts: {ifGenerationMatch: 0},
+        });
+        assert.strictEqual(
+          makeRequestStub.getCall(1).args[0].maxRetries,
+          undefined,
+        );
+
+        // Explicit options.maxRetries = 0 (used by File#save / Bucket#upload) -> maxRetries = 0
+        await file.startSimpleUpload_(duplexify(), {
+          preconditionOpts: {ifGenerationMatch: 0},
+          maxRetries: 0,
+        });
+        assert.strictEqual(makeRequestStub.getCall(2).args[0].maxRetries, 0);
+
+        // Guarded under RetryNever -> maxRetries = 0
+        file.storage.retryOptions.idempotencyStrategy =
+          IdempotencyStrategy.RetryNever;
+        await file.startSimpleUpload_(duplexify(), {
+          preconditionOpts: {ifGenerationMatch: 0},
+        });
+        assert.strictEqual(makeRequestStub.getCall(3).args[0].maxRetries, 0);
+      } finally {
+        file.storage.retryOptions.idempotencyStrategy = originalStrategy;
+      }
+    });
+
     describe('request', () => {
       describe('error', () => {
         const error = new Error('Error.');
@@ -6287,6 +6375,78 @@ describe('File', () => {
           stream.end();
         });
       });
+    });
+  });
+
+  describe('disableAutoRetryConditionallyIdempotent_', () => {
+    let originalAutoRetry: boolean | undefined;
+    let originalStrategy: IdempotencyStrategy | undefined;
+
+    beforeEach(() => {
+      originalAutoRetry = file.storage.retryOptions.autoRetry;
+      originalStrategy = file.storage.retryOptions.idempotencyStrategy;
+      file.storage.retryOptions.autoRetry = true;
+      file.storage.retryOptions.idempotencyStrategy =
+        IdempotencyStrategy.RetryConditional;
+    });
+
+    afterEach(() => {
+      file.storage.retryOptions.autoRetry = originalAutoRetry;
+      file.storage.retryOptions.idempotencyStrategy = originalStrategy;
+    });
+
+    it('should disable autoRetry for delete when ifGenerationMatch is absent', () => {
+      file.disableAutoRetryConditionallyIdempotent_(
+        {},
+        AvailableServiceObjectMethods.delete,
+      );
+      assert.strictEqual(file.storage.retryOptions.autoRetry, false);
+    });
+
+    it('should preserve autoRetry for delete when reqOpts.queryParameters.ifGenerationMatch is set', () => {
+      file.disableAutoRetryConditionallyIdempotent_(
+        {reqOpts: {queryParameters: {ifGenerationMatch: 0}}},
+        AvailableServiceObjectMethods.delete,
+      );
+      assert.strictEqual(file.storage.retryOptions.autoRetry, true);
+    });
+
+    it('should preserve autoRetry for delete when instancePreconditionOpts.ifGenerationMatch is set', () => {
+      const guardedFile = new File(BUCKET, FILE_NAME, {
+        preconditionOpts: {ifGenerationMatch: 0},
+      });
+      guardedFile.disableAutoRetryConditionallyIdempotent_(
+        {},
+        AvailableServiceObjectMethods.delete,
+      );
+      assert.strictEqual(guardedFile.storage.retryOptions.autoRetry, true);
+    });
+
+    it('should disable autoRetry for setMetadata when ifMetagenerationMatch is absent', () => {
+      file.disableAutoRetryConditionallyIdempotent_(
+        {},
+        AvailableServiceObjectMethods.setMetadata,
+      );
+      assert.strictEqual(file.storage.retryOptions.autoRetry, false);
+    });
+
+    it('should preserve autoRetry for setMetadata when reqOpts.queryParameters.ifMetagenerationMatch is set', () => {
+      file.disableAutoRetryConditionallyIdempotent_(
+        {reqOpts: {queryParameters: {ifMetagenerationMatch: 0}}},
+        AvailableServiceObjectMethods.setMetadata,
+      );
+      assert.strictEqual(file.storage.retryOptions.autoRetry, true);
+    });
+
+    it('should preserve autoRetry for setMetadata when instancePreconditionOpts.ifMetagenerationMatch is set', () => {
+      const guardedFile = new File(BUCKET, FILE_NAME, {
+        preconditionOpts: {ifMetagenerationMatch: 0},
+      });
+      guardedFile.disableAutoRetryConditionallyIdempotent_(
+        {},
+        AvailableServiceObjectMethods.setMetadata,
+      );
+      assert.strictEqual(guardedFile.storage.retryOptions.autoRetry, true);
     });
   });
 

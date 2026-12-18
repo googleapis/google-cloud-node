@@ -33,6 +33,7 @@ import AsyncRetry from 'async-retry';
 import {GaxiosError, GaxiosResponse} from 'gaxios';
 import {createHash} from 'crypto';
 import {GCCL_GCS_CMD_KEY} from './nodejs-common/util.js';
+import {buildAsyncRetryOptions} from './storage-transport.js';
 import {
   assertUniverseDomain,
   getRuntimeTrackingString,
@@ -222,12 +223,9 @@ class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
     this.xmlBuilder = new XMLBuilder({arrayNodeName: 'Part'});
     this.xmlParser = new XMLParser();
     this.partsMap = partsMap || new Map<number, string>();
-    this.retryOptions = {
-      retries: this.bucket.storage.retryOptions.maxRetries,
-      factor: this.bucket.storage.retryOptions.retryDelayMultiplier,
-      maxTimeout: this.bucket.storage.retryOptions.maxRetryDelay! * 1000,
-      maxRetryTime: this.bucket.storage.retryOptions.totalTimeout! * 1000,
-    };
+    this.retryOptions = buildAsyncRetryOptions(
+      this.bucket.storage.retryOptions,
+    );
   }
 
   #setGoogApiClientHeaders(headers = new Headers()): Headers {
@@ -414,6 +412,7 @@ class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
    */
   #handleErrorResponse(err: Error, bail: Function) {
     if (
+      this.retryOptions.retries !== 0 &&
       this.bucket.storage.retryOptions.autoRetry &&
       this.bucket.storage.retryOptions.retryableErrorFn!(err as GaxiosError)
     ) {

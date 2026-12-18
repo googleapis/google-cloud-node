@@ -27,6 +27,7 @@ import {
 import {Readable, Writable, WritableOptions} from 'stream';
 import AsyncRetry from 'async-retry';
 import {RetryOptions, PreconditionOptions} from './storage.js';
+import {buildAsyncRetryOptions} from './storage-transport.js';
 import * as crypto from 'crypto';
 import {GCCL_GCS_CMD_KEY, decorateHeaders} from './nodejs-common/util.js';
 import {
@@ -940,33 +941,26 @@ export class Upload extends Writable {
     if (this.origin) {
       this.#setHeader(reqOpts.headers, 'Origin', this.origin);
     }
-    const uri = await AsyncRetry(
-      async (bail: (err: Error) => void) => {
-        try {
-          const res = await this.makeRequest(reqOpts);
-          // We have successfully got a URI we can now create a new invocation id
-          this.currentInvocationId.uri = crypto.randomUUID();
-          const respHeaders = new Headers(res.headers);
-          return respHeaders.get('location');
-        } catch (err) {
-          const e = err as GaxiosError;
-          if (
-            this.retryOptions.maxRetries! > 0 &&
-            this.retryOptions.retryableErrorFn!(e)
-          ) {
-            throw e;
-          } else {
-            return bail(e);
-          }
+    const asyncRetryOptions = buildAsyncRetryOptions(this.retryOptions);
+    const uri = await AsyncRetry(async (bail: (err: Error) => void) => {
+      try {
+        const res = await this.makeRequest(reqOpts);
+        // We have successfully got a URI we can now create a new invocation id
+        this.currentInvocationId.uri = crypto.randomUUID();
+        const respHeaders = new Headers(res.headers);
+        return respHeaders.get('location');
+      } catch (err) {
+        const e = err as GaxiosError;
+        if (
+          (asyncRetryOptions.retries ?? 0) > 0 &&
+          this.retryOptions.retryableErrorFn!(e)
+        ) {
+          throw e;
+        } else {
+          return bail(e);
         }
-      },
-      {
-        retries: this.retryOptions.maxRetries,
-        factor: this.retryOptions.retryDelayMultiplier,
-        maxTimeout: this.retryOptions.maxRetryDelay! * 1000, //convert to milliseconds
-        maxRetryTime: this.retryOptions.totalTimeout! * 1000, //convert to milliseconds
-      },
-    );
+      }
+    }, asyncRetryOptions);
 
     this.uri = uri!;
     this.offset = 0;
@@ -1314,7 +1308,7 @@ export class Upload extends Writable {
 
       const retryDelay = this.getRetryDelay();
 
-      if (retryDelay <= 0) {
+      if (retryDelay < 0) {
         throw e;
       }
 
@@ -1489,7 +1483,7 @@ export class Upload extends Writable {
       } else {
         const retryDelay = this.getRetryDelay();
 
-        if (retryDelay <= 0) {
+        if (retryDelay < 0) {
           this.destroy(
             buildRetryError('Retry total time limit exceeded', resp),
           );
@@ -1531,7 +1525,13 @@ export class Upload extends Writable {
     const maxAllowableDelayMs =
       this.retryOptions.totalTimeout! * 1000 -
       (Date.now() - this.timeOfFirstRequest);
-    const maxRetryDelayMs = this.retryOptions.maxRetryDelay! * 1000;
+    if (maxAllowableDelayMs <= 0) {
+      return -1;
+    }
+    const maxRetryDelayMs = Math.max(
+      0,
+      this.retryOptions.maxRetryDelay! * 1000,
+    );
 
     return Math.min(waitTime, maxRetryDelayMs, maxAllowableDelayMs);
   }
