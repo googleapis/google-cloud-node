@@ -15,6 +15,7 @@
 import assert from 'assert';
 import {describe, it, beforeEach, before, afterEach, after} from 'mocha';
 import * as crypto from 'crypto';
+import * as http from 'http';
 import * as mockery from 'mockery';
 import nock from 'nock';
 import * as path from 'path';
@@ -1790,7 +1791,9 @@ describe('resumable-upload', () => {
           return {
             status: 200,
             data: {},
-            headers: new Headers(),
+            headers: new Headers({
+              location: 'https://storage.googleapis.com/upload/session',
+            }),
             config: opts,
             statusText: 'OK',
           } as GaxiosResponse;
@@ -4530,6 +4533,323 @@ describe('resumable-upload', () => {
         });
         upstreamBuffer.pipe(up);
       });
+    });
+  });
+
+  describe('Location and 308 validation', () => {
+    it('should reject missing, downgraded, cross-origin, credentialed, or 308 session Locations in createURI', async () => {
+      const invalidCases = [
+        {name: 'missing Location header', status: 200, headers: {}},
+        {
+          name: 'http downgrade when apiEndpoint is https',
+          status: 200,
+          headers: {
+            location: 'http://storage.googleapis.com/upload/storage/v1/b/b/o',
+          },
+        },
+        {
+          name: 'cross-origin Location',
+          status: 200,
+          headers: {
+            location: 'https://other.example.com/upload/storage/v1/b/b/o',
+          },
+        },
+        {
+          name: 'wrong universe domain Location',
+          status: 200,
+          headers: {
+            location:
+              'https://storage.other-universe.example/upload/storage/v1/b/b/o',
+          },
+        },
+        {
+          name: 'protocol-relative Location',
+          status: 200,
+          headers: {
+            location: '//other.example.com/upload/storage/v1/b/b/o',
+          },
+        },
+        {
+          name: 'userinfo in Location',
+          status: 200,
+          headers: {
+            location:
+              'https://user:pass@storage.googleapis.com/upload/storage/v1/b/b/o',
+          },
+        },
+        {
+          name: '308 status on session initiation',
+          status: 308,
+          headers: {
+            location: 'https://storage.googleapis.com/upload/storage/v1/b/b/o',
+          },
+        },
+      ];
+
+      for (const testCase of invalidCases) {
+        let attempts = 0;
+        const testUpload = upload({
+          bucket: BUCKET,
+          file: FILE,
+          authConfig: {keyFile},
+          retryOptions: {...RETRY_OPTIONS, maxRetries: 2},
+        });
+        testUpload.makeRequest = async () => {
+          attempts++;
+          return {
+            status: testCase.status,
+            headers: testCase.headers,
+          } as unknown as GaxiosResponse;
+        };
+
+        await assert.rejects(
+          () => testUpload.createURI(),
+          (err: Error) => {
+            assert.ok(!err.message.includes('other.example.com'));
+            assert.ok(!err.message.includes('user:pass'));
+            return true;
+          },
+          testCase.name,
+        );
+        assert.strictEqual(attempts, 1, testCase.name);
+      }
+    });
+
+    it('should reject invalid Location or non-advancing Range on 308 responses', async () => {
+      const bad308LocationUpload = upload({
+        bucket: BUCKET,
+        file: FILE,
+        chunkSize: 256,
+        authConfig: {keyFile},
+        retryOptions: RETRY_OPTIONS,
+      });
+      bad308LocationUpload.offset = 0;
+      bad308LocationUpload.numBytesWritten = 256;
+      bad308LocationUpload.writeBuffers = [Buffer.alloc(256)];
+      const bad308LocationErr = new Promise<Error>(resolve => {
+        bad308LocationUpload.on('error', resolve);
+      });
+      await bad308LocationUpload.responseHandler({
+        status: 308,
+        headers: {
+          location: 'https://other.example.com/upload',
+          range: 'bytes=0-255',
+        },
+        data: {},
+      } as unknown as GaxiosResponse);
+      const locErr = await bad308LocationErr;
+      assert.match(locErr.message, /Location/);
+
+      const nonAdvancingUpload = upload({
+        bucket: BUCKET,
+        file: FILE,
+        chunkSize: 256,
+        authConfig: {keyFile},
+        retryOptions: RETRY_OPTIONS,
+      });
+      nonAdvancingUpload.offset = 256;
+      nonAdvancingUpload.numBytesWritten = 512;
+      nonAdvancingUpload.writeBuffers = [Buffer.alloc(256)];
+      const nonAdvancingErr = new Promise<Error>(resolve => {
+        nonAdvancingUpload.on('error', resolve);
+      });
+      await nonAdvancingUpload.responseHandler({
+        status: 308,
+        headers: {range: 'bytes=0-255'},
+        data: {},
+      } as unknown as GaxiosResponse);
+      const rangeErr = await nonAdvancingErr;
+      assert.match(rangeErr.message, /non-advancing 308 Range/);
+
+      const statusQueryUpload = upload({
+        bucket: BUCKET,
+        file: FILE,
+        uri: 'https://storage.googleapis.com/upload/session',
+        authConfig: {keyFile},
+        retryOptions: {...RETRY_OPTIONS, maxRetries: 2},
+      });
+      let statusAttempts = 0;
+      statusQueryUpload.makeRequest = async () => {
+        statusAttempts++;
+        return {
+          status: 308,
+          headers: {
+            location: 'http://storage.googleapis.com/downgrade',
+            range: 'bytes=0-10',
+          },
+        } as unknown as GaxiosResponse;
+      };
+      await assert.rejects(() => statusQueryUpload.checkUploadStatus());
+      assert.strictEqual(statusAttempts, 1);
+    });
+
+    it('should reject cross-origin session Locations before PUT chunks against real loopback servers', async () => {
+      const savedEnv = {
+        HTTP_PROXY: process.env.HTTP_PROXY,
+        http_proxy: process.env.http_proxy,
+        HTTPS_PROXY: process.env.HTTPS_PROXY,
+        https_proxy: process.env.https_proxy,
+        NO_PROXY: process.env.NO_PROXY,
+      };
+      delete process.env.HTTP_PROXY;
+      delete process.env.http_proxy;
+      delete process.env.HTTPS_PROXY;
+      delete process.env.https_proxy;
+      process.env.NO_PROXY = '127.0.0.1';
+
+      let originHits = 0;
+      let targetHits = 0;
+      let targetOrigin = '';
+
+      const targetServer = http.createServer((req, res) => {
+        targetHits++;
+        req.resume();
+        res.writeHead(200, {'content-type': 'application/json'});
+        res.end(JSON.stringify({size: '5'}));
+      });
+      const originServer = http.createServer((req, res) => {
+        originHits++;
+        req.resume();
+        res.writeHead(200, {
+          location: `${targetOrigin}/upload/storage/v1/b/${BUCKET}/o?upload_id=abc`,
+          'content-type': 'application/json',
+        });
+        res.end('{}');
+      });
+
+      await Promise.all([
+        new Promise<void>(resolve =>
+          targetServer.listen(0, '127.0.0.1', resolve),
+        ),
+        new Promise<void>(resolve =>
+          originServer.listen(0, '127.0.0.1', resolve),
+        ),
+      ]);
+      targetOrigin = `http://127.0.0.1:${(targetServer.address() as {port: number}).port}`;
+      const originBase = `http://127.0.0.1:${(originServer.address() as {port: number}).port}`;
+
+      nock.enableNetConnect('127.0.0.1');
+      try {
+        const loopbackUpload = upload({
+          bucket: BUCKET,
+          file: FILE,
+          apiEndpoint: originBase,
+          retryOptions: RETRY_OPTIONS,
+        });
+
+        await new Promise<void>((resolve, reject) => {
+          loopbackUpload.on('error', () => resolve());
+          loopbackUpload.on('finish', () =>
+            reject(new Error('Expected cross-origin Location to fail')),
+          );
+          Readable.from([Buffer.from('hello')]).pipe(loopbackUpload);
+        });
+
+        assert.strictEqual(originHits, 1);
+        assert.strictEqual(targetHits, 0);
+      } finally {
+        for (const [key, value] of Object.entries(savedEnv)) {
+          if (value === undefined) {
+            delete process.env[key];
+          } else {
+            process.env[key] = value;
+          }
+        }
+        nock.disableNetConnect();
+        originServer.closeAllConnections?.();
+        targetServer.closeAllConnections?.();
+        await Promise.all([
+          new Promise<void>(resolve => originServer.close(() => resolve())),
+          new Promise<void>(resolve => targetServer.close(() => resolve())),
+        ]);
+      }
+    });
+
+    it('should complete multi-chunk upload with same-origin Location on 200 and 308 against real loopback servers', async () => {
+      const savedEnv = {
+        HTTP_PROXY: process.env.HTTP_PROXY,
+        http_proxy: process.env.http_proxy,
+        HTTPS_PROXY: process.env.HTTPS_PROXY,
+        https_proxy: process.env.https_proxy,
+        NO_PROXY: process.env.NO_PROXY,
+      };
+      delete process.env.HTTP_PROXY;
+      delete process.env.http_proxy;
+      delete process.env.HTTPS_PROXY;
+      delete process.env.https_proxy;
+      process.env.NO_PROXY = '127.0.0.1';
+
+      let originBase = '';
+      let chunkRequests = 0;
+
+      const originServer = http.createServer((req, res) => {
+        const chunks: Buffer[] = [];
+        req.on('data', (d: Buffer) => chunks.push(d));
+        req.on('end', () => {
+          if (req.method === 'POST') {
+            res.writeHead(200, {
+              location: `${originBase}/upload/storage/v1/b/${BUCKET}/o?uploadType=resumable&upload_id=session1`,
+              'content-type': 'application/json',
+            });
+            res.end('{}');
+            return;
+          }
+          chunkRequests++;
+          if (chunkRequests === 1) {
+            res.writeHead(308, {
+              location: `${originBase}/upload/storage/v1/b/${BUCKET}/o?uploadType=resumable&upload_id=session1`,
+              range: `bytes=0-${CHUNK_SIZE_MULTIPLE - 1}`,
+            });
+            res.end();
+            return;
+          }
+          res.writeHead(200, {'content-type': 'application/json'});
+          res.end(
+            JSON.stringify({
+              name: FILE,
+              bucket: BUCKET,
+              size: String(CHUNK_SIZE_MULTIPLE + 10),
+            }),
+          );
+        });
+      });
+
+      await new Promise<void>(resolve =>
+        originServer.listen(0, '127.0.0.1', resolve),
+      );
+      originBase = `http://127.0.0.1:${(originServer.address() as {port: number}).port}`;
+
+      nock.enableNetConnect('127.0.0.1');
+      try {
+        const loopbackUpload = upload({
+          bucket: BUCKET,
+          file: FILE,
+          apiEndpoint: originBase,
+          chunkSize: CHUNK_SIZE_MULTIPLE,
+          retryOptions: RETRY_OPTIONS,
+        });
+
+        await new Promise<void>((resolve, reject) => {
+          loopbackUpload.on('error', reject);
+          loopbackUpload.on('finish', () => resolve());
+          Readable.from([Buffer.alloc(CHUNK_SIZE_MULTIPLE + 10, 'a')]).pipe(
+            loopbackUpload,
+          );
+        });
+
+        assert.strictEqual(chunkRequests, 2);
+      } finally {
+        for (const [key, value] of Object.entries(savedEnv)) {
+          if (value === undefined) {
+            delete process.env[key];
+          } else {
+            process.env[key] = value;
+          }
+        }
+        nock.disableNetConnect();
+        originServer.closeAllConnections?.();
+        await new Promise<void>(resolve => originServer.close(() => resolve()));
+      }
     });
   });
 });
