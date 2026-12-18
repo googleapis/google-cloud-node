@@ -87,6 +87,9 @@ describe('Transfer Manager', () => {
         isDirectory: () => {
           return false;
         },
+        isSymbolicLink: () => {
+          return false;
+        },
       } as Stats);
     });
 
@@ -190,6 +193,95 @@ describe('Transfer Manager', () => {
       await transferManager.uploadManyFiles(paths, {
         customDestinationBuilder: transformationFunc,
       });
+    });
+  });
+
+  describe('uploadManyFiles symbolic links', () => {
+    let tempRoot: string | undefined;
+    const dirLinkType = process.platform === 'win32' ? 'junction' : 'dir';
+
+    beforeEach(async () => {
+      tempRoot = undefined;
+      tempRoot = await fsp.mkdtemp(path.join(tmpdir(), 'tm-upload-'));
+    });
+
+    afterEach(async () => {
+      if (tempRoot) {
+        await fsp.rm(tempRoot, {recursive: true, force: true});
+        tempRoot = undefined;
+      }
+    });
+
+    it('should skip symbolic links when uploading a directory', async () => {
+      const uploadDir = path.join(tempRoot!, 'upload');
+      const nestedDir = path.join(uploadDir, 'nested');
+      const externalDir = path.join(tempRoot!, 'external');
+      await fsp.mkdir(nestedDir, {recursive: true});
+      await fsp.mkdir(externalDir);
+
+      const regularFile = path.join(uploadDir, 'regular.txt');
+      const nestedRegularFile = path.join(nestedDir, 'nested-regular.txt');
+      const targetFile = path.join(externalDir, 'target.txt');
+      const nestedExternalFile = path.join(externalDir, 'nested.txt');
+      await fsp.writeFile(regularFile, 'example-content');
+      await fsp.writeFile(nestedRegularFile, 'example-nested-regular');
+      await fsp.writeFile(targetFile, 'example-target');
+      await fsp.writeFile(nestedExternalFile, 'example-nested');
+
+      const linkedFile = path.join(uploadDir, 'linked-file.txt');
+      const linkedDir = path.join(uploadDir, 'linked-dir');
+      await fsp.symlink(externalDir, linkedDir, dirLinkType);
+      try {
+        await fsp.symlink(targetFile, linkedFile, 'file');
+      } catch (err) {
+        if (
+          process.platform !== 'win32' ||
+          (err as NodeJS.ErrnoException).code !== 'EPERM'
+        ) {
+          throw err;
+        }
+        // File symbolic links may require elevated privileges on Windows;
+        // the directory junction still verifies traversal skipping.
+      }
+
+      const uploadedPaths: string[] = [];
+      sandbox.stub(bucket, 'upload').callsFake(filePath => {
+        uploadedPaths.push(filePath);
+      });
+
+      await transferManager.uploadManyFiles(uploadDir);
+      assert.deepStrictEqual(
+        uploadedPaths.sort(),
+        [regularFile, nestedRegularFile].sort(),
+      );
+    });
+
+    it('should skip symbolic links in a file path list', async function () {
+      const regularFile = path.join(tempRoot!, 'regular.txt');
+      const targetFile = path.join(tempRoot!, 'target.txt');
+      await fsp.writeFile(regularFile, 'example-content');
+      await fsp.writeFile(targetFile, 'example-target');
+
+      const linkedFile = path.join(tempRoot!, 'linked-file.txt');
+      try {
+        await fsp.symlink(targetFile, linkedFile, 'file');
+      } catch (err) {
+        if (
+          process.platform === 'win32' &&
+          (err as NodeJS.ErrnoException).code === 'EPERM'
+        ) {
+          this.skip();
+        }
+        throw err;
+      }
+
+      const uploadedPaths: string[] = [];
+      sandbox.stub(bucket, 'upload').callsFake(filePath => {
+        uploadedPaths.push(filePath);
+      });
+
+      await transferManager.uploadManyFiles([regularFile, linkedFile]);
+      assert.deepStrictEqual(uploadedPaths, [regularFile]);
     });
   });
 
