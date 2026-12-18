@@ -69,19 +69,27 @@ export class TableUtils {
   }
 
   static createPrefixRange(start: string): PrefixRange {
-    const prefix = start.replace(new RegExp('[\xff]+$'), '');
-    let endKey = '';
-    if (prefix) {
-      const position = prefix.length - 1;
-      const charCode = prefix.charCodeAt(position);
-      const nextChar = String.fromCharCode(charCode + 1);
-      endKey = prefix.substring(0, position) + nextChar;
+    const startBytes = Mutation.convertToBytes(start) as Buffer;
+    const startBound = {
+      value: startBytes,
+      inclusive: true,
+    };
+    let endIdx = startBytes.length - 1;
+    while (endIdx >= 0 && startBytes[endIdx] === 0xff) {
+      endIdx--;
     }
+    if (endIdx < 0) {
+      return {
+        start: startBound,
+      };
+    }
+    const endBytes = Buffer.from(startBytes.subarray(0, endIdx + 1));
+    endBytes[endIdx] += 1;
     return {
-      start,
+      start: startBound,
       end: {
-        value: endKey,
-        inclusive: !endKey,
+        value: endBytes,
+        inclusive: false,
       },
     };
   }

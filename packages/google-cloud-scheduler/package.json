@@ -1,7 +1,7 @@
 {
   "name": "@google-cloud/scheduler",
   "description": "Cloud Scheduler API client for Node.js",
-  "version": "6.3.0",
+  "version": "6.3.1",
   "license": "Apache-2.0",
   "author": "Google LLC",
   "engines": {
@@ -43,7 +43,7 @@
     "test": "node ../../bin/run-test.cjs --config ../../.mocharc.cjs build/test"
   },
   "dependencies": {
-    "google-gax": "^6.0.0"
+    "google-gax": "^6.18.1"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",
