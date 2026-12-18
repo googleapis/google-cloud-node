@@ -679,20 +679,11 @@ function isA(
 class UniverseDomainMismatchError extends Error {}
 
 /**
- * @private
- * @internal
- */
-export interface AssertUniverseDomainOptions {
-  showCustomEndpointHint?: boolean;
-}
-
-/**
  * Verifies that the credentials of `auth` belong to `universeDomain`. An
  * absent auth object has no credentials to verify.
  *
  * @param auth The auth object used for the request.
  * @param universeDomain The universe domain the client is configured for.
- * @param options Additional context for error reporting.
  * @returns The normalized target universe domain.
  * @private
  * @internal
@@ -700,7 +691,6 @@ export interface AssertUniverseDomainOptions {
 export async function assertUniverseDomain(
   auth: object | undefined,
   universeDomain: string,
-  options?: AssertUniverseDomainOptions,
 ): Promise<string> {
   const normalizedTarget = trimUniverseDomain(universeDomain);
   let googleAuth = auth as GoogleAuthWithClientOptions | undefined;
@@ -725,13 +715,9 @@ export async function assertUniverseDomain(
       : [client?.universeDomain]),
   ].find(domain => domain !== undefined && domain !== normalizedTarget);
   if (found !== undefined) {
-    const customEndpointHint = options?.showCustomEndpointHint
-      ? ' Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint.'
-      : '';
     throw new UniverseDomainMismatchError(
       `The configured universe domain (${normalizedTarget}) does not match the universe domain found in the credentials (${found}). ` +
-        "If you haven't configured the universe domain explicitly, googleapis.com is the default." +
-        customEndpointHint,
+        "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
     );
   }
   return normalizedTarget;
@@ -745,17 +731,15 @@ export async function assertUniverseDomain(
  *
  * @param auth The auth object of the client.
  * @param universeDomain The universe domain the client is configured for.
- * @param options Additional context for error reporting.
  * @private
  * @internal
  */
 export async function assertUniverseDomainIfKnown(
   auth: object | undefined,
   universeDomain: string,
-  options?: AssertUniverseDomainOptions,
-) {
+): Promise<void> {
   try {
-    await assertUniverseDomain(auth, universeDomain, options);
+    await assertUniverseDomain(auth, universeDomain);
   } catch (e) {
     if (e instanceof UniverseDomainMismatchError) throw e;
     // Intentionally ignored: any other error means the universe domain of the
@@ -771,7 +755,7 @@ export async function assertUniverseDomainIfKnown(
  * @param universeDomain The universe domain the client is configured for.
  * @param data The data to sign.
  * @param endpoint A custom signing endpoint.
- * @param options Additional context for universe domain error reporting.
+ * @returns The signature returned by `auth.sign`.
  * @private
  * @internal
  */
@@ -780,13 +764,8 @@ export async function signBlob(
   universeDomain: string,
   data: string,
   endpoint?: string,
-  options?: AssertUniverseDomainOptions,
-) {
-  const normalizedUniverse = await assertUniverseDomain(
-    auth,
-    universeDomain,
-    options,
-  );
+): Promise<string> {
+  const normalizedUniverse = await assertUniverseDomain(auth, universeDomain);
   return auth.sign(
     data,
     endpoint ||

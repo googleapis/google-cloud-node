@@ -20,7 +20,6 @@ import {Bucket, BucketMetadata} from './bucket.js';
 import {Channel} from './channel.js';
 import {File} from './file.js';
 import {
-  isCustomEndpoint,
   normalize,
   PROTOCOL_REGEX,
   resolveConfiguredUniverseDomain,
@@ -685,14 +684,6 @@ export class Storage {
   name = '';
   baseUrl = '';
 
-  /**
-   * @private
-   * @internal
-   */
-  get showCustomEndpointHint(): boolean {
-    return this.storageTransport?.showCustomEndpointHint ?? false;
-  }
-
   getBucketsStream(): Readable {
     // placeholder body, overwritten in constructor
     return new Readable();
@@ -903,7 +894,6 @@ export class Storage {
 
     let apiEndpoint = `https://storage.${universe}`;
     this.projectId = options.projectId;
-    let hasCustomApiEndpoint = false;
 
     // Note: EMULATOR_HOST is an experimental configuration variable. Use apiEndpoint instead.
     const EMULATOR_HOST = process.env.STORAGE_EMULATOR_HOST;
@@ -912,12 +902,9 @@ export class Storage {
       this.customEndpoint = true;
     }
 
-    if (options.apiEndpoint) {
-      if (options.apiEndpoint !== apiEndpoint) {
-        apiEndpoint = sanitizeEndpoint(options.apiEndpoint);
-        this.customEndpoint = true;
-      }
-      hasCustomApiEndpoint = isCustomEndpoint(apiEndpoint, universe);
+    if (options.apiEndpoint && options.apiEndpoint !== apiEndpoint) {
+      apiEndpoint = sanitizeEndpoint(options.apiEndpoint);
+      this.customEndpoint = true;
     }
 
     options = Object.assign({}, options, {apiEndpoint});
@@ -982,9 +969,6 @@ export class Storage {
     this.storageTransport = new StorageTransport({
       ...config,
       ...options,
-      showCustomEndpointHint: Boolean(
-        !configuredUniverse && hasCustomApiEndpoint,
-      ),
       universeDomain: configuredUniverse,
       interceptors: this.interceptors,
     });

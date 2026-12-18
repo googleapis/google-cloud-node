@@ -1516,8 +1516,12 @@ describe('Storage', () => {
     });
 
     describe('resolution and precedence', () => {
-      const CUSTOM_ENDPOINT_HINT =
-        /Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint\./;
+      function mismatchMessage(configured: string, found: string): string {
+        return (
+          `The configured universe domain (${configured}) does not match the universe domain found in the credentials (${found}). ` +
+          "If you haven't configured the universe domain explicitly, googleapis.com is the default."
+        );
+      }
 
       it('should resolve from GOOGLE_CLOUD_UNIVERSE_DOMAIN when options are unset', async () => {
         process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = OTHER_UNIVERSE;
@@ -1629,8 +1633,10 @@ describe('Storage', () => {
         );
         assert.strictEqual(s.customEndpoint, true);
         await assert.rejects(s.getBuckets(), (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.strictEqual(err.message.includes('apiEndpoint'), false);
+          assert.strictEqual(
+            err.message,
+            mismatchMessage(OTHER_UNIVERSE, DEFAULT_UNIVERSE),
+          );
           return true;
         });
       });
@@ -1761,7 +1767,7 @@ describe('Storage', () => {
         }
       });
 
-      it('should preserve customEndpoint behavior while omitting custom-endpoint hint for non-canonical default apiEndpoint', async () => {
+      it('should preserve customEndpoint behavior and emit standard mismatch error for non-canonical default apiEndpoint', async () => {
         const nonCanonicalDefault = new Storage({
           projectId: PROJECT_ID,
           apiEndpoint: `storage.${DEFAULT_UNIVERSE}/`,
@@ -1776,10 +1782,11 @@ describe('Storage', () => {
           `https://storage.${DEFAULT_UNIVERSE}`,
         );
         assert.strictEqual(nonCanonicalDefault.customEndpoint, true);
-        assert.strictEqual(nonCanonicalDefault.showCustomEndpointHint, false);
         await assert.rejects(nonCanonicalDefault.getBuckets(), (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.strictEqual(err.message.includes('apiEndpoint'), false);
+          assert.strictEqual(
+            err.message,
+            mismatchMessage(DEFAULT_UNIVERSE, OTHER_UNIVERSE),
+          );
           return true;
         });
       });
@@ -1955,8 +1962,8 @@ describe('Storage', () => {
         assert.strictEqual(req.calledOnce, true);
       });
 
-      describe('custom apiEndpoint behavior and mismatch hint', () => {
-        it('should keep default universe domain and include hint on StorageTransport mismatch when only apiEndpoint is set', async () => {
+      describe('custom apiEndpoint behavior and mismatch errors', () => {
+        it('should keep default universe domain and emit standard mismatch error on StorageTransport when only apiEndpoint is set', async () => {
           const s = new Storage({
             projectId: PROJECT_ID,
             apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
@@ -1970,13 +1977,15 @@ describe('Storage', () => {
           );
           assert.strictEqual(s.customEndpoint, true);
           await assert.rejects(s.getBuckets(), (err: Error) => {
-            assert.match(err.message, MISMATCH);
-            assert.match(err.message, CUSTOM_ENDPOINT_HINT);
+            assert.strictEqual(
+              err.message,
+              mismatchMessage(DEFAULT_UNIVERSE, OTHER_UNIVERSE),
+            );
             return true;
           });
         });
 
-        it('should include hint on simple upload mismatch when only apiEndpoint is set', async () => {
+        it('should emit standard mismatch error on simple upload when only apiEndpoint is set', async () => {
           const s = new Storage({
             projectId: PROJECT_ID,
             apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
@@ -1992,14 +2001,16 @@ describe('Storage', () => {
               ws.end('hello');
             }),
             (err: Error) => {
-              assert.match(err.message, MISMATCH);
-              assert.match(err.message, CUSTOM_ENDPOINT_HINT);
+              assert.strictEqual(
+                err.message,
+                mismatchMessage(DEFAULT_UNIVERSE, OTHER_UNIVERSE),
+              );
               return true;
             },
           );
         });
 
-        it('should preserve SigningError and include hint on signed URL mismatch when only apiEndpoint is set', async () => {
+        it('should preserve SigningError and emit standard mismatch error on signed URL when only apiEndpoint is set', async () => {
           const s = new Storage({
             projectId: PROJECT_ID,
             apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
@@ -2015,14 +2026,16 @@ describe('Storage', () => {
             }),
             (err: Error) => {
               assert.ok(err instanceof SigningError);
-              assert.match(err.message, MISMATCH);
-              assert.match(err.message, CUSTOM_ENDPOINT_HINT);
+              assert.strictEqual(
+                err.message,
+                mismatchMessage(DEFAULT_UNIVERSE, OTHER_UNIVERSE),
+              );
               return true;
             },
           );
         });
 
-        it('should preserve SigningError and include hint on V2 signed URL mismatch when only apiEndpoint is set', async () => {
+        it('should preserve SigningError and emit standard mismatch error on V2 signed URL when only apiEndpoint is set', async () => {
           const s = new Storage({
             projectId: PROJECT_ID,
             apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
@@ -2038,14 +2051,16 @@ describe('Storage', () => {
             }),
             (err: Error) => {
               assert.ok(err instanceof SigningError);
-              assert.match(err.message, MISMATCH);
-              assert.match(err.message, CUSTOM_ENDPOINT_HINT);
+              assert.strictEqual(
+                err.message,
+                mismatchMessage(DEFAULT_UNIVERSE, OTHER_UNIVERSE),
+              );
               return true;
             },
           );
         });
 
-        it('should preserve SigningError and include hint on POST policy mismatch when only apiEndpoint is set', async () => {
+        it('should preserve SigningError and emit standard mismatch error on POST policy when only apiEndpoint is set', async () => {
           const s = new Storage({
             projectId: PROJECT_ID,
             apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
@@ -2059,14 +2074,16 @@ describe('Storage', () => {
             }),
             (err: Error) => {
               assert.ok(err instanceof SigningError);
-              assert.match(err.message, MISMATCH);
-              assert.match(err.message, CUSTOM_ENDPOINT_HINT);
+              assert.strictEqual(
+                err.message,
+                mismatchMessage(DEFAULT_UNIVERSE, OTHER_UNIVERSE),
+              );
               return true;
             },
           );
         });
 
-        it('should preserve SigningError and include hint on V2 POST policy mismatch when only apiEndpoint is set', async () => {
+        it('should preserve SigningError and emit standard mismatch error on V2 POST policy when only apiEndpoint is set', async () => {
           const s = new Storage({
             projectId: PROJECT_ID,
             apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
@@ -2080,14 +2097,16 @@ describe('Storage', () => {
             }),
             (err: Error) => {
               assert.ok(err instanceof SigningError);
-              assert.match(err.message, MISMATCH);
-              assert.match(err.message, CUSTOM_ENDPOINT_HINT);
+              assert.strictEqual(
+                err.message,
+                mismatchMessage(DEFAULT_UNIVERSE, OTHER_UNIVERSE),
+              );
               return true;
             },
           );
         });
 
-        it('should include hint on authenticated resumable upload mismatch when only apiEndpoint is set', async () => {
+        it('should emit standard mismatch error on authenticated resumable upload when only apiEndpoint is set', async () => {
           const s = new Storage({
             projectId: PROJECT_ID,
             apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
@@ -2097,14 +2116,16 @@ describe('Storage', () => {
           await assert.rejects(
             s.bucket(BUCKET_NAME).file('test-file.txt').createResumableUpload(),
             (err: Error) => {
-              assert.match(err.message, MISMATCH);
-              assert.match(err.message, CUSTOM_ENDPOINT_HINT);
+              assert.strictEqual(
+                err.message,
+                mismatchMessage(DEFAULT_UNIVERSE, OTHER_UNIVERSE),
+              );
               return true;
             },
           );
         });
 
-        it('should omit hint when no custom apiEndpoint is set', async () => {
+        it('should emit standard mismatch error when no custom apiEndpoint is set', async () => {
           const s = new Storage({
             projectId: PROJECT_ID,
             credentials: OTHER_UNIVERSE_CREDENTIALS,
@@ -2112,15 +2133,13 @@ describe('Storage', () => {
           await assert.rejects(s.getBuckets(), (err: Error) => {
             assert.strictEqual(
               err.message,
-              `The configured universe domain (${DEFAULT_UNIVERSE}) does not match the universe domain found in the credentials (${OTHER_UNIVERSE}). ` +
-                "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
+              mismatchMessage(DEFAULT_UNIVERSE, OTHER_UNIVERSE),
             );
-            assert.strictEqual(err.message.includes('apiEndpoint'), false);
             return true;
           });
         });
 
-        it('should omit hint when apiEndpoint matches default endpoint', async () => {
+        it('should emit standard mismatch error when apiEndpoint matches default endpoint', async () => {
           const s = new Storage({
             projectId: PROJECT_ID,
             apiEndpoint: `https://storage.${DEFAULT_UNIVERSE}`,
@@ -2128,13 +2147,15 @@ describe('Storage', () => {
           });
           assert.strictEqual(s.customEndpoint, false);
           await assert.rejects(s.getBuckets(), (err: Error) => {
-            assert.match(err.message, MISMATCH);
-            assert.strictEqual(err.message.includes('apiEndpoint'), false);
+            assert.strictEqual(
+              err.message,
+              mismatchMessage(DEFAULT_UNIVERSE, OTHER_UNIVERSE),
+            );
             return true;
           });
         });
 
-        it('should omit hint when universeDomain is configured alongside custom apiEndpoint', async () => {
+        it('should emit standard mismatch error when universeDomain is configured alongside custom apiEndpoint', async () => {
           const withOption = new Storage({
             projectId: PROJECT_ID,
             apiEndpoint: 'https://proxy.internal.test',
@@ -2142,13 +2163,15 @@ describe('Storage', () => {
             credentials: OTHER_UNIVERSE_CREDENTIALS,
           });
           await assert.rejects(withOption.getBuckets(), (err: Error) => {
-            assert.match(err.message, MISMATCH);
-            assert.strictEqual(err.message.includes('apiEndpoint'), false);
+            assert.strictEqual(
+              err.message,
+              mismatchMessage('another-universe.test', OTHER_UNIVERSE),
+            );
             return true;
           });
         });
 
-        it('should omit hint when GOOGLE_CLOUD_UNIVERSE_DOMAIN is configured alongside custom apiEndpoint', async () => {
+        it('should emit standard mismatch error when GOOGLE_CLOUD_UNIVERSE_DOMAIN is configured alongside custom apiEndpoint', async () => {
           process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'another-universe.test';
           const withEnv = new Storage({
             projectId: PROJECT_ID,
@@ -2156,13 +2179,15 @@ describe('Storage', () => {
             credentials: OTHER_UNIVERSE_CREDENTIALS,
           });
           await assert.rejects(withEnv.getBuckets(), (err: Error) => {
-            assert.match(err.message, MISMATCH);
-            assert.strictEqual(err.message.includes('apiEndpoint'), false);
+            assert.strictEqual(
+              err.message,
+              mismatchMessage('another-universe.test', OTHER_UNIVERSE),
+            );
             return true;
           });
         });
 
-        it('should omit hint when custom endpoint comes from STORAGE_EMULATOR_HOST rather than apiEndpoint', async () => {
+        it('should emit standard mismatch error when custom endpoint comes from STORAGE_EMULATOR_HOST rather than apiEndpoint', async () => {
           process.env.STORAGE_EMULATOR_HOST = 'http://localhost:9000';
           const s = new Storage({
             projectId: PROJECT_ID,
@@ -2170,8 +2195,10 @@ describe('Storage', () => {
           });
           assert.strictEqual(s.customEndpoint, true);
           await assert.rejects(s.getBuckets(), (err: Error) => {
-            assert.match(err.message, MISMATCH);
-            assert.strictEqual(err.message.includes('apiEndpoint'), false);
+            assert.strictEqual(
+              err.message,
+              mismatchMessage(DEFAULT_UNIVERSE, OTHER_UNIVERSE),
+            );
             return true;
           });
         });
@@ -2189,8 +2216,10 @@ describe('Storage', () => {
             `https://storage.${DEFAULT_UNIVERSE}`,
           );
           await assert.rejects(oauthStorage.getBuckets(), (err: Error) => {
-            assert.match(err.message, MISMATCH);
-            assert.strictEqual(err.message.includes('apiEndpoint'), false);
+            assert.strictEqual(
+              err.message,
+              mismatchMessage(DEFAULT_UNIVERSE, OTHER_UNIVERSE),
+            );
             return true;
           });
         });
@@ -2205,7 +2234,13 @@ describe('Storage', () => {
             }),
           });
           assert.strictEqual(jwtStorage.universeDomain, DEFAULT_UNIVERSE);
-          await assert.rejects(jwtStorage.getBuckets(), MISMATCH);
+          await assert.rejects(jwtStorage.getBuckets(), (err: Error) => {
+            assert.strictEqual(
+              err.message,
+              mismatchMessage(DEFAULT_UNIVERSE, OTHER_UNIVERSE),
+            );
+            return true;
+          });
         });
 
         it('should not infer universe domain from GoogleAuth when universeDomain and env are unset', async () => {
@@ -2220,7 +2255,13 @@ describe('Storage', () => {
             googleAuthStorage.universeDomain,
             DEFAULT_UNIVERSE,
           );
-          await assert.rejects(googleAuthStorage.getBuckets(), MISMATCH);
+          await assert.rejects(googleAuthStorage.getBuckets(), (err: Error) => {
+            assert.strictEqual(
+              err.message,
+              mismatchMessage(DEFAULT_UNIVERSE, OTHER_UNIVERSE),
+            );
+            return true;
+          });
         });
 
         it('should reject custom apiEndpoint with non-default authClient on StorageTransport when universeDomain and env are unset', async () => {
@@ -2237,8 +2278,10 @@ describe('Storage', () => {
 
           assert.strictEqual(s.universeDomain, DEFAULT_UNIVERSE);
           await assert.rejects(s.getBuckets(), (err: Error) => {
-            assert.match(err.message, MISMATCH);
-            assert.match(err.message, CUSTOM_ENDPOINT_HINT);
+            assert.strictEqual(
+              err.message,
+              mismatchMessage(DEFAULT_UNIVERSE, OTHER_UNIVERSE),
+            );
             return true;
           });
           assert.strictEqual(requestStub.called, false);
@@ -2266,8 +2309,10 @@ describe('Storage', () => {
                 validation: false,
               }),
               (err: Error) => {
-                assert.match(err.message, MISMATCH);
-                assert.match(err.message, CUSTOM_ENDPOINT_HINT);
+                assert.strictEqual(
+                  err.message,
+                  mismatchMessage(DEFAULT_UNIVERSE, OTHER_UNIVERSE),
+                );
                 return true;
               },
             );
@@ -2294,8 +2339,10 @@ describe('Storage', () => {
           await assert.rejects(
             testFile.createResumableUpload(),
             (err: Error) => {
-              assert.match(err.message, MISMATCH);
-              assert.match(err.message, CUSTOM_ENDPOINT_HINT);
+              assert.strictEqual(
+                err.message,
+                mismatchMessage(DEFAULT_UNIVERSE, OTHER_UNIVERSE),
+              );
               return true;
             },
           );
@@ -2327,8 +2374,10 @@ describe('Storage', () => {
               stream.end('hello');
             }),
             (err: Error) => {
-              assert.match(err.message, MISMATCH);
-              assert.match(err.message, CUSTOM_ENDPOINT_HINT);
+              assert.strictEqual(
+                err.message,
+                mismatchMessage(DEFAULT_UNIVERSE, OTHER_UNIVERSE),
+              );
               return true;
             },
           );
