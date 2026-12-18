@@ -1505,6 +1505,33 @@ describe('common/util', () => {
           });
         });
 
+        it('should validate explicit universeDomain override on Compute credentials', done => {
+          const authorizeSpy = sandbox.spy();
+          const computeClient = new Compute({universeDomain: 'other.com'});
+          const mar = util.makeAuthenticatedRequestFactory({
+            authClient: computeClient,
+            universeDomain: 'example.com',
+            projectIdRequired: false,
+          });
+          const getUniverseSpy = sandbox.spy(
+            GoogleAuth.prototype,
+            'getUniverseDomain',
+          );
+
+          mar(fakeReqOpts, {
+            onAuthenticated(err) {
+              assert(err instanceof Error);
+              assert.match(
+                err.message,
+                /configured universe domain \(example\.com\) does not match.*\(other\.com\)/,
+              );
+              assert(authorizeSpy.notCalled);
+              assert(getUniverseSpy.calledOnce);
+              done();
+            },
+          });
+        });
+
         it('should skip validation for PassThroughClient credentials without calling getUniverseDomain', done => {
           const getUniverseSpy = sandbox.stub().resolves('googleapis.com');
           sandbox.stub(fakeGoogleAuth, 'GoogleAuth').returns({

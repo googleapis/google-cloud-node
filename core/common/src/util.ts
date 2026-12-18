@@ -1230,19 +1230,59 @@ export function resolveUniverseDomain(universeDomain?: string): string {
   return DEFAULT_UNIVERSE;
 }
 
-function shouldSkipUniverseValidation(credential: unknown): boolean {
-  // Skip validation for Compute (metadata server credentials) and
-  // PassThroughClient (unauthenticated requests carrying no credentials).
+function shouldSkipUniverseValidation(
+  credential: unknown,
+  auth?: unknown,
+): boolean {
+  // Skip metadata server lookups for Compute credentials unless an explicit
+  // universe domain override was configured on the Compute client or auth
+  // clientOptions, and always skip PassThroughClient (unauthenticated).
   // Also check constructor.name in case a separate copy of
   // google-auth-library is installed.
-  return (
-    credential instanceof Compute ||
+  if (
     credential instanceof PassThroughClient ||
     (typeof credential === 'object' &&
       credential !== null &&
-      (credential.constructor?.name === 'Compute' ||
-        credential.constructor?.name === 'PassThroughClient'))
-  );
+      credential.constructor?.name === 'PassThroughClient')
+  ) {
+    return true;
+  }
+
+  const isCompute =
+    credential instanceof Compute ||
+    (typeof credential === 'object' &&
+      credential !== null &&
+      credential.constructor?.name === 'Compute');
+  if (!isCompute) {
+    return false;
+  }
+
+  const clientOptions =
+    typeof auth === 'object' && auth !== null
+      ? (
+          auth as {
+            clientOptions?: {
+              universeDomain?: unknown;
+              universe_domain?: unknown;
+            };
+          }
+        ).clientOptions
+      : undefined;
+  if (
+    clientOptions?.universeDomain !== undefined ||
+    clientOptions?.universe_domain !== undefined
+  ) {
+    return false;
+  }
+
+  const compute = credential as {
+    hasExplicitUniverseDomain?: boolean;
+    universeDomain?: string;
+  };
+  if (compute.hasExplicitUniverseDomain !== undefined) {
+    return !compute.hasExplicitUniverseDomain;
+  }
+  return !compute.universeDomain || compute.universeDomain === DEFAULT_UNIVERSE;
 }
 
 async function validateUniverseDomain(
@@ -1251,7 +1291,7 @@ async function validateUniverseDomain(
 ): Promise<void> {
   if (typeof authClient.getClient === 'function') {
     const client = await authClient.getClient();
-    if (shouldSkipUniverseValidation(client)) {
+    if (shouldSkipUniverseValidation(client, authClient)) {
       return;
     }
   }
