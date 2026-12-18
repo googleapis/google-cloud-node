@@ -27,7 +27,7 @@ import {
   StorageTransport,
 } from '../src/storage-transport.js';
 import sinon, {createSandbox} from 'sinon';
-import {GoogleAuth} from 'google-auth-library';
+import {GoogleAuth, PassThroughClient} from 'google-auth-library';
 import {
   FileExceptionMessages,
   FileMetadata,
@@ -54,6 +54,8 @@ import duplexify from 'duplexify';
 import {GCCL_GCS_CMD_KEY} from '../src/nodejs-common/util.js';
 import {ExceptionMessages, IdempotencyStrategy} from '../src/storage.js';
 import * as fs from 'fs';
+import * as http from 'http';
+import nock from 'nock';
 import * as path from 'path';
 import * as tmp from 'tmp';
 import {formatAsUTCISO} from '../src/util.js';
@@ -1211,7 +1213,7 @@ describe('File', () => {
       it('should create an authenticated request', () => {
         file.storageTransport.makeRequest = sandbox.stub().callsFake(opts => {
           assert.deepStrictEqual(opts, {
-            url: '/storage/v1/b/bucket-name/o/file-name.png',
+            url: '/download/storage/v1/b/bucket-name/o/file-name.png',
             headers: {
               'Accept-Encoding': 'gzip',
               'Cache-Control': 'no-store',
@@ -1228,6 +1230,98 @@ describe('File', () => {
         });
 
         file.createReadStream().resume();
+      });
+
+      it('should use /download/storage/v1 and not follow 303 redirects against loopback servers', async () => {
+        const savedEnv = {
+          HTTP_PROXY: process.env.HTTP_PROXY,
+          http_proxy: process.env.http_proxy,
+          HTTPS_PROXY: process.env.HTTPS_PROXY,
+          https_proxy: process.env.https_proxy,
+          NO_PROXY: process.env.NO_PROXY,
+          STORAGE_EMULATOR_HOST: process.env.STORAGE_EMULATOR_HOST,
+        };
+        delete process.env.HTTP_PROXY;
+        delete process.env.http_proxy;
+        delete process.env.HTTPS_PROXY;
+        delete process.env.https_proxy;
+        delete process.env.STORAGE_EMULATOR_HOST;
+        process.env.NO_PROXY = '127.0.0.1';
+
+        let originHits = 0;
+        let targetHits = 0;
+        let originUrlPath: string | undefined;
+        let targetOrigin = '';
+
+        const targetServer = http.createServer((req, res) => {
+          targetHits++;
+          req.resume();
+          res.writeHead(200, {'content-type': 'application/octet-stream'});
+          res.end('redirected-body');
+        });
+        const originServer = http.createServer((req, res) => {
+          originHits++;
+          originUrlPath = req.url;
+          req.resume();
+          res.writeHead(303, {
+            location: `${targetOrigin}/redirect-target`,
+            connection: 'close',
+          });
+          res.end();
+        });
+
+        await Promise.all([
+          new Promise<void>(resolve =>
+            targetServer.listen(0, '127.0.0.1', resolve),
+          ),
+          new Promise<void>(resolve =>
+            originServer.listen(0, '127.0.0.1', resolve),
+          ),
+        ]);
+        targetOrigin = `http://127.0.0.1:${(targetServer.address() as {port: number}).port}`;
+        const originBase = `http://127.0.0.1:${(originServer.address() as {port: number}).port}`;
+
+        nock.enableNetConnect('127.0.0.1');
+        try {
+          const loopbackStorage = new Storage({
+            apiEndpoint: originBase,
+            projectId: 'test-project',
+            authClient: new PassThroughClient(),
+            retryOptions: {autoRetry: true, maxRetries: 2},
+          });
+          const loopbackFile = loopbackStorage
+            .bucket('my-bucket')
+            .file('dir/my-file.txt');
+
+          await assert.rejects(
+            () => loopbackFile.download({validation: false}),
+            (err: Error & {code?: number; status?: number}) => {
+              assert.strictEqual(err.code ?? err.status, 303);
+              return true;
+            },
+          );
+          assert.strictEqual(
+            originUrlPath,
+            '/download/storage/v1/b/my-bucket/o/dir%2Fmy-file.txt?alt=media',
+          );
+          assert.strictEqual(originHits, 1);
+          assert.strictEqual(targetHits, 0);
+        } finally {
+          for (const [key, value] of Object.entries(savedEnv)) {
+            if (value === undefined) {
+              delete process.env[key];
+            } else {
+              process.env[key] = value;
+            }
+          }
+          nock.disableNetConnect();
+          originServer.closeAllConnections?.();
+          targetServer.closeAllConnections?.();
+          await Promise.all([
+            new Promise<void>(resolve => originServer.close(() => resolve())),
+            new Promise<void>(resolve => targetServer.close(() => resolve())),
+          ]);
+        }
       });
       describe('errors', () => {
         const ERROR = new GaxiosError('Error.', {} as GaxiosOptionsPrepared);
