@@ -38,7 +38,8 @@ import {
   resolveConfiguredUniverseDomain,
   sanitizeEndpoint,
 } from './util.js';
-import {FileExceptionMessages, FileMetadata, RequestError} from './file.js';
+import type {FileMetadata} from './file.js';
+import {FileExceptionMessages, RequestError} from './file-errors.js';
 import {HashStreamValidator} from './hash-stream-validator.js';
 
 const NOT_FOUND_STATUS_CODE = 404;
