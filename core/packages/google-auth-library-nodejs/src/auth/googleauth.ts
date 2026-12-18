@@ -1250,6 +1250,16 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
       };
     }
 
+    // A `JWT` passed as `authClient` carries its own email and key, which
+    // `sign()` uses as well.
+    if (client instanceof JWT && client.email && client.key) {
+      return {
+        client_email: client.email,
+        private_key: client.key,
+        universe_domain: client.universeDomain,
+      };
+    }
+
     if (await this._checkIsGCE()) {
       const [client_email, universe_domain] = await Promise.all([
         gcpMetadata.instance('service-accounts/default/email'),
