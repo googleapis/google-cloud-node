@@ -28,6 +28,10 @@ import IRequestOptions = google.spanner.v1.IRequestOptions;
 import IsolationLevel = google.spanner.v1.TransactionOptions.IsolationLevel;
 import ReadLockMode = google.spanner.v1.TransactionOptions.ReadWrite.ReadLockMode;
 import {getRetryInfo, RETRY_INFO_BIN} from './protos';
+import {
+  injectRequestIDIntoError,
+  X_GOOG_SPANNER_REQUEST_ID_HEADER,
+} from './request_id_header';
 
 const RETRYABLE: grpc.status[] = [grpc.status.ABORTED];
 
@@ -86,6 +90,7 @@ export class DeadlineError extends Error implements grpc.ServiceError {
   details: string;
   metadata: grpc.Metadata;
   errors: grpc.ServiceError[];
+  requestID?: string;
   constructor(error?: grpc.ServiceError) {
     super('Deadline for Transaction exceeded.');
 
@@ -96,6 +101,13 @@ export class DeadlineError extends Error implements grpc.ServiceError {
 
     if (error) {
       this.errors.push(error);
+      const requestID = (error as {requestID?: string}).requestID;
+      if (requestID) {
+        injectRequestIDIntoError(
+          {headers: {[X_GOOG_SPANNER_REQUEST_ID_HEADER]: requestID}},
+          this,
+        );
+      }
     }
   }
 }

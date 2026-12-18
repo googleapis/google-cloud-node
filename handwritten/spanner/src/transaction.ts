@@ -1004,17 +1004,23 @@ export class Snapshot extends EventEmitter {
           });
         }
 
+        const headers = injectRequestIDIntoHeaders(
+          this.commonHeaders_,
+          this.session,
+          nthRequest,
+          attempt,
+        );
+        const requestId = headers[X_GOOG_SPANNER_REQUEST_ID_HEADER];
+        if (requestId) {
+          span.setAttribute(X_GOOG_SPANNER_REQUEST_ID_SPAN_ATTR, requestId);
+        }
+
         return this.requestStream({
           client: 'SpannerClient',
           method: 'streamingRead',
           reqOpts: Object.assign({}, reqOpts, {resumeToken}),
           gaxOpts: gaxOptions,
-          headers: injectRequestIDIntoHeaders(
-            this.commonHeaders_,
-            this.session,
-            nthRequest,
-            attempt,
-          ),
+          headers,
         });
       };
 
@@ -1625,9 +1631,11 @@ export class Snapshot extends EventEmitter {
         });
       };
 
-      const retryableCodes = gaxOptions?.retry?.retryCodes ?? [
-        Status.UNAVAILABLE,
-      ];
+      const retryableCodes =
+        gaxOptions?.retry === null
+          ? []
+          : (gaxOptions?.retry?.retryCodes ?? [Status.UNAVAILABLE]);
+      const allowsNetworkRetries = retryableCodes.includes(Status.UNAVAILABLE);
       const wrappedMakeRequest = this._wrapWithIdWaiter(makeRequest);
       const startTime = Date.now();
       const timeout = gaxOptions?.timeout ?? Infinity;
@@ -1647,7 +1655,8 @@ export class Snapshot extends EventEmitter {
             elapsed < timeout &&
             attempt <= maxRetries &&
             err.code &&
-            (retryableCodes.includes(err.code) || isRetryableInternalError(err))
+            (retryableCodes.includes(err.code) ||
+              (allowsNetworkRetries && isRetryableInternalError(err)))
           ) {
             requestStream.removeAllListeners();
             requestStream.on('error', () => {});
@@ -1669,14 +1678,12 @@ export class Snapshot extends EventEmitter {
           }
 
           const finalError = elapsed >= timeout ? new DeadlineError(err) : err;
-          if (elapsed >= timeout) {
-            const requestID =
-              (err as {requestID?: string}).requestID ||
-              injectedHeaders?.[X_GOOG_SPANNER_REQUEST_ID_HEADER];
-            injectRequestIDIntoError(
-              {headers: {[X_GOOG_SPANNER_REQUEST_ID_HEADER]: requestID}},
-              finalError,
-            );
+          if (
+            elapsed >= timeout &&
+            !(finalError as {requestID?: string}).requestID &&
+            injectedHeaders?.[X_GOOG_SPANNER_REQUEST_ID_HEADER]
+          ) {
+            injectRequestIDIntoError({headers: injectedHeaders}, finalError);
           }
           complete(finalError);
         };
@@ -2027,17 +2034,23 @@ export class Snapshot extends EventEmitter {
           }
         }
 
+        const headers = injectRequestIDIntoHeaders(
+          this.commonHeaders_,
+          this.session,
+          nthRequest,
+          attempt,
+        );
+        const requestId = headers[X_GOOG_SPANNER_REQUEST_ID_HEADER];
+        if (requestId) {
+          span.setAttribute(X_GOOG_SPANNER_REQUEST_ID_SPAN_ATTR, requestId);
+        }
+
         return this.requestStream({
           client: 'SpannerClient',
           method: 'executeStreamingSql',
           reqOpts: Object.assign({}, reqOpts, {resumeToken}),
           gaxOpts: gaxOptions,
-          headers: injectRequestIDIntoHeaders(
-            this.commonHeaders_,
-            this.session,
-            nthRequest,
-            attempt,
-          ),
+          headers,
         });
       };
 
@@ -2737,14 +2750,18 @@ export class Transaction extends Dml {
       requestTag: (options as BatchUpdateOptions)?.requestOptions?.requestTag,
     };
     return startTrace('Transaction.batchUpdate', traceConfig, span => {
+      // Keep a reference to the config: prepareGapicRequest_ deep-clones
+      // `requestConfig.headers` and the request-id interceptor writes the ID
+      // of every gax-level retry back into `requestConfig.headers`.
+      const requestConfig = {
+        client: 'SpannerClient',
+        method: 'executeBatchDml',
+        reqOpts,
+        gaxOpts,
+        headers,
+      };
       this.request(
-        {
-          client: 'SpannerClient',
-          method: 'executeBatchDml',
-          reqOpts,
-          gaxOpts,
-          headers: headers,
-        },
+        requestConfig,
         (
           err: null | grpc.ServiceError,
           resp: spannerClient.spanner.v1.ExecuteBatchDmlResponse,
@@ -2789,10 +2806,10 @@ export class Transaction extends Dml {
             }) as BatchUpdateError;
             // Per-statement failures arrive with an OK gRPC status and the
             // error in the response body, so the request layer never sees an
-            // error to decorate. Inject the request ID here instead; `headers`
-            // is updated in place by the request-id interceptor, so it holds
-            // the ID of the last attempt actually sent.
-            injectRequestIDIntoError({headers}, batchUpdateError);
+            // error to decorate. Inject the request ID here instead;
+            // `requestConfig.headers` is updated by the request-id interceptor,
+            // so it holds the ID of the last attempt actually sent.
+            injectRequestIDIntoError(requestConfig, batchUpdateError);
             setSpanError(span, batchUpdateError);
           }
 

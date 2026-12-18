@@ -17,7 +17,7 @@
 import {GrpcService} from './common-grpc/service';
 import {Readable, Transform} from 'stream';
 import * as streamEvents from 'stream-events';
-import {grpc, CallOptions} from 'google-gax';
+import {grpc, CallOptions, Status} from 'google-gax';
 import {DeadlineError, isRetryableInternalError} from './transaction-runner';
 
 import {
@@ -756,7 +756,11 @@ export function partialResultStream(
   requestFn: RequestFunction,
   options?: RowOptions,
 ): PartialResultStream {
-  const retryableCodes = [grpc.status.UNAVAILABLE];
+  const retryableCodes =
+    options?.gaxOptions?.retry === null
+      ? []
+      : (options?.gaxOptions?.retry?.retryCodes ?? [Status.UNAVAILABLE]);
+  const allowsNetworkRetries = retryableCodes.includes(Status.UNAVAILABLE);
   const maxQueued = 10;
   let lastResumeToken: ResumeToken | undefined;
   let lastRequestStream: Readable | undefined;
@@ -962,7 +966,8 @@ export function partialResultStream(
     if (
       !(
         err.code &&
-        (retryableCodes.includes(err.code) || isRetryableInternalError(err))
+        (retryableCodes.includes(err.code) ||
+          (allowsNetworkRetries && isRetryableInternalError(err)))
       ) ||
       !safeToRetry
     ) {

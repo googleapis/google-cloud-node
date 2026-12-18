@@ -627,6 +627,59 @@ describe('RequestId', () => {
         database._requestIdPrefix,
         `1.${randIdForProcess}.1.0.`,
       );
+      assert.strictEqual(database._nextNthRequest(), 1);
+      assert.strictEqual(database._nextNthRequest(), 2);
+    });
+
+    it('shares a single _nthRequest counter across multiple databases on the same Spanner client', async () => {
+      resetNthClientId();
+      const spanner1 = new Spanner({
+        projectId: 'test-project',
+        servicePath: 'localhost',
+        port: 9010,
+        sslCreds: grpc.credentials.createInsecure(),
+      });
+      const spanner2 = new Spanner({
+        projectId: 'test-project',
+        servicePath: 'localhost',
+        port: 9010,
+        sslCreds: grpc.credentials.createInsecure(),
+      });
+
+      const db1 = spanner1.instance('inst1').database('db1');
+      const db2 = spanner1.instance('inst1').database('db2');
+      const db3 = spanner1.instance('inst2').database('db3');
+      const otherClientDb = spanner2.instance('inst1').database('db1');
+
+      const hdr1 = injectRequestIDIntoHeaders({}, {parent: db1});
+      const hdr2 = injectRequestIDIntoHeaders({}, {parent: db2});
+      const hdr3 = injectRequestIDIntoHeaders({}, {parent: db3});
+      const hdr4 = injectRequestIDIntoHeaders({}, {parent: db1});
+      const otherHdr = injectRequestIDIntoHeaders({}, {parent: otherClientDb});
+
+      assert.strictEqual(
+        hdr1[X_GOOG_SPANNER_REQUEST_ID_HEADER],
+        `1.${randIdForProcess}.1.0.1.1`,
+      );
+      assert.strictEqual(
+        hdr2[X_GOOG_SPANNER_REQUEST_ID_HEADER],
+        `1.${randIdForProcess}.1.0.2.1`,
+      );
+      assert.strictEqual(
+        hdr3[X_GOOG_SPANNER_REQUEST_ID_HEADER],
+        `1.${randIdForProcess}.1.0.3.1`,
+      );
+      assert.strictEqual(
+        hdr4[X_GOOG_SPANNER_REQUEST_ID_HEADER],
+        `1.${randIdForProcess}.1.0.4.1`,
+      );
+      // Separate Spanner client has its own client ID (2) and independent request counter starting at 1.
+      assert.strictEqual(
+        otherHdr[X_GOOG_SPANNER_REQUEST_ID_HEADER],
+        `1.${randIdForProcess}.2.0.1.1`,
+      );
+
+      await Promise.all([spanner1.close(), spanner2.close()]);
     });
   });
 

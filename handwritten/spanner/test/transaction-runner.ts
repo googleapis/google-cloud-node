@@ -340,6 +340,40 @@ describe('TransactionRunner', () => {
           });
       });
 
+      it('should preserve requestID and append it to message on DeadlineError', done => {
+        const reqId = '1.0123456789abcdef.1.0.2.3';
+        const fakeError = Object.assign(
+          new Error(`Aborted (x-goog-spanner-request-id: ${reqId})`),
+          {
+            code: grpc.status.ABORTED,
+            details: '',
+            metadata: new grpc.Metadata(),
+            requestID: reqId,
+          },
+        ) as grpc.ServiceError;
+
+        runFn.onCall(0).rejects(fakeError);
+        sandbox.stub(runner, 'getNextDelay').returns(2);
+        runner.options.timeout = 1;
+
+        runner
+          .run()
+          // eslint-disable-next-line promise/always-return
+          .then(() => {
+            done(new Error('missing expected DEADLINE_EXCEEDED error'));
+          })
+          .catch(err => {
+            assert.strictEqual(err.code, grpc.status.DEADLINE_EXCEEDED);
+            assert.strictEqual(err.requestID, reqId);
+            assert.strictEqual(
+              err.message,
+              `Deadline for Transaction exceeded. (x-goog-spanner-request-id: ${reqId})`,
+            );
+            assert.deepStrictEqual(err.errors, [fakeError]);
+            done();
+          });
+      });
+
       describe('when multiplexed session is enabled for read/write', () => {
         it('should update the multiplexedSessionPreviousTransactionId before retrying aborted transaction', async () => {
           const fakeReturnValue = 12;

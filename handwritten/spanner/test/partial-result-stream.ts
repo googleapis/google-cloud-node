@@ -1385,6 +1385,135 @@ describe('PartialResultStream', () => {
         });
     });
 
+    it('should preserve requestID on DeadlineError when timeout has reached', done => {
+      const firstFakeRequestStream = through.obj();
+      const requestFnStub = sandbox.stub();
+      const reqId = '1.0123456789abcdef.1.0.4.2';
+
+      requestFnStub.onCall(0).callsFake(() => {
+        setImmediate(() => {
+          firstFakeRequestStream.emit('error', {
+            code: grpc.status.UNAVAILABLE,
+            message: `Error. (x-goog-spanner-request-id: ${reqId})`,
+            requestID: reqId,
+          } as grpc.ServiceError & {requestID: string});
+        });
+
+        return firstFakeRequestStream;
+      });
+
+      partialResultStream(requestFnStub, {gaxOptions: {timeout: 0}})
+        .on('data', () => {})
+        .on('error', err => {
+          assert.strictEqual(err.code, grpc.status.DEADLINE_EXCEEDED);
+          assert.strictEqual(err.requestID, reqId);
+          assert.strictEqual(
+            err.message,
+            `Deadline for Transaction exceeded. (x-goog-spanner-request-id: ${reqId})`,
+          );
+          assert.strictEqual(requestFnStub.callCount, 1);
+          done();
+        });
+    });
+
+    it('should retry errors matching custom gaxOptions.retry.retryCodes', done => {
+      const firstFakeRequestStream = through.obj();
+      const secondFakeRequestStream = through.obj();
+      const requestFnStub = sandbox.stub();
+
+      requestFnStub.onCall(0).callsFake(() => {
+        setImmediate(() => {
+          firstFakeRequestStream.emit('error', {
+            code: grpc.status.DEADLINE_EXCEEDED,
+            message: 'Deadline exceeded.',
+          } as grpc.ServiceError);
+        });
+        return firstFakeRequestStream;
+      });
+
+      requestFnStub.onCall(1).callsFake(() => {
+        setImmediate(() => {
+          secondFakeRequestStream.push(RESULT_WITH_TOKEN);
+          secondFakeRequestStream.end();
+        });
+        return secondFakeRequestStream;
+      });
+
+      partialResultStream(requestFnStub, {
+        gaxOptions: {
+          retry: {
+            retryCodes: [grpc.status.DEADLINE_EXCEEDED],
+          },
+        },
+      })
+        .on('error', done)
+        .pipe(
+          concat(rows => {
+            assert.strictEqual(requestFnStub.callCount, 2);
+            assert.strictEqual(rows.length, 1);
+            done();
+          }),
+        );
+    });
+
+    it('should not retry UNAVAILABLE when excluded from custom gaxOptions.retry.retryCodes', done => {
+      const firstFakeRequestStream = through.obj();
+      const requestFnStub = sandbox.stub();
+
+      requestFnStub.onCall(0).callsFake(() => {
+        setImmediate(() => {
+          firstFakeRequestStream.emit('error', {
+            code: grpc.status.UNAVAILABLE,
+            message: 'Unavailable.',
+          } as grpc.ServiceError);
+        });
+        return firstFakeRequestStream;
+      });
+
+      partialResultStream(requestFnStub, {
+        gaxOptions: {
+          retry: {
+            retryCodes: [grpc.status.DEADLINE_EXCEEDED],
+          },
+        },
+      })
+        .on('data', () => {})
+        .on('error', err => {
+          assert.strictEqual(err.code, grpc.status.UNAVAILABLE);
+          assert.strictEqual(requestFnStub.callCount, 1);
+          done();
+        });
+    });
+
+    it('should not retry retryable INTERNAL errors when retryCodes is explicitly empty', done => {
+      const firstFakeRequestStream = through.obj();
+      const requestFnStub = sandbox.stub();
+
+      requestFnStub.onCall(0).callsFake(() => {
+        setImmediate(() => {
+          firstFakeRequestStream.emit('error', {
+            code: grpc.status.INTERNAL,
+            message: 'Received RST_STREAM with error code 2',
+          } as grpc.ServiceError);
+        });
+        return firstFakeRequestStream;
+      });
+
+      partialResultStream(requestFnStub, {
+        gaxOptions: {
+          retry: {
+            retryCodes: [],
+          },
+        },
+      })
+        .on('data', () => {})
+        .on('error', err => {
+          assert.strictEqual(err.code, grpc.status.INTERNAL);
+          assert.strictEqual(requestFnStub.callCount, 1);
+          done();
+        });
+    });
+
     it('should resume if there was a retryable error', done => {
       // This test will emit four rows total:
       // - Two rows

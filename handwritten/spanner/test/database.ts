@@ -837,7 +837,7 @@ describe('Database', () => {
       assert.strictEqual(headers[LEADER_AWARE_ROUTING_HEADER], undefined);
       assert.strictEqual(
         headers[X_GOOG_SPANNER_REQUEST_ID_HEADER],
-        craftRequestId(1, 1, 1, 1),
+        craftRequestId(1, 0, 1, 1),
       );
     });
 
@@ -987,7 +987,7 @@ describe('Database', () => {
           });
           assert.strictEqual(
             firstCallArgs.headers[X_GOOG_SPANNER_REQUEST_ID_HEADER],
-            craftRequestId(1, 1, 1, 1),
+            craftRequestId(1, 0, 1, 1),
           );
 
           // Second attempt only sends mutationGroup2 (unacknowledged)
@@ -1002,7 +1002,7 @@ describe('Database', () => {
           // Same nthRequest (1), attempt incremented to 2
           assert.strictEqual(
             secondCallArgs.headers[X_GOOG_SPANNER_REQUEST_ID_HEADER],
-            craftRequestId(1, 1, 1, 2),
+            craftRequestId(1, 0, 1, 2),
           );
 
           assert.strictEqual(receivedResponses.length, 2);

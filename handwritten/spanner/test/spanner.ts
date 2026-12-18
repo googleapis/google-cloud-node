@@ -295,6 +295,8 @@ describe('Spanner with mock server', () => {
 
   beforeEach(() => {
     resetNthClientId();
+    spanner?._resetNthRequest();
+    (instance?.parent as Spanner | undefined)?._resetNthRequest();
     xGoogReqIDInterceptor.reset();
   });
 
@@ -6870,6 +6872,38 @@ describe('Spanner with mock server', () => {
       );
 
       await database.close();
+    });
+
+    it('multiple databases under one Spanner client share one request counter without duplicate request IDs', async () => {
+      const db1 = newTestDatabase();
+      const db2 = newTestDatabase();
+      xGoogReqIDInterceptor.reset();
+
+      await Promise.all([
+        db1.run(selectSql),
+        db2.run(selectSql),
+        db1.run(selectSql),
+        db2.run(selectSql),
+      ]);
+
+      const execCalls = xGoogReqIDInterceptor
+        .getStreamingCalls()
+        .filter(
+          c => c.method === '/google.spanner.v1.Spanner/ExecuteStreamingSql',
+        );
+      assert.strictEqual(execCalls.length, 4);
+
+      const reqIds = execCalls.map(c => c.reqId);
+      assert.strictEqual(
+        new Set(reqIds).size,
+        4,
+        `Expected 4 unique request IDs across both databases, got: ${reqIds.join(', ')}`,
+      );
+      for (const reqId of reqIds) {
+        assert.match(reqId, X_GOOG_REQ_ID_REGEX);
+      }
+
+      await Promise.all([db1.close(), db2.close()]);
     });
   });
 

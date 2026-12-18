@@ -103,9 +103,11 @@ import {
   isTracingEnabled,
 } from './instrument';
 import {
+  AtomicCounter,
   attributeXGoogSpannerRequestIdToActiveSpan,
   createRequestIdInterceptor,
   injectRequestIDIntoError,
+  newAtomicCounter,
   nextSpannerClientId,
 } from './request_id_header';
 import {PeriodicExportingMetricReader} from '@opentelemetry/sdk-metrics';
@@ -439,6 +441,7 @@ class Spanner extends GrpcService {
   private _isInSecureCredentials: boolean;
   private _metricsEnabled = false;
   readonly _nthClientId: number;
+  private _nthRequest: AtomicCounter;
   private _pendingProjectIdCallbacks?: Array<
     (error: Error | null, projectId?: string) => void
   >;
@@ -607,6 +610,7 @@ class Spanner extends GrpcService {
       this._observabilityOptions?.enableEndToEndTracing,
     );
     this._nthClientId = nextSpannerClientId();
+    this._nthRequest = newAtomicCounter(0);
     this._universeDomain = universeEndpoint;
     this.projectId_ = options.projectId;
     this.configureMetrics_(options.disableBuiltInMetrics);
@@ -614,6 +618,15 @@ class Spanner extends GrpcService {
 
   get universeDomain() {
     return this._universeDomain;
+  }
+
+  _nextNthRequest(): number {
+    return this._nthRequest.increment();
+  }
+
+  // Only for deterministic testing.
+  _resetNthRequest(): void {
+    this._nthRequest.reset();
   }
 
   /**

@@ -3108,6 +3108,50 @@ describe('Transaction', () => {
         setImmediate(requestCallback, null, fakeResponse);
       });
 
+      it('should inject the updated request ID from requestConfig.headers after a gax retry on partial failures', done => {
+        const retriedReqId = craftRequestId(1, 0, 1, 2);
+        const stub = sandbox.stub(transaction, 'request').callsFake(config => {
+          // Simulate prepareGapicRequest_ replacing config.headers with a clone
+          // and createRequestIdInterceptor updating the cloned headers on retry.
+          const reqConfig = config as {headers?: {[k: string]: string}};
+          reqConfig.headers = {
+            ...reqConfig.headers,
+            [X_GOOG_SPANNER_REQUEST_ID_HEADER]: retriedReqId,
+          };
+        });
+        const expectedRowCounts = [6, 8];
+        const fakeResponse = {
+          resultSets: [
+            {stats: {rowCount: 'a', a: '6'}},
+            {stats: {rowCount: 'b', b: '8'}},
+          ],
+          status: {code: 3, message: 'Err'},
+        };
+
+        transaction.batchUpdate(
+          OBJ_STATEMENTS,
+          (err, rowCounts, apiResponse) => {
+            assert(err instanceof Error);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            assert.strictEqual((err as any).code, fakeResponse.status.code);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            assert.strictEqual((err as any).requestID, retriedReqId);
+            assert.strictEqual(
+              err.message,
+              `${fakeResponse.status.message} (x-goog-spanner-request-id: ${retriedReqId})`,
+            );
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            assert.deepStrictEqual((err as any).rowCounts, expectedRowCounts);
+            assert.deepStrictEqual(rowCounts, expectedRowCounts);
+            assert.deepStrictEqual(apiResponse, fakeResponse);
+            done();
+          },
+        );
+
+        const requestCallback = stub.lastCall.args[1];
+        setImmediate(requestCallback, null, fakeResponse);
+      });
+
       it('should return precommitToken in the api response', done => {
         const stub = sandbox.stub(transaction, 'request');
         const expectedRowCounts = [5, 7];
