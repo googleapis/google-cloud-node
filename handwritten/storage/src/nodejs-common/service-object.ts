@@ -38,6 +38,30 @@ function isBucket(parent: unknown): parent is Bucket {
   );
 }
 
+interface ErrorWithStatus {
+  response?: GaxiosResponse;
+  status?: number;
+  code?: number | string;
+}
+
+function getErrorStatus(err: unknown): number | undefined {
+  if (!err || typeof err !== 'object') {
+    return undefined;
+  }
+  const errorWithStatus = err as ErrorWithStatus;
+  const status =
+    errorWithStatus.response?.status ??
+    errorWithStatus.status ??
+    errorWithStatus.code;
+  if (typeof status === 'number') {
+    return Number.isFinite(status) ? status : undefined;
+  }
+  if (typeof status === 'string' && /^\d+$/.test(status)) {
+    return Number(status);
+  }
+  return undefined;
+}
+
 export type GetMetadataOptions = object;
 
 export type MetadataResponse<K> = [K, GaxiosResponse];
@@ -328,7 +352,7 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
       this.storageTransport
         .makeRequest(req, (err, data, resp) => {
           if (err) {
-            if (err.status === 404 && ignoreNotFound) {
+            if (getErrorStatus(err) === 404 && ignoreNotFound) {
               err = null;
             }
           }
@@ -341,9 +365,9 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
     return this.storageTransport
       .makeRequest(req)
       .then(resp => [resp] as [GaxiosResponse])
-      .catch(err => {
-        if (err.status === 404 && ignoreNotFound) {
-          return [err.response] as [GaxiosResponse];
+      .catch((err: unknown) => {
+        if (ignoreNotFound && getErrorStatus(err) === 404) {
+          return [(err as ErrorWithStatus).response] as [GaxiosResponse];
         }
         throw err;
       });
@@ -370,7 +394,7 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
 
     this.get(options, err => {
       if (err) {
-        if (err.status === 404) {
+        if (getErrorStatus(err) === 404) {
           callback!(null, false);
         } else {
           callback!(err);
@@ -414,7 +438,7 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
 
     function onCreate(err: GaxiosError | null, instance: T) {
       if (err) {
-        if (err.status === 409) {
+        if (getErrorStatus(err) === 409) {
           self.get(options, callback!);
           return;
         }
@@ -426,7 +450,7 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
 
     this.getMetadata(options, async err => {
       if (err) {
-        if (err.status === 404 && autoCreate) {
+        if (getErrorStatus(err) === 404 && autoCreate) {
           const args: Array<Function | GetOrCreateOptions> = [];
           if (Object.keys(options).length > 0) {
             args.push(options);
