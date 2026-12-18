@@ -4606,12 +4606,17 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
   ): Promise<UploadResponse> | void {
     const persistentInvocationId = randomUUID();
     const upload = (numberOfRetries: number | undefined) => {
+      const maxTimeoutMs =
+        this.storage.retryOptions.maxRetryDelay !== undefined
+          ? Math.max(0, this.storage.retryOptions.maxRetryDelay * 1000)
+          : undefined;
       const returnValue = AsyncRetry(
         async (bail: (err: GaxiosError | Error) => void) => {
           await new Promise<void>((resolve, reject) => {
             const writable = newFile.createWriteStream({
               ...options,
               invocationId: persistentInvocationId,
+              ...(options.resumable === false ? {maxRetries: 0} : {}),
             } as CreateWriteStreamOptionsInternal);
             if (options.onUploadProgress) {
               writable.on('progress', options.onUploadProgress);
@@ -4646,7 +4651,12 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
         {
           retries: numberOfRetries,
           factor: this.storage.retryOptions.retryDelayMultiplier,
-          maxTimeout: this.storage.retryOptions.maxRetryDelay! * 1000, //convert to milliseconds
+          ...(maxTimeoutMs !== undefined
+            ? {
+                minTimeout: Math.min(1000, maxTimeoutMs),
+                maxTimeout: maxTimeoutMs,
+              }
+            : {}),
           maxRetryTime: this.storage.retryOptions.totalTimeout! * 1000, //convert to milliseconds
         },
       );

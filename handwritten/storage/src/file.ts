@@ -362,6 +362,7 @@ export interface CreateWriteStreamOptions extends CreateResumableUploadOptions {
  */
 export interface CreateWriteStreamOptionsInternal extends CreateWriteStreamOptions {
   invocationId?: string;
+  maxRetries?: number;
 }
 
 export interface MakeFilePrivateOptions {
@@ -4548,12 +4549,17 @@ class File extends ServiceObject<File, FileMetadata> {
       maxRetries = 0;
     }
     const persistentInvocationId = randomUUID();
+    const maxTimeoutMs =
+      this.storage.retryOptions.maxRetryDelay !== undefined
+        ? Math.max(0, this.storage.retryOptions.maxRetryDelay * 1000)
+        : undefined;
     const returnValue = AsyncRetry(
       async (bail: (err: Error) => void) => {
         return new Promise<void>((resolve, reject) => {
           const writable = this.createWriteStream({
             ...options,
             invocationId: persistentInvocationId,
+            ...(options.resumable === false ? {maxRetries: 0} : {}),
           } as CreateWriteStreamOptionsInternal);
 
           if (options.onUploadProgress) {
@@ -4601,7 +4607,9 @@ class File extends ServiceObject<File, FileMetadata> {
       {
         retries: maxRetries,
         factor: this.storage.retryOptions.retryDelayMultiplier,
-        maxTimeout: this.storage.retryOptions.maxRetryDelay! * 1000, //convert to milliseconds
+        ...(maxTimeoutMs !== undefined
+          ? {minTimeout: Math.min(1000, maxTimeoutMs), maxTimeout: maxTimeoutMs}
+          : {}),
         maxRetryTime: this.storage.retryOptions.totalTimeout! * 1000, //convert to milliseconds
       },
     );
@@ -4919,6 +4927,10 @@ class File extends ServiceObject<File, FileMetadata> {
       this.instancePreconditionOpts,
       options.preconditionOpts,
     );
+
+    if (typeof options.maxRetries === 'number') {
+      reqOpts.maxRetries = options.maxRetries;
+    }
 
     if (
       (reqOpts.queryParameters?.ifGenerationMatch === undefined &&

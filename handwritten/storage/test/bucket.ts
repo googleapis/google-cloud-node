@@ -3330,6 +3330,52 @@ describe('Bucket', () => {
       assert.strictEqual(bucket.storage.retryOptions.autoRetry, true);
       done();
     });
+
+    it('should disable autoRetry when ifMetagenerationMatch is absent on object coreOpts', () => {
+      bucket.disableAutoRetryConditionallyIdempotent_(
+        {},
+        AvailableServiceObjectMethods.setMetadata,
+      );
+      assert.strictEqual(bucket.storage.retryOptions.autoRetry, false);
+
+      bucket.storage.retryOptions.autoRetry = true;
+      bucket.disableAutoRetryConditionallyIdempotent_(
+        {},
+        AvailableServiceObjectMethods.delete,
+      );
+      assert.strictEqual(bucket.storage.retryOptions.autoRetry, false);
+    });
+
+    it('should preserve autoRetry when coreOpts.reqOpts.queryParameters.ifMetagenerationMatch is set', () => {
+      bucket.disableAutoRetryConditionallyIdempotent_(
+        {reqOpts: {queryParameters: {ifMetagenerationMatch: 0}}},
+        AvailableServiceObjectMethods.setMetadata,
+      );
+      assert.strictEqual(bucket.storage.retryOptions.autoRetry, true);
+
+      bucket.disableAutoRetryConditionallyIdempotent_(
+        {reqOpts: {queryParameters: {ifMetagenerationMatch: 0}}},
+        AvailableServiceObjectMethods.delete,
+      );
+      assert.strictEqual(bucket.storage.retryOptions.autoRetry, true);
+    });
+
+    it('should preserve autoRetry when instancePreconditionOpts.ifMetagenerationMatch is set on object coreOpts', () => {
+      const guardedBucket = new Bucket(STORAGE, BUCKET_NAME, {
+        preconditionOpts: {ifMetagenerationMatch: 0},
+      });
+      guardedBucket.disableAutoRetryConditionallyIdempotent_(
+        {},
+        AvailableServiceObjectMethods.setMetadata,
+      );
+      assert.strictEqual(guardedBucket.storage.retryOptions.autoRetry, true);
+
+      guardedBucket.disableAutoRetryConditionallyIdempotent_(
+        {},
+        AvailableServiceObjectMethods.delete,
+      );
+      assert.strictEqual(guardedBucket.storage.retryOptions.autoRetry, true);
+    });
   });
 
   describe('setMetadata', () => {

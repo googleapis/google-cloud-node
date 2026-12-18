@@ -124,7 +124,7 @@ export function buildGaxiosRetryConfig(
   const maxRetries = Math.max(0, rawMaxRetries);
   const maxRetryDelayMs =
     retryOptions.maxRetryDelay !== undefined
-      ? retryOptions.maxRetryDelay * 1000
+      ? Math.max(0, retryOptions.maxRetryDelay * 1000)
       : undefined;
   const totalTimeoutMs =
     retryOptions.totalTimeout !== undefined
@@ -144,6 +144,10 @@ export function buildGaxiosRetryConfig(
     maxRetryDelay: maxRetryDelayMs,
     retryDelayMultiplier: retryOptions.retryDelayMultiplier,
     totalTimeout: totalTimeoutMs,
+    // Gaxios's getRetryConfig treats `maxRetryDelay: 0` as falsy and falls back
+    // to `Number.MAX_SAFE_INTEGER`. Provide an immediate `retryBackoff` so a
+    // configured 0s cap actually waits 0 ms between retries.
+    ...(maxRetryDelayMs === 0 ? {retryBackoff: () => Promise.resolve()} : {}),
     shouldRetry: (err: GaxiosError): boolean => {
       if (isRetryDisabled || maxRetries <= 0) {
         return false;

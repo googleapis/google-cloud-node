@@ -13,7 +13,10 @@
 // limitations under the License.
 
 import {describe} from 'mocha';
+import * as fs from 'fs';
 import * as http from 'http';
+import * as os from 'os';
+import * as path from 'path';
 import {AddressInfo} from 'net';
 import nock from 'nock';
 import {
@@ -1008,6 +1011,23 @@ describe('Storage Transport', () => {
       assert.strictEqual(retryConfig.shouldRetry!(bareErr), true);
       assert.strictEqual(retryConfig.shouldRetry!(bareErr), false);
     });
+
+    it('should configure immediate retryBackoff when maxRetryDelay is 0', async () => {
+      const zeroDelayConfig = buildGaxiosRetryConfig({
+        maxRetries: 3,
+        maxRetryDelay: 0,
+      });
+      assert.strictEqual(zeroDelayConfig.maxRetryDelay, 0);
+      assert.strictEqual(typeof zeroDelayConfig.retryBackoff, 'function');
+      await zeroDelayConfig.retryBackoff!({} as GaxiosError, 1000);
+
+      const nonZeroDelayConfig = buildGaxiosRetryConfig({
+        maxRetries: 3,
+        maxRetryDelay: 5,
+      });
+      assert.strictEqual(nonZeroDelayConfig.maxRetryDelay, 5_000);
+      assert.strictEqual(nonZeroDelayConfig.retryBackoff, undefined);
+    });
   });
 
   describe('end-to-end bounded retry behavior (loopback HTTP)', () => {
@@ -1209,6 +1229,197 @@ describe('Storage Transport', () => {
       assert.strictEqual(hits, 2);
     });
 
+    it('should honor maxRetryDelay: 0 without falling back to uncapped Gaxios backoff', async () => {
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {
+          maxRetries: 3,
+          maxRetryDelay: 0,
+          retryDelayMultiplier: 2,
+        },
+      });
+
+      const t0 = Date.now();
+      await assert.rejects(
+        storage.bucket('b').file('o').getMetadata(),
+        (err: {code?: number}) => {
+          assert.strictEqual(err.code, 503);
+          return true;
+        },
+      );
+      const elapsed = Date.now() - t0;
+      // 1 initial attempt + 3 retries = 4 requests
+      assert.strictEqual(hits, 4);
+      // Without immediate retryBackoff, Gaxios treats maxRetryDelay: 0 as
+      // falsy -> Number.MAX_SAFE_INTEGER and sleeps 100 + 500 + 1500 = 2100ms.
+      assert.ok(
+        elapsed < 500,
+        `Expected 0ms retry cap to complete quickly, took ${elapsed}ms`,
+      );
+    });
+
+    it('should not double-retry File#save({resumable: false}) with preconditions on 503', async () => {
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {
+          maxRetries: 2,
+          maxRetryDelay: 0,
+          retryDelayMultiplier: 1,
+        },
+      });
+
+      await assert.rejects(
+        storage
+          .bucket('b')
+          .file('o')
+          .save(Buffer.from('hello'), {
+            resumable: false,
+            validation: false,
+            preconditionOpts: {ifGenerationMatch: 0},
+          }),
+        (err: {code?: number}) => {
+          assert.strictEqual(err.code, 503);
+          return true;
+        },
+      );
+      // Exactly maxRetries + 1 = 3 requests (not (maxRetries + 1)^2 = 9)
+      assert.strictEqual(hits, 3);
+    });
+
+    it('should not double-retry Bucket#upload({resumable: false}) with preconditions on 503', async () => {
+      const tmpFile = path.join(
+        os.tmpdir(),
+        `gcs-retry-test-${process.pid}-${Date.now()}.txt`,
+      );
+      fs.writeFileSync(tmpFile, 'hello');
+
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {
+          maxRetries: 2,
+          maxRetryDelay: 0,
+          retryDelayMultiplier: 1,
+        },
+      });
+
+      try {
+        await assert.rejects(
+          storage.bucket('b').upload(tmpFile, {
+            destination: 'o',
+            resumable: false,
+            validation: false,
+            preconditionOpts: {ifGenerationMatch: 0},
+          }),
+          (err: {code?: number}) => {
+            assert.strictEqual(err.code, 503);
+            return true;
+          },
+        );
+        // Exactly maxRetries + 1 = 3 requests (not (maxRetries + 1)^2 = 9)
+        assert.strictEqual(hits, 3);
+      } finally {
+        fs.rmSync(tmpFile, {force: true});
+      }
+    });
+
+    it('should send only 1 HTTP request for unguarded simple uploads and RetryNever on 503', async () => {
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {maxRetries: 2, maxRetryDelay: 0},
+      });
+
+      // Unguarded File#save({resumable: false}) under RetryConditional
+      await assert.rejects(
+        storage
+          .bucket('b')
+          .file('o')
+          .save(Buffer.from('hello'), {resumable: false, validation: false}),
+        (err: {code?: number}) => {
+          assert.strictEqual(err.code, 503);
+          return true;
+        },
+      );
+      assert.strictEqual(hits, 1);
+
+      // Direct unguarded File#createWriteStream({resumable: false}) under RetryConditional
+      hits = 0;
+      await assert.rejects(
+        new Promise<void>((resolve, reject) => {
+          const ws = storage
+            .bucket('b')
+            .file('o')
+            .createWriteStream({resumable: false, validation: false});
+          ws.on('error', reject);
+          ws.on('finish', resolve);
+          ws.end(Buffer.from('hello'));
+        }),
+        (err: {code?: number}) => {
+          assert.strictEqual(err.code, 503);
+          return true;
+        },
+      );
+      assert.strictEqual(hits, 1);
+
+      // Guarded simple upload under IdempotencyStrategy.RetryNever
+      const neverStorage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {
+          maxRetries: 2,
+          maxRetryDelay: 0,
+          idempotencyStrategy: IdempotencyStrategy.RetryNever,
+        },
+      });
+
+      hits = 0;
+      await assert.rejects(
+        neverStorage
+          .bucket('b')
+          .file('o')
+          .save(Buffer.from('hello'), {
+            resumable: false,
+            validation: false,
+            preconditionOpts: {ifGenerationMatch: 0},
+          }),
+        (err: {code?: number}) => {
+          assert.strictEqual(err.code, 503);
+          return true;
+        },
+      );
+      assert.strictEqual(hits, 1);
+
+      hits = 0;
+      await assert.rejects(
+        new Promise<void>((resolve, reject) => {
+          const ws = neverStorage
+            .bucket('b')
+            .file('o')
+            .createWriteStream({
+              resumable: false,
+              validation: false,
+              preconditionOpts: {ifGenerationMatch: 0},
+            });
+          ws.on('error', reject);
+          ws.on('finish', resolve);
+          ws.end(Buffer.from('hello'));
+        }),
+        (err: {code?: number}) => {
+          assert.strictEqual(err.code, 503);
+          return true;
+        },
+      );
+      assert.strictEqual(hits, 1);
+    });
+
     it('should bound retries on refused connections (no response)', async () => {
       // Grab an unused ephemeral port and immediately close it so connections are refused
       const closedServer = http.createServer();
@@ -1218,14 +1429,30 @@ describe('Storage Transport', () => {
       const {port} = closedServer.address() as AddressInfo;
       await new Promise<void>(resolve => closedServer.close(() => resolve()));
 
+      let retryableErrorFnCalls = 0;
       const storage = new Storage({
         projectId: 'p',
         authClient: createAuthClient(),
         apiEndpoint: `http://127.0.0.1:${port}`,
-        retryOptions: {maxRetries: 1},
+        retryOptions: {
+          maxRetries: 1,
+          retryableErrorFn: err => {
+            retryableErrorFnCalls++;
+            return RETRYABLE_ERR_FN_DEFAULT(err);
+          },
+        },
       });
 
+      const requestSpy = sandbox.spy(
+        storage.storageTransport.gaxiosInstance,
+        'request',
+      );
+
       await assert.rejects(storage.bucket('b').file('o').getMetadata());
+      // 1 initial attempt + 1 retry = 2 transport attempts; retryableErrorFn
+      // is invoked once on the initial failure and short-circuited at the cap.
+      assert.strictEqual(requestSpy.callCount, 2);
+      assert.strictEqual(retryableErrorFnCalls, 1);
     });
 
     it('should perform bounded retries via inner Gaxios when custom authClient invokes adapter directly without defaultAdapter', async () => {
