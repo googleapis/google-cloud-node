@@ -940,7 +940,9 @@ export class Storage {
             : IDEMPOTENCY_STRATEGY_DEFAULT,
       },
       baseUrl: this.baseUrl,
+      customEndpoint: this.customEndpoint,
       useAuthWithCustomEndpoint: options?.useAuthWithCustomEndpoint,
+      projectIdRequired: false,
       scopes: [
         'https://www.googleapis.com/auth/iam',
         'https://www.googleapis.com/auth/cloud-platform',
@@ -969,6 +971,9 @@ export class Storage {
     this.storageTransport = new StorageTransport({
       ...config,
       ...options,
+      customEndpoint: this.customEndpoint,
+      useAuthWithCustomEndpoint: this.useAuthWithCustomEndpoint,
+      projectIdRequired: config.projectIdRequired,
       universeDomain: configuredUniverse,
       interceptors: this.interceptors,
     });
