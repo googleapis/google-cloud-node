@@ -1184,10 +1184,18 @@ describe('Storage Transport', () => {
 
         media.write(Buffer.from('partial-payload'));
         await firstChunkReceived;
-        media.destroy(new Error('stream boom'));
+        const streamErr = new Error('stream boom');
+        media.destroy(streamErr);
 
-        await assert.rejects(reqPromise, (err: Error) => {
-          assert.ok(err instanceof Error);
+        await assert.rejects(reqPromise, (err: GaxiosError) => {
+          assert.ok(err instanceof GaxiosError);
+          assert.strictEqual(err.code, 'AbortError');
+          assert.strictEqual(err.config?.signal?.aborted, true);
+          assert.strictEqual(err.config?.signal?.reason, streamErr);
+          assert.strictEqual(
+            (err.config?.signal?.reason as Error).message,
+            'stream boom',
+          );
           return true;
         });
 
@@ -1198,6 +1206,10 @@ describe('Storage Transport', () => {
         );
         assert.strictEqual(
           media.listeners('close').filter(fn => fn.name === 'onClose').length,
+          0,
+        );
+        assert.strictEqual(
+          media.listeners('end').filter(fn => fn.name === 'onEnd').length,
           0,
         );
       } finally {
@@ -1253,12 +1265,174 @@ describe('Storage Transport', () => {
         await firstChunkReceived;
         media.destroy();
 
-        await assert.rejects(reqPromise, (err: Error) => {
-          assert.ok(err instanceof Error);
+        await assert.rejects(reqPromise, (err: GaxiosError) => {
+          assert.ok(err instanceof GaxiosError);
+          assert.ok(
+            err.code === 'ERR_STREAM_PREMATURE_CLOSE' ||
+              err.code === 'AbortError',
+            `Expected ERR_STREAM_PREMATURE_CLOSE or AbortError, got ${String(err.code)}`,
+          );
+          assert.strictEqual(err.config?.signal?.aborted, true);
+          const reason = err.config?.signal?.reason as
+            NodeJS.ErrnoException | undefined;
+          assert.ok(reason instanceof Error);
+          assert.strictEqual(reason.code, 'ERR_STREAM_PREMATURE_CLOSE');
+          assert.strictEqual(reason.message, 'Premature close');
           return true;
         });
         assert.strictEqual(serverSawEnd, false);
+        assert.strictEqual(
+          media.listeners('error').filter(fn => fn.name === 'onError').length,
+          0,
+        );
+        assert.strictEqual(
+          media.listeners('close').filter(fn => fn.name === 'onClose').length,
+          0,
+        );
+        assert.strictEqual(
+          media.listeners('end').filter(fn => fn.name === 'onEnd').length,
+          0,
+        );
       } finally {
+        await closeServer(server);
+      }
+    });
+
+    it('should abort a streaming multipart upload when the caller AbortSignal aborts mid-upload', async () => {
+      let resolveFirstChunk!: () => void;
+      const firstChunkReceived = new Promise<void>(resolve => {
+        resolveFirstChunk = resolve;
+      });
+      let serverSawEnd = false;
+      let serverBody = '';
+
+      const {server, endpoint} = await startServer((req, res) => {
+        req.on('data', (chunk: Buffer) => {
+          serverBody += chunk.toString('utf8');
+          if (serverBody.includes('caller-abort-payload')) {
+            resolveFirstChunk();
+          }
+        });
+        req.on('end', () => {
+          serverSawEnd = true;
+          res.writeHead(200, {'Content-Type': 'application/json'});
+          res.end('{}');
+        });
+      });
+
+      const media = new PassThrough();
+      try {
+        const liveTransport = createLiveTransport(endpoint);
+        const controller = new AbortController();
+
+        const reqPromise = liveTransport.makeRequest({
+          url: '/upload',
+          method: 'POST',
+          responseType: 'json',
+          signal: controller.signal,
+          multipart: [
+            {
+              headers: new Headers({'Content-Type': 'application/json'}),
+              content: '{}',
+            },
+            {
+              headers: new Headers({
+                'Content-Type': 'application/octet-stream',
+              }),
+              content: media,
+            },
+          ],
+        });
+
+        media.write(Buffer.from('caller-abort-payload'));
+        await firstChunkReceived;
+
+        const abortReason = new Error('caller aborted upload');
+        controller.abort(abortReason);
+
+        await assert.rejects(reqPromise, (err: GaxiosError) => {
+          assert.ok(err instanceof GaxiosError);
+          assert.strictEqual(err.code, 'AbortError');
+          assert.notStrictEqual(err.config?.signal, controller.signal);
+          assert.strictEqual(err.config?.signal?.aborted, true);
+          assert.strictEqual(err.config?.signal?.reason, abortReason);
+          assert.ok(err.config?.body instanceof Readable);
+          assert.strictEqual(err.config.body.destroyed, true);
+          return true;
+        });
+
+        assert.strictEqual(serverSawEnd, false);
+        assert.strictEqual(
+          media.listeners('error').filter(fn => fn.name === 'onError').length,
+          0,
+        );
+        assert.strictEqual(
+          media.listeners('close').filter(fn => fn.name === 'onClose').length,
+          0,
+        );
+        assert.strictEqual(
+          media.listeners('end').filter(fn => fn.name === 'onEnd').length,
+          0,
+        );
+      } finally {
+        media.destroy();
+        await closeServer(server);
+      }
+    });
+
+    it('should reject immediately and clean up when a streaming multipart upload receives a pre-aborted caller AbortSignal', async () => {
+      let serverRequestCount = 0;
+
+      const {server, endpoint} = await startServer((_req, res) => {
+        serverRequestCount++;
+        res.writeHead(200, {'Content-Type': 'application/json'});
+        res.end('{}');
+      });
+
+      const media = new PassThrough();
+      try {
+        const liveTransport = createLiveTransport(endpoint);
+        const controller = new AbortController();
+        const abortReason = new Error('already aborted');
+        controller.abort(abortReason);
+
+        await assert.rejects(
+          liveTransport.makeRequest({
+            url: '/upload',
+            method: 'POST',
+            responseType: 'json',
+            signal: controller.signal,
+            multipart: [
+              {
+                headers: new Headers({'Content-Type': 'application/json'}),
+                content: '{}',
+              },
+              {
+                headers: new Headers({
+                  'Content-Type': 'application/octet-stream',
+                }),
+                content: media,
+              },
+            ],
+          }),
+          (err: GaxiosError) => {
+            assert.ok(err instanceof GaxiosError);
+            assert.strictEqual(err.code, 'AbortError');
+            assert.notStrictEqual(err.config?.signal, controller.signal);
+            assert.strictEqual(err.config?.signal?.aborted, true);
+            assert.strictEqual(err.config?.signal?.reason, abortReason);
+            assert.ok(err.config?.body instanceof Readable);
+            assert.strictEqual(err.config.body.destroyed, true);
+            return true;
+          },
+        );
+
+        assert.strictEqual(serverRequestCount, 0);
+        assert.strictEqual(media.listenerCount('error'), 0);
+        assert.strictEqual(media.listenerCount('close'), 0);
+        assert.strictEqual(media.listenerCount('end'), 0);
+      } finally {
+        media.destroy();
         await closeServer(server);
       }
     });

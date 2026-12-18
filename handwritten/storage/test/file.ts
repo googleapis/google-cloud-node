@@ -6282,6 +6282,55 @@ describe('File', () => {
           await file.startSimpleUpload_(stream);
           stream.end();
         });
+
+        it('should not emit complete or update metadata if stream is destroyed before completion', () => {
+          const initialMetadata = {name: 'initial-name'};
+          const responseMetadata = {name: 'updated-name', generation: '123'};
+          const response = {status: 200, data: responseMetadata};
+          file.metadata = initialMetadata;
+
+          let transportCallback:
+            | ((
+                err: GaxiosError | null,
+                body?: unknown,
+                resp?: unknown,
+              ) => void)
+            | undefined;
+
+          file.storageTransport.makeRequest = sandbox
+            .stub()
+            .callsFake((_reqOpts, cb) => {
+              transportCallback = cb;
+              return Promise.resolve(response);
+            });
+
+          const dup = duplexify();
+          let completeEmitted = false;
+          let metadataEmitted = false;
+          let responseEmitted = false;
+          dup.on('complete', () => {
+            completeEmitted = true;
+          });
+          dup.on('metadata', () => {
+            metadataEmitted = true;
+          });
+          dup.on('response', () => {
+            responseEmitted = true;
+          });
+
+          file.startSimpleUpload_(dup);
+          assert.ok(transportCallback, 'Expected makeRequest callback');
+
+          dup.destroy();
+          assert.strictEqual(dup.destroyed, true);
+
+          transportCallback(null, responseMetadata, response);
+
+          assert.strictEqual(completeEmitted, false);
+          assert.strictEqual(metadataEmitted, false);
+          assert.strictEqual(responseEmitted, false);
+          assert.deepStrictEqual(file.metadata, initialMetadata);
+        });
       });
     });
   });
