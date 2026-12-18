@@ -98,14 +98,31 @@ export class IamClient {
       undefined,
       opts.enableTelemetryLogging,
     );
-    const gaxGrpcEndpoint = gaxGrpc as unknown as {_servicePath?: string};
-    const servicePath =
+    const gaxGrpcEndpoint = gaxGrpc as unknown as {
+      _servicePath?: string;
+      _port?: number;
+    };
+    let servicePath =
       opts.servicePath || opts.apiEndpoint || gaxGrpcEndpoint._servicePath;
-    if (servicePath && !opts.servicePath) {
+    let embeddedPort: number | undefined;
+    if (servicePath) {
+      const match = servicePath.match(/^(\[[^\]]+\]|[^:]+):(\d+)$/);
+      if (match) {
+        servicePath = match[1];
+        embeddedPort = parseInt(match[2], 10);
+      }
       opts.servicePath = servicePath;
     }
+    const rawPort =
+      opts.port ??
+      embeddedPort ??
+      gaxGrpcEndpoint._port ??
+      (servicePath ? (this.constructor as typeof IamClient).port : undefined);
     const parsedPort =
-      typeof opts.port === 'string' ? parseInt(opts.port, 10) : opts.port;
+      typeof rawPort === 'string' ? parseInt(rawPort, 10) : rawPort;
+    if (parsedPort !== undefined && !Number.isNaN(parsedPort)) {
+      opts.port = parsedPort;
+    }
     for (const methodName of Object.keys(this._defaults)) {
       const otherArgs = this._defaults[methodName].otherArgs;
       if (otherArgs) {
