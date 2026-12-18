@@ -26,15 +26,21 @@ import {
   TypeParser,
 } from './types.js';
 import {TypeOverrides} from './pg/types.js';
-import {dispatchQueryError, normalizeQueryArgs} from './utilities.js';
+import {
+  dispatchQueryError,
+  hasSessionStateStatement,
+  IS_CLIENT_DIRTY,
+  normalizeQueryArgs,
+  RESET_SESSION_DIRTY,
+} from './utilities.js';
 import {Connection, Pool} from './native.js';
 
 /**
  * Task entry stored in single-connection query execution queue.
  * Ensures queries execute sequentially per client connection.
  */
-interface QueryTask<T = unknown> {
-  run: () => Promise<T>;
+interface QueryTask {
+  run: () => Promise<() => void>;
   cancel?: (err: Error) => void;
 }
 
@@ -115,10 +121,39 @@ export class Client extends EventEmitter {
   }
 
   /** Internal task queue managing sequential query execution. */
-  private queryQueue: QueryTask<unknown>[] = [];
+  private queryQueue: QueryTask[] = [];
 
   /** Boolean flag tracking active query execution state. */
   private isExecuting = false;
+
+  /** Boolean flag tracking whether session-level state (SET/RESET/DISCARD or type parsers) was mutated. */
+  private _isSessionDirty = false;
+
+  /**
+   * Returns true if this client carries leftover borrower state (open/aborted
+   * transaction, executing/queued queries, closed native connection, or mutated
+   * session settings) and must not be returned to the pool.
+   *
+   * @internal
+   */
+  public [IS_CLIENT_DIRTY](): boolean {
+    return (
+      this.txStatus !== 'I' ||
+      this.isExecuting ||
+      this.queryQueue.length > 0 ||
+      this._isSessionDirty ||
+      Boolean(this.nativeConnection?.closed)
+    );
+  }
+
+  /**
+   * Clears the session-dirty marker (used by `Pool` after `onConnect` baseline setup completes).
+   *
+   * @internal
+   */
+  public [RESET_SESSION_DIRTY](): void {
+    this._isSessionDirty = false;
+  }
 
   /** Boolean flag tracking whether client has been explicitly closed via end(). */
   private _isEnded = false;
@@ -143,9 +178,19 @@ export class Client extends EventEmitter {
     this.config =
       typeof config === 'string' ? {connectionString: config} : config || {};
     this.dsn = this.config.connectionString || resolveDsn(this.config);
-    this.types =
-      this.config.types ||
-      new TypeOverrides(getDefaultTypeOverrides(this.dialect));
+    const scopedTypes = new TypeOverrides(
+      this.config.types || getDefaultTypeOverrides(this.dialect),
+    );
+    const origSetTypeParser = scopedTypes.setTypeParser.bind(scopedTypes);
+    scopedTypes.setTypeParser = (
+      oid: number | string,
+      formatOrFn: string | TypeParser,
+      fn?: TypeParser,
+    ): void => {
+      origSetTypeParser(oid, formatOrFn, fn);
+      this._isSessionDirty = true;
+    };
+    this.types = scopedTypes;
   }
 
   /**
@@ -282,11 +327,15 @@ export class Client extends EventEmitter {
       return query;
     }
 
-    const task: QueryTask<QueryResult<R>> = {
+    const task: QueryTask = {
       run: async () => {
         try {
           if (!this.isConnected) {
             await this.connect();
+          }
+
+          if (hasSessionStateStatement(query.text!)) {
+            this._isSessionDirty = true;
           }
 
           const finalResult = await this._executeOnNativeConnection<R>(
@@ -294,22 +343,24 @@ export class Client extends EventEmitter {
             query,
           );
 
-          query.emit('end', finalResult);
-          if (actualCallback) {
-            process.nextTick(() =>
-              actualCallback!(null, finalResult as QueryResult<R>),
-            );
-          }
-          query.resolve(finalResult as QueryResult<R>);
-          return finalResult as QueryResult<R>;
+          return () => {
+            query.emit('end', finalResult);
+            if (actualCallback) {
+              process.nextTick(() =>
+                actualCallback!(null, finalResult as QueryResult<R>),
+              );
+            }
+            query.resolve(finalResult as QueryResult<R>);
+          };
         } catch (err: unknown) {
           if (this.nativeConnection) {
             this.txStatus = this.nativeConnection.transactionState || 'I';
           }
           const enriched = enrichError(err, this.dialect);
-          dispatchQueryError(enriched, query, actualCallback);
-          query.reject(enriched);
-          throw enriched;
+          return () => {
+            dispatchQueryError(enriched, query, actualCallback);
+            query.reject(enriched);
+          };
         }
       },
       cancel: (err: Error) => {
@@ -318,7 +369,7 @@ export class Client extends EventEmitter {
       },
     };
 
-    this.queryQueue.push(task as QueryTask<unknown>);
+    this.queryQueue.push(task);
     void this.processQueue();
     return query;
   }
@@ -487,19 +538,24 @@ export class Client extends EventEmitter {
    * Processes query tasks sequentially from the internal queue.
    */
   private async processQueue(): Promise<void> {
+    if (this.isExecuting || this._isEnded) return;
     if (this.queryQueue.length === 0) {
       this.emit('drain');
       return;
     }
-    if (this.isExecuting) return;
     this.isExecuting = true;
     const task = this.queryQueue.shift()!;
+    let notifyCaller: (() => void) | undefined;
     try {
-      await task.run();
-    } catch {
-      // Handled in executionPromise reject
+      notifyCaller = await task.run();
     } finally {
       this.isExecuting = false;
+    }
+    try {
+      if (notifyCaller) {
+        notifyCaller();
+      }
+    } finally {
       void this.processQueue();
     }
   }
@@ -516,7 +572,7 @@ export class Client extends EventEmitter {
    * @returns Promise resolving when connection is released, or void if callback is passed.
    */
   public release(): Promise<void>;
-  public release(err: boolean | Error | undefined): void;
+  public release(err: boolean | Error | undefined): Promise<void>;
   public release(callback: (err: Error | null) => void): void;
   public release(
     err?: boolean | Error | ((err: Error | null) => void),
