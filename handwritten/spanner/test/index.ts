@@ -164,21 +164,58 @@ function fakeGoogleAuth() {
 let recordedExporterCalls: Array<{
   options: ExporterOptions;
   projectId: string;
+  clientMetadata?: unknown;
+  resolvedConfig?: {
+    universeDomain?: string;
+    monitoringEndpoint?: string;
+  };
+  shutdownCount: number;
 }> = [];
 let exporterConstructorOverride:
   ((options: ExporterOptions, projectId: string) => void) | null = null;
 
+const getMetricsTracerFactory = (
+  client: spnr.Spanner,
+): MetricsTracerFactory | null => asAny(client)._metricsTracerFactory;
+
 class RecordingCloudMonitoringMetricsExporter {
-  constructor(options: ExporterOptions, projectId: string) {
+  private readonly _record: {
+    options: ExporterOptions;
+    projectId: string;
+    clientMetadata?: unknown;
+    resolvedConfig?: {
+      universeDomain?: string;
+      monitoringEndpoint?: string;
+    };
+    shutdownCount: number;
+  };
+  constructor(
+    options: ExporterOptions,
+    projectId: string,
+    clientMetadata?: unknown,
+    resolvedConfig?: {
+      universeDomain?: string;
+      monitoringEndpoint?: string;
+    },
+  ) {
     if (exporterConstructorOverride) {
       exporterConstructorOverride(options, projectId);
     }
-    recordedExporterCalls.push({options, projectId});
+    this._record = {
+      options,
+      projectId,
+      clientMetadata,
+      resolvedConfig,
+      shutdownCount: 0,
+    };
+    recordedExporterCalls.push(this._record);
   }
   export(_metrics, resultCallback: (result: {code: number}) => void) {
     resultCallback({code: 0});
   }
-  async shutdown() {}
+  async shutdown() {
+    this._record.shutdownCount++;
+  }
   async forceFlush() {}
 }
 
@@ -894,11 +931,16 @@ describe('Spanner', () => {
         'custom-universe.example',
       );
       assert.notStrictEqual(
-        MetricsTracerFactory.getInstance('project-a', 'googleapis.com'),
-        MetricsTracerFactory.getInstance(
-          'project-b',
-          'custom-universe.example',
-        ),
+        getMetricsTracerFactory(clientA),
+        getMetricsTracerFactory(clientB),
+      );
+      assert.strictEqual(
+        recordedExporterCalls[0].clientMetadata,
+        getMetricsTracerFactory(clientA),
+      );
+      assert.strictEqual(
+        recordedExporterCalls[1].clientMetadata,
+        getMetricsTracerFactory(clientB),
       );
     });
 
@@ -953,15 +995,34 @@ describe('Spanner', () => {
       await runAsyncOrder(1);
     });
 
-    // T12: Same-universe clients share the active exporter and keep metrics enabled (sync and async).
-    it('should keep metrics enabled for same-universe clients sharing the exporter (sync and async)', () => {
+    // T12: Same-universe clients each get an isolated MetricsTracerFactory and exporter (sync and async).
+    it('should isolate MetricsTracerFactory and exporter for same-universe clients across projects and credentials (sync and async)', () => {
       const warnStub = sandbox.stub(console, 'warn');
       const clientA = new Spanner({projectId: 'project-a'});
       const clientB = new Spanner({projectId: 'project-b'});
       assert.strictEqual(asAny(clientA)._metricsEnabled, true);
       assert.strictEqual(asAny(clientB)._metricsEnabled, true);
+      assert.strictEqual(asAny(clientA).projectId_, 'project-a');
       assert.strictEqual(asAny(clientB).projectId_, 'project-b');
-      assert.strictEqual(recordedExporterCalls.length, 1);
+      assert.notStrictEqual(
+        getMetricsTracerFactory(clientA),
+        getMetricsTracerFactory(clientB),
+      );
+      assert.strictEqual(recordedExporterCalls.length, 2);
+      assert.strictEqual(recordedExporterCalls[0].projectId, 'project-a');
+      assert.strictEqual(recordedExporterCalls[0].options.auth, clientA.auth);
+      assert.strictEqual(recordedExporterCalls[1].projectId, 'project-b');
+      assert.strictEqual(recordedExporterCalls[1].options.auth, clientB.auth);
+
+      // Same project with a second client/credentials also gets its own isolated exporter.
+      const clientA2 = new Spanner({projectId: 'project-a'});
+      assert.notStrictEqual(
+        getMetricsTracerFactory(clientA2),
+        getMetricsTracerFactory(clientA),
+      );
+      assert.strictEqual(recordedExporterCalls.length, 3);
+      assert.strictEqual(recordedExporterCalls[2].projectId, 'project-a');
+      assert.strictEqual(recordedExporterCalls[2].options.auth, clientA2.auth);
 
       const callbacks: Array<(err: Error | null, projectId?: string) => void> =
         [];
@@ -975,8 +1036,60 @@ describe('Spanner', () => {
       callbacks[0](null, 'project-c');
       assert.strictEqual(asAny(clientC)._metricsEnabled, true);
       assert.strictEqual(asAny(clientC).projectId_, 'project-c');
-      assert.strictEqual(recordedExporterCalls.length, 1);
+      assert.strictEqual(recordedExporterCalls.length, 4);
+      assert.strictEqual(recordedExporterCalls[3].projectId, 'project-c');
+      assert.strictEqual(recordedExporterCalls[3].options.auth, clientC.auth);
       assert.strictEqual(warnStub.called, false);
+    });
+
+    it('should shut down only the closed client metrics pipeline without affecting sibling clients', async () => {
+      const clientA = new Spanner({projectId: 'project-a'});
+      const clientB = new Spanner({projectId: 'project-b'});
+      const factoryA = getMetricsTracerFactory(clientA);
+      const factoryB = getMetricsTracerFactory(clientB);
+      assert.ok(factoryA);
+      assert.ok(factoryB);
+      assert.strictEqual(recordedExporterCalls.length, 2);
+
+      await clientA.close();
+
+      assert.strictEqual(getMetricsTracerFactory(clientA), null);
+      assert.strictEqual(recordedExporterCalls[0].shutdownCount, 1);
+      assert.strictEqual(recordedExporterCalls[1].shutdownCount, 0);
+      assert.strictEqual(factoryB.hasMetricReaders(), true);
+
+      const createTracerSpyB = sandbox.spy(factoryB, 'createMetricsTracer');
+      sandbox
+        .stub(clientB, 'prepareGapicRequest_')
+        .callsFake((_cfg, cb) => cb(null, () => Promise.resolve('ok')));
+
+      await clientB.request({
+        client: 'SpannerClient',
+        method: 'executeSql',
+        reqOpts: {database: 'projects/project-b/instances/i/databases/d'},
+        headers: {},
+      });
+
+      assert.strictEqual(createTracerSpyB.calledOnce, true);
+      assert.notStrictEqual(createTracerSpyB.firstCall.returnValue, null);
+    });
+
+    it('should not initialize metrics if async getProjectId resolves after close()', async () => {
+      const callbacks: Array<(err: Error | null, projectId?: string) => void> =
+        [];
+      getProjectIdOverride = cb => {
+        if (cb) {
+          callbacks.push(cb);
+        }
+      };
+
+      const client = new Spanner();
+      assert.strictEqual(callbacks.length, 1);
+      await client.close();
+
+      callbacks[0](null, 'late-project');
+      assert.strictEqual(getMetricsTracerFactory(client), null);
+      assert.strictEqual(recordedExporterCalls.length, 0);
     });
 
     // F3: Pin exact error message regex for malformed SPANNER_MONITORING_HOST.
@@ -1000,11 +1113,11 @@ describe('Spanner', () => {
         apiEndpoint: 'spanner.custom-universe.example',
       });
       assert.strictEqual(asAny(httpsClient)._metricsEnabled, true);
+      assert.strictEqual(recordedExporterCalls.length, 1);
       assert.strictEqual(
-        asAny(httpsClient)._monitoringTargetKey,
+        recordedExporterCalls[0].resolvedConfig?.monitoringEndpoint,
         'monitoring.custom-universe.example:8443',
       );
-      assert.strictEqual(recordedExporterCalls.length, 1);
 
       process.env.SPANNER_MONITORING_HOST =
         'dns:///monitoring.custom-universe.example:8443';
@@ -1013,12 +1126,11 @@ describe('Spanner', () => {
         apiEndpoint: 'spanner.custom-universe.example',
       });
       assert.strictEqual(asAny(dnsClient)._metricsEnabled, true);
+      assert.strictEqual(recordedExporterCalls.length, 2);
       assert.strictEqual(
-        asAny(dnsClient)._monitoringTargetKey,
+        recordedExporterCalls[1].resolvedConfig?.monitoringEndpoint,
         'monitoring.custom-universe.example:8443',
       );
-      // Same normalized target key reuses the existing MetricsTracerFactory reader.
-      assert.strictEqual(recordedExporterCalls.length, 1);
 
       process.env.SPANNER_MONITORING_HOST =
         'dns://8.8.8.8/monitoring.custom-universe.example:8443';
@@ -1027,13 +1139,13 @@ describe('Spanner', () => {
         apiEndpoint: 'spanner.custom-universe.example',
       });
       assert.strictEqual(asAny(dnsAuthorityClient)._metricsEnabled, true);
+      assert.strictEqual(recordedExporterCalls.length, 3);
       assert.strictEqual(
-        asAny(dnsAuthorityClient)._monitoringTargetKey,
+        recordedExporterCalls[2].resolvedConfig?.monitoringEndpoint,
         'dns://8.8.8.8/monitoring.custom-universe.example:8443',
       );
-      assert.strictEqual(recordedExporterCalls.length, 2);
       assert.strictEqual(
-        recordedExporterCalls[1].options.apiEndpoint,
+        recordedExporterCalls[2].options.apiEndpoint,
         'dns://8.8.8.8/monitoring.custom-universe.example:8443',
       );
     });
@@ -1048,7 +1160,12 @@ describe('Spanner', () => {
       assert.strictEqual(asAny(defaultClient)._metricsEnabled, true);
       assert.strictEqual(asAny(disabledSibling)._metricsEnabled, false);
 
-      const getInstanceSpy = sandbox.spy(MetricsTracerFactory, 'getInstance');
+      const defaultFactory = getMetricsTracerFactory(defaultClient);
+      assert.ok(defaultFactory);
+      const createTracerSpy = sandbox.spy(
+        defaultFactory,
+        'createMetricsTracer',
+      );
       sandbox
         .stub(defaultClient, 'prepareGapicRequest_')
         .callsFake((_cfg, cb) => cb(null, () => Promise.resolve('ok')));
@@ -1060,8 +1177,8 @@ describe('Spanner', () => {
         headers: {},
       });
 
-      assert.ok(getInstanceSpy.calledOnce);
-      assert.notStrictEqual(getInstanceSpy.firstCall.returnValue, null);
+      assert.ok(createTracerSpy.calledOnce);
+      assert.notStrictEqual(createTracerSpy.firstCall.returnValue, null);
     });
 
     it('should set _metricsEnabled to false when async auth.getProjectId fails', () => {
@@ -1311,29 +1428,54 @@ describe('Spanner', () => {
       );
     });
 
-    it('should resolve the universe- and monitoring-host-scoped factory during Spanner.request()', async () => {
+    it('should use each client own MetricsTracerFactory during Spanner.request()', async () => {
       process.env.SPANNER_MONITORING_HOST = 'monitoring.my-tpc.example:8443';
-      const client = new Spanner({
-        projectId: 'tpc-project',
+      const clientA = new Spanner({
+        projectId: 'tpc-project-a',
         universeDomain: 'my-tpc.example',
       });
-      const getInstanceSpy = sandbox.spy(MetricsTracerFactory, 'getInstance');
+      const clientB = new Spanner({
+        projectId: 'tpc-project-b',
+        universeDomain: 'my-tpc.example',
+      });
+      const factoryA = getMetricsTracerFactory(clientA);
+      const factoryB = getMetricsTracerFactory(clientB);
+      assert.ok(factoryA);
+      assert.ok(factoryB);
+      assert.notStrictEqual(factoryA, factoryB);
+
+      const spyA = sandbox.spy(factoryA, 'createMetricsTracer');
+      const spyB = sandbox.spy(factoryB, 'createMetricsTracer');
       sandbox
-        .stub(client, 'prepareGapicRequest_')
+        .stub(clientA, 'prepareGapicRequest_')
+        .callsFake((_cfg, cb) => cb(null, () => Promise.resolve('ok')));
+      sandbox
+        .stub(clientB, 'prepareGapicRequest_')
         .callsFake((_cfg, cb) => cb(null, () => Promise.resolve('ok')));
 
-      await client.request({
+      await clientA.request({
         client: 'SpannerClient',
         method: 'executeSql',
-        reqOpts: {database: 'projects/tpc-project/instances/i/databases/d'},
+        reqOpts: {database: 'projects/tpc-project-a/instances/i/databases/d'},
+        headers: {},
+      });
+      await clientB.request({
+        client: 'SpannerClient',
+        method: 'executeSql',
+        reqOpts: {database: 'projects/tpc-project-b/instances/i/databases/d'},
         headers: {},
       });
 
-      assert.deepStrictEqual(getInstanceSpy.firstCall.args, [
-        'tpc-project',
-        'my-tpc.example',
-        'monitoring.my-tpc.example:8443',
-      ]);
+      assert.strictEqual(spyA.calledOnce, true);
+      assert.strictEqual(spyB.calledOnce, true);
+      assert.strictEqual(
+        spyA.firstCall.args[1],
+        'projects/tpc-project-a/instances/i/databases/d',
+      );
+      assert.strictEqual(
+        spyB.firstCall.args[1],
+        'projects/tpc-project-b/instances/i/databases/d',
+      );
     });
   });
 

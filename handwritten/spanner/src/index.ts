@@ -432,10 +432,10 @@ class Spanner extends GrpcService {
   _observabilityOptions: ObservabilityOptions | undefined;
   sessionLabels: {[key: string]: string} | null;
   private _universeDomain: string;
-  private _metricsUniverseDomain?: string;
-  private _monitoringTargetKey?: string;
   private _isInSecureCredentials: boolean;
   private _metricsEnabled = false;
+  private _metricsTracerFactory: MetricsTracerFactory | null = null;
+  private _closed = false;
   readonly _nthClientId: number;
   private _pendingProjectIdCallbacks?: Array<
     (error: Error | null, projectId?: string) => void
@@ -667,6 +667,7 @@ class Spanner extends GrpcService {
   close(callback: (err: Error | null) => void): void;
   close(callback?: (err: Error | null) => void): void | Promise<void> {
     const performTeardown = async () => {
+      this._closed = true;
       const promises: Promise<void>[] = [];
 
       this.clients_.forEach(c => {
@@ -695,11 +696,16 @@ class Spanner extends GrpcService {
         ),
       );
 
-      // Always execute cleanup
-      try {
-        await cleanup();
-      } catch (err) {
-        console.error('Error occured during cleanup: ', err);
+      // Shut down only this client's metrics factory so sibling Spanner
+      // clients in the same process keep exporting metrics unaffected.
+      if (this._metricsTracerFactory) {
+        const factoryToShutdown = this._metricsTracerFactory;
+        this._metricsTracerFactory = null;
+        try {
+          await factoryToShutdown.shutdown();
+        } catch (err) {
+          console.error('Error occured during cleanup: ', err);
+        }
       }
 
       // If any client failed to close, throw the first error we captured
@@ -1801,8 +1807,6 @@ class Spanner extends GrpcService {
     // Validate universeDomain and SPANNER_MONITORING_HOST synchronously before
     // any async getProjectId lookup so invalid configs fail closed at construction.
     const exporterConfig = this._buildMetricsExporterConfig(monitoringHost);
-    this._metricsUniverseDomain = exporterConfig.universeDomain;
-    this._monitoringTargetKey = exporterConfig.monitoringTargetKey;
 
     if (this.projectId_ && this.projectId_ !== '{{projectId}}') {
       this._initializeMetricsForProject(this.projectId_, exporterConfig);
@@ -1840,13 +1844,11 @@ class Spanner extends GrpcService {
    * Synchronously validates and builds the exporter configuration for built-in metrics.
    *
    * @param monitoringHost Optional trimmed `SPANNER_MONITORING_HOST` override.
-   * @returns Validated exporter options, pre-resolved client config, and normalized target key.
+   * @returns Validated exporter options and pre-resolved client config.
    */
   private _buildMetricsExporterConfig(monitoringHost?: string): {
     exporterOptions: ExporterOptions;
     resolvedConfig: ResolvedExporterConfig;
-    universeDomain: string;
-    monitoringTargetKey?: string;
   } {
     const exporterOptions: ExporterOptions = {
       auth: this.auth,
@@ -1860,52 +1862,59 @@ class Spanner extends GrpcService {
     return {
       exporterOptions,
       resolvedConfig,
-      universeDomain: resolvedConfig.universeDomain!,
-      monitoringTargetKey: resolvedConfig.monitoringEndpoint,
     };
   }
 
   /**
-   * Attaches the Cloud Monitoring exporter to the `MetricsTracerFactory`
-   * scoped to the resolved `(universeDomain, monitoringTargetKey)`.
+   * Creates a client-scoped `MetricsTracerFactory` and attaches a dedicated
+   * Cloud Monitoring exporter bound to this client's project and credentials.
    *
    * @param projectId Resolved GCP project ID.
-   * @param config Validated exporter configuration and target key.
+   * @param config Validated exporter options and pre-resolved client config.
    */
   private _initializeMetricsForProject(
     projectId: string,
     config: {
       exporterOptions: ExporterOptions;
       resolvedConfig: ResolvedExporterConfig;
-      universeDomain: string;
-      monitoringTargetKey?: string;
     },
   ): void {
+    if (this._closed) {
+      return;
+    }
+
+    let factory: MetricsTracerFactory | null = null;
     try {
-      const factory = MetricsTracerFactory.getInstance(
-        projectId,
-        config.universeDomain,
-        config.monitoringTargetKey,
-      );
-      if (!factory) {
+      const createdFactory = MetricsTracerFactory.create(projectId);
+      if (!createdFactory) {
         return;
       }
+      factory = createdFactory;
 
-      if (!factory.hasMetricReaders()) {
-        context.with(ROOT_CONTEXT, () => {
-          const periodicReader = new PeriodicExportingMetricReader({
-            exporter: new CloudMonitoringMetricsExporter(
-              config.exporterOptions,
-              projectId,
-              config.resolvedConfig,
-            ),
-            exportIntervalMillis: 60000,
-          });
-          factory.getMeterProvider([periodicReader]);
+      context.with(ROOT_CONTEXT, () => {
+        const periodicReader = new PeriodicExportingMetricReader({
+          exporter: new CloudMonitoringMetricsExporter(
+            config.exporterOptions,
+            projectId,
+            createdFactory,
+            config.resolvedConfig,
+          ),
+          exportIntervalMillis: 60000,
         });
-      }
+        createdFactory.getMeterProvider([periodicReader]);
+      });
+      this._metricsTracerFactory = createdFactory;
       this.projectId_ = projectId;
     } catch (err) {
+      if (factory) {
+        void factory.shutdown().catch(shutdownErr => {
+          console.error(
+            'Unable to shut down metrics factory after initialization error:',
+            shutdownErr,
+          );
+        });
+      }
+      this._metricsTracerFactory = null;
       this._metricsEnabled = false;
       const errMsg = (err as Error)?.message ?? String(err);
       console.error(
@@ -2252,11 +2261,7 @@ class Spanner extends GrpcService {
       this.projectId_ !== '{{projectId}}'
     ) {
       metricsTracer =
-        MetricsTracerFactory?.getInstance(
-          this.projectId_,
-          this._metricsUniverseDomain ?? this._universeDomain,
-          this._monitoringTargetKey,
-        )?.createMetricsTracer(
+        this._metricsTracerFactory?.createMetricsTracer(
           config.method,
           this._getResourceName(config),
           config.headers?.['x-goog-spanner-request-id'],
@@ -2686,11 +2691,15 @@ const cleanup = async () => {
 };
 
 // For signals (let process exit naturally)
-process.on('SIGINT', async () => {
-  await cleanup();
+process.on('SIGINT', () => {
+  cleanup().catch(err => {
+    console.error('Cleanup error on SIGINT:', err);
+  });
 });
-process.on('SIGTERM', async () => {
-  await cleanup();
+process.on('SIGTERM', () => {
+  cleanup().catch(err => {
+    console.error('Cleanup error on SIGTERM:', err);
+  });
 });
 
 // For natural exit (Node will NOT wait for async, so we must block the event loop)
