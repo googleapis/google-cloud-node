@@ -1023,11 +1023,23 @@ describe('Transfer Manager', () => {
         completing: {uploadId: '123', partsMap: new Map([[1, 'etag']])},
       };
 
+      const expectedMismatch =
+        `The configured universe domain (googleapis.com) does not match the universe domain found in the credentials (${OTHER_UNIVERSE}). ` +
+        "If you haven't configured the universe domain explicitly, googleapis.com is the default.";
+
       for (const [step, options] of Object.entries(steps)) {
         it(`should not send a request with credentials of another universe domain when ${step} an upload`, async () => {
+          const expectedMessage =
+            step === 'starting'
+              ? expectedMismatch
+              : `${expectedMismatch}\n${expectedMismatch}`;
           await assert.rejects(
             transferManager.uploadFileInChunks(filePath, options),
-            /does not match the universe domain found in the credentials/,
+            (err: Error) => {
+              assert.ok(err instanceof MultiPartUploadError);
+              assert.strictEqual(err.message, expectedMessage);
+              return true;
+            },
           );
           assert.strictEqual(requestStub.called, false);
         });
