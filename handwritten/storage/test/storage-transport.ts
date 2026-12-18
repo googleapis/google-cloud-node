@@ -1170,24 +1170,36 @@ describe('Storage Transport', () => {
         packageJson: {name: 'test-package', version: '1.0.0'},
       });
 
+      const rawTags = ['{{projectId}}', 'prefix-{{projectId}}', 'literal'];
       await withProjectTransport.makeRequest({
         url: '/storage/v1/projects/{{projectId}}/hmacKeys',
         queryParameters: {
           project: undefined,
           userProject: '{{projectId}}',
           scope: 'projects/{{projectId}}/buckets',
+          tags: rawTags as unknown as string,
         },
       });
-      let calledOpts = gaxiosRequestStub.firstCall.args[0] as GaxiosOptions;
+      let calledOpts = gaxiosRequestStub.firstCall.args[0] as GaxiosOptions & {
+        queryParameters?: Record<string, unknown>;
+      };
       assert.strictEqual(
         calledOpts.url,
         `${CUSTOM_ENDPOINT}/storage/v1/projects/explicit-project/hmacKeys`,
       );
-      assert.deepStrictEqual(calledOpts.params, {
+      const expectedParams = {
         project: 'explicit-project',
         userProject: 'explicit-project',
         scope: 'projects/explicit-project/buckets',
-      });
+        tags: ['explicit-project', 'prefix-explicit-project', 'literal'],
+      };
+      assert.deepStrictEqual(calledOpts.params, expectedParams);
+      assert.deepStrictEqual(calledOpts.queryParameters, expectedParams);
+      assert.deepStrictEqual(rawTags, [
+        '{{projectId}}',
+        'prefix-{{projectId}}',
+        'literal',
+      ]);
       assert.strictEqual(getProjectIdStub.called, false);
 
       // URL instance containing percent-encoded {{projectId}}
@@ -1796,6 +1808,49 @@ describe('Storage Transport', () => {
       });
       assert.strictEqual(inspectInterceptor.calledTwice, true);
       assert.strictEqual(getProjectIdStub.called, false);
+    });
+
+    it('should strip {{projectId}} placeholder from authOptions and leave projectId undefined in constructor', async () => {
+      const options = {
+        apiEndpoint: CUSTOM_ENDPOINT,
+        baseUrl: `${CUSTOM_ENDPOINT}/storage/v1`,
+        customEndpoint: true,
+        projectId: '{{projectId}}',
+        projectIdRequired: false,
+        retryOptions: defaultRetryOptions,
+        scopes: ['https://www.googleapis.com/auth/cloud-platform'],
+        packageJson: {name: 'test-package', version: '1.0.0'},
+      };
+
+      const placeholderTransport = new StorageTransport(options);
+
+      assert.strictEqual(
+        (placeholderTransport as unknown as {projectId?: string}).projectId,
+        undefined,
+      );
+      assert.strictEqual(
+        (
+          placeholderTransport.authClient as unknown as {
+            _cachedProjectId?: string | null;
+          }
+        )._cachedProjectId,
+        null,
+      );
+      assert.strictEqual(options.projectId, '{{projectId}}');
+
+      const findProjectIdStub = sandbox
+        .stub(
+          placeholderTransport.authClient as unknown as {
+            findAndCacheProjectId: () => Promise<string>;
+          },
+          'findAndCacheProjectId',
+        )
+        .resolves('detected-project');
+      assert.strictEqual(
+        await placeholderTransport.authClient.getProjectId(),
+        'detected-project',
+      );
+      assert.strictEqual(findProjectIdStub.calledOnce, true);
     });
   });
 });

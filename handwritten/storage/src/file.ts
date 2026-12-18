@@ -3680,13 +3680,18 @@ class File extends ServiceObject<File, FileMetadata> {
     // eslint-disable-next-line @typescript-eslint/no-floating-promises
     (async () => {
       try {
-        // The request is sent without credentials, but credentials of another
-        // universe domain are still reported like for the other requests.
-        await assertUniverseDomainIfKnown(
-          this.storageTransport.authClient,
-          this.storage.universeDomain,
-          {showCustomEndpointHint: this.storage.showCustomEndpointHint},
-        );
+        if (
+          !this.storage.customEndpoint ||
+          this.storage.useAuthWithCustomEndpoint
+        ) {
+          // The request is sent without credentials, but credentials of another
+          // universe domain are still reported like for the other requests.
+          await assertUniverseDomainIfKnown(
+            this.storageTransport.authClient,
+            this.storage.universeDomain,
+            {showCustomEndpointHint: this.storage.showCustomEndpointHint},
+          );
+        }
         await gaxios.request({
           method: 'GET',
           url,
