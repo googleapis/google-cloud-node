@@ -2053,6 +2053,7 @@ describe('grpc-fallback', () => {
         stub: Awaited<ReturnType<GrpcClient['createStub']>>;
         targetOrigin: string;
         setStatus: (status: number) => void;
+        setBody: (body: ((location: string) => string) | undefined) => void;
         resetHits: () => void;
         getHits: () => {originHits: number; targetHits: number};
       }) => Promise<void>,
@@ -2073,6 +2074,7 @@ describe('grpc-fallback', () => {
       let originHits = 0;
       let targetHits = 0;
       let currentStatus = 307;
+      let currentBody: ((location: string) => string) | undefined;
       let targetOrigin = '';
 
       const targetServer = http.createServer((req, res) => {
@@ -2087,11 +2089,17 @@ describe('grpc-fallback', () => {
       const originServer = http.createServer((req, res) => {
         originHits++;
         req.resume();
-        res.writeHead(currentStatus, {
-          location: `${targetOrigin}/v1beta1/echo:echo`,
+        const location = `${targetOrigin}${req.url || '/v1beta1/echo:echo'}`;
+        const body = currentBody?.(location);
+        const headers: http.OutgoingHttpHeaders = {
+          location,
           connection: 'close',
-        });
-        res.end();
+        };
+        if (body !== undefined) {
+          headers['content-type'] = 'text/html; charset=utf-8';
+        }
+        res.writeHead(currentStatus, headers);
+        res.end(body);
       });
 
       await Promise.all([
@@ -2120,6 +2128,9 @@ describe('grpc-fallback', () => {
           targetOrigin,
           setStatus: status => {
             currentStatus = status;
+          },
+          setBody: body => {
+            currentBody = body;
           },
           resetHits: () => {
             originHits = 0;
@@ -2164,6 +2175,45 @@ describe('grpc-fallback', () => {
             assert.strictEqual(err.code, Status.UNKNOWN);
             assert.strictEqual(err.httpStatusCode, status);
             assert(!err.message.includes(targetOrigin));
+            assert.deepStrictEqual(getHits(), {originHits: 1, targetHits: 0});
+          }
+        },
+      );
+    });
+
+    it('should keep the HTTP status and omit HTML body content from 3xx redirect error messages', async () => {
+      await withRedirectLoopback(
+        async ({
+          stub,
+          targetOrigin,
+          setStatus,
+          setBody,
+          resetHits,
+          getHits,
+        }) => {
+          setBody(
+            location =>
+              `<html><body>Redirecting to <a href="${location}">${location}</a></body></html>`,
+          );
+          for (const status of [301, 302, 303, 307, 308]) {
+            resetHits();
+            setStatus(status);
+
+            const err = await new Promise<GoogleError>(resolve => {
+              stub.echo(
+                {content: 'secret-payload'},
+                {'x-goog-api-key': ['secret-api-key']},
+                {},
+                (callErr?: Error) => resolve(callErr as GoogleError),
+              );
+            });
+
+            assert(err instanceof GoogleError);
+            assert.strictEqual(err.code, Status.UNKNOWN);
+            assert.strictEqual(err.httpStatusCode, status);
+            assert(err.message.includes(String(status)));
+            assert(!err.message.includes(targetOrigin));
+            assert(!err.message.includes('Redirecting to'));
             assert.deepStrictEqual(getHits(), {originHits: 1, targetHits: 0});
           }
         },
