@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+import type {Options as AsyncRetryOptions} from 'async-retry';
 import {
   Gaxios,
   GaxiosError,
@@ -196,6 +197,53 @@ export function buildGaxiosRetryConfig(
   };
 }
 
+/**
+ * Builds `async-retry` (`node-retry`) options from Storage `RetryOptions`.
+ *
+ * Converts `maxRetryDelay` and `totalTimeout` from seconds (Storage's
+ * documented unit) to milliseconds, clamps `minTimeout <= maxTimeout` so
+ * `maxRetryDelay: 0` does not throw, and sets `retries: 0` when retries are
+ * disabled or `totalTimeout <= 0` (since `node-retry` treats `maxRetryTime: 0`
+ * as `Infinity`).
+ */
+export function buildAsyncRetryOptions(
+  retryOptions: RetryOptions = {},
+  retriesOverride?: number,
+): AsyncRetryOptions {
+  const isRetryDisabled =
+    retryOptions.autoRetry === false ||
+    retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryNever;
+  const totalTimeoutMs =
+    retryOptions.totalTimeout !== undefined
+      ? retryOptions.totalTimeout * 1000
+      : undefined;
+  const isTimeoutExhausted =
+    totalTimeoutMs !== undefined && totalTimeoutMs <= 0;
+  const rawRetries =
+    isRetryDisabled || isTimeoutExhausted
+      ? 0
+      : (retriesOverride ?? retryOptions.maxRetries);
+  const retries =
+    rawRetries !== undefined ? Math.max(0, rawRetries) : undefined;
+  const maxTimeoutMs =
+    retryOptions.maxRetryDelay !== undefined
+      ? Math.max(0, retryOptions.maxRetryDelay * 1000)
+      : undefined;
+
+  return {
+    ...(retries !== undefined ? {retries} : {}),
+    ...(retryOptions.retryDelayMultiplier !== undefined
+      ? {factor: retryOptions.retryDelayMultiplier}
+      : {}),
+    ...(maxTimeoutMs !== undefined
+      ? {minTimeout: Math.min(1000, maxTimeoutMs), maxTimeout: maxTimeoutMs}
+      : {}),
+    ...(totalTimeoutMs !== undefined && totalTimeoutMs > 0
+      ? {maxRetryTime: totalTimeoutMs}
+      : {}),
+  };
+}
+
 export class StorageTransport {
   authClient: GoogleAuth<AuthClient>;
   private providedUserAgent?: string;
@@ -243,6 +291,13 @@ export class StorageTransport {
     reqOpts: StorageRequestOptions,
     callback?: StorageTransportCallback<T>,
   ): Promise<GaxiosResponse<T>> {
+    // Snapshot retry configuration synchronously before any `await` so
+    // concurrent mutations on `this.retryOptions` cannot race across awaits.
+    const retryConfig = buildGaxiosRetryConfig(
+      this.retryOptions,
+      reqOpts.maxRetries,
+    );
+
     await assertUniverseDomain(this.authClient, this.universeDomain);
 
     // Project ID Resolution
@@ -459,10 +514,7 @@ export class StorageTransport {
             throw err;
           }
         },
-        retryConfig: buildGaxiosRetryConfig(
-          this.retryOptions,
-          reqOpts.maxRetries,
-        ),
+        retryConfig,
         ...reqOpts,
         hasPrecondition, // Pass flag to Gaxios / AuthClient options
         params: reqOpts.queryParameters,

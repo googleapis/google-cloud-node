@@ -108,7 +108,7 @@ describe('HmacKey', () => {
   });
 
   describe('setMetadata', () => {
-    it('should disable autoRetry when etag is absent and keep it enabled when etag is provided', async () => {
+    it('should pass maxRetries: 0 when etag is absent without mutating shared autoRetry and allow retries when etag is provided', async () => {
       const storage = {
         projectId: 'my-project',
         retryOptions: {
@@ -119,11 +119,12 @@ describe('HmacKey', () => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const realHmacKey = new HmacKey(storage as any, ACCESS_ID);
 
-      const seenAutoRetry: Array<boolean | undefined> = [];
+      const seenMaxRetries: Array<number | undefined> = [];
       sandbox
         .stub(ServiceObject.prototype, 'setMetadata')
-        .callsFake(async () => {
-          seenAutoRetry.push(storage.retryOptions.autoRetry);
+        .callsFake(async (_metadata, opts) => {
+          assert.strictEqual(storage.retryOptions.autoRetry, true);
+          seenMaxRetries.push((opts as {maxRetries?: number})?.maxRetries);
           return [{} as HmacKeyMetadata];
         });
 
@@ -133,7 +134,7 @@ describe('HmacKey', () => {
       await realHmacKey.setMetadata({state: 'INACTIVE', etag: 'test-etag'});
       assert.strictEqual(storage.retryOptions.autoRetry, true);
 
-      assert.deepStrictEqual(seenAutoRetry, [false, true]);
+      assert.deepStrictEqual(seenMaxRetries, [0, undefined]);
     });
   });
 });

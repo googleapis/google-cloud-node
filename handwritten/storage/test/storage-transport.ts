@@ -18,10 +18,12 @@ import * as http from 'http';
 import * as os from 'os';
 import * as path from 'path';
 import {AddressInfo} from 'net';
+import {Readable} from 'stream';
 import nock from 'nock';
 import {
   StorageRequestOptions,
   StorageTransport,
+  buildAsyncRetryOptions,
   buildGaxiosRetryConfig,
 } from '../src/storage-transport.js';
 import {AuthClient, GoogleAuth, JWT, OAuth2Client} from 'google-auth-library';
@@ -942,10 +944,10 @@ describe('Storage Transport', () => {
         retryableErrorFn: RETRYABLE_ERR_FN_DEFAULT,
       });
 
+      // User abort via config.signal.aborted only (no code: 'AbortError')
       const controller = new AbortController();
       controller.abort();
-      const userAbortErr = {
-        code: 'AbortError',
+      const signalAbortOnlyErr = {
         message: 'The operation was aborted',
         config: {
           method: 'GET',
@@ -954,10 +956,36 @@ describe('Storage Transport', () => {
           retryConfig: {retry: 3, currentRetryAttempt: 0},
         },
       } as unknown as GaxiosError;
-      assert.strictEqual(retryConfig.shouldRetry!(userAbortErr), false);
+      assert.strictEqual(retryConfig.shouldRetry!(signalAbortOnlyErr), false);
 
-      const timeoutErr = {
+      // User abort via code: 'AbortError' only (no config.signal)
+      const codeAbortOnlyErr = {
+        code: 'AbortError',
+        message: 'The operation was aborted',
+        config: {
+          method: 'GET',
+          url: 'https://storage.googleapis.com/test',
+          retryConfig: {retry: 3, currentRetryAttempt: 0},
+        },
+      } as unknown as GaxiosError;
+      assert.strictEqual(retryConfig.shouldRetry!(codeAbortOnlyErr), false);
+
+      // Timeout via code: 'TimeoutError' only (signal.aborted true, no TimeoutError reason)
+      const codeTimeoutOnlyErr = {
         code: 'TimeoutError',
+        message: 'The operation was aborted due to timeout',
+        config: {
+          method: 'GET',
+          url: 'https://storage.googleapis.com/test',
+          signal: {aborted: true},
+          retryConfig: {retry: 3, currentRetryAttempt: 0},
+        },
+      } as unknown as GaxiosError;
+      assert.strictEqual(retryConfig.shouldRetry!(codeTimeoutOnlyErr), true);
+
+      // Timeout via signal.reason.name === 'TimeoutError' only (code is 'AbortError')
+      const signalReasonTimeoutOnlyErr = {
+        code: 'AbortError',
         message: 'The operation was aborted due to timeout',
         config: {
           method: 'GET',
@@ -966,7 +994,10 @@ describe('Storage Transport', () => {
           retryConfig: {retry: 3, currentRetryAttempt: 0},
         },
       } as unknown as GaxiosError;
-      assert.strictEqual(retryConfig.shouldRetry!(timeoutErr), true);
+      assert.strictEqual(
+        retryConfig.shouldRetry!(signalReasonTimeoutOnlyErr),
+        true,
+      );
 
       const err503 = {
         response: {status: 503},
@@ -989,7 +1020,7 @@ describe('Storage Transport', () => {
       );
     });
 
-    it('should still cap retries via closure fallback when errors lack config.retryConfig', () => {
+    it('should still cap retries and enforce totalTimeout via closure fallback when errors lack config.retryConfig', () => {
       const retryConfig = buildGaxiosRetryConfig({
         maxRetries: 2,
         retryableErrorFn: () => true,
@@ -1002,6 +1033,18 @@ describe('Storage Transport', () => {
       assert.strictEqual(retryConfig.shouldRetry!(bareErr), true);
       assert.strictEqual(retryConfig.shouldRetry!(bareErr), true);
       assert.strictEqual(retryConfig.shouldRetry!(bareErr), false);
+
+      const clock = sandbox.useFakeTimers({now: 1_000_000});
+      const timedConfig = buildGaxiosRetryConfig({
+        maxRetries: 5,
+        totalTimeout: 10,
+        retryableErrorFn: () => true,
+      });
+      assert.strictEqual(timedConfig.shouldRetry!(bareErr), true);
+      clock.tick(5_000);
+      assert.strictEqual(timedConfig.shouldRetry!(bareErr), true);
+      clock.tick(5_001);
+      assert.strictEqual(timedConfig.shouldRetry!(bareErr), false);
     });
 
     it('should configure immediate retryBackoff when maxRetryDelay is 0', async () => {
@@ -1019,6 +1062,66 @@ describe('Storage Transport', () => {
       });
       assert.strictEqual(nonZeroDelayConfig.maxRetryDelay, 5_000);
       assert.strictEqual(nonZeroDelayConfig.retryBackoff, undefined);
+    });
+  });
+
+  describe('buildAsyncRetryOptions', () => {
+    it('should clamp minTimeout when maxRetryDelay is 0 and disable retries when totalTimeout <= 0', () => {
+      assert.deepStrictEqual(
+        buildAsyncRetryOptions({
+          autoRetry: true,
+          maxRetries: 3,
+          retryDelayMultiplier: 2,
+          maxRetryDelay: 0,
+          totalTimeout: 600,
+        }),
+        {
+          retries: 3,
+          factor: 2,
+          minTimeout: 0,
+          maxTimeout: 0,
+          maxRetryTime: 600_000,
+        },
+      );
+
+      assert.deepStrictEqual(
+        buildAsyncRetryOptions({
+          autoRetry: true,
+          maxRetries: 3,
+          retryDelayMultiplier: 2,
+          maxRetryDelay: 64,
+          totalTimeout: 0,
+        }),
+        {
+          retries: 0,
+          factor: 2,
+          minTimeout: 1000,
+          maxTimeout: 64_000,
+        },
+      );
+
+      assert.deepStrictEqual(
+        buildAsyncRetryOptions({
+          autoRetry: false,
+          maxRetries: 3,
+        }),
+        {retries: 0},
+      );
+
+      assert.deepStrictEqual(
+        buildAsyncRetryOptions(
+          {
+            autoRetry: true,
+            maxRetries: 3,
+            totalTimeout: 600,
+          },
+          0,
+        ),
+        {
+          retries: 0,
+          maxRetryTime: 600_000,
+        },
+      );
     });
   });
 
@@ -1469,6 +1572,153 @@ describe('Storage Transport', () => {
         },
       );
       assert.strictEqual(hits, 3);
+    });
+
+    it('should restore err.config.params in retryableErrorFn when query params were serialized onto url', async () => {
+      const seenParams: Array<Record<string, unknown> | undefined> = [];
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {
+          maxRetries: 1,
+          maxRetryDelay: 0,
+          retryableErrorFn: err => {
+            seenParams.push(
+              err?.config?.params as Record<string, unknown> | undefined,
+            );
+            return RETRYABLE_ERR_FN_DEFAULT(err);
+          },
+        },
+      });
+
+      await assert.rejects(
+        storage.bucket('b').file('o').getMetadata({userProject: 'my-proj'}),
+        (err: {code?: number}) => {
+          assert.strictEqual(err.code, 503);
+          return true;
+        },
+      );
+      assert.strictEqual(hits, 2);
+      assert.deepStrictEqual(seenParams, [{userProject: 'my-proj'}]);
+    });
+
+    it('should preserve transport retries for Readable File#save({resumable: false}) with preconditions', async () => {
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {
+          maxRetries: 2,
+          maxRetryDelay: 0,
+        },
+      });
+
+      await assert.rejects(
+        storage
+          .bucket('b')
+          .file('o')
+          .save(Readable.from([Buffer.from('hello')]), {
+            resumable: false,
+            validation: false,
+            preconditionOpts: {ifGenerationMatch: 0},
+          }),
+        (err: {code?: number}) => {
+          assert.strictEqual(err.code, 503);
+          return true;
+        },
+      );
+      assert.strictEqual(hits, 3);
+    });
+
+    it('should perform 0 retries for File#save and Bucket#upload when totalTimeout is 0', async () => {
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {
+          maxRetries: 3,
+          maxRetryDelay: 0,
+          totalTimeout: 0,
+        },
+      });
+
+      await assert.rejects(
+        storage
+          .bucket('b')
+          .file('o')
+          .save(Buffer.from('hello'), {
+            resumable: false,
+            validation: false,
+            preconditionOpts: {ifGenerationMatch: 0},
+          }),
+        (err: {code?: number}) => {
+          assert.strictEqual(err.code, 503);
+          return true;
+        },
+      );
+      assert.strictEqual(hits, 1);
+
+      const tmpFile = path.join(
+        os.tmpdir(),
+        `gcs-zero-timeout-test-${process.pid}-${Date.now()}.txt`,
+      );
+      fs.writeFileSync(tmpFile, 'hello');
+      hits = 0;
+      try {
+        await assert.rejects(
+          storage.bucket('b').upload(tmpFile, {
+            destination: 'o',
+            resumable: false,
+            validation: false,
+            preconditionOpts: {ifGenerationMatch: 0},
+          }),
+          (err: {code?: number}) => {
+            assert.strictEqual(err.code, 503);
+            return true;
+          },
+        );
+        assert.strictEqual(hits, 1);
+      } finally {
+        fs.rmSync(tmpFile, {force: true});
+      }
+    });
+
+    it('should observe shared retryOptions updates without racing across concurrent unguarded mutations', async () => {
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {
+          maxRetries: 2,
+          maxRetryDelay: 0,
+        },
+      });
+
+      // Concurrent unguarded delete, setMetadata, copy, and moveFileAtomic must
+      // each send 1 request without mutating shared autoRetry or disabling
+      // retries on a concurrent getMetadata() request.
+      const results = await Promise.allSettled([
+        storage.bucket('b').file('o').getMetadata(),
+        storage.bucket('b').file('o').delete(),
+        storage.bucket('b').file('o').setMetadata({contentType: 'text/plain'}),
+        storage.bucket('b').file('o').copy('dest'),
+        storage.bucket('b').file('o').moveFileAtomic('dest'),
+        storage.bucket('b').setMetadata({labels: {a: 'b'}}),
+      ]);
+      assert.strictEqual(
+        results.every(r => r.status === 'rejected'),
+        true,
+      );
+      assert.strictEqual(storage.retryOptions.autoRetry, true);
+      // 3 attempts for getMetadata + 1 each for the 5 unguarded ops = 8
+      assert.strictEqual(hits, 8);
+
+      // Explicit caller update to storage.retryOptions is still observed by StorageTransport
+      hits = 0;
+      storage.retryOptions.autoRetry = false;
+      await assert.rejects(storage.bucket('b').file('o').getMetadata());
+      assert.strictEqual(hits, 1);
     });
   });
 });
