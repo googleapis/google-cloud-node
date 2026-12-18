@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/googleapis/google-cloud-node/compare/bigquery-storage-api-v0.7.0...bigquery-storage-api-v0.7.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** Bump google-gax minimum version to ^6.18.1 ([#10142](https://github.com/googleapis/google-cloud-node/issues/10142)) ([c148008](https://github.com/googleapis/google-cloud-node/commit/c14800842c5fa7243b348d75bcd10656648b11c2))
+
 ## [0.7.0](https://github.com/googleapis/google-cloud-node/compare/bigquery-storage-api-v0.6.1...bigquery-storage-api-v0.7.0) (2026-12-07)
 
 
