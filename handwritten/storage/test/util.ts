@@ -254,6 +254,12 @@ describe('universe domain', () => {
   const OTHER_UNIVERSE = 'example-universe.test';
   const MISMATCH =
     /does not match the universe domain found in the credentials/;
+  function mismatchMessage(configured: string, found: string): string {
+    return (
+      `The configured universe domain (${configured}) does not match the universe domain found in the credentials (${found}). ` +
+      "If you haven't configured the universe domain explicitly, googleapis.com is the default."
+    );
+  }
   let sandbox: sinon.SinonSandbox;
 
   function serviceAccount(universeDomain?: string): JWTInput {
@@ -298,10 +304,8 @@ describe('universe domain', () => {
         (err: Error) => {
           assert.strictEqual(
             err.message,
-            `The configured universe domain (${DEFAULT_UNIVERSE}) does not match the universe domain found in the credentials (${OTHER_UNIVERSE}). ` +
-              "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
+            mismatchMessage(DEFAULT_UNIVERSE, OTHER_UNIVERSE),
           );
-          assert.strictEqual(err.message.includes('apiEndpoint'), false);
           return true;
         },
       );
@@ -310,36 +314,11 @@ describe('universe domain', () => {
           authFor(serviceAccount(DEFAULT_UNIVERSE)),
           OTHER_UNIVERSE,
         ),
-        MISMATCH,
-      );
-    });
-
-    it('should include custom-endpoint guidance hint only when showCustomEndpointHint is true', async () => {
-      await assert.rejects(
-        assertUniverseDomain(
-          authFor(serviceAccount(OTHER_UNIVERSE)),
-          DEFAULT_UNIVERSE,
-          {showCustomEndpointHint: true},
-        ),
         (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(
+          assert.strictEqual(
             err.message,
-            /Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint\./,
+            mismatchMessage(OTHER_UNIVERSE, DEFAULT_UNIVERSE),
           );
-          return true;
-        },
-      );
-
-      await assert.rejects(
-        assertUniverseDomain(
-          authFor(serviceAccount(OTHER_UNIVERSE)),
-          DEFAULT_UNIVERSE,
-          {showCustomEndpointHint: false},
-        ),
-        (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.strictEqual(err.message.includes('apiEndpoint'), false);
           return true;
         },
       );
@@ -507,8 +486,10 @@ describe('universe domain', () => {
         await assert.rejects(
           assertUniverseDomain(auth, DEFAULT_UNIVERSE),
           (err: Error) => {
-            assert.match(err.message, MISMATCH);
-            assert.match(err.message, new RegExp(`\\(${OTHER_UNIVERSE}\\)`));
+            assert.strictEqual(
+              err.message,
+              mismatchMessage(DEFAULT_UNIVERSE, OTHER_UNIVERSE),
+            );
             return true;
           },
         );
@@ -594,10 +575,9 @@ describe('universe domain', () => {
           await assert.rejects(
             assertUniverseDomain(auth, mismatchedUniverse),
             (err: Error) => {
-              assert.match(err.message, MISMATCH);
               assert.strictEqual(
-                err.message.includes(`(${matchingUniverse})`),
-                true,
+                err.message,
+                mismatchMessage(mismatchedUniverse, matchingUniverse),
               );
               return true;
             },
@@ -790,25 +770,9 @@ describe('universe domain', () => {
           DEFAULT_UNIVERSE,
         ),
         (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.strictEqual(err.message.includes('apiEndpoint'), false);
-          return true;
-        },
-      );
-    });
-
-    it('should include custom-endpoint guidance hint when showCustomEndpointHint is true', async () => {
-      await assert.rejects(
-        assertUniverseDomainIfKnown(
-          authFor(serviceAccount(OTHER_UNIVERSE)),
-          DEFAULT_UNIVERSE,
-          {showCustomEndpointHint: true},
-        ),
-        (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(
+          assert.strictEqual(
             err.message,
-            /Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint\./,
+            mismatchMessage(DEFAULT_UNIVERSE, OTHER_UNIVERSE),
           );
           return true;
         },
@@ -922,20 +886,9 @@ describe('universe domain', () => {
       await assert.rejects(
         signBlob(auth, DEFAULT_UNIVERSE, 'data'),
         (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.strictEqual(err.message.includes('apiEndpoint'), false);
-          return true;
-        },
-      );
-      await assert.rejects(
-        signBlob(auth, DEFAULT_UNIVERSE, 'data', undefined, {
-          showCustomEndpointHint: true,
-        }),
-        (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(
+          assert.strictEqual(
             err.message,
-            /Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint\./,
+            mismatchMessage(DEFAULT_UNIVERSE, OTHER_UNIVERSE),
           );
           return true;
         },

@@ -80,9 +80,15 @@ export interface UploadConfig extends Pick<WritableOptions, 'highWaterMark'> {
    * Defaults to `storage.googleapis.com` (or `storage.<universeDomain>` when
    * a non-default universe domain is configured).
    *
+   * This option overrides only the upload request endpoint and does not
+   * configure `universeDomain`. To target a non-default universe, set
+   * `universeDomain`, `authConfig.universeDomain`, or the
+   * `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable.
+   *
    * **Warning**:
    * If this value does not match the current GCP universe an emulator context
-   * will be assumed and authentication will be bypassed.
+   * will be assumed and authentication will be bypassed, unless
+   * `useAuthWithCustomEndpoint` is set to `true`.
    */
   apiEndpoint?: string;
 
@@ -235,14 +241,6 @@ export interface UploadConfig extends Pick<WritableOptions, 'highWaterMark'> {
   universeDomain?: string;
 
   /**
-   * Whether to append custom-endpoint guidance on universe domain mismatch.
-   *
-   * @private
-   * @internal
-   */
-  showCustomEndpointHint?: boolean;
-
-  /**
    * If you already have a resumable URI from a previously-created resumable
    * upload, just pass it in here and we'll use that.
    *
@@ -375,7 +373,6 @@ export class Upload extends Writable {
   private localWriteCacheByteLength = 0;
   private upstreamEnded = false;
   private universeDomain: string;
-  private showCustomEndpointHint: boolean;
   #gcclGcsCmd?: string;
 
   constructor(cfg: UploadConfig) {
@@ -406,12 +403,10 @@ export class Upload extends Writable {
     this.universeDomain = universe;
 
     this.apiEndpoint = `https://storage.${universe}`;
-    let hasCustomApiEndpoint = false;
     let useUnauthenticatedCustomEndpoint = false;
     if (cfg.apiEndpoint) {
       const sanitizedEndpoint = sanitizeEndpoint(cfg.apiEndpoint);
-      hasCustomApiEndpoint = isCustomEndpoint(sanitizedEndpoint, universe);
-      if (hasCustomApiEndpoint) {
+      if (isCustomEndpoint(sanitizedEndpoint, universe)) {
         this.apiEndpoint = sanitizedEndpoint;
 
         const hostname = new URL(this.apiEndpoint).hostname;
@@ -449,10 +444,6 @@ export class Upload extends Writable {
             configuredUniverse,
           ),
         );
-    this.showCustomEndpointHint =
-      cfg.showCustomEndpointHint !== undefined
-        ? cfg.showCustomEndpointHint
-        : Boolean(!configuredUniverse && hasCustomApiEndpoint);
 
     this.baseURI = `${this.apiEndpoint}/upload/storage/v1/b`;
     this.bucket = cfg.bucket;
@@ -1410,9 +1401,7 @@ export class Upload extends Writable {
       }
     }
 
-    await assertUniverseDomain(this.authClient, this.universeDomain, {
-      showCustomEndpointHint: this.showCustomEndpointHint,
-    });
+    await assertUniverseDomain(this.authClient, this.universeDomain);
     try {
       const res = await this.authClient.request<{error?: object}>(
         combinedReqOpts,
@@ -1460,9 +1449,7 @@ export class Upload extends Writable {
       }
     }
 
-    await assertUniverseDomain(this.authClient, this.universeDomain, {
-      showCustomEndpointHint: this.showCustomEndpointHint,
-    });
+    await assertUniverseDomain(this.authClient, this.universeDomain);
     let res: GaxiosResponse;
     try {
       res = await this.authClient.request(combinedReqOpts);
