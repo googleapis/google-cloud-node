@@ -5,6 +5,13 @@
 
 [1]: https://www.npmjs.com/package/nodejs-googleapis-common?activeTab=versions
 
+## [9.4.3](https://github.com/googleapis/google-cloud-node/compare/googleapis-common-v9.4.2...googleapis-common-v9.4.3) (2026-12-18)
+
+
+### Bug Fixes
+
+* **googleapis-common:** Separate request options in discoverAPI and propagate google context ([#10149](https://github.com/googleapis/google-cloud-node/issues/10149)) ([020677c](https://github.com/googleapis/google-cloud-node/commit/020677c5bcb6f62acd35ad684d6fef663a858620))
+
 ## [9.4.2](https://github.com/googleapis/google-cloud-node/compare/googleapis-common-v9.4.1...googleapis-common-v9.4.2) (2026-12-15)
 
 

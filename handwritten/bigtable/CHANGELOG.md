@@ -5,6 +5,13 @@
 
 [1]: https://www.npmjs.com/package/@google-cloud/bigtable?activeTab=versions
 
+## [7.6.5](https://github.com/googleapis/google-cloud-node/compare/bigtable-v7.6.4...bigtable-v7.6.5) (2026-12-18)
+
+
+### Bug Fixes
+
+* **bigtable:** Avoid export * as syntax in admin index ([#10156](https://github.com/googleapis/google-cloud-node/issues/10156)) ([40cca49](https://github.com/googleapis/google-cloud-node/commit/40cca498427bc1b9f22a7c69b76c4b8ad717545f))
+
 ## [7.6.4](https://github.com/googleapis/google-cloud-node/compare/bigtable-v7.6.3...bigtable-v7.6.4) (2026-12-16)
 
 

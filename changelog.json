@@ -5,6 +5,151 @@
       "changes": [
         {
           "type": "fix",
+          "sha": "0481f5d24234c9cf0bf58ea10deb0ee1935081e3",
+          "message": "Dispense pending messages during WaitForProcessing close",
+          "issues": [
+            "9781",
+            "8330"
+          ],
+          "scope": "pubsub"
+        }
+      ],
+      "version": "6.5.3",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/pubsub",
+      "id": "7b2acfd5-1eca-4386-8d85-7a34794bece7",
+      "createTime": "2026-12-18T17:44:47.207Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "40cca498427bc1b9f22a7c69b76c4b8ad717545f",
+          "message": "Avoid export * as syntax in admin index",
+          "issues": [
+            "10156"
+          ],
+          "scope": "bigtable"
+        }
+      ],
+      "version": "7.6.5",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/bigtable",
+      "id": "4e47fd84-e5d2-4df2-b8a5-edea342b83a3",
+      "createTime": "2026-12-18T17:44:47.168Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "68db7186f829ad2cdb9bd474c294f22f3ec0bb3f",
+          "message": "Disallow automatic HTTP redirects",
+          "issues": [
+            "10163"
+          ],
+          "scope": "teeny-request"
+        }
+      ],
+      "version": "11.2.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "teeny-request",
+      "id": "588421c4-275c-4bbe-b77f-4b8dd1191ab7",
+      "createTime": "2026-12-18T17:44:47.114Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "020677c5bcb6f62acd35ad684d6fef663a858620",
+          "message": "Separate request options in discoverAPI and propagate google context",
+          "issues": [
+            "10149"
+          ],
+          "scope": "googleapis-common"
+        }
+      ],
+      "version": "9.4.3",
+      "language": "JAVASCRIPT",
+      "artifactName": "googleapis-common",
+      "id": "f762a36c-5544-4775-8a14-cdba672d526c",
+      "createTime": "2026-12-18T17:44:47.077Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "0b04c60f963498ed4ad7ecd58c90662530fec2ee",
+          "message": "Disallow automatic redirects on metadata requests",
+          "issues": [
+            "10160"
+          ],
+          "scope": "gcp-metadata"
+        }
+      ],
+      "version": "9.3.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "gcp-metadata",
+      "id": "8e5bfe8f-888c-479e-b220-6b8d5a2a636d",
+      "createTime": "2026-12-18T17:44:47.034Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "28e7aaacfede7bdfa060eba2641157aff4035a43",
+          "message": "Default redirects to 'manual' with redirect: 'follow' opt-in",
+          "issues": [
+            "10162"
+          ],
+          "scope": "gaxios"
+        }
+      ],
+      "version": "8.4.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "gaxios",
+      "id": "9f236085-4757-47f9-a010-f44f584f6487",
+      "createTime": "2026-12-18T17:44:46.987Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "e0bb0cf96e6396d93c02bb9b61f31c51fcfc37c9",
+          "message": "Enforce same origin and normalize resumable upload URLs",
+          "issues": [
+            "10150"
+          ],
+          "scope": "gax"
+        }
+      ],
+      "version": "6.18.2",
+      "language": "JAVASCRIPT",
+      "artifactName": "google-gax",
+      "id": "da5cf6b8-a5f4-4de3-ab83-c0e28679d9a3",
+      "createTime": "2026-12-18T17:44:46.956Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "e0bb0cf96e6396d93c02bb9b61f31c51fcfc37c9",
+          "message": "Enforce same origin and normalize resumable upload URLs",
+          "issues": [
+            "10150"
+          ],
+          "scope": "gax"
+        }
+      ],
+      "version": "5.8.2",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/gapic-generator",
+      "id": "1efa9824-94e4-46be-8304-90390edd3760",
+      "createTime": "2026-12-18T17:44:46.913Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
           "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
           "message": "Bump google-gax minimum version to ^6.18.1",
           "issues": [
@@ -118554,5 +118699,5 @@
       "createTime": "2023-01-28T04:18:24.718Z"
     }
   ],
-  "updateTime": "2026-12-16T16:47:45.734Z"
+  "updateTime": "2026-12-18T17:44:47.207Z"
 }

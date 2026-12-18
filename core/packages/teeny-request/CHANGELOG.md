@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [11.2.1](https://github.com/googleapis/google-cloud-node/compare/teeny-request-v11.2.0...teeny-request-v11.2.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **teeny-request:** Disallow automatic HTTP redirects ([#10163](https://github.com/googleapis/google-cloud-node/issues/10163)) ([68db718](https://github.com/googleapis/google-cloud-node/commit/68db7186f829ad2cdb9bd474c294f22f3ec0bb3f))
+
 ## [11.2.0](https://github.com/googleapis/google-cloud-node/compare/teeny-request-v11.1.1...teeny-request-v11.2.0) (2026-12-07)
 
 

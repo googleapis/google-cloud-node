@@ -5,6 +5,13 @@
 
 [1]: https://www.npmjs.com/package/gax-nodejs?activeTab=versions
 
+## [6.18.2](https://github.com/googleapis/google-cloud-node/compare/google-gax-v6.18.1...google-gax-v6.18.2) (2026-12-18)
+
+
+### Bug Fixes
+
+* **gax:** Enforce same origin and normalize resumable upload URLs ([#10150](https://github.com/googleapis/google-cloud-node/issues/10150)) ([e0bb0cf](https://github.com/googleapis/google-cloud-node/commit/e0bb0cf96e6396d93c02bb9b61f31c51fcfc37c9))
+
 ## [6.18.1](https://github.com/googleapis/google-cloud-node/compare/google-gax-v6.18.0...google-gax-v6.18.1) (2026-12-14)
 
 
