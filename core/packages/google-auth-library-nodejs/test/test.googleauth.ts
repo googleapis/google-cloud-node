@@ -3682,4 +3682,208 @@ describe('googleauth', () => {
       scopes.forEach(s => s.done());
     });
   });
+
+  describe('createScoped', () => {
+    let sandbox: sinon.SinonSandbox;
+
+    beforeEach(() => {
+      sandbox = sinon.createSandbox();
+    });
+
+    afterEach(() => {
+      sandbox.restore();
+    });
+
+    it('should isolate GAPIC settings and scopes for credentials', async () => {
+      const {privateKey: rsaKey} = crypto.generateKeyPairSync('rsa', {
+        modulusLength: 2048,
+        privateKeyEncoding: {type: 'pkcs8', format: 'pem'},
+        publicKeyEncoding: {type: 'spki', format: 'pem'},
+      });
+      const creds = {
+        client_email: 'sa@example-project.iam.gserviceaccount.com',
+        private_key: rsaKey,
+        universe_domain: 'my-universe.example',
+      };
+      const auth = new GoogleAuth({
+        credentials: creds,
+        scopes: ['https://www.googleapis.com/auth/spanner.data'],
+      });
+      auth.defaultServicePath = 'spanner.googleapis.com';
+      auth.useJWTAccessWithScope = true;
+      auth.defaultScopes = ['https://www.googleapis.com/auth/spanner.data'];
+
+      const origClient = (await auth.getClient()) as JWT;
+
+      const scoped = auth.createScoped([
+        'https://www.googleapis.com/auth/monitoring.write',
+      ]);
+      assert.notStrictEqual(scoped, auth);
+      assert.strictEqual(scoped.defaultServicePath, undefined);
+      assert.strictEqual(scoped.useJWTAccessWithScope, undefined);
+      assert.strictEqual(scoped.defaultScopes, undefined);
+
+      scoped.defaultServicePath = 'monitoring.googleapis.com';
+      scoped.useJWTAccessWithScope = true;
+
+      const scopedClient = (await scoped.getClient()) as JWT;
+      assert.notStrictEqual(scopedClient, origClient);
+      assert.deepStrictEqual(scopedClient.scopes, [
+        'https://www.googleapis.com/auth/monitoring.write',
+      ]);
+      assert.strictEqual(scopedClient.universeDomain, 'my-universe.example');
+      assert.strictEqual(
+        scopedClient.defaultServicePath,
+        'monitoring.googleapis.com',
+      );
+      assert.strictEqual(
+        origClient.defaultServicePath,
+        'spanner.googleapis.com',
+      );
+      assert.deepStrictEqual(origClient.scopes, [
+        'https://www.googleapis.com/auth/spanner.data',
+      ]);
+
+      const origHeaders = await auth.getRequestHeaders();
+      const scopedHeaders = await scoped.getRequestHeaders();
+      const decodeJwtPayload = (headers: Headers) => {
+        const header = headers.get('authorization') || '';
+        assert.ok(header.startsWith('Bearer '));
+        const parts = header.slice('Bearer '.length).split('.');
+        return JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+      };
+      assert.strictEqual(
+        decodeJwtPayload(origHeaders).scope,
+        'https://www.googleapis.com/auth/spanner.data',
+      );
+      assert.strictEqual(
+        decodeJwtPayload(scopedHeaders).scope,
+        'https://www.googleapis.com/auth/monitoring.write',
+      );
+    });
+
+    it('should preserve keyFilename after getClient()', async () => {
+      const auth = new GoogleAuth({
+        keyFilename: './test/fixtures/private.json',
+        scopes: ['scope-a'],
+      });
+      const origClient = (await auth.getClient()) as JWT;
+
+      const scoped = auth.createScoped(['scope-b']);
+
+      const scopedClient = (await scoped.getClient()) as JWT;
+      assert.notStrictEqual(scopedClient, origClient);
+      assert.deepStrictEqual(scopedClient.scopes, ['scope-b']);
+      assert.deepStrictEqual(origClient.scopes, ['scope-a']);
+    });
+
+    it('should resolve ADC fresh with new scopes even after getClient() cached credentials', async () => {
+      const prevEnv = process.env.GOOGLE_APPLICATION_CREDENTIALS;
+      process.env.GOOGLE_APPLICATION_CREDENTIALS =
+        './test/fixtures/private.json';
+      const warnStub = sandbox.stub(console, 'warn');
+      try {
+        const auth = new GoogleAuth({scopes: ['scope-a']});
+        const origClient = (await auth.getClient()) as JWT;
+        warnStub.resetHistory();
+
+        const scoped = auth.createScoped(['scope-b']);
+        assert.strictEqual(warnStub.called, false);
+
+        const scopedClient = (await scoped.getClient()) as JWT;
+        assert.notStrictEqual(scopedClient, origClient);
+        assert.deepStrictEqual(scopedClient.scopes, ['scope-b']);
+        assert.deepStrictEqual(origClient.scopes, ['scope-a']);
+      } finally {
+        if (prevEnv === undefined) {
+          delete process.env.GOOGLE_APPLICATION_CREDENTIALS;
+        } else {
+          process.env.GOOGLE_APPLICATION_CREDENTIALS = prevEnv;
+        }
+      }
+    });
+
+    it('should preserve apiKey on the cloned GoogleAuth', async () => {
+      const auth = new GoogleAuth({apiKey: API_KEY, scopes: ['scope-a']});
+      const scoped = auth.createScoped(['scope-b']);
+      assert.strictEqual(scoped.apiKey, API_KEY);
+
+      const client = (await scoped.getClient()) as JWT;
+      assert.strictEqual(client.apiKey, API_KEY);
+      assert.deepStrictEqual(client.scopes, ['scope-b']);
+    });
+
+    it('should clone explicit JWT authClient with new scopes and clean GAPIC fields', async () => {
+      const {privateKey: rsaKey} = crypto.generateKeyPairSync('rsa', {
+        modulusLength: 2048,
+        privateKeyEncoding: {type: 'pkcs8', format: 'pem'},
+        publicKeyEncoding: {type: 'spki', format: 'pem'},
+      });
+      const jwt = new JWT({
+        email: 'sa@example-project.iam.gserviceaccount.com',
+        key: rsaKey,
+        scopes: ['scope-a'],
+        universeDomain: 'my-universe.example',
+      });
+      const auth = new GoogleAuth({authClient: jwt});
+      auth.defaultServicePath = 'spanner.googleapis.com';
+      auth.useJWTAccessWithScope = true;
+      await auth.getClient();
+
+      const scoped = auth.createScoped(['scope-b']);
+      const scopedClient = (await scoped.getClient()) as JWT;
+      assert.notStrictEqual(scopedClient, jwt);
+      assert.deepStrictEqual(scopedClient.scopes, ['scope-b']);
+      assert.strictEqual(scopedClient.universeDomain, 'my-universe.example');
+      assert.strictEqual(scopedClient.defaultServicePath, undefined);
+      assert.strictEqual(jwt.defaultServicePath, 'spanner.googleapis.com');
+      assert.deepStrictEqual(jwt.scopes, ['scope-a']);
+
+      const unscoped = auth.createScoped();
+      const unscopedClient = (await unscoped.getClient()) as JWT;
+      assert.notStrictEqual(unscopedClient, jwt);
+      assert.strictEqual(unscopedClient.scopes, undefined);
+    });
+
+    it('should preserve explicit non-JWT authClient on a fresh GoogleAuth instance', async () => {
+      const refreshClient = new UserRefreshClient({
+        clientId: 'client-id',
+        clientSecret: 'client-secret',
+        refreshToken: 'refresh-token',
+      });
+      const auth = new GoogleAuth({authClient: refreshClient});
+      auth.defaultServicePath = 'spanner.googleapis.com';
+
+      const scoped = auth.createScoped(['scope-b']);
+      assert.notStrictEqual(scoped, auth);
+      assert.strictEqual(scoped.defaultServicePath, undefined);
+      assert.strictEqual(await scoped.getClient(), refreshClient);
+    });
+
+    it('should preserve projectId, universeDomain, and clientOptions without sharing mutations', async () => {
+      const clientOptions = {
+        eagerRefreshThresholdMillis: 123456,
+        forceRefreshOnFailure: true,
+      };
+      const auth = new GoogleAuth({
+        projectId: STUB_PROJECT,
+        universeDomain: 'my-universe.example',
+        clientOptions,
+        credentials: privateJSON,
+      });
+
+      const scoped = auth.createScoped(['scope-b']);
+      clientOptions.eagerRefreshThresholdMillis = 999;
+
+      assert.strictEqual(await scoped.getProjectId(), STUB_PROJECT);
+      assert.strictEqual(
+        await scoped.getUniverseDomain(),
+        'my-universe.example',
+      );
+      const client = await scoped.getClient();
+      assert.strictEqual(client.eagerRefreshThresholdMillis, 123456);
+      assert.strictEqual(client.forceRefreshOnFailure, true);
+      assert.strictEqual(client.universeDomain, 'my-universe.example');
+    });
+  });
 });

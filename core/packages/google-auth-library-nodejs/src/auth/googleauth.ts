@@ -272,6 +272,10 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
     AuthClient,
     NonNullable<GoogleAuth['jsonContent']>
   >();
+  #providedAuthClient?: T;
+  #providedCredentials:
+    JWTInput | ExternalAccountClientOptions | GdchCredentialsInput | null =
+    null;
 
   /**
    * Scopes populated by the client library by default. We differentiate between
@@ -295,6 +299,7 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
    */
   constructor(opts: GoogleAuthOptions<T> = {}) {
     this._cachedProjectId = opts.projectId || null;
+    this.#providedAuthClient = opts.authClient;
     this.cachedCredential = opts.authClient || null;
     this.keyFilename = opts.keyFilename || opts.keyFile;
     if (this.keyFilename) {
@@ -304,6 +309,7 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
     }
     this.scopes = opts.scopes;
     this.clientOptions = opts.clientOptions || {};
+    this.#providedCredentials = opts.credentials || null;
     this.jsonContent = opts.credentials || null;
     if (this.jsonContent) {
       console.warn(
@@ -322,6 +328,34 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
     if (opts.universeDomain) {
       this.clientOptions.universeDomain = opts.universeDomain;
     }
+  }
+
+  /**
+   * Creates a copy of this {@link GoogleAuth} instance configured with the
+   * specified scopes, without sharing cached credentials or GAPIC service
+   * settings (`defaultServicePath`, `useJWTAccessWithScope`, `defaultScopes`).
+   *
+   * @param scopes List of requested scopes or a single scope.
+   * @returns A new {@link GoogleAuth} instance with the requested scopes.
+   */
+  createScoped(scopes?: string | string[]): GoogleAuth<T> {
+    const clientOptions = {...this.clientOptions};
+    delete (clientOptions as {scopes?: string | string[]}).scopes;
+
+    let authClient = this.#providedAuthClient;
+    if (authClient instanceof JWT) {
+      authClient = authClient.createScoped(scopes) as unknown as T;
+    }
+
+    return new GoogleAuth<T>({
+      projectId: this._cachedProjectId || undefined,
+      keyFilename: this.keyFilename,
+      credentials: this.#providedCredentials || undefined,
+      apiKey: this.apiKey || undefined,
+      authClient,
+      clientOptions,
+      scopes,
+    });
   }
 
   // GAPIC client libraries should always use self-signed JWTs. The following
