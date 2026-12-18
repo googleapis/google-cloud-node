@@ -3167,7 +3167,7 @@ describe('Spanner with mock server', () => {
       await database.close();
     });
 
-    it('should retry on internal error', async () => {
+    it('should retry Commit on internal error at RPC layer', async () => {
       let attempts = 0;
       const database = newTestDatabase();
 
@@ -3190,9 +3190,77 @@ describe('Spanner with mock server', () => {
         },
       );
       assert.strictEqual(updated, 1);
-      assert.strictEqual(attempts, 2);
+      assert.strictEqual(attempts, 1);
+      const commitRequests = spannerMock
+        .getRequests()
+        .filter(val => (val as v1.CommitRequest).mutations);
+      assert.strictEqual(commitRequests.length, 2);
 
       await database.close();
+    });
+
+    it('should retry BeginTransaction on internal error at RPC layer', async () => {
+      let attempts = 0;
+      const database = newTestDatabase();
+      spannerMock.setExecutionTime(
+        spannerMock.beginTransaction,
+        SimulatedExecutionTime.ofError({
+          code: grpc.status.INTERNAL,
+          message: 'Connection closed with unknown cause',
+        } as MockError),
+      );
+
+      const [updated] = await database.runTransactionAsync(
+        async (transaction): Promise<number[]> => {
+          attempts++;
+          await transaction.begin();
+          const updateCount = await transaction.runUpdate(insertSql);
+          await transaction.commit();
+          return updateCount;
+        },
+      );
+      assert.strictEqual(updated, 1);
+      assert.strictEqual(attempts, 1);
+      const beginRequests = spannerMock
+        .getRequests()
+        .filter(val => (val as v1.BeginTransactionRequest).options?.readWrite);
+      assert.strictEqual(beginRequests.length, 2);
+
+      await database.close();
+    });
+
+    it('should resume streaming query on retryable internal error in callback runTransaction', done => {
+      let attempts = 0;
+      const database = newTestDatabase();
+      spannerMock.setExecutionTime(
+        spannerMock.executeStreamingSql,
+        SimulatedExecutionTime.ofError({
+          code: grpc.status.INTERNAL,
+          message: 'Received unexpected EOS on DATA frame from server',
+          streamIndex: 1,
+        } as MockError),
+      );
+
+      database.runTransaction((err, transaction) => {
+        assert.ifError(err);
+        attempts++;
+        transaction!.run(selectSql, (runErr, rows) => {
+          assert.ifError(runErr);
+          assert.strictEqual(rows.length, 3);
+          transaction!.commit(commitErr => {
+            assert.ifError(commitErr);
+            assert.strictEqual(attempts, 1);
+            const sqlRequests = spannerMock
+              .getRequests()
+              .filter(val => (val as v1.ExecuteSqlRequest).sql === selectSql);
+            assert.strictEqual(sqlRequests.length, 2);
+            database
+              .close()
+              .then(() => done())
+              .catch(closeErr => done(closeErr));
+          });
+        });
+      });
     });
 
     describe('batch-readonly-transaction', () => {

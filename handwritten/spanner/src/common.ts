@@ -215,3 +215,23 @@ export function getNextRetryDelayMs(
   const jitterFactor = 0.8 + Math.random() * 0.4;
   return Math.floor(cappedDelay * jitterFactor);
 }
+
+/**
+ * Checks whether the given error is a retryable internal transport error.
+ * @param err the error to check
+ * @return true if the error is a retryable internal error, and otherwise false.
+ */
+export function isRetryableInternalError(err: grpc.ServiceError): boolean {
+  return (
+    err.code === grpc.status.INTERNAL &&
+    Boolean(
+      err.message &&
+      (err.message.includes(
+        'Received unexpected EOS on DATA frame from server',
+      ) ||
+        err.message.includes('RST_STREAM') ||
+        err.message.includes('HTTP/2 error code: INTERNAL_ERROR') ||
+        err.message.includes('Connection closed with unknown cause')),
+    )
+  );
+}

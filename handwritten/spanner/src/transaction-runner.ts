@@ -29,6 +29,8 @@ import IsolationLevel = google.spanner.v1.TransactionOptions.IsolationLevel;
 import ReadLockMode = google.spanner.v1.TransactionOptions.ReadWrite.ReadLockMode;
 import {getRetryInfo, RETRY_INFO_BIN} from './protos';
 
+export {isRetryableInternalError} from './common';
+
 const RETRYABLE: grpc.status[] = [grpc.status.ABORTED];
 
 const RetryInfo = getRetryInfo();
@@ -181,7 +183,7 @@ export abstract class Runner<T> {
 
   /** Returns whether the given error should cause a transaction retry. */
   shouldRetry(err: grpc.ServiceError): boolean {
-    return RETRYABLE.includes(err.code!) || isRetryableInternalError(err);
+    return RETRYABLE.includes(err.code!);
   }
   /**
    * Retrieves a transaction to run against.
@@ -238,10 +240,7 @@ export abstract class Runner<T> {
         this.multiplexedSessionPreviousTransactionId = transaction.id;
       }
 
-      if (
-        !RETRYABLE.includes(lastError.code!) &&
-        !isRetryableInternalError(lastError)
-      ) {
+      if (!this.shouldRetry(lastError)) {
         throw lastError;
       }
 
@@ -374,21 +373,4 @@ export class AsyncTransactionRunner<T> extends Runner<T> {
   protected _run(transaction: Transaction): Promise<T> {
     return this.runFn(transaction);
   }
-}
-
-/**
- * Checks whether the given error is a retryable internal error.
- * @param error the error to check
- * @return true if the error is a retryable internal error, and otherwise false.
- */
-export function isRetryableInternalError(err: grpc.ServiceError): boolean {
-  return (
-    err.code === grpc.status.INTERNAL &&
-    (err.message.includes(
-      'Received unexpected EOS on DATA frame from server',
-    ) ||
-      err.message.includes('RST_STREAM') ||
-      err.message.includes('HTTP/2 error code: INTERNAL_ERROR') ||
-      err.message.includes('Connection closed with unknown cause'))
-  );
 }

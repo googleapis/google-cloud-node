@@ -4293,6 +4293,94 @@ describe('Spanner', () => {
         const result = await spanner.request(configWithoutHeaders);
         assert.strictEqual(result, 'ok');
       });
+
+      it('should retry SpannerClient unary requests on retryable INTERNAL error', async () => {
+        const retryableErr = Object.assign(new Error('Received RST_STREAM'), {
+          code: grpc.status.INTERNAL,
+        });
+        const observedReqIds: string[] = [];
+        let calls = 0;
+        const spannerClientConfig = {
+          client: 'SpannerClient',
+          method: 'commit',
+          reqOpts: {database: 'db'},
+          headers: {'x-goog-spanner-request-id': '1.deadbeef.1.1.7.1'},
+          gaxOpts: {
+            retry: {
+              retryCodes: [grpc.status.UNAVAILABLE],
+              backoffSettings: {
+                initialRetryDelayMillis: 1,
+                retryDelayMultiplier: 1,
+                maxRetryDelayMillis: 1,
+                totalTimeoutMillis: 5000,
+              },
+            },
+          },
+        };
+        spanner.prepareGapicRequest_ = (config, callback) => {
+          observedReqIds.push(
+            config.headers!['x-goog-spanner-request-id'] as string,
+          );
+          callback(null, () => {
+            calls++;
+            if (calls === 1) {
+              return Promise.reject(retryableErr);
+            }
+            return Promise.resolve({commitTimestamp: {}});
+          });
+        };
+
+        const res = await spanner.request(spannerClientConfig);
+        assert.deepStrictEqual(res, {commitTimestamp: {}});
+        assert.strictEqual(calls, 2);
+        assert.deepStrictEqual(observedReqIds, [
+          '1.deadbeef.1.1.7.1',
+          '1.deadbeef.1.1.7.2',
+        ]);
+      });
+
+      it('should not retry non-retryable INTERNAL errors or when retry is null', async () => {
+        const genericErr = Object.assign(new Error('Unexpected server bug'), {
+          code: grpc.status.INTERNAL,
+        });
+        let calls = 0;
+        spanner.prepareGapicRequest_ = (config, callback) => {
+          callback(null, () => {
+            calls++;
+            return Promise.reject(genericErr);
+          });
+        };
+        await assert.rejects(
+          spanner.request({
+            client: 'SpannerClient',
+            method: 'commit',
+            reqOpts: {database: 'db'},
+          }),
+          genericErr,
+        );
+        assert.strictEqual(calls, 1);
+
+        const retryableErr = Object.assign(new Error('Received RST_STREAM'), {
+          code: grpc.status.INTERNAL,
+        });
+        calls = 0;
+        spanner.prepareGapicRequest_ = (config, callback) => {
+          callback(null, () => {
+            calls++;
+            return Promise.reject(retryableErr);
+          });
+        };
+        await assert.rejects(
+          spanner.request({
+            client: 'SpannerClient',
+            method: 'commit',
+            reqOpts: {database: 'db'},
+            gaxOpts: {retry: null},
+          }),
+          retryableErr,
+        );
+        assert.strictEqual(calls, 1);
+      });
     });
   });
 

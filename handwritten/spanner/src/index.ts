@@ -80,7 +80,9 @@ import {
   CLOUD_RESOURCE_HEADER,
   NormalCallback,
   getCommonHeaders,
+  getNextRetryDelayMs,
   isAFEServerTimingEnabled,
+  isRetryableInternalError,
   resetAFEServerTimingForTest,
 } from './common';
 import {Session} from './session';
@@ -102,6 +104,7 @@ import {
   isTracingEnabled,
 } from './instrument';
 import {
+  X_GOOG_SPANNER_REQUEST_ID_HEADER,
   attributeXGoogSpannerRequestIdToActiveSpan,
   injectRequestIDIntoError,
   nextSpannerClientId,
@@ -118,6 +121,8 @@ import {ExporterOptions} from './metrics/external-types';
 import {MetricsTracerFactory} from './metrics/metrics-tracer-factory';
 import {MetricsTracer} from './metrics/metrics-tracer';
 import {RequestStreamCoordinator} from './request-stream-coordinator';
+
+const DEFAULT_UNARY_TOTAL_TIMEOUT_MS = 600000;
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const gcpApiConfig = require('./spanner_grpc_config.json');
@@ -2267,6 +2272,73 @@ class Spanner extends GrpcService {
     return metricsTracer;
   }
 
+  private _getInternalRetryDelayMs(
+    config: RequestConfig,
+    err: unknown,
+    retryAttempt: number,
+    startTime: number,
+  ): number | null {
+    if (config?.client !== 'SpannerClient') {
+      return null;
+    }
+    const retryOption = config.gaxOpts?.retry;
+    if (retryOption === null) {
+      return null;
+    }
+    if (
+      retryOption?.retryCodes &&
+      !retryOption.retryCodes.includes(grpc.status.UNAVAILABLE)
+    ) {
+      return null;
+    }
+    const serviceError = err as grpc.ServiceError | null | undefined;
+    if (!serviceError || !isRetryableInternalError(serviceError)) {
+      return null;
+    }
+    const backoffSettings = retryOption?.backoffSettings;
+    const maxRetries = backoffSettings?.maxRetries;
+    if (maxRetries !== undefined && retryAttempt > maxRetries) {
+      return null;
+    }
+    const totalTimeoutMillis =
+      backoffSettings?.totalTimeoutMillis ??
+      config.gaxOpts?.timeout ??
+      DEFAULT_UNARY_TOTAL_TIMEOUT_MS;
+    const elapsed = Date.now() - startTime;
+    if (elapsed >= totalTimeoutMillis) {
+      return null;
+    }
+    const delay = getNextRetryDelayMs(
+      serviceError,
+      retryAttempt,
+      backoffSettings,
+    );
+    return Math.min(delay, Math.max(0, totalTimeoutMillis - elapsed));
+  }
+
+  private _withRetryAttemptConfig(
+    config: RequestConfig,
+    retryAttempt: number,
+  ): RequestConfig {
+    if (retryAttempt === 0) {
+      return config;
+    }
+    const reqId = config.headers?.[X_GOOG_SPANNER_REQUEST_ID_HEADER];
+    if (!reqId) {
+      return config;
+    }
+    return {
+      ...config,
+      headers: {
+        ...config.headers,
+        [X_GOOG_SPANNER_REQUEST_ID_HEADER]: reqId.replace(
+          /\.\d+$/,
+          `.${retryAttempt + 1}`,
+        ),
+      },
+    };
+  }
+
   /**
    * Funnel all API requests through this method to be sure we have a project
    * ID.
@@ -2281,75 +2353,116 @@ class Spanner extends GrpcService {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   request(config: any, callback?: any): any {
     const metricsTracer = this._initMetricsTracer(config);
+    const startTime = Date.now();
+    let retryAttempt = 0;
+
     if (typeof callback === 'function') {
-      this.prepareGapicRequest_(config, (err, requestFn) => {
-        if (err) {
-          callback(err);
-          metricsTracer?.recordOperationCompletion();
-        } else {
-          let callbackInvoked = false;
-          let callbackThrew = false;
-          let callbackError: unknown;
-          const wrappedCallback = (...args: unknown[]) => {
-            if (callbackInvoked) {
-              return;
-            }
-            callbackInvoked = true;
-            metricsTracer?.recordOperationCompletion();
-            try {
-              callback(...args);
-            } catch (error) {
-              callbackThrew = true;
-              callbackError = error;
-              throw error;
-            }
-          };
-          try {
-            requestFn(wrappedCallback);
-          } catch (error) {
-            if (callbackThrew) {
-              throw callbackError;
-            }
-            if (callbackInvoked) {
-              return;
-            }
-            callbackInvoked = true;
-            metricsTracer?.recordOperationCompletion();
-            callback(error);
-          }
-        }
-      });
-    } else {
-      return new Promise((resolve, reject) => {
-        this.prepareGapicRequest_(config, (err, requestFn) => {
+      const executeAttempt = () => {
+        const attemptConfig = this._withRetryAttemptConfig(
+          config,
+          retryAttempt,
+        );
+        this.prepareGapicRequest_(attemptConfig, (err, requestFn) => {
           if (err) {
+            callback(err);
             metricsTracer?.recordOperationCompletion();
-            reject(err);
           } else {
-            try {
-              const result = requestFn();
-              if (result && typeof result.then === 'function') {
-                result
-                  .then(val => {
-                    metricsTracer?.recordOperationCompletion();
-                    resolve(val);
-                    return val;
-                  })
-                  .catch(error => {
-                    metricsTracer?.recordOperationCompletion();
-                    reject(error);
-                    return null;
-                  });
-              } else {
-                metricsTracer?.recordOperationCompletion();
-                resolve(result);
+            let callbackInvoked = false;
+            let callbackThrew = false;
+            let callbackError: unknown;
+            const wrappedCallback = (...args: unknown[]) => {
+              if (callbackInvoked) {
+                return;
               }
-            } catch (error) {
+              callbackInvoked = true;
+              const retryDelay = args[0]
+                ? this._getInternalRetryDelayMs(
+                    config,
+                    args[0],
+                    retryAttempt + 1,
+                    startTime,
+                  )
+                : null;
+              if (retryDelay !== null) {
+                retryAttempt++;
+                setTimeout(executeAttempt, retryDelay);
+                return;
+              }
               metricsTracer?.recordOperationCompletion();
-              reject(error);
+              try {
+                callback(...args);
+              } catch (error) {
+                callbackThrew = true;
+                callbackError = error;
+                throw error;
+              }
+            };
+            try {
+              requestFn(wrappedCallback);
+            } catch (error) {
+              if (callbackThrew) {
+                throw callbackError;
+              }
+              if (callbackInvoked) {
+                return;
+              }
+              callbackInvoked = true;
+              metricsTracer?.recordOperationCompletion();
+              callback(error);
             }
           }
         });
+      };
+      executeAttempt();
+    } else {
+      return new Promise((resolve, reject) => {
+        const executeAttempt = () => {
+          const attemptConfig = this._withRetryAttemptConfig(
+            config,
+            retryAttempt,
+          );
+          this.prepareGapicRequest_(attemptConfig, (err, requestFn) => {
+            if (err) {
+              metricsTracer?.recordOperationCompletion();
+              reject(err);
+            } else {
+              try {
+                const result = requestFn();
+                if (result && typeof result.then === 'function') {
+                  result
+                    .then(val => {
+                      metricsTracer?.recordOperationCompletion();
+                      resolve(val);
+                      return val;
+                    })
+                    .catch(error => {
+                      const retryDelay = this._getInternalRetryDelayMs(
+                        config,
+                        error,
+                        retryAttempt + 1,
+                        startTime,
+                      );
+                      if (retryDelay !== null) {
+                        retryAttempt++;
+                        setTimeout(executeAttempt, retryDelay);
+                        return null;
+                      }
+                      metricsTracer?.recordOperationCompletion();
+                      reject(error);
+                      return null;
+                    });
+                } else {
+                  metricsTracer?.recordOperationCompletion();
+                  resolve(result);
+                }
+              } catch (error) {
+                metricsTracer?.recordOperationCompletion();
+                reject(error);
+              }
+            }
+          });
+        };
+        executeAttempt();
       });
     }
   }

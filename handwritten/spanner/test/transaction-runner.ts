@@ -319,6 +319,20 @@ describe('TransactionRunner', () => {
         assert.strictEqual(delayStub.callCount, 1);
       });
 
+      it('should not retry full transaction on retryable INTERNAL errors', done => {
+        const fakeError = new Error('Received RST_STREAM') as grpc.ServiceError;
+        fakeError.code = grpc.status.INTERNAL;
+
+        runFn.rejects(fakeError);
+
+        runner.run().catch(err => {
+          assert.strictEqual(err, fakeError);
+          assert.strictEqual(runFn.callCount, 1);
+          assert.strictEqual(runner.attempts, 0);
+          done();
+        });
+      });
+
       it('should throw a DeadlineError if the timeout is exceeded', done => {
         const fakeError = new Error('err') as grpc.ServiceError;
         fakeError.code = grpc.status.ABORTED;
@@ -525,6 +539,24 @@ describe('TransactionRunner', () => {
           assert.strictEqual(callbackStub.callCount, 1);
           assert.strictEqual(runFn.callCount, 2);
         });
+
+        it('should not intercept retryable INTERNAL request errors', async () => {
+          const fakeError = new Error(
+            'Received RST_STREAM',
+          ) as grpc.ServiceError;
+          fakeError.code = grpc.status.INTERNAL;
+
+          fakeTransaction.request.withArgs(CONFIG).callsFake((_, callback) => {
+            callback(fakeError);
+            setImmediate(() => fakeTransaction.emit('end'));
+          });
+
+          await runner.run();
+
+          assert.strictEqual(callbackStub.lastCall.args[0], fakeError);
+          assert.strictEqual(callbackStub.callCount, 1);
+          assert.strictEqual(runFn.callCount, 1);
+        });
       });
 
       describe('transaction streams', () => {
@@ -564,6 +596,29 @@ describe('TransactionRunner', () => {
 
             transaction.requestStream(CONFIG).on('error', err => {
               assert.strictEqual(err, fakeError);
+              done();
+            });
+          });
+
+          runner.run().catch(done);
+          setImmediate(() => fakeStream.destroy(fakeError));
+        });
+
+        it('should destroy without full transaction retry on retryable INTERNAL streaming errors', done => {
+          const fakeStream = through.obj();
+          fakeTransaction.requestStream.withArgs(CONFIG).returns(fakeStream);
+
+          const fakeError = new Error(
+            'Received unexpected EOS on DATA frame from server',
+          ) as grpc.ServiceError;
+          fakeError.code = grpc.status.INTERNAL;
+
+          runFn.callsFake((err, transaction) => {
+            assert.ifError(err);
+
+            transaction.requestStream(CONFIG).on('error', streamErr => {
+              assert.strictEqual(streamErr, fakeError);
+              assert.strictEqual(runFn.callCount, 1);
               done();
             });
           });
