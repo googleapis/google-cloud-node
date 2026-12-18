@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import {deepStrictEqual as deq, ok, strictEqual as eq, throws} from 'assert';
+import * as assert from 'assert';
 import {afterEach, describe, it} from 'mocha';
 import * as sinon from 'sinon';
 import {grpc, GoogleError, protobuf} from 'google-gax';
@@ -29,105 +29,88 @@ import {TraceState, W3CTraceContextPropagator} from '@opentelemetry/core';
 import {protos} from '@google-cloud/spanner-api';
 import v1 = protos.google.spanner.v1;
 import {codec, Float, Float32, Int, Numeric} from '../../src/codec';
-import {Row, RowImpl} from '../../src/partial-result-stream';
+import {
+  createFieldDecoders,
+  Row,
+  RowImpl,
+} from '../../src/partial-result-stream';
 import {
   ExecuteSqlRequest,
   Snapshot,
   Statement,
   TimestampBounds,
 } from '../../src/transaction';
-import * as p from '../../src/native-core/protocol';
+import {
+  buildHeadersString,
+  canUseDefaultFieldDecoders,
+  createGrpcServiceError,
+  decodeCellsIntoRows,
+  decodePrecommitToken,
+  decodeResultSetMetadata,
+  decodeResultSetStats,
+  encodeExecuteSqlRequest,
+  encodeFastReadOnlySelector,
+  encodeFastScalarParams,
+  FieldDecoder,
+  normalizeNativeDecodeError,
+  normalizeTimeoutMs,
+} from '../../src/native-core/protocol';
+
+const decodeRequest = (req: v1.IExecuteSqlRequest) =>
+  v1.ExecuteSqlRequest.decode(encodeExecuteSqlRequest(req));
+
+const encodeMessage = <T>(
+  messageType: {encode(value: T): {finish(): Uint8Array}},
+  value: T,
+): Buffer => Buffer.from(messageType.encode(value).finish());
 
 describe('native-core/protocol', () => {
   const sandbox = sinon.createSandbox();
-  const S = grpc.status;
 
   afterEach(() => {
     sandbox.restore();
-    propagation.disable();
-  });
-
-  describe('SchemaCache', () => {
-    const makeEntry = (name: string, schemaHash = 1) => ({
-      rowType: {fields: [{name, type: {code: 'STRING' as const}}]},
-      fields: [
-        {name, type: {code: 'STRING'}},
-      ] as unknown as v1.StructType.Field[],
-      fieldNames: [name],
-      defaultDecoders: [(v: unknown) => v],
-      schemaHash,
-    });
-
-    it('should evict oldest entry, refresh on update, enforce bounds, and isolate rowType mutations', () => {
-      const cache = new p.SchemaCache(2);
-      cache.set('q1', makeEntry('c1', 1));
-      cache.set('q2', makeEntry('c2', 2));
-      cache.set('q1', makeEntry('c1_updated', 3));
-      eq(cache.size, 2);
-      eq(cache.get('q1')?.fieldNames[0], 'c1_updated');
-
-      cache.set('q3', makeEntry('c3', 4));
-      eq(cache.size, 2);
-      eq(cache.get('q2'), undefined);
-      eq(cache.get('q1')?.fieldNames[0], 'c1_updated');
-      eq(cache.get('q3')?.fieldNames[0], 'c3');
-
-      const orig = makeEntry('orig', 5);
-      cache.set('q4', orig);
-      orig.rowType.fields[0].name = 'mutated_input';
-      const hit = cache.get('q4')!;
-      eq(hit.rowType.fields?.[0]?.name, 'orig');
-      hit.rowType.fields![0].name = 'mutated_hit';
-      eq(cache.get('q4')?.rowType.fields?.[0]?.name, 'orig');
-
-      cache.clear();
-      for (const badHash of [0, -1, 1.5, 0x1000000, NaN]) {
-        cache.set(`bad_${badHash}`, makeEntry('c', badHash));
-      }
-      cache.set('x'.repeat(8193), makeEntry('big', 7));
-      eq(cache.size, 0);
-
-      for (const cap of [0, -5, -Infinity, Infinity, NaN]) {
-        const disabled = new p.SchemaCache(cap);
-        disabled.set('q1', makeEntry('c1', 1));
-        eq(disabled.size, 0);
-      }
-    });
   });
 
   describe('encodeFastReadOnlySelector', () => {
-    const fastSel = p.encodeFastReadOnlySelector;
-    it('should match Snapshot.encodeTimestampBounds, accept TimestampBounds, and freeze singletons', () => {
+    it('should freeze strong read-only singletons and accept TimestampBounds', () => {
       const typedBounds: TimestampBounds = {strong: true};
-      const strongSel = fastSel(typedBounds)!;
-      ok(
-        Object.isFrozen(strongSel) &&
-          Object.isFrozen(strongSel.singleUse) &&
-          Object.isFrozen(strongSel.singleUse?.readOnly),
-      );
+      const selector = encodeFastReadOnlySelector(typedBounds)!;
+      assert.ok(Object.isFrozen(selector));
+      assert.ok(Object.isFrozen(selector.singleUse));
+      assert.ok(Object.isFrozen(selector.singleUse?.readOnly));
+      assert.strictEqual(encodeFastReadOnlySelector(typedBounds), selector);
+    });
 
-      for (const opts of [
+    it('should match Snapshot.encodeTimestampBounds for supported options and null-prototype objects', () => {
+      const nullProtoStrong = Object.assign(Object.create(null), {
+        strong: true,
+      }) as Record<string, unknown>;
+      for (const options of [
         undefined,
         {},
         {returnReadTimestamp: false},
         {strong: true},
         {strong: true, returnReadTimestamp: false},
+        nullProtoStrong,
         {exactStaleness: 0},
         {exactStaleness: -0},
         {exactStaleness: 1500},
         {exactStaleness: 250, returnReadTimestamp: false},
       ]) {
-        deq(fastSel(opts), {
-          singleUse: {readOnly: Snapshot.encodeTimestampBounds(opts || {})},
+        assert.deepStrictEqual(encodeFastReadOnlySelector(options), {
+          singleUse: {
+            readOnly: Snapshot.encodeTimestampBounds(options || {}),
+          },
         });
       }
     });
 
-    it('should return null for complex, inherited/getter, extra-key, non-boolean rrt, or invalid bounds', () => {
+    it('should return null for unsupported, inherited, non-object, extra-key, or invalid options', () => {
       const getterProto = Object.defineProperty({}, 'maxStaleness', {
         get: () => 5000,
       });
-      for (const opts of [
+      for (const options of [
+        42 as unknown as Record<string, unknown>,
         {maxStaleness: 5000},
         {minReadTimestamp: new Date()},
         {readTimestamp: new Date()},
@@ -144,21 +127,24 @@ describe('native-core/protocol', () => {
         Object.create({maxStaleness: 5000}),
         Object.create(getterProto),
       ]) {
-        eq(fastSel(opts), null);
+        assert.strictEqual(encodeFastReadOnlySelector(options), null);
       }
     });
   });
 
   describe('encodeFastScalarParams', () => {
-    it('should match Snapshot.encodeParams for scalar params, explicit types, and Statement/ExecuteSqlRequest', () => {
+    it('should match Snapshot.encodeParams for scalar params, wrappers, and explicit types', () => {
       const stmt: Statement = {
         sql: 'SELECT @a',
         params: {a: 1},
         types: {a: 'int64'},
       };
       const execReq: ExecuteSqlRequest = {sql: 'SELECT @a', params: {a: 'x'}};
-      ok(p.encodeFastScalarParams(stmt, {sql: stmt.sql}));
-      ok(p.encodeFastScalarParams(execReq, {sql: execReq.sql}));
+      assert.strictEqual(encodeFastScalarParams(stmt, {sql: stmt.sql}), true);
+      assert.strictEqual(
+        encodeFastScalarParams(execReq, {sql: execReq.sql}),
+        true,
+      );
 
       const query = {
         sql: 'SELECT @s, @b, @i, @f, @fs, @nan, @inf, @wi, @wf, @wfs, @wf32, @wn, @ef, @ef32',
@@ -182,25 +168,55 @@ describe('native-core/protocol', () => {
       };
 
       const reqObj: v1.IExecuteSqlRequest = {sql: query.sql};
-      eq(p.encodeFastScalarParams(query, reqObj), true);
-      eq(Object.isFrozen(reqObj.paramTypes!.s), true);
+      assert.strictEqual(encodeFastScalarParams(query, reqObj), true);
+      assert.strictEqual(Object.isFrozen(reqObj.paramTypes!.s), true);
 
       const stock = Snapshot.encodeParams(query);
-      deq(reqObj.params, stock.params);
-      const dec = (r: v1.IExecuteSqlRequest) =>
-        v1.ExecuteSqlRequest.decode(p.encodeExecuteSqlRequest(r));
-      deq(dec(reqObj), dec({sql: query.sql, ...stock}));
+      assert.deepStrictEqual(reqObj.params, stock.params);
+      assert.deepStrictEqual(
+        decodeRequest(reqObj),
+        decodeRequest({sql: query.sql, ...stock}),
+      );
     });
 
-    it('should fall back without mutating reqObj on complex values, __proto__, invalid wrappers, and UUID env', () => {
-      const fast = p.encodeFastScalarParams;
-      ok(fast({params: {}}, {sql: 'SELECT 1'}));
+    it('should handle empty params, empty explicit types, null-prototype params, and toString keys', () => {
+      const emptyReq: v1.IExecuteSqlRequest = {sql: 'SELECT 1'};
+      assert.strictEqual(encodeFastScalarParams({params: {}}, emptyReq), true);
+      assert.strictEqual(emptyReq.params, undefined);
+      assert.strictEqual(emptyReq.paramTypes, undefined);
+
+      assert.strictEqual(
+        encodeFastScalarParams({params: undefined, types: {}}, emptyReq),
+        true,
+      );
+
+      const nullProtoParams = Object.assign(Object.create(null), {
+        id: 7,
+      }) as Record<string, unknown>;
+      const nullProtoReq: v1.IExecuteSqlRequest = {sql: 'SELECT @id'};
+      assert.strictEqual(
+        encodeFastScalarParams({params: nullProtoParams}, nullProtoReq),
+        true,
+      );
+      assert.strictEqual(nullProtoReq.paramTypes?.id?.code, v1.TypeCode.INT64);
+
       const toStrKey = 'toString';
       const toStrReq: v1.IExecuteSqlRequest = {sql: 'SELECT @toString'};
-      ok(fast({params: {[toStrKey]: 'x'}, types: {}}, toStrReq));
-      eq(toStrReq.paramTypes?.[toStrKey]?.code, v1.TypeCode.STRING);
+      assert.strictEqual(
+        encodeFastScalarParams(
+          {params: {[toStrKey]: 'x'}, types: {}},
+          toStrReq,
+        ),
+        true,
+      );
+      assert.strictEqual(
+        toStrReq.paramTypes?.[toStrKey]?.code,
+        v1.TypeCode.STRING,
+      );
+    });
 
-      for (const q of [
+    it('should fall back without mutating reqObj on unsupported values, __proto__, or invalid wrappers', () => {
+      for (const query of [
         {types: {a: 'string'}},
         {params: {a: 1}, types: {a: 'int64', b: 'string'}},
         {params: {a: null}},
@@ -214,24 +230,32 @@ describe('native-core/protocol', () => {
         {params: {a: 'x'}, types: {a: 'toString'}},
         {params: JSON.parse('{"__proto__":"x"}')},
       ]) {
-        const fresh: v1.IExecuteSqlRequest = {sql: 'SELECT 1'};
-        eq(fast(q, fresh), false);
-        eq(fresh.params, undefined);
-        eq(fresh.paramTypes, undefined);
+        const reqObj: v1.IExecuteSqlRequest = {sql: 'SELECT 1'};
+        assert.strictEqual(encodeFastScalarParams(query, reqObj), false);
+        assert.strictEqual(reqObj.params, undefined);
+        assert.strictEqual(reqObj.paramTypes, undefined);
       }
+    });
 
+    it('should fall back on untyped UUID strings when SPANNER_ENABLE_UUID_AS_UNTYPED is true', () => {
       const uuid = '550e8400-e29b-41d4-a716-446655440000';
-      const prev = process.env.SPANNER_ENABLE_UUID_AS_UNTYPED;
+      const previous = process.env.SPANNER_ENABLE_UUID_AS_UNTYPED;
       try {
         process.env.SPANNER_ENABLE_UUID_AS_UNTYPED = 'true';
-        eq(fast({params: {u: uuid}}, {sql: 'SELECT'}), false);
-        eq(
-          fast({params: {u: uuid}, types: {u: 'string'}}, {sql: 'SELECT'}),
+        assert.strictEqual(
+          encodeFastScalarParams({params: {u: uuid}}, {sql: 'SELECT'}),
+          false,
+        );
+        assert.strictEqual(
+          encodeFastScalarParams(
+            {params: {u: uuid}, types: {u: 'string'}},
+            {sql: 'SELECT'},
+          ),
           true,
         );
       } finally {
-        if (prev !== undefined) {
-          process.env.SPANNER_ENABLE_UUID_AS_UNTYPED = prev;
+        if (previous !== undefined) {
+          process.env.SPANNER_ENABLE_UUID_AS_UNTYPED = previous;
         } else {
           delete process.env.SPANNER_ENABLE_UUID_AS_UNTYPED;
         }
@@ -240,12 +264,10 @@ describe('native-core/protocol', () => {
   });
 
   describe('encodeExecuteSqlRequest', () => {
-    it('should normalize all string enums without mutating input and fall back to fromObject', () => {
-      const {IsolationLevel: Iso, ReadWrite} = v1.TransactionOptions;
-      const {Type: RType} = v1.DirectedReadOptions.ReplicaSelection;
-      const dec = (r: v1.IExecuteSqlRequest) =>
-        v1.ExecuteSqlRequest.decode(p.encodeExecuteSqlRequest(r));
+    const {IsolationLevel, ReadWrite} = v1.TransactionOptions;
+    const {Type: ReplicaType} = v1.DirectedReadOptions.ReplicaSelection;
 
+    it('should normalize string enums without mutating the input request', () => {
       const input: v1.IExecuteSqlRequest = {
         session: 'projects/p/instances/i/databases/d/sessions/s',
         sql: 'SELECT @arr',
@@ -282,27 +304,39 @@ describe('native-core/protocol', () => {
       };
 
       const snapshotBefore = JSON.stringify(input);
-      const wire = p.encodeExecuteSqlRequest(input);
-      ok(Buffer.isBuffer(wire));
-      eq(JSON.stringify(input), snapshotBefore);
+      const wire = encodeExecuteSqlRequest(input);
+      assert.ok(Buffer.isBuffer(wire));
+      assert.strictEqual(JSON.stringify(input), snapshotBefore);
 
-      const d = v1.ExecuteSqlRequest.decode(wire);
-      const begin = d.transaction?.begin;
-      const inc =
-        d.directedReadOptions?.includeReplicas?.replicaSelections?.[0];
-      const arr = d.paramTypes.arr;
-      const oid = arr.arrayElementType?.structType?.fields?.[0]?.type;
-      eq(d.queryMode, v1.ExecuteSqlRequest.QueryMode.PROFILE);
-      eq(d.requestOptions?.priority, v1.RequestOptions.Priority.PRIORITY_HIGH);
-      eq(begin?.isolationLevel, Iso.SERIALIZABLE);
-      eq(begin?.readWrite?.readLockMode, ReadWrite.ReadLockMode.OPTIMISTIC);
-      eq(inc?.type, RType.READ_ONLY);
-      eq(arr.code, v1.TypeCode.ARRAY);
-      eq(arr.arrayElementType?.code, v1.TypeCode.STRUCT);
-      eq(oid?.code, v1.TypeCode.INT64);
-      eq(oid?.typeAnnotation, v1.TypeAnnotationCode.PG_OID);
+      const decoded = v1.ExecuteSqlRequest.decode(wire);
+      const begin = decoded.transaction?.begin;
+      const includeReplica =
+        decoded.directedReadOptions?.includeReplicas?.replicaSelections?.[0];
+      const arrType = decoded.paramTypes.arr;
+      const oidType = arrType.arrayElementType?.structType?.fields?.[0]?.type;
 
-      const ds = dec({
+      assert.strictEqual(
+        decoded.queryMode,
+        v1.ExecuteSqlRequest.QueryMode.PROFILE,
+      );
+      assert.strictEqual(
+        decoded.requestOptions?.priority,
+        v1.RequestOptions.Priority.PRIORITY_HIGH,
+      );
+      assert.strictEqual(begin?.isolationLevel, IsolationLevel.SERIALIZABLE);
+      assert.strictEqual(
+        begin?.readWrite?.readLockMode,
+        ReadWrite.ReadLockMode.OPTIMISTIC,
+      );
+      assert.strictEqual(includeReplica?.type, ReplicaType.READ_ONLY);
+      assert.strictEqual(arrType.code, v1.TypeCode.ARRAY);
+      assert.strictEqual(arrType.arrayElementType?.code, v1.TypeCode.STRUCT);
+      assert.strictEqual(oidType?.code, v1.TypeCode.INT64);
+      assert.strictEqual(oidType?.typeAnnotation, v1.TypeAnnotationCode.PG_OID);
+    });
+
+    it('should normalize singleUse, both includeReplicas and excludeReplicas, and unknown enums', () => {
+      const decoded = decodeRequest({
         sql: 'SELECT 1',
         transaction: {
           singleUse: {
@@ -311,37 +345,79 @@ describe('native-core/protocol', () => {
           },
         },
         directedReadOptions: {
+          includeReplicas: {
+            replicaSelections: [{location: 'us-east1', type: 'READ_ONLY'}],
+          },
           excludeReplicas: {
             replicaSelections: [{location: 'us-west1', type: 'READ_WRITE'}],
           },
         },
         queryMode: 'UNKNOWN_MODE' as unknown as v1.ExecuteSqlRequest.QueryMode,
       });
-      const single = ds.transaction?.singleUse;
-      const exc =
-        ds.directedReadOptions?.excludeReplicas?.replicaSelections?.[0];
-      eq(single?.isolationLevel, Iso.REPEATABLE_READ);
-      eq(single?.readWrite?.readLockMode, ReadWrite.ReadLockMode.PESSIMISTIC);
-      eq(exc?.type, RType.READ_WRITE);
-      eq(ds.queryMode, 0);
 
-      const encNum = Snapshot.encodeParams({
+      assert.strictEqual(
+        decoded.transaction?.singleUse?.isolationLevel,
+        IsolationLevel.REPEATABLE_READ,
+      );
+      assert.strictEqual(
+        decoded.transaction?.singleUse?.readWrite?.readLockMode,
+        ReadWrite.ReadLockMode.PESSIMISTIC,
+      );
+      assert.strictEqual(
+        decoded.directedReadOptions?.includeReplicas?.replicaSelections?.[0]
+          ?.type,
+        ReplicaType.READ_ONLY,
+      );
+      assert.strictEqual(
+        decoded.directedReadOptions?.excludeReplicas?.replicaSelections?.[0]
+          ?.type,
+        ReplicaType.READ_WRITE,
+      );
+      assert.strictEqual(decoded.queryMode, 0);
+    });
+
+    it('should normalize null-prototype and __proto__ paramTypes safely', () => {
+      const nullProtoTypes = Object.assign(Object.create(null), {
+        id: {code: 'INT64'},
+      }) as Record<string, v1.IType>;
+      const fromNullProto = decodeRequest({
+        sql: 'SELECT @id',
+        paramTypes: nullProtoTypes,
+      });
+      assert.strictEqual(fromNullProto.paramTypes.id.code, v1.TypeCode.INT64);
+
+      const protoTypes = JSON.parse('{"__proto__":{"code":"INT64"}}') as Record<
+        string,
+        v1.IType
+      >;
+      const fromProtoKey = decodeRequest({
+        sql: 'SELECT 1',
+        paramTypes: protoTypes,
+      });
+      assert.strictEqual(
+        Object.getPrototypeOf(fromProtoKey.paramTypes),
+        Object.prototype,
+      );
+      assert.strictEqual(
+        fromProtoKey.paramTypes['__proto__'].code,
+        v1.TypeCode.INT64,
+      );
+    });
+
+    it('should fall back to fromObject when direct encode throws', () => {
+      const encodedNumeric = Snapshot.encodeParams({
         sql: 'SELECT @n',
         params: {n: new Numeric(123 as unknown as string)},
       });
-      eq(
-        dec({sql: 'SELECT @n', ...encNum}).params?.fields?.n?.stringValue,
-        '123',
-      );
+      const decoded = decodeRequest({sql: 'SELECT @n', ...encodedNumeric});
+      assert.strictEqual(decoded.params?.fields?.n?.stringValue, '123');
     });
   });
 
-  describe('response decoders, SchemaCache isolation, and decodeCellsIntoRows', () => {
+  describe('response decoders', () => {
     it('should decode ResultSetMetadata, ResultSetStats, and PrecommitToken', () => {
-      const enc = <T>(m: {encode(x: T): {finish(): Uint8Array}}, v: T) =>
-        Buffer.from(m.encode(v).finish());
-      const meta = p.decodeResultSetMetadata(
-        enc(v1.ResultSetMetadata, {
+      const metadata = decodeResultSetMetadata(
+        encodeMessage(v1.ResultSetMetadata, {
           rowType: {
             fields: [
               {name: 'id', type: {code: v1.TypeCode.INT64}},
@@ -351,121 +427,175 @@ describe('native-core/protocol', () => {
           transaction: {id: Buffer.from('tx-1')},
         }),
       );
-      eq(meta.rowType?.fields?.[0]?.type?.code, 'INT64');
-      deq(meta.transaction?.id, Buffer.from('tx-1'));
+      assert.strictEqual(metadata.rowType?.fields?.[0]?.type?.code, 'INT64');
+      assert.deepStrictEqual(metadata.transaction?.id, Buffer.from('tx-1'));
 
-      const stats = p.decodeResultSetStats(
-        enc(v1.ResultSetStats, {rowCountExact: 42}),
+      const stats = decodeResultSetStats(
+        encodeMessage(v1.ResultSetStats, {rowCountExact: 42}),
       );
-      eq(stats.rowCountExact, '42');
+      assert.strictEqual(stats.rowCountExact, '42');
 
-      const token = p.decodePrecommitToken(
-        enc(v1.MultiplexedSessionPrecommitToken, {
+      const token = decodePrecommitToken(
+        encodeMessage(v1.MultiplexedSessionPrecommitToken, {
           precommitToken: Buffer.from('tok'),
           seqNum: 5,
         }),
       );
-      eq(token.seqNum, 5);
-      deq(token.precommitToken, Buffer.from('tok'));
+      assert.strictEqual(token.seqNum, 5);
+      assert.deepStrictEqual(token.precommitToken, Buffer.from('tok'));
     });
+  });
 
-    it('should decode cells via RowImpl fast path, JSON mode, bounds checks, and skip caching when stubbed or unhashed', () => {
-      const cache = new p.SchemaCache(8);
-      const rowType: v1.IStructType = {
-        fields: [
-          {name: 'id', type: {code: 'INT64'}},
-          {name: 'name', type: {code: 'STRING'}},
-        ],
-      };
-      const pop = (key: string, hash: number, opts = {}) =>
-        p.populateAndCacheSchemaFromMetadata(cache, key, rowType, hash, opts);
-
-      for (const [opts, expected] of [
+  describe('canUseDefaultFieldDecoders', () => {
+    it('should check rowOptions and return false when codec.decode is stubbed', () => {
+      for (const [options, expected] of [
         [{}, true],
         [{jsonOptions: {wrapNumbers: true}}, true],
         [{json: true}, false],
         [{columnsMetadata: {id: {}}}, false],
       ] as const) {
-        eq(p.canUseDefaultFieldDecoders(opts), expected);
+        assert.strictEqual(canUseDefaultFieldDecoders(options), expected);
       }
 
-      const stub = sandbox.stub(codec, 'decode').callsFake(v => v);
-      pop('stubbed', 1);
-      eq(cache.get('stubbed'), undefined);
-      stub.restore();
-      pop('no_hash', 0);
-      eq(cache.get('no_hash'), undefined);
+      sandbox.stub(codec, 'decode').callsFake(value => value);
+      assert.strictEqual(canUseDefaultFieldDecoders({}), false);
+    });
+  });
 
-      const s = pop('db|SELECT id, name', 12345);
-      eq(cache.get('db|SELECT id, name')?.schemaHash, 12345);
+  describe('decodeCellsIntoRows', () => {
+    const fields = [
+      {name: 'id', type: {code: 'INT64'}},
+      {name: 'name', type: {code: 'STRING'}},
+    ] as unknown as v1.StructType.Field[];
+    const fieldNames = ['id', 'name'];
+    const defaultDecoders = createFieldDecoders(fields, {}) as FieldDecoder[];
 
+    it('should decode rows using the RowImpl fast path when fieldNames are provided', () => {
       const rows: Row[] = [];
-      const dec = (cells: unknown[], r: number, c: number) =>
-        p.decodeCellsIntoRows(
-          cells,
-          r,
-          c,
-          s.fields,
-          s.fieldNames,
-          s.decoders,
-          {},
-          rows,
-        );
-      dec(['1', 'alice', '2', 'bob'], 2, 2);
-      eq(rows.length, 2);
-      ok(rows[0] instanceof RowImpl);
-      deq(rows[0].toJSON(), {id: 1, name: 'alice'});
-      deq(rows[1].toJSON(), {id: 2, name: 'bob'});
+      decodeCellsIntoRows(
+        ['1', 'alice', '2', 'bob'],
+        2,
+        2,
+        fields,
+        fieldNames,
+        defaultDecoders,
+        {},
+        rows,
+      );
+      assert.strictEqual(rows.length, 2);
+      assert.ok(rows[0] instanceof RowImpl);
+      assert.deepStrictEqual(rows[0].toJSON(), {id: 1, name: 'alice'});
+      assert.deepStrictEqual(rows[1].toJSON(), {id: 2, name: 'bob'});
+    });
 
-      dec([], 0, 2);
-      eq(rows.length, 2);
-      for (const [cells, r, c] of [
-        [['1', 'alice', '2'], 2, 2],
-        [['1', 'alice', '2'], 1.5, 2],
-        [[], NaN, 2],
-        [['1'], 1, 1],
-      ] as Array<[unknown[], number, number]>) {
-        throws(() => dec(cells, r, c), RangeError);
-      }
+    it('should fall back to formatRow when fieldNames is undefined or json mode is enabled', () => {
+      const defaultRows: Row[] = [];
+      decodeCellsIntoRows(
+        ['1', 'alice'],
+        1,
+        2,
+        fields,
+        undefined,
+        defaultDecoders,
+        {},
+        defaultRows,
+      );
+      assert.strictEqual(defaultRows.length, 1);
+      assert.deepStrictEqual(defaultRows[0].toJSON(), {id: 1, name: 'alice'});
 
-      const jsonOpts = {json: true, jsonOptions: {wrapNumbers: true}};
-      const {
-        fields: jf,
-        fieldNames: jn,
-        decoders: jd,
-      } = pop('db|SELECT id, name', 12345, jsonOpts);
+      const jsonOptions = {json: true, jsonOptions: {wrapNumbers: true}};
+      const jsonDecoders = createFieldDecoders(
+        fields,
+        jsonOptions,
+      ) as FieldDecoder[];
       const jsonRows: Row[] = [];
-      p.decodeCellsIntoRows(
+      decodeCellsIntoRows(
         ['9007199254740993', 'carol'],
         1,
         2,
-        jf,
-        jn,
-        jd,
-        jsonOpts,
+        fields,
+        fieldNames,
+        jsonDecoders,
+        jsonOptions,
         jsonRows,
       );
-      const j = jsonRows[0] as unknown as {id: Int; name: string};
-      ok(j.id instanceof Int);
-      eq(j.id.value, '9007199254740993');
-      eq(j.name, 'carol');
+      const jsonRow = jsonRows[0] as unknown as {id: Int; name: string};
+      assert.ok(jsonRow.id instanceof Int);
+      assert.strictEqual(jsonRow.id.value, '9007199254740993');
+      assert.strictEqual(jsonRow.name, 'carol');
+    });
+
+    it('should ignore zero-row batches and reject invalid batch dimensions', () => {
+      const rows: Row[] = [];
+      decodeCellsIntoRows(
+        [],
+        0,
+        2,
+        fields,
+        fieldNames,
+        defaultDecoders,
+        {},
+        rows,
+      );
+      assert.strictEqual(rows.length, 0);
+
+      for (const [cells, numRows, numCols, names] of [
+        [['1', 'alice', '2'], 2, 2, fieldNames],
+        [['1', 'alice', '2'], 1.5, 2, fieldNames],
+        [[], NaN, 2, fieldNames],
+        [[], -1, 2, fieldNames],
+        [['1', 'alice'], 1, 0, fieldNames],
+        [['1'], 1, 1, fieldNames],
+        [['1', 'alice'], 1, 2, ['id']],
+      ] as Array<[unknown[], number, number, string[]]>) {
+        assert.throws(
+          () =>
+            decodeCellsIntoRows(
+              cells,
+              numRows,
+              numCols,
+              fields,
+              names,
+              defaultDecoders,
+              {},
+              rows,
+            ),
+          RangeError,
+        );
+      }
     });
   });
 
   describe('buildHeadersString', () => {
-    it('should validate/dedupe headers, drop x-goog-api-client, and propagate OTel context when enabled', () => {
-      const hdrs = p.buildHeadersString;
-      eq(
-        hdrs({
+    afterEach(() => {
+      propagation.disable();
+    });
+
+    it('should dedupe lowercase headers, drop x-goog-api-client, and skip nullish values', () => {
+      assert.strictEqual(buildHeadersString(undefined), '');
+      assert.strictEqual(buildHeadersString({}), '');
+      assert.strictEqual(
+        buildHeadersString({
           'X-Foo': 'first',
           'x-foo': 'second',
           'X-Goog-Api-Client': 'dropped',
           'x-empty': '',
+          'X-Null': null,
+          'X-Undef': undefined,
+          'invalid:skipped': null,
         }),
         'x-foo:second\nx-empty:',
       );
 
-      for (const bad of [
+      const nullProtoHeaders = Object.assign(Object.create(null), {
+        'X-Custom': 'ok',
+      }) as Record<string, unknown>;
+      assert.strictEqual(buildHeadersString(nullProtoHeaders), 'x-custom:ok');
+      assert.strictEqual(buildHeadersString({toString: 'val'}), 'tostring:val');
+    });
+
+    it('should reject invalid header keys, binary keys, control characters, and Buffer values', () => {
+      for (const badHeaders of [
         {'a:b': 'v'},
         {'{bad': 'v'},
         {'x-foo\r\n': 'v'},
@@ -474,9 +604,11 @@ describe('native-core/protocol', () => {
         {'x-k': 'bad\0val'},
         {'x-k': Buffer.from('abc')},
       ]) {
-        throws(() => hdrs(bad), RangeError);
+        assert.throws(() => buildHeadersString(badHeaders), RangeError);
       }
+    });
 
+    it('should inject OpenTelemetry trace context only when enabled and ignore propagation errors', () => {
       propagation.setGlobalPropagator(new W3CTraceContextPropagator());
       const traceId = '4bf92f3577b34da6a3ce929d0e0e4736';
       const spanId = '00f067aa0ba902b7';
@@ -489,10 +621,15 @@ describe('native-core/protocol', () => {
         }),
       );
 
-      eq(hdrs({'x-a': '1'}), 'x-a:1');
-      const callerTp = `00-${'1'.repeat(32)}-${'1'.repeat(16)}-01`;
-      eq(
-        hdrs({'x-a': '1', Traceparent: callerTp}, true),
+      assert.strictEqual(buildHeadersString({'x-a': '1'}), 'x-a:1');
+      assert.strictEqual(
+        buildHeadersString(undefined, true),
+        `traceparent:00-${traceId}-${spanId}-01\ntracestate:vendor=1`,
+      );
+
+      const callerTraceparent = `00-${'1'.repeat(32)}-${'1'.repeat(16)}-01`;
+      assert.strictEqual(
+        buildHeadersString({'x-a': '1', Traceparent: callerTraceparent}, true),
         `x-a:1\ntraceparent:00-${traceId}-${spanId}-01\ntracestate:vendor=1`,
       );
 
@@ -503,13 +640,19 @@ describe('native-core/protocol', () => {
           traceFlags: TraceFlags.SAMPLED,
         }),
       );
-      eq(hdrs({'x-a': '1'}, true), 'x-a:1');
+      assert.strictEqual(buildHeadersString({'x-a': '1'}, true), 'x-a:1');
+
+      sandbox.stub(propagation, 'inject').throws(new Error('inject failed'));
+      assert.strictEqual(buildHeadersString({'x-a': '1'}, true), 'x-a:1');
     });
   });
 
-  describe('createGrpcServiceError, normalizeNativeDecodeError, and normalizeTimeoutMs', () => {
-    it('should decode trailers, status details, invalid errorCodes, and isolate bad trailers', () => {
-      const errInfo = Buffer.from(
+  describe('createGrpcServiceError', () => {
+    const asGoogleError = (err: grpc.ServiceError) =>
+      err as unknown as GoogleError & {requestID?: string};
+
+    const makeNotFoundStatusBytes = (): Buffer => {
+      const errorInfo = Buffer.from(
         protobuf.Writer.create()
           .uint32(10)
           .string('SESSION_NOT_FOUND')
@@ -517,27 +660,26 @@ describe('native-core/protocol', () => {
           .string('spanner.googleapis.com')
           .finish(),
       );
-      const statusBytes = Buffer.from(
-        protos.google.rpc.Status.encode({
-          code: S.NOT_FOUND,
-          message: 'Session not found',
-          details: [
-            {
-              type_url: 'type.googleapis.com/google.rpc.ErrorInfo',
-              value: errInfo,
-            },
-          ],
-        }).finish(),
-      );
+      return encodeMessage(protos.google.rpc.Status, {
+        code: grpc.status.NOT_FOUND,
+        message: 'Session not found',
+        details: [
+          {
+            type_url: 'type.googleapis.com/google.rpc.ErrorInfo',
+            value: errorInfo,
+          },
+        ],
+      });
+    };
+
+    it('should decode trailers, status details, retry info, requestId, and skip malformed trailers', () => {
+      const statusBytes = makeNotFoundStatusBytes();
       const binPayload = Buffer.from([1, 2, 3]);
       const retryBytes = Buffer.from([4, 5]);
-      const makeErr = p.createGrpcServiceError;
-      const asErr = (e: grpc.ServiceError) =>
-        e as unknown as GoogleError & {requestID?: string};
 
-      const err = makeErr(
+      const err = createGrpcServiceError(
         {
-          errorCode: S.NOT_FOUND,
+          errorCode: grpc.status.NOT_FOUND,
           errorMessage: 'Session not found',
           statusBytes,
           retryInfoBytes: retryBytes,
@@ -551,62 +693,103 @@ describe('native-core/protocol', () => {
         'fallback-id',
       );
 
-      eq(err.code, S.NOT_FOUND);
-      eq(err.message, '5 NOT_FOUND: Session not found');
-      deq(err.metadata.get('x-text'), ['v1', 'v2']);
-      deq(err.metadata.get('x-raw-bin'), [binPayload]);
-      deq(err.metadata.get('google.rpc.retryinfo-bin'), [retryBytes]);
-      eq(asErr(err).reason, 'SESSION_NOT_FOUND');
-      eq(asErr(err).requestID, '1.abc.1.1.1.1');
+      assert.strictEqual(err.code, grpc.status.NOT_FOUND);
+      assert.strictEqual(err.message, '5 NOT_FOUND: Session not found');
+      assert.deepStrictEqual(err.metadata.get('x-text'), ['v1', 'v2']);
+      assert.deepStrictEqual(err.metadata.get('x-raw-bin'), [binPayload]);
+      assert.deepStrictEqual(err.metadata.get('google.rpc.retryinfo-bin'), [
+        retryBytes,
+      ]);
+      assert.strictEqual(asGoogleError(err).reason, 'SESSION_NOT_FOUND');
+      assert.strictEqual(asGoogleError(err).requestID, '1.abc.1.1.1.1');
+    });
 
-      const trailerErr = makeErr({
-        errorCode: S.NOT_FOUND,
+    it('should parse grpc-status-details-bin from trailers and normalize invalid error codes', () => {
+      const statusBytes = makeNotFoundStatusBytes();
+      const trailerErr = createGrpcServiceError({
+        errorCode: grpc.status.NOT_FOUND,
         errorMessage: 'Session not found',
         trailersJson: JSON.stringify({
           'grpc-status-details-bin': statusBytes.toString('base64'),
         }),
       });
-      eq(asErr(trailerErr).reason, 'SESSION_NOT_FOUND');
+      assert.strictEqual(asGoogleError(trailerErr).reason, 'SESSION_NOT_FOUND');
 
       for (const badCode of [0, -1, 1.5, NaN]) {
-        const bad = makeErr(
+        const err = createGrpcServiceError(
           {errorCode: badCode, trailersJson: '{not-json'},
           'fallback-id',
         );
-        eq(bad.code, S.UNKNOWN);
-        eq(asErr(bad).requestID, 'fallback-id');
+        assert.strictEqual(err.code, grpc.status.UNKNOWN);
+        assert.strictEqual(asGoogleError(err).requestID, 'fallback-id');
       }
-      const unknown = makeErr({errorCode: 999});
-      eq(unknown.code, 999);
-      eq(unknown.message, '999 UNKNOWN: Unknown Spanner native core error');
-    });
 
-    it('should normalize decode errors (null-proto, string code, frozen) and timeout sentinels', () => {
-      for (const [raw, msg] of [
+      const unknown = createGrpcServiceError({errorCode: 999});
+      assert.strictEqual(unknown.code, 999);
+      assert.strictEqual(
+        unknown.message,
+        '999 UNKNOWN: Unknown Spanner native core error',
+      );
+    });
+  });
+
+  describe('normalizeNativeDecodeError', () => {
+    it('should wrap non-Errors, null-prototype objects, frozen Errors, and code 0 errors', () => {
+      for (const [raw, expectedMessage] of [
         ['boom', 'boom'],
         [Object.create(null), '[object Object]'],
         [Object.freeze(new Error('frozen boom')), 'frozen boom'],
         [Object.assign(new Error('ok code'), {code: 0}), 'ok code'],
       ] as const) {
-        const norm = p.normalizeNativeDecodeError(raw);
-        eq(norm.code, S.UNKNOWN);
-        eq(norm.details, msg);
-        ok(norm.metadata instanceof grpc.Metadata);
+        const normalized = normalizeNativeDecodeError(raw);
+        assert.strictEqual(normalized.code, grpc.status.UNKNOWN);
+        assert.strictEqual(normalized.details, expectedMessage);
+        assert.ok(normalized.metadata instanceof grpc.Metadata);
       }
+    });
 
-      const nodeErr = Object.assign(new Error('bad range'), {
+    it('should wrap non-numeric Error codes without mutating, preserving name and non-enumerable cause', () => {
+      const original = Object.assign(new RangeError('bad range'), {
         code: 'ERR_OUT_OF_RANGE',
       });
-      eq(p.normalizeNativeDecodeError(nodeErr).code, S.UNKNOWN);
-      eq(nodeErr.code, 'ERR_OUT_OF_RANGE');
+      const wrapped = normalizeNativeDecodeError(original);
 
+      assert.notStrictEqual(wrapped, original);
+      assert.strictEqual(wrapped.code, grpc.status.UNKNOWN);
+      assert.strictEqual(wrapped.name, 'RangeError');
+      assert.strictEqual(wrapped.stack, original.stack);
+      assert.strictEqual(original.code, 'ERR_OUT_OF_RANGE');
+      assert.strictEqual(
+        (wrapped as unknown as {cause: unknown}).cause,
+        original,
+      );
+      assert.strictEqual(
+        Object.prototype.propertyIsEnumerable.call(wrapped, 'cause'),
+        false,
+      );
+    });
+
+    it('should return valid ServiceErrors unchanged and fill missing metadata in place', () => {
       const existing = Object.assign(new Error('bad'), {
-        code: S.INVALID_ARGUMENT,
+        code: grpc.status.INVALID_ARGUMENT,
         details: 'custom',
         metadata: new grpc.Metadata(),
       });
-      eq(p.normalizeNativeDecodeError(existing), existing);
+      assert.strictEqual(normalizeNativeDecodeError(existing), existing);
 
+      const partial = new Error('partial');
+      Object.defineProperties(partial, {
+        code: {value: grpc.status.INVALID_ARGUMENT, enumerable: true},
+        details: {value: 'read-only details', enumerable: true},
+      });
+      const normalized = normalizeNativeDecodeError(partial);
+      assert.strictEqual(normalized, partial);
+      assert.ok(normalized.metadata instanceof grpc.Metadata);
+    });
+  });
+
+  describe('normalizeTimeoutMs', () => {
+    it('should map caller timeouts to the native bridge sentinel contract', () => {
       const cases: Array<[Array<number | null | undefined>, number]> = [
         [[0, -0, null, NaN], 30000],
         [[-5, -0.5, -Infinity], -1],
@@ -615,8 +798,10 @@ describe('native-core/protocol', () => {
         [[1234.9], 1234],
         [[2147483000, 9_999_999_999], 2147483000],
       ];
-      for (const [vals, exp] of cases) {
-        vals.forEach(t => eq(p.normalizeTimeoutMs(t), exp));
+      for (const [values, expected] of cases) {
+        for (const value of values) {
+          assert.strictEqual(normalizeTimeoutMs(value), expected);
+        }
       }
     });
   });
