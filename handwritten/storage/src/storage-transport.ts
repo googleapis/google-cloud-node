@@ -152,33 +152,166 @@ function normalizeChunk(chunk: unknown): Buffer {
   return Buffer.from(String(chunk));
 }
 
-function toPartAsyncIterable(content: unknown): AsyncIterable<unknown> {
-  if (content instanceof Readable && typeof content.iterator === 'function') {
-    // Do not destroy the upstream stream when the consumer detaches (e.g. on an
-    // early HTTP 4xx/5xx response), otherwise duplexify receives ABORT_ERR before
-    // the real HTTP error propagates to the caller.
-    return content.iterator({destroyOnReturn: false});
-  }
-  if (
-    content &&
-    typeof content === 'object' &&
-    typeof (content as {[Symbol.asyncIterator]?: unknown})[
-      Symbol.asyncIterator
-    ] === 'function'
-  ) {
-    return content as AsyncIterable<unknown>;
-  }
-  const wrapped = new Readable().wrap(content as NodeJS.ReadableStream);
-  return wrapped.iterator({destroyOnReturn: false});
-}
-
 function createMultipartStream(
   parts: MultipartPartLike[],
   boundary: string,
   earlyErrors: Map<object, Error>,
 ): Readable {
+  let destroyed = false;
+  let detachActivePart: (() => void) | undefined;
+
+  const detach = () => {
+    destroyed = true;
+    const fn = detachActivePart;
+    detachActivePart = undefined;
+    fn?.();
+  };
+
+  // Pull from Node.js Readable parts without destroying the upstream stream on
+  // detach (so an early HTTP 4xx/5xx error propagates to duplexify instead of
+  // ABORT_ERR), while synchronously removing all listeners when the multipart
+  // stream is destroyed so subsequent writes to the upstream stream are not
+  // consumed or dropped.
+  async function* readReadablePart(stream: Readable): AsyncGenerator<Buffer> {
+    while (!destroyed) {
+      const earlyErr = earlyErrors.get(stream);
+      if (earlyErr) {
+        throw earlyErr;
+      }
+      if (stream.errored) {
+        throw stream.errored;
+      }
+
+      let chunk: unknown = stream.read();
+      while (chunk !== null) {
+        const buf = normalizeChunk(chunk);
+        if (buf.length > 0) {
+          yield buf;
+        }
+        if (destroyed) {
+          return;
+        }
+        const loopEarlyErr = earlyErrors.get(stream);
+        if (loopEarlyErr) {
+          throw loopEarlyErr;
+        }
+        if (stream.errored) {
+          throw stream.errored;
+        }
+        chunk = stream.read();
+      }
+
+      if (stream.errored) {
+        throw stream.errored;
+      }
+      if (stream.readableEnded) {
+        return;
+      }
+      if (stream.destroyed) {
+        throw earlyErrors.get(stream) ?? createPrematureCloseError();
+      }
+
+      const signal = await new Promise<'readable' | 'end' | 'detached'>(
+        (resolve, reject) => {
+          const cleanup = () => {
+            stream.removeListener('readable', onReadable);
+            stream.removeListener('end', onEnd);
+            stream.removeListener('error', onError);
+            stream.removeListener('close', onClose);
+            if (detachActivePart === onDetach) {
+              detachActivePart = undefined;
+            }
+          };
+          const onReadable = () => {
+            cleanup();
+            resolve('readable');
+          };
+          const onEnd = () => {
+            cleanup();
+            resolve('end');
+          };
+          const onError = (err: Error) => {
+            cleanup();
+            reject(err);
+          };
+          const onClose = () => {
+            cleanup();
+            if (stream.errored) {
+              reject(stream.errored);
+            } else if (stream.readableEnded) {
+              resolve('end');
+            } else {
+              reject(earlyErrors.get(stream) ?? createPrematureCloseError());
+            }
+          };
+          const onDetach = () => {
+            cleanup();
+            resolve('detached');
+          };
+
+          detachActivePart = onDetach;
+          stream.once('readable', onReadable);
+          stream.once('end', onEnd);
+          stream.once('error', onError);
+          stream.once('close', onClose);
+        },
+      );
+
+      if (signal === 'end' || signal === 'detached') {
+        return;
+      }
+    }
+  }
+
+  async function* readAsyncIterablePart(
+    iterable: AsyncIterable<unknown>,
+  ): AsyncGenerator<Buffer> {
+    const iterator = iterable[Symbol.asyncIterator]();
+    const DETACHED = Symbol('detached');
+    let resolveDetach: ((value: typeof DETACHED) => void) | undefined;
+    const detachPromise = new Promise<typeof DETACHED>(resolve => {
+      resolveDetach = resolve;
+    });
+
+    const onDetach = () => {
+      if (detachActivePart === onDetach) {
+        detachActivePart = undefined;
+      }
+      resolveDetach?.(DETACHED);
+      if (typeof iterator.return === 'function') {
+        void Promise.resolve(iterator.return()).catch(() => {});
+      }
+    };
+    detachActivePart = onDetach;
+
+    try {
+      while (!destroyed) {
+        const nextPromise = iterator.next();
+        nextPromise.catch(() => {});
+        const result = await Promise.race([nextPromise, detachPromise]);
+        if (result === DETACHED || destroyed) {
+          return;
+        }
+        if (result.done) {
+          return;
+        }
+        const buf = normalizeChunk(result.value);
+        if (buf.length > 0) {
+          yield buf;
+        }
+      }
+    } finally {
+      if (detachActivePart === onDetach) {
+        detachActivePart = undefined;
+      }
+    }
+  }
+
   async function* generateMultipartChunks(): AsyncGenerator<Buffer> {
     for (const part of parts) {
+      if (destroyed) {
+        return;
+      }
       const contentType = extractPartContentType(part.headers);
       yield Buffer.from(
         `--${boundary}\r\nContent-Type: ${contentType}\r\n\r\n`,
@@ -210,21 +343,41 @@ function createMultipartStream(
         if (earlyErr) {
           throw earlyErr;
         }
-        const iterable = toPartAsyncIterable(content);
-        for await (const chunk of iterable) {
-          const buf = normalizeChunk(chunk);
-          if (buf.length > 0) {
-            yield buf;
-          }
+        if (content instanceof Readable) {
+          yield* readReadablePart(content);
+        } else if (
+          content &&
+          typeof content === 'object' &&
+          typeof (content as {[Symbol.asyncIterator]?: unknown})[
+            Symbol.asyncIterator
+          ] === 'function'
+        ) {
+          yield* readAsyncIterablePart(content as AsyncIterable<unknown>);
+        } else {
+          const wrapped = new Readable().wrap(content as NodeJS.ReadableStream);
+          yield* readReadablePart(wrapped);
         }
       }
 
+      if (destroyed) {
+        return;
+      }
       yield Buffer.from('\r\n');
     }
-    yield Buffer.from(`--${boundary}--\r\n`);
+    if (!destroyed) {
+      yield Buffer.from(`--${boundary}--\r\n`);
+    }
   }
 
-  return Readable.from(generateMultipartChunks(), {objectMode: false});
+  const multipartStream = Readable.from(generateMultipartChunks(), {
+    objectMode: false,
+  });
+  const origDestroy = multipartStream._destroy.bind(multipartStream);
+  multipartStream._destroy = (err, cb) => {
+    detach();
+    origDestroy(err, cb);
+  };
+  return multipartStream;
 }
 
 /**
@@ -795,6 +948,13 @@ export class StorageTransport {
           throw decorateError(err);
         })
         .finally(() => {
+          if (
+            multipartStream &&
+            !multipartStream.destroyed &&
+            !multipartStream.readableEnded
+          ) {
+            multipartStream.destroy();
+          }
           cleanupPartListeners();
         });
 

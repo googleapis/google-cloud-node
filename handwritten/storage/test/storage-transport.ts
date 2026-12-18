@@ -920,6 +920,52 @@ describe('Storage Transport', () => {
       return parts;
     }
 
+    function captureAddedListeners(
+      stream: PassThrough,
+      events: ReadonlyArray<string>,
+      fn: () => void,
+    ): Map<string, Array<(...args: unknown[]) => void>> {
+      const before = new Map(
+        events.map(event => [event, new Set(stream.listeners(event))]),
+      );
+      fn();
+      const added = new Map<string, Array<(...args: unknown[]) => void>>();
+      for (const event of events) {
+        const listeners = (
+          stream.listeners(event) as Array<(...args: unknown[]) => void>
+        ).filter(listener => !before.get(event)!.has(listener));
+        assert.ok(
+          listeners.length > 0,
+          `Expected makeRequest to attach at least one '${event}' listener`,
+        );
+        added.set(event, listeners);
+      }
+      return added;
+    }
+
+    function assertListenersRemoved(
+      stream: PassThrough,
+      addedListeners: Map<string, Array<(...args: unknown[]) => void>>,
+    ): void {
+      for (const [event, captured] of addedListeners) {
+        const remaining = stream.listeners(event);
+        for (const listener of captured) {
+          assert.strictEqual(
+            remaining.includes(listener),
+            false,
+            `Expected captured '${event}' listener to be removed`,
+          );
+        }
+      }
+      for (const event of ['readable', 'data', 'error', 'close', 'end']) {
+        assert.strictEqual(
+          stream.listenerCount(event),
+          0,
+          `Expected 0 '${event}' listeners remaining`,
+        );
+      }
+    }
+
     it('should stream multipart chunks incrementally before the source stream finishes', async () => {
       let resolveFirstChunk!: () => void;
       const firstChunkReceived = new Promise<void>(resolve => {
@@ -1164,23 +1210,30 @@ describe('Storage Transport', () => {
         const liveTransport = createLiveTransport(endpoint);
         const media = new PassThrough();
 
-        const reqPromise = liveTransport.makeRequest({
-          url: '/upload',
-          method: 'POST',
-          responseType: 'json',
-          multipart: [
-            {
-              headers: new Headers({'Content-Type': 'application/json'}),
-              content: '{}',
-            },
-            {
-              headers: new Headers({
-                'Content-Type': 'application/octet-stream',
-              }),
-              content: media,
-            },
-          ],
-        });
+        let reqPromise!: Promise<GaxiosResponse>;
+        const addedListeners = captureAddedListeners(
+          media,
+          ['error', 'close', 'end'],
+          () => {
+            reqPromise = liveTransport.makeRequest({
+              url: '/upload',
+              method: 'POST',
+              responseType: 'json',
+              multipart: [
+                {
+                  headers: new Headers({'Content-Type': 'application/json'}),
+                  content: '{}',
+                },
+                {
+                  headers: new Headers({
+                    'Content-Type': 'application/octet-stream',
+                  }),
+                  content: media,
+                },
+              ],
+            });
+          },
+        );
 
         media.write(Buffer.from('partial-payload'));
         await firstChunkReceived;
@@ -1200,18 +1253,7 @@ describe('Storage Transport', () => {
         });
 
         assert.strictEqual(serverSawEnd, false);
-        assert.strictEqual(
-          media.listeners('error').filter(fn => fn.name === 'onError').length,
-          0,
-        );
-        assert.strictEqual(
-          media.listeners('close').filter(fn => fn.name === 'onClose').length,
-          0,
-        );
-        assert.strictEqual(
-          media.listeners('end').filter(fn => fn.name === 'onEnd').length,
-          0,
-        );
+        assertListenersRemoved(media, addedListeners);
       } finally {
         await closeServer(server);
       }
@@ -1243,23 +1285,30 @@ describe('Storage Transport', () => {
         const liveTransport = createLiveTransport(endpoint);
         const media = new PassThrough();
 
-        const reqPromise = liveTransport.makeRequest({
-          url: '/upload',
-          method: 'POST',
-          responseType: 'json',
-          multipart: [
-            {
-              headers: new Headers({'Content-Type': 'application/json'}),
-              content: '{}',
-            },
-            {
-              headers: new Headers({
-                'Content-Type': 'application/octet-stream',
-              }),
-              content: media,
-            },
-          ],
-        });
+        let reqPromise!: Promise<GaxiosResponse>;
+        const addedListeners = captureAddedListeners(
+          media,
+          ['error', 'close', 'end'],
+          () => {
+            reqPromise = liveTransport.makeRequest({
+              url: '/upload',
+              method: 'POST',
+              responseType: 'json',
+              multipart: [
+                {
+                  headers: new Headers({'Content-Type': 'application/json'}),
+                  content: '{}',
+                },
+                {
+                  headers: new Headers({
+                    'Content-Type': 'application/octet-stream',
+                  }),
+                  content: media,
+                },
+              ],
+            });
+          },
+        );
 
         media.write(Buffer.from('partial-destroy'));
         await firstChunkReceived;
@@ -1281,18 +1330,7 @@ describe('Storage Transport', () => {
           return true;
         });
         assert.strictEqual(serverSawEnd, false);
-        assert.strictEqual(
-          media.listeners('error').filter(fn => fn.name === 'onError').length,
-          0,
-        );
-        assert.strictEqual(
-          media.listeners('close').filter(fn => fn.name === 'onClose').length,
-          0,
-        );
-        assert.strictEqual(
-          media.listeners('end').filter(fn => fn.name === 'onEnd').length,
-          0,
-        );
+        assertListenersRemoved(media, addedListeners);
       } finally {
         await closeServer(server);
       }
@@ -1325,24 +1363,31 @@ describe('Storage Transport', () => {
         const liveTransport = createLiveTransport(endpoint);
         const controller = new AbortController();
 
-        const reqPromise = liveTransport.makeRequest({
-          url: '/upload',
-          method: 'POST',
-          responseType: 'json',
-          signal: controller.signal,
-          multipart: [
-            {
-              headers: new Headers({'Content-Type': 'application/json'}),
-              content: '{}',
-            },
-            {
-              headers: new Headers({
-                'Content-Type': 'application/octet-stream',
-              }),
-              content: media,
-            },
-          ],
-        });
+        let reqPromise!: Promise<GaxiosResponse>;
+        const addedListeners = captureAddedListeners(
+          media,
+          ['error', 'close', 'end'],
+          () => {
+            reqPromise = liveTransport.makeRequest({
+              url: '/upload',
+              method: 'POST',
+              responseType: 'json',
+              signal: controller.signal,
+              multipart: [
+                {
+                  headers: new Headers({'Content-Type': 'application/json'}),
+                  content: '{}',
+                },
+                {
+                  headers: new Headers({
+                    'Content-Type': 'application/octet-stream',
+                  }),
+                  content: media,
+                },
+              ],
+            });
+          },
+        );
 
         media.write(Buffer.from('caller-abort-payload'));
         await firstChunkReceived;
@@ -1362,18 +1407,14 @@ describe('Storage Transport', () => {
         });
 
         assert.strictEqual(serverSawEnd, false);
-        assert.strictEqual(
-          media.listeners('error').filter(fn => fn.name === 'onError').length,
-          0,
-        );
-        assert.strictEqual(
-          media.listeners('close').filter(fn => fn.name === 'onClose').length,
-          0,
-        );
-        assert.strictEqual(
-          media.listeners('end').filter(fn => fn.name === 'onEnd').length,
-          0,
-        );
+        assert.strictEqual(media.destroyed, false);
+        assertListenersRemoved(media, addedListeners);
+
+        // Verify subsequent writes to media are preserved rather than dropped
+        // by a lingering multipart reader.
+        const nextChunk = Buffer.from('after-abort-payload');
+        media.write(nextChunk);
+        assert.deepStrictEqual(media.read(), nextChunk);
       } finally {
         media.destroy();
         await closeServer(server);
@@ -1396,41 +1437,45 @@ describe('Storage Transport', () => {
         const abortReason = new Error('already aborted');
         controller.abort(abortReason);
 
-        await assert.rejects(
-          liveTransport.makeRequest({
-            url: '/upload',
-            method: 'POST',
-            responseType: 'json',
-            signal: controller.signal,
-            multipart: [
-              {
-                headers: new Headers({'Content-Type': 'application/json'}),
-                content: '{}',
-              },
-              {
-                headers: new Headers({
-                  'Content-Type': 'application/octet-stream',
-                }),
-                content: media,
-              },
-            ],
-          }),
-          (err: GaxiosError) => {
-            assert.ok(err instanceof GaxiosError);
-            assert.strictEqual(err.code, 'AbortError');
-            assert.notStrictEqual(err.config?.signal, controller.signal);
-            assert.strictEqual(err.config?.signal?.aborted, true);
-            assert.strictEqual(err.config?.signal?.reason, abortReason);
-            assert.ok(err.config?.body instanceof Readable);
-            assert.strictEqual(err.config.body.destroyed, true);
-            return true;
+        let reqPromise!: Promise<GaxiosResponse>;
+        const addedListeners = captureAddedListeners(
+          media,
+          ['error', 'close', 'end'],
+          () => {
+            reqPromise = liveTransport.makeRequest({
+              url: '/upload',
+              method: 'POST',
+              responseType: 'json',
+              signal: controller.signal,
+              multipart: [
+                {
+                  headers: new Headers({'Content-Type': 'application/json'}),
+                  content: '{}',
+                },
+                {
+                  headers: new Headers({
+                    'Content-Type': 'application/octet-stream',
+                  }),
+                  content: media,
+                },
+              ],
+            });
           },
         );
 
+        await assert.rejects(reqPromise, (err: GaxiosError) => {
+          assert.ok(err instanceof GaxiosError);
+          assert.strictEqual(err.code, 'AbortError');
+          assert.notStrictEqual(err.config?.signal, controller.signal);
+          assert.strictEqual(err.config?.signal?.aborted, true);
+          assert.strictEqual(err.config?.signal?.reason, abortReason);
+          assert.ok(err.config?.body instanceof Readable);
+          assert.strictEqual(err.config.body.destroyed, true);
+          return true;
+        });
+
         assert.strictEqual(serverRequestCount, 0);
-        assert.strictEqual(media.listenerCount('error'), 0);
-        assert.strictEqual(media.listenerCount('close'), 0);
-        assert.strictEqual(media.listenerCount('end'), 0);
+        assertListenersRemoved(media, addedListeners);
       } finally {
         media.destroy();
         await closeServer(server);
@@ -1552,23 +1597,30 @@ describe('Storage Transport', () => {
       const media = new PassThrough();
       try {
         const liveTransport = createLiveTransport(endpoint);
-        const streamReq = liveTransport.makeRequest({
-          url: '/upload-stream?token=secret-query-token',
-          method: 'POST',
-          responseType: 'json',
-          multipart: [
-            {
-              headers: new Headers({'Content-Type': 'application/json'}),
-              content: '{}',
-            },
-            {
-              headers: new Headers({
-                'Content-Type': 'application/octet-stream',
-              }),
-              content: media,
-            },
-          ],
-        });
+        let streamReq!: Promise<GaxiosResponse>;
+        const addedListeners = captureAddedListeners(
+          media,
+          ['error', 'close', 'end'],
+          () => {
+            streamReq = liveTransport.makeRequest({
+              url: '/upload-stream?token=secret-query-token',
+              method: 'POST',
+              responseType: 'json',
+              multipart: [
+                {
+                  headers: new Headers({'Content-Type': 'application/json'}),
+                  content: '{}',
+                },
+                {
+                  headers: new Headers({
+                    'Content-Type': 'application/octet-stream',
+                  }),
+                  content: media,
+                },
+              ],
+            });
+          },
+        );
         media.write(Buffer.from('early-403-chunk'));
 
         await assert.rejects(streamReq, (err: GaxiosError) => {
@@ -1581,6 +1633,7 @@ describe('Storage Transport', () => {
           );
           return true;
         });
+        assertListenersRemoved(media, addedListeners);
       } finally {
         media.destroy();
         await closeServer(server);
