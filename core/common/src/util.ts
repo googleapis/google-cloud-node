@@ -1216,14 +1216,16 @@ export function joinURIComponents(components: string[]): string {
  */
 export function resolveUniverseDomain(universeDomain?: string): string {
   if (universeDomain !== undefined) {
+    if (universeDomain === '') {
+      throw new Error('The universe domain cannot be empty.');
+    }
     return universeDomain;
   }
   const envUniverseDomain =
     typeof process === 'object' && typeof process.env === 'object'
       ? process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN
       : undefined;
-  // Treat an empty GOOGLE_CLOUD_UNIVERSE_DOMAIN env var as unset, while
-  // keeping an explicit empty universeDomain option so validation catches it.
+  // Treat an empty GOOGLE_CLOUD_UNIVERSE_DOMAIN env var as unset.
   if (envUniverseDomain) {
     return envUniverseDomain;
   }
