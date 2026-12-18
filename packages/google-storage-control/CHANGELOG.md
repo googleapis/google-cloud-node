@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.15.0](https://github.com/googleapis/google-cloud-node/compare/storage-control-v0.14.0...storage-control-v0.15.0) (2026-12-18)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
+
+### Bug Fixes
+
+* **deps:** Bump google-gax minimum version to ^6.18.1 ([#10142](https://github.com/googleapis/google-cloud-node/issues/10142)) ([c148008](https://github.com/googleapis/google-cloud-node/commit/c14800842c5fa7243b348d75bcd10656648b11c2))
+* **storage-control:** Disable stripInternal in tsconfig ([#9866](https://github.com/googleapis/google-cloud-node/issues/9866)) ([4663119](https://github.com/googleapis/google-cloud-node/commit/4663119236d00dcc044afc0c1a046faa1d8dd390))
+
 ## [0.14.0](https://github.com/googleapis/google-cloud-node/compare/storage-control-v0.13.1...storage-control-v0.14.0) (2026-11-12)
 
 
