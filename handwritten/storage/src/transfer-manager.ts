@@ -34,10 +34,12 @@ import {GaxiosError, GaxiosResponse} from 'gaxios';
 import {createHash} from 'crypto';
 import {GCCL_GCS_CMD_KEY} from './nodejs-common/util.js';
 import {
+  assertNoDotPathSegments,
   assertUniverseDomain,
   getRuntimeTrackingString,
   getUserAgentString,
   getPLimit,
+  normalizeObjectName,
 } from './util.js';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
@@ -210,15 +212,17 @@ class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
     uploadId?: string,
     partsMap?: Map<number, string>,
   ) {
+    const normalizedFileName = normalizeObjectName(fileName);
     this.authClient =
       bucket.storage.storageTransport.authClient || new GoogleAuth();
     this.universeDomain = bucket.storage.universeDomain;
     this.uploadId = uploadId || '';
     this.bucket = bucket;
-    this.fileName = fileName;
+    this.fileName = normalizedFileName;
     this.baseUrl = `https://${bucket.name}.${
       new URL(this.bucket.storage.apiEndpoint).hostname
-    }/${fileName}`;
+    }/${normalizedFileName}`;
+    assertNoDotPathSegments(this.baseUrl);
     this.xmlBuilder = new XMLBuilder({arrayNodeName: 'Part'});
     this.xmlParser = new XMLParser();
     this.partsMap = partsMap || new Map<number, string>();
@@ -938,7 +942,9 @@ export class TransferManager {
       options.maxQueueSize ||
       options.concurrencyLimit ||
       DEFAULT_PARALLEL_CHUNKED_UPLOAD_LIMIT;
-    const fileName = options.uploadName || path.basename(filePath);
+    const fileName = normalizeObjectName(
+      options.uploadName || path.basename(filePath),
+    );
     const mpuHelper = generator(
       this.bucket,
       fileName,

@@ -27,6 +27,7 @@ import {
   GoogleAuthOptions,
 } from 'google-auth-library';
 import {
+  assertNoDotPathSegments,
   assertUniverseDomain,
   buildGoogleAuthOptions,
   normalizeUniverseDomain,
@@ -147,6 +148,12 @@ export class StorageTransport {
     reqOpts: StorageRequestOptions,
     callback?: StorageTransportCallback<T>,
   ): Promise<GaxiosResponse<T>> {
+    const urlString = reqOpts.url?.toString() || '';
+    const isAbsolute = this.#isValidUrl(urlString);
+    const normalizedUrl =
+      !isAbsolute && !urlString.startsWith('/') ? `/${urlString}` : urlString;
+    assertNoDotPathSegments(normalizedUrl, isAbsolute);
+
     await assertUniverseDomain(this.authClient, this.universeDomain);
 
     // Project ID Resolution
@@ -253,11 +260,6 @@ export class StorageTransport {
         requestGaxiosInstance.interceptors.request.add(inter);
       }
     }
-
-    const urlString = reqOpts.url?.toString() || '';
-    const isAbsolute = this.#isValidUrl(urlString);
-    const normalizedUrl =
-      !isAbsolute && !urlString.startsWith('/') ? `/${urlString}` : urlString;
 
     // Determine the base URL for the request
     const requestUrl = isAbsolute
