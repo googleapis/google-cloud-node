@@ -4,6 +4,13 @@
 
 [1]: https://www.npmjs.com/package/@google-cloud/storage?activeTab=versions
 
+## [9.1.1](https://github.com/googleapis/google-cloud-node/compare/storage-v9.1.0...storage-v9.1.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **storage:** Emit standard universe domain mismatch error ([#10135](https://github.com/googleapis/google-cloud-node/issues/10135)) ([4e76f40](https://github.com/googleapis/google-cloud-node/commit/4e76f401a77ff2ddd6688c9546d6fcefda5ed75e))
+
 ## [9.1.0](https://github.com/googleapis/google-cloud-node/compare/storage-v9.0.0...storage-v9.1.0) (2026-12-14)
 
 
