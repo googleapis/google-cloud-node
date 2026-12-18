@@ -1563,44 +1563,42 @@ class File extends ServiceObject<File, FileMetadata> {
       delete options.preconditionOpts;
     }
 
-    this.storageTransport
-      .makeRequest<RewriteResponse>(
-        {
-          method: 'POST',
-          url: `/storage/v1/b/${this.bucket.name}/o/${encodeURIComponent(this.name)}/rewriteTo/b/${
-            destBucket.name
-          }/o/${encodeURIComponent(newFile.name)}`,
-          queryParameters: query as unknown as StorageQueryParameters,
-          body: JSON.stringify(options),
-          headers,
-        },
-        (err, data, resp) => {
-          this.storage.retryOptions.autoRetry = this.instanceRetryValue;
-          if (err) {
-            callback!(err, null, resp);
-            return;
-          }
-          if (data && data.rewriteToken) {
-            const options = {
-              token: data.rewriteToken,
-            } as CopyOptions;
+    void this.storageTransport.makeRequest<RewriteResponse>(
+      {
+        method: 'POST',
+        url: `/storage/v1/b/${this.bucket.name}/o/${encodeURIComponent(this.name)}/rewriteTo/b/${
+          destBucket.name
+        }/o/${encodeURIComponent(newFile.name)}`,
+        queryParameters: query as unknown as StorageQueryParameters,
+        body: JSON.stringify(options),
+        headers,
+      },
+      (err, data, resp) => {
+        this.storage.retryOptions.autoRetry = this.instanceRetryValue;
+        if (err) {
+          callback!(err, null, resp);
+          return;
+        }
+        if (data && data.rewriteToken) {
+          const options = {
+            token: data.rewriteToken,
+          } as CopyOptions;
 
-            if (query.userProject) {
-              options.userProject = query.userProject;
-            }
-
-            if (query.destinationKmsKeyName) {
-              options.destinationKmsKeyName = query.destinationKmsKeyName;
-            }
-
-            this.copy(newFile, options, callback!);
-            return;
+          if (query.userProject) {
+            options.userProject = query.userProject;
           }
 
-          callback!(null, newFile, resp);
-        },
-      )
-      .catch(err => callback!(err));
+          if (query.destinationKmsKeyName) {
+            options.destinationKmsKeyName = query.destinationKmsKeyName;
+          }
+
+          this.copy(newFile, options, callback!);
+          return;
+        }
+
+        callback!(null, newFile, resp);
+      },
+    );
   }
 
   /**
@@ -1905,8 +1903,9 @@ class File extends ServiceObject<File, FileMetadata> {
         reqOpts[GCCL_GCS_CMD_KEY] = options[GCCL_GCS_CMD_KEY];
       }
 
-      this.storageTransport
-        .makeRequest(reqOpts, async (err, stream, rawResponse) => {
+      void this.storageTransport.makeRequest(
+        reqOpts,
+        async (err, stream, rawResponse) => {
           if (err || !stream) {
             throughStream.destroy(
               err || new Error(FileExceptionMessages.STREAM_NOT_AVAILABLE),
@@ -1919,8 +1918,8 @@ class File extends ServiceObject<File, FileMetadata> {
           });
           throughStream.emit('response', rawResponse);
           await onResponse(err, rawResponse!, stream as Readable);
-        })
-        .catch(err => throughStream.destroy(err));
+        },
+      );
     };
     throughStream.on('reading', makeRequest);
 
@@ -4043,25 +4042,23 @@ class File extends ServiceObject<File, FileMetadata> {
       delete options.preconditionOpts;
     }
 
-    this.storageTransport
-      .makeRequest(
-        {
-          method: 'POST',
-          url: `/storage/v1/b/${this.bucket.name}/o/${encodeURIComponent(this.name)}/moveTo/o/${encodeURIComponent(newFile.name)}`,
-          queryParameters: query as StorageQueryParameters,
-          body: JSON.stringify(options),
-        },
-        (err, data, resp) => {
-          this.storage.retryOptions.autoRetry = this.instanceRetryValue;
-          if (err) {
-            callback!(err, null, resp);
-            return;
-          }
+    void this.storageTransport.makeRequest(
+      {
+        method: 'POST',
+        url: `/storage/v1/b/${this.bucket.name}/o/${encodeURIComponent(this.name)}/moveTo/o/${encodeURIComponent(newFile.name)}`,
+        queryParameters: query as StorageQueryParameters,
+        body: JSON.stringify(options),
+      },
+      (err, data, resp) => {
+        this.storage.retryOptions.autoRetry = this.instanceRetryValue;
+        if (err) {
+          callback!(err, null, resp);
+          return;
+        }
 
-          callback!(null, newFile, resp);
-        },
-      )
-      .catch(err => callback!(err));
+        callback!(null, newFile, resp);
+      },
+    );
   }
 
   move(
@@ -4952,8 +4949,9 @@ class File extends ServiceObject<File, FileMetadata> {
       ...headers,
     };
 
-    this.storageTransport
-      .makeRequest(reqOpts as StorageRequestOptions, (err, body, resp) => {
+    void this.storageTransport.makeRequest(
+      reqOpts as StorageRequestOptions,
+      (err, body, resp) => {
         if (err) {
           dup.destroy(err);
           return;
@@ -4963,8 +4961,8 @@ class File extends ServiceObject<File, FileMetadata> {
         dup.emit('metadata', body);
         dup.emit('response', resp);
         dup.emit('complete');
-      })
-      .catch(err => dup.destroy(err));
+      },
+    );
   }
 
   disableAutoRetryConditionallyIdempotent_(
