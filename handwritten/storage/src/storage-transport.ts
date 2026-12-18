@@ -374,6 +374,7 @@ export class StorageTransport {
           !isRetryDisabled && !!this.retryOptions.retryableErrorFn?.(err),
       },
       ...reqOpts,
+      redirect: reqOpts.redirect ?? 'manual',
       hasPrecondition, // Pass flag to Gaxios / AuthClient options
       params: reqOpts.queryParameters,
       paramsSerializer: this.#paramsSerializer,
