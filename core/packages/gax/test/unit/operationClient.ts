@@ -23,7 +23,7 @@ import {SinonStub} from 'sinon';
 import {afterEach, beforeEach, describe, it} from 'mocha';
 import {OperationsClientBuilder} from '../../src/operationsClient';
 import * as protobuf from 'protobufjs';
-import {GrpcClient} from '../../src/grpc';
+import {GrpcClient as OriginalGrpcClient} from '../../src/grpc';
 import {PassThrough} from 'stream';
 import {ResultTuple} from '../../src/apitypes';
 import {
@@ -123,14 +123,21 @@ function stubAsyncIterationCall<ResponseType>(
   return sinon.stub().returns(asyncIterable);
 }
 
+/**
+ * The tests in this file do not require end-to-end auth functionality (including ADC)
+ */
+class GrpcClient extends OriginalGrpcClient {
+  auth = new GoogleAuth({authClient: new PassThroughClient()});
+}
+
 describe('operation client', () => {
   describe('getOperation ', () => {
     it('invokes getOperation without error', async () => {
+      const grpcClient = new GrpcClient();
       const clientOptions = {
         credentials: {client_email: 'bogus', private_key: 'bogus'},
         projectId: 'bogus',
       };
-      const grpcClient = new GrpcClient(clientOptions);
       const client = new OperationsClientBuilder(grpcClient).operationsClient(
         clientOptions,
       );
@@ -152,11 +159,11 @@ describe('operation client', () => {
     });
 
     it('invokes getOperation without error using callback', async () => {
+      const grpcClient = new GrpcClient();
       const clientOptions = {
         credentials: {client_email: 'bogus', private_key: 'bogus'},
         projectId: 'bogus',
       };
-      const grpcClient = new GrpcClient(clientOptions);
       const client = new OperationsClientBuilder(grpcClient).operationsClient(
         clientOptions,
       );
@@ -197,11 +204,11 @@ describe('operation client', () => {
     });
 
     it('invokes getOperation with error', async () => {
+      const grpcClient = new GrpcClient();
       const clientOptions = {
         credentials: {client_email: 'bogus', private_key: 'bogus'},
         projectId: 'bogus',
       };
-      const grpcClient = new GrpcClient(clientOptions);
       const client = new OperationsClientBuilder(grpcClient).operationsClient(
         clientOptions,
       );
@@ -225,11 +232,11 @@ describe('operation client', () => {
   });
   describe('getOperationInternal ', () => {
     it('invokes getOperationInternal without error', async () => {
+      const grpcClient = new GrpcClient();
       const clientOptions = {
         credentials: {client_email: 'bogus', private_key: 'bogus'},
         projectId: 'bogus',
       };
-      const grpcClient = new GrpcClient(clientOptions);
       const client = new OperationsClientBuilder(grpcClient).operationsClient(
         clientOptions,
       );
@@ -253,11 +260,11 @@ describe('operation client', () => {
     });
 
     it('invokes getOperationInternal without error using callback', async () => {
+      const grpcClient = new GrpcClient();
       const clientOptions = {
         credentials: {client_email: 'bogus', private_key: 'bogus'},
         projectId: 'bogus',
       };
-      const grpcClient = new GrpcClient(clientOptions);
       const client = new OperationsClientBuilder(grpcClient).operationsClient(
         clientOptions,
       );
@@ -300,11 +307,11 @@ describe('operation client', () => {
     });
 
     it('invokes getOperationInternal with error', async () => {
+      const grpcClient = new GrpcClient();
       const clientOptions = {
         credentials: {client_email: 'bogus', private_key: 'bogus'},
         projectId: 'bogus',
       };
-      const grpcClient = new GrpcClient(clientOptions);
       const client = new OperationsClientBuilder(grpcClient).operationsClient(
         clientOptions,
       );
@@ -328,11 +335,11 @@ describe('operation client', () => {
   });
   describe('listOperations ', () => {
     it('invokes listOperations without error', async () => {
+      const grpcClient = new GrpcClient();
       const clientOptions = {
         credentials: {client_email: 'bogus', private_key: 'bogus'},
         projectId: 'bogus',
       };
-      const grpcClient = new GrpcClient(clientOptions);
       const client = new OperationsClientBuilder(grpcClient).operationsClient(
         clientOptions,
       );
@@ -354,11 +361,11 @@ describe('operation client', () => {
     });
 
     it('invokes listOperations without error using callback', async () => {
+      const grpcClient = new GrpcClient();
       const clientOptions = {
         credentials: {client_email: 'bogus', private_key: 'bogus'},
         projectId: 'bogus',
       };
-      const grpcClient = new GrpcClient(clientOptions);
       const client = new OperationsClientBuilder(grpcClient).operationsClient(
         clientOptions,
       );
@@ -399,11 +406,11 @@ describe('operation client', () => {
     });
 
     it('invokes listOperations with error', async () => {
+      const grpcClient = new GrpcClient();
       const clientOptions = {
         credentials: {client_email: 'bogus', private_key: 'bogus'},
         projectId: 'bogus',
       };
-      const grpcClient = new GrpcClient(clientOptions);
       const client = new OperationsClientBuilder(grpcClient).operationsClient(
         clientOptions,
       );
@@ -426,11 +433,11 @@ describe('operation client', () => {
     });
 
     it('invokes listOperationsStream without error', async () => {
+      const grpcClient = new GrpcClient();
       const clientOptions = {
         credentials: {client_email: 'bogus', private_key: 'bogus'},
         projectId: 'bogus',
       };
-      const grpcClient = new GrpcClient(clientOptions);
       const client = new OperationsClientBuilder(grpcClient).operationsClient(
         clientOptions,
       );
@@ -468,11 +475,11 @@ describe('operation client', () => {
     });
 
     it('invokes listOperationsStream with error', async () => {
+      const grpcClient = new GrpcClient();
       const clientOptions = {
         credentials: {client_email: 'bogus', private_key: 'bogus'},
         projectId: 'bogus',
       };
-      const grpcClient = new GrpcClient(clientOptions);
       const client = new OperationsClientBuilder(grpcClient).operationsClient(
         clientOptions,
       );
@@ -509,11 +516,11 @@ describe('operation client', () => {
     });
 
     it('uses async iteration with listOperation without error', async () => {
+      const grpcClient = new GrpcClient();
       const clientOptions = {
         credentials: {client_email: 'bogus', private_key: 'bogus'},
         projectId: 'bogus',
       };
-      const grpcClient = new GrpcClient(clientOptions);
       const client = new OperationsClientBuilder(grpcClient).operationsClient(
         clientOptions,
       );
@@ -548,11 +555,11 @@ describe('operation client', () => {
     });
 
     it('uses async iteration with listOperation with error', async () => {
+      const grpcClient = new GrpcClient();
       const clientOptions = {
         credentials: {client_email: 'bogus', private_key: 'bogus'},
         projectId: 'bogus',
       };
-      const grpcClient = new GrpcClient(clientOptions);
       const client = new OperationsClientBuilder(grpcClient).operationsClient(
         clientOptions,
       );
@@ -579,11 +586,11 @@ describe('operation client', () => {
   });
   describe('cancelOperation ', () => {
     it('invokes cancelOperation without error', async () => {
+      const grpcClient = new GrpcClient();
       const clientOptions = {
         credentials: {client_email: 'bogus', private_key: 'bogus'},
         projectId: 'bogus',
       };
-      const grpcClient = new GrpcClient(clientOptions);
       const client = new OperationsClientBuilder(grpcClient).operationsClient(
         clientOptions,
       );
@@ -605,11 +612,11 @@ describe('operation client', () => {
     });
 
     it('invokes cancelOperation without error using callback', async () => {
+      const grpcClient = new GrpcClient();
       const clientOptions = {
         credentials: {client_email: 'bogus', private_key: 'bogus'},
         projectId: 'bogus',
       };
-      const grpcClient = new GrpcClient(clientOptions);
       const client = new OperationsClientBuilder(grpcClient).operationsClient(
         clientOptions,
       );
@@ -650,11 +657,11 @@ describe('operation client', () => {
     });
 
     it('invokes cancelOperation with error', async () => {
+      const grpcClient = new GrpcClient();
       const clientOptions = {
         credentials: {client_email: 'bogus', private_key: 'bogus'},
         projectId: 'bogus',
       };
-      const grpcClient = new GrpcClient(clientOptions);
       const client = new OperationsClientBuilder(grpcClient).operationsClient(
         clientOptions,
       );
@@ -678,11 +685,11 @@ describe('operation client', () => {
   });
   describe('deleteOperation ', () => {
     it('invokes deleteOperation without error', async () => {
+      const grpcClient = new GrpcClient();
       const clientOptions = {
         credentials: {client_email: 'bogus', private_key: 'bogus'},
         projectId: 'bogus',
       };
-      const grpcClient = new GrpcClient(clientOptions);
       const client = new OperationsClientBuilder(grpcClient).operationsClient(
         clientOptions,
       );
@@ -704,11 +711,11 @@ describe('operation client', () => {
     });
 
     it('invokes deleteOperation without error using callback', async () => {
+      const grpcClient = new GrpcClient();
       const clientOptions = {
         credentials: {client_email: 'bogus', private_key: 'bogus'},
         projectId: 'bogus',
       };
-      const grpcClient = new GrpcClient(clientOptions);
       const client = new OperationsClientBuilder(grpcClient).operationsClient(
         clientOptions,
       );
@@ -749,11 +756,11 @@ describe('operation client', () => {
     });
 
     it('invokes deleteOperation with error', async () => {
+      const grpcClient = new GrpcClient();
       const clientOptions = {
         credentials: {client_email: 'bogus', private_key: 'bogus'},
         projectId: 'bogus',
       };
-      const grpcClient = new GrpcClient(clientOptions);
       const client = new OperationsClientBuilder(grpcClient).operationsClient(
         clientOptions,
       );
@@ -940,7 +947,7 @@ describe('operation client', () => {
       process.env.GOOGLE_SDK_NODE_LOGGING = '*';
       const auth = new GoogleAuth({authClient: new PassThroughClient()});
       const createStub = sinon
-        .stub(GrpcClient.prototype, 'createStub')
+        .stub(OriginalGrpcClient.prototype, 'createStub')
         .resolves({
           getOperation: (
             _req: {},
@@ -954,7 +961,7 @@ describe('operation client', () => {
           listOperations: sinon.stub(),
           cancelOperation: sinon.stub(),
           deleteOperation: sinon.stub(),
-        } as unknown as Awaited<ReturnType<GrpcClient['createStub']>>);
+        } as unknown as Awaited<ReturnType<OriginalGrpcClient['createStub']>>);
 
       try {
         const grpcOpsClient = lro({
@@ -1147,7 +1154,7 @@ describe('operation client', () => {
 
       delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
       const grpcProtoStub = sinon
-        .stub(GrpcClient.prototype, 'createStub')
+        .stub(OriginalGrpcClient.prototype, 'createStub')
         .resolves({} as never);
       try {
         new OperationsClientBuilder(
@@ -1330,7 +1337,7 @@ describe('operation client', () => {
         /configured universe domain \(googleapis\.com\) does not match.*\(example\.com\)/;
       const protoJson = protobuf.Root.fromJSON(operationProtoJson);
 
-      const oauthGrpc = new GrpcClient({
+      const oauthGrpc = new OriginalGrpcClient({
         authClient: new OAuth2Client({universeDomain: 'example.com'}),
         universeDomain: 'example.com',
       });
@@ -1340,7 +1347,7 @@ describe('operation client', () => {
         mismatchError,
       );
 
-      const apiKeyGrpc = new GrpcClient({
+      const apiKeyGrpc = new OriginalGrpcClient({
         apiKey: 'test-key',
         projectId: 'test-project',
         universeDomain: 'example.com',
@@ -1422,7 +1429,7 @@ describe('operation client', () => {
     it('succeeds in unstubbed createStub with explicit servicePath and matching universe for OAuth2Client, apiKey, and Compute', async () => {
       const protoJson = protobuf.Root.fromJSON(operationProtoJson);
 
-      const matchingGrpc = new GrpcClient({
+      const matchingGrpc = new OriginalGrpcClient({
         authClient: new OAuth2Client({universeDomain: 'example.com'}),
         universeDomain: 'example.com',
       });
@@ -1477,7 +1484,7 @@ describe('operation client', () => {
         });
       assert.ok(await apiKeyFallbackOps.operationsStub);
 
-      const computeGrpc = new GrpcClient({
+      const computeGrpc = new OriginalGrpcClient({
         authClient: new Compute(),
         universeDomain: 'example.com',
       });
