@@ -2745,13 +2745,6 @@ class File extends ServiceObject<File, FileMetadata> {
    * });
    *
    * ```
-   * @example <caption>include:samples/encryption.js</caption>
-   * region_tag:storage_upload_encrypted_file
-   * Example of uploading an encrypted file:
-   *
-   * @example <caption>include:samples/encryption.js</caption>
-   * region_tag:storage_download_encrypted_file
-   * Example of downloading an encrypted file:
    */
   setEncryptionKey(encryptionKey: string | Buffer | null) {
     if (this.encryptionKeyInterceptor) {
