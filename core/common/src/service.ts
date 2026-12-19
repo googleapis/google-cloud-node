@@ -267,6 +267,17 @@ export class Service {
       reqOpts = requestInterceptor(reqOpts);
     });
 
+    if (
+      requestInterceptors.length > 0 &&
+      (isAbsoluteHttpUri(reqOpts.uri) || isAbsoluteHttpUri(this.baseUrl))
+    ) {
+      try {
+        validateAbsoluteUriOrigin(reqOpts.uri, this.baseUrl);
+      } catch (err) {
+        return deliverRequestError(err as Error, reqOpts, callback);
+      }
+    }
+
     delete reqOpts.interceptors_;
 
     const pkg = this.packageJson;

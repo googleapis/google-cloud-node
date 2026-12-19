@@ -593,8 +593,7 @@ describe('Service', () => {
         {
           name: 'embedded credentials on same host',
           uri: 'https://user:pass@api.example.com/v1/items',
-          expectedError:
-            /must not contain credentials that differ from baseUrl/,
+          expectedError: /must not contain embedded credentials/,
         },
         {
           name: 'uppercase HTTP scheme',
@@ -604,12 +603,26 @@ describe('Service', () => {
         {
           name: 'leading whitespace before scheme',
           uri: '  https://other.example.com/v1/items',
-          expectedError: /does not match configured baseUrl origin/,
+          expectedError:
+            /must not contain whitespace, control characters, or backslashes/,
+        },
+        {
+          name: 'leading whitespace before same-origin scheme',
+          uri: '  https://api.example.com/v1/items',
+          expectedError:
+            /must not contain whitespace, control characters, or backslashes/,
         },
         {
           name: 'embedded tab in scheme',
           uri: 'ht\ttp://other.example.com/v1/items',
-          expectedError: /does not match configured baseUrl origin/,
+          expectedError:
+            /must not contain whitespace, control characters, or backslashes/,
+        },
+        {
+          name: 'backslash in same-origin URI',
+          uri: 'https://api.example.com\\@other.example.com/v1/items',
+          expectedError:
+            /must not contain whitespace, control characters, or backslashes/,
         },
         {
           name: 'slashless http scheme',
@@ -706,6 +719,55 @@ describe('Service', () => {
         assert.throws(() => {
           svc.request_({uri: 'http://other.example.com/v1/items'});
         }, /does not match configured baseUrl origin/);
+      });
+
+      it('should reject cross-origin URI rewritten by a request interceptor', done => {
+        const svc = new Service(
+          extend({}, CONFIG, {baseUrl: 'https://api.example.com/v1'}),
+          OPTIONS,
+        );
+        let called = false;
+        svc.makeAuthenticatedRequest = () => {
+          called = true;
+        };
+        svc.interceptors.push({
+          request(reqOpts_: DecorateRequestOptions) {
+            reqOpts_.uri = 'https://other.example.com/v1/items';
+            return reqOpts_;
+          },
+        });
+
+        svc.request_({uri: '/items'}, (err: Error | null) => {
+          assert(err instanceof Error);
+          assert.match(err.message, /does not match configured baseUrl origin/);
+          assert.strictEqual(called, false);
+          done();
+        });
+      });
+
+      it('should allow same-origin URI rewritten by a request interceptor', done => {
+        const svc = new Service(
+          extend({}, CONFIG, {baseUrl: 'https://api.example.com/v1'}),
+          OPTIONS,
+        );
+        svc.makeAuthenticatedRequest = (reqOpts_: DecorateRequestOptions) => {
+          assert.strictEqual(
+            reqOpts_.uri,
+            'https://api.example.com/v1/projects/override/items',
+          );
+          done();
+        };
+        svc.interceptors.push({
+          request(reqOpts_: DecorateRequestOptions) {
+            reqOpts_.uri = reqOpts_.uri.replace(
+              '/items',
+              '/projects/override/items',
+            );
+            return reqOpts_;
+          },
+        });
+
+        svc.request_({uri: '/items'}, assert.ifError);
       });
     });
 

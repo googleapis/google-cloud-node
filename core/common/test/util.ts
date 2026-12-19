@@ -2373,7 +2373,7 @@ describe('common/util', () => {
       assert.strictEqual(httpUrl.origin, 'http://localhost:9050');
     });
 
-    it('should reject cross-origin, protocol-mismatch, port-mismatch, and credential-mismatch URIs', () => {
+    it('should reject cross-origin, protocol-mismatch, port-mismatch, embedded-credential, and disallowed-character URIs', () => {
       const base = 'https://api.example.com/v1';
       assert.throws(
         () => validateAbsoluteUriOrigin('https://other.example.com/v1', base),
@@ -2410,7 +2410,47 @@ describe('common/util', () => {
             'https://user:pass@api.example.com/v1',
             base,
           ),
-        /must not contain credentials that differ from baseUrl/,
+        /must not contain embedded credentials/,
+      );
+      assert.throws(
+        () =>
+          validateAbsoluteUriOrigin(
+            'https://user:pass@api.example.com/v1',
+            'https://user:pass@api.example.com/v1',
+          ),
+        /must not contain embedded credentials/,
+      );
+      assert.throws(
+        () => validateAbsoluteUriOrigin('  https://api.example.com/v1', base),
+        /must not contain whitespace, control characters, or backslashes/,
+      );
+      assert.throws(
+        () => validateAbsoluteUriOrigin('ht\ttp://api.example.com/v1', base),
+        /must not contain whitespace, control characters, or backslashes/,
+      );
+      assert.throws(
+        () => validateAbsoluteUriOrigin('https://api.example.com\\v1', base),
+        /must not contain whitespace, control characters, or backslashes/,
+      );
+      assert.throws(
+        () => validateAbsoluteUriOrigin('\x00https://api.example.com/v1', base),
+        /must not contain whitespace, control characters, or backslashes/,
+      );
+      assert.throws(
+        () => validateAbsoluteUriOrigin('ftp://api.example.com/v1', base),
+        /Unsupported protocol "ftp:"/,
+      );
+      assert.throws(
+        () => validateAbsoluteUriOrigin('file:///etc/passwd', base),
+        /Unsupported protocol "file:"/,
+      );
+      assert.throws(
+        () => validateAbsoluteUriOrigin('ws://api.example.com/v1', base),
+        /Unsupported protocol "ws:"/,
+      );
+      assert.throws(
+        () => validateAbsoluteUriOrigin('//other.example.com/v1', base),
+        /Invalid absolute request URI/,
       );
       assert.throws(
         () => validateAbsoluteUriOrigin('http://', base),
@@ -2422,6 +2462,14 @@ describe('common/util', () => {
         /require a valid HTTP\(S\) baseUrl/,
       );
       assert.throws(
+        () =>
+          validateAbsoluteUriOrigin(
+            'https://api.example.com/v1',
+            'ftp://api.example.com/v1',
+          ),
+        /require a valid HTTP\(S\) baseUrl/,
+      );
+      assert.throws(
         () => validateAbsoluteUriOrigin('https://api.example.com/v1', ''),
         /require a valid HTTP\(S\) baseUrl/,
       );
@@ -2429,12 +2477,15 @@ describe('common/util', () => {
   });
 
   describe('deliverRequestError', () => {
-    it('should invoke the callback when provided', done => {
+    it('should invoke the callback asynchronously when provided', done => {
       const expectedErr = new Error('invalid uri');
+      let synchronous = true;
       deliverRequestError(expectedErr, {uri: ''}, err => {
+        assert.strictEqual(synchronous, false);
         assert.strictEqual(err, expectedErr);
         done();
       });
+      synchronous = false;
     });
 
     it('should destroy the returned stream asynchronously in stream mode', done => {
@@ -2446,6 +2497,24 @@ describe('common/util', () => {
       assert(reqStream);
       reqStream.on('error', err => {
         assert.strictEqual(err, expectedErr);
+        done();
+      });
+    });
+
+    it('should not emit error if stream is destroyed before setImmediate runs', done => {
+      const expectedErr = new Error('invalid uri');
+      const reqStream = deliverRequestError(expectedErr, {
+        uri: '',
+        shouldReturnStream: true,
+      });
+      assert(reqStream);
+      let errored = false;
+      reqStream.on('error', () => {
+        errored = true;
+      });
+      reqStream.destroy();
+      setImmediate(() => {
+        assert.strictEqual(errored, false);
         done();
       });
     });

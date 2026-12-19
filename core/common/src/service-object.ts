@@ -595,17 +595,11 @@ class ServiceObject<T = any> extends EventEmitter {
     const uriComponents = [this.baseUrl, this.id || '', reqOpts.uri];
 
     if (isAbsoluteUrl) {
-      const rootBaseUrl =
-        getRootBaseUrl(this.parent) ??
-        (this.baseUrl && isAbsoluteHttpUri(this.baseUrl)
-          ? this.baseUrl
-          : undefined);
-      if (rootBaseUrl !== undefined) {
-        try {
-          validateAbsoluteUriOrigin(reqOpts.uri, rootBaseUrl);
-        } catch (err) {
-          return deliverRequestError(err as Error, reqOpts, callback);
-        }
+      const rootBaseUrl = getRootBaseUrl(this.parent);
+      try {
+        validateAbsoluteUriOrigin(reqOpts.uri, rootBaseUrl ?? '');
+      } catch (err) {
+        return deliverRequestError(err as Error, reqOpts, callback);
       }
       // Encode only the pathname to preserve protocol, host, and query params.
       // We cannot pass uriComponents through encodeURIPath after splicing

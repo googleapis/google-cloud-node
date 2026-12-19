@@ -1056,13 +1056,23 @@ describe('ServiceObject', () => {
       asInternal(serviceObject).request_(reqOpts, () => done());
     });
 
-    it('should support absolute uris', done => {
-      const expectedUri = 'http://www.google.com';
-      serviceObject.parent.request = (reqOpts, callback) => {
-        assert.strictEqual(reqOpts.uri, expectedUri);
-        callback(null, null, {} as r.Response);
-      };
-      asInternal(serviceObject).request_({uri: expectedUri}, () => {
+    it('should support same-origin absolute uris', done => {
+      const expectedUri = 'https://api.example.com/v2/items';
+      const parent = {
+        baseUrl: 'https://api.example.com/v1',
+        interceptors: [],
+        getRequestInterceptors: () => [],
+        requestStream: () => ({}) as r.Request,
+        request: (
+          reqOpts_: DecorateRequestOptions,
+          callback: BodyResponseCallback,
+        ) => {
+          assert.strictEqual(reqOpts_.uri, expectedUri);
+          callback(null, null, {} as r.Response);
+        },
+      } as unknown as Service;
+      const obj = new ServiceObject(extend({}, CONFIG, {parent}));
+      asInternal(obj).request_({uri: expectedUri}, () => {
         done();
       });
     });
@@ -1248,6 +1258,67 @@ describe('ServiceObject', () => {
         await assert.rejects(
           () => obj.request({uri: 'http://api.example.com/v1/items'}),
           /does not match configured baseUrl origin/,
+        );
+        assert.strictEqual(parentCalled, false);
+      });
+
+      it('should fail closed for absolute URIs when parent has no baseUrl or parent chain is cyclic', async () => {
+        let parentCalled = false;
+        const parentWithoutBaseUrl = {
+          interceptors: [],
+          getRequestInterceptors: () => [],
+          requestStream: () => {
+            parentCalled = true;
+            return {} as r.Request;
+          },
+          request: () => {
+            parentCalled = true;
+          },
+        } as unknown as Service;
+
+        const objNoBase = new ServiceObject({
+          parent: parentWithoutBaseUrl,
+          baseUrl: '/items',
+          id: 'item-1',
+        });
+        await assert.rejects(
+          () => objNoBase.request({uri: 'https://other.example.com/items'}),
+          /require a valid HTTP\(S\) baseUrl/,
+        );
+
+        const cyclicA = {
+          interceptors: [],
+          getRequestInterceptors: () => [],
+          requestStream: () => {
+            parentCalled = true;
+            return {} as r.Request;
+          },
+          request: () => {
+            parentCalled = true;
+          },
+        } as unknown as Service & {parent?: Service};
+        const cyclicB = {
+          parent: cyclicA,
+          interceptors: [],
+          getRequestInterceptors: () => [],
+          requestStream: () => {
+            parentCalled = true;
+            return {} as r.Request;
+          },
+          request: () => {
+            parentCalled = true;
+          },
+        } as unknown as Service & {parent?: Service};
+        cyclicA.parent = cyclicB;
+
+        const objCyclic = new ServiceObject({
+          parent: cyclicA,
+          baseUrl: '/items',
+          id: 'item-1',
+        });
+        await assert.rejects(
+          () => objCyclic.request({uri: 'https://other.example.com/items'}),
+          /require a valid HTTP\(S\) baseUrl/,
         );
         assert.strictEqual(parentCalled, false);
       });

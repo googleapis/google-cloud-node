@@ -1212,6 +1212,8 @@ export function joinURIComponents(components: string[]): string {
  * Returns whether a URI string parses as an absolute HTTP or HTTPS URL using
  * the WHATWG `URL` parser.
  *
+ * @private
+ *
  * @param {string} uri - The URI string to inspect.
  * @return {boolean} True if the URI is a valid absolute HTTP(S) URL.
  */
@@ -1226,15 +1228,37 @@ export function isAbsoluteHttpUri(uri: string): boolean {
   }
 }
 
+function hasDisallowedUriChars(uri: string): boolean {
+  if (/[\s\\]/.test(uri)) {
+    return true;
+  }
+  for (let i = 0; i < uri.length; i++) {
+    const code = uri.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /**
  * Validates that an absolute HTTP(S) request URI has the same origin (scheme,
- * hostname, and effective port) and credentials as the configured `baseUrl`.
+ * hostname, and effective port) as the configured `baseUrl`, and contains no
+ * whitespace, control characters, backslashes, or embedded credentials.
+ *
+ * @private
  *
  * @param {string} uri - The absolute request URI to validate.
  * @param {string} baseUrl - The configured service base URL.
  * @return {URL} The parsed target URL.
  */
 export function validateAbsoluteUriOrigin(uri: string, baseUrl: string): URL {
+  if (hasDisallowedUriChars(uri)) {
+    throw new Error(
+      'Request URI must not contain whitespace, control characters, or backslashes.',
+    );
+  }
+
   let targetUrl: URL;
   try {
     targetUrl = new URL(uri);
@@ -1265,13 +1289,8 @@ export function validateAbsoluteUriOrigin(uri: string, baseUrl: string): URL {
     );
   }
 
-  if (
-    targetUrl.username !== baseParsed.username ||
-    targetUrl.password !== baseParsed.password
-  ) {
-    throw new Error(
-      'Request URI must not contain credentials that differ from baseUrl.',
-    );
+  if (targetUrl.username || targetUrl.password) {
+    throw new Error('Request URI must not contain embedded credentials.');
   }
 
   return targetUrl;
@@ -1279,8 +1298,10 @@ export function validateAbsoluteUriOrigin(uri: string, baseUrl: string): URL {
 
 /**
  * Delivers a request validation error via the appropriate channel: destroying
- * a returned stream asynchronously, invoking a callback, or throwing when
- * neither is used.
+ * a returned stream asynchronously, invoking a callback asynchronously, or
+ * throwing when neither is used.
+ *
+ * @private
  *
  * @param {Error} err - The validation error to deliver.
  * @param {DecorateRequestOptions} reqOpts - The request options.
@@ -1302,7 +1323,7 @@ export function deliverRequestError(
     return stream as unknown as Request;
   }
   if (callback) {
-    callback(err);
+    setImmediate(() => callback(err));
     return;
   }
   throw err;
