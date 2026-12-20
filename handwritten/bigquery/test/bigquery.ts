@@ -2363,6 +2363,35 @@ describe('BigQuery', () => {
       assert.deepStrictEqual(param, expectedParam);
     });
 
+    it('should format an array of structs with a field named type', () => {
+      const structs = [{id: 1, type: 11}];
+      const providedType = [{id: 'INTEGER', type: 'INTEGER'}];
+
+      const param = BigQuery.valueToQueryParameter_(structs, providedType);
+      assert.deepStrictEqual(param, {
+        parameterType: {
+          type: 'ARRAY',
+          arrayType: {
+            type: 'STRUCT',
+            structTypes: [
+              {name: 'id', type: {type: 'INTEGER'}},
+              {name: 'type', type: {type: 'INTEGER'}},
+            ],
+          },
+        },
+        parameterValue: {
+          arrayValues: [
+            {
+              structValues: {
+                id: {value: 1},
+                type: {value: 11},
+              },
+            },
+          ],
+        },
+      });
+    });
+
     it('should format JSON types', () => {
       const typeName = 'JSON';
       const value = {
