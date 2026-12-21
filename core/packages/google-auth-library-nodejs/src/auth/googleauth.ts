@@ -47,7 +47,13 @@ import {
   GDCH_SERVICE_ACCOUNT_TYPE,
   GdchCredentialsInput,
 } from './gdchclient';
-import {originalOrCamelOptions} from '../util';
+import {
+  isAdcWarningSuppressed,
+  isFromJsonWarningSuppressed,
+  originalOrCamelOptions,
+  suppressAdcWarning,
+  suppressFromJsonWarning,
+} from '../util';
 import {AnyAuthClient, AnyAuthClientConstructor} from '..';
 
 /**
@@ -82,6 +88,10 @@ export interface ADCResponse {
 export interface GoogleAuthOptions<T extends AuthClient = AnyAuthClient> {
   /**
    * An API key to use, optional. Cannot be used with {@link GoogleAuthOptions.credentials `credentials`}.
+   * Because API keys do not include a universe domain, they cannot be
+   * cross-checked against the client's universe domain. Specifying
+   * `universeDomain` explicitly is recommended; if omitted, it defaults to
+   * `googleapis.com`.
    */
   apiKey?: string;
 
@@ -248,7 +258,9 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
   private _cachedProjectId?: string | null;
 
   // To save the contents of the JSON credential file
-  jsonContent: JWTInput | ExternalAccountClientOptions | GdchCredentialsInput | null = null;
+  jsonContent:
+    JWTInput | ExternalAccountClientOptions | GdchCredentialsInput | null =
+    null;
   apiKey: string | null;
 
   cachedCredential: AnyAuthClient | T | null = null;
@@ -256,6 +268,10 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
    * A pending {@link AuthClient}. Used for concurrent {@link GoogleAuth.getClient} calls.
    */
   #pendingAuthClient: Promise<AnyAuthClient | T> | null = null;
+  #loadedJsonContent = new WeakMap<
+    AuthClient,
+    NonNullable<GoogleAuth['jsonContent']>
+  >();
 
   /**
    * Scopes populated by the client library by default. We differentiate between
@@ -281,9 +297,19 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
     this._cachedProjectId = opts.projectId || null;
     this.cachedCredential = opts.authClient || null;
     this.keyFilename = opts.keyFilename || opts.keyFile;
+    if (this.keyFilename) {
+      console.warn(
+        'The `keyFilename` option is deprecated. Please use the `auth` object constructor instead. For more details, see https://cloud.google.com/docs/authentication/external/externally-sourced-credentials.',
+      );
+    }
     this.scopes = opts.scopes;
     this.clientOptions = opts.clientOptions || {};
     this.jsonContent = opts.credentials || null;
+    if (this.jsonContent) {
+      console.warn(
+        'The `credentials` option is deprecated. Please use the `auth` object constructor instead. For more details, see https://cloud.google.com/docs/authentication/external/externally-sourced-credentials.',
+      );
+    }
     this.apiKey = opts.apiKey || this.clientOptions.apiKey || null;
 
     // Cannot use both API Key + Credentials
@@ -302,9 +328,9 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
   // variables are set on the JWT client in order to indicate the type of library,
   // and sign the JWT with the correct audience and scopes (if not supplied).
   setGapicJWTValues(client: JWT) {
-    client.defaultServicePath = this.defaultServicePath;
-    client.useJWTAccessWithScope = this.useJWTAccessWithScope;
-    client.defaultScopes = this.defaultScopes;
+    client.defaultServicePath ??= this.defaultServicePath;
+    client.useJWTAccessWithScope ??= this.useJWTAccessWithScope;
+    client.defaultScopes ??= this.defaultScopes;
   }
 
   /**
@@ -321,7 +347,7 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
   getProjectId(callback: ProjectIdCallback): void;
   getProjectId(callback?: ProjectIdCallback): Promise<string | null> | void {
     if (callback) {
-      this.getProjectIdAsync().then(r => callback(null, r), callback);
+      void this.getProjectIdAsync().then(r => callback!(null, r), callback);
     } else {
       return this.getProjectIdAsync();
     }
@@ -335,9 +361,11 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
    *
    * @returns Promise that resolves with project id (or `null`)
    */
-  private async getProjectIdOptional(): Promise<string | null> {
+  private async getProjectIdOptional(
+    pendingCredential?: AnyAuthClient | T,
+  ): Promise<string | null> {
     try {
-      return await this.getProjectId();
+      return await this.getProjectIdAsync(pendingCredential);
     } catch (e) {
       if (
         e instanceof Error &&
@@ -361,14 +389,28 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
    *
    * @returns projectId
    */
-  private async findAndCacheProjectId(): Promise<string> {
+  private async findAndCacheProjectId(
+    pendingCredential?: AnyAuthClient | T,
+  ): Promise<string> {
     let projectId: string | null | undefined = null;
+    let activeCredential: AnyAuthClient | T | null | undefined =
+      pendingCredential || this.cachedCredential || undefined;
 
     projectId ||= await this.getProductionProjectId();
-    projectId ||= await this.getFileProjectId();
+    if (!projectId) {
+      if (!activeCredential && !this.keyFilename) {
+        activeCredential =
+          await this._tryGetApplicationCredentialsFromEnvironmentVariable(
+            {...this.clientOptions},
+            false,
+          );
+      }
+      projectId ||= await this.getFileProjectId(activeCredential);
+    }
     projectId ||= await this.getDefaultServiceProjectId();
     projectId ||= await this.getGCEProjectId();
-    projectId ||= await this.getExternalAccountClientProjectId();
+    projectId ||=
+      await this.getExternalAccountClientProjectId(activeCredential);
 
     if (projectId) {
       this._cachedProjectId = projectId;
@@ -378,13 +420,20 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
     }
   }
 
-  private async getProjectIdAsync(): Promise<string | null> {
+  private async getProjectIdAsync(
+    pendingCredential?: AnyAuthClient | T,
+  ): Promise<string | null> {
     if (this._cachedProjectId) {
       return this._cachedProjectId;
     }
 
     if (!this._findProjectIdPromise) {
-      this._findProjectIdPromise = this.findAndCacheProjectId();
+      this._findProjectIdPromise = this.findAndCacheProjectId(
+        pendingCredential,
+      ).catch(e => {
+        this._findProjectIdPromise = undefined;
+        throw e;
+      });
     }
     return this._findProjectIdPromise;
   }
@@ -427,9 +476,16 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
     );
     try {
       universeDomain ??= (await this.getClient()).universeDomain;
-    } catch {
-      // client or ADC is not available
-      universeDomain ??= DEFAULT_UNIVERSE;
+    } catch (e) {
+      // Only fall back to DEFAULT_UNIVERSE when no ADC credentials are available.
+      if (
+        e instanceof Error &&
+        e.message === GoogleAuthExceptionMessages.NO_ADC_FOUND
+      ) {
+        universeDomain = DEFAULT_UNIVERSE;
+      } else {
+        throw e;
+      }
     }
 
     return universeDomain;
@@ -467,7 +523,7 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
       options = optionsOrCallback;
     }
     if (callback) {
-      this.getApplicationDefaultAsync(options).then(
+      void this.getApplicationDefaultAsync(options).then(
         r => callback!(null, r.credential, r.projectId),
         callback,
       );
@@ -487,38 +543,37 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
       return await this.#prepareAndCacheClient(this.cachedCredential, null);
     }
 
-    let credential: JSONClient | null;
-    // Check for the existence of a local environment variable pointing to the
-    // location of the credential file. This is typically used in local
-    // developer scenarios.
-    credential =
-      await this._tryGetApplicationCredentialsFromEnvironmentVariable(options);
-    if (credential) {
-      if (credential instanceof JWT) {
-        credential.scopes = this.scopes;
-      } else if (credential instanceof BaseExternalAccountClient) {
-        credential.scopes = this.getAnyScopes();
-      }
-
-      return await this.#prepareAndCacheClient(credential);
+    const mergedOptions: AuthClientOptions = {
+      ...this.clientOptions,
+      ...options,
+    };
+    if (options?.universeDomain && !options.universe_domain) {
+      delete mergedOptions.universe_domain;
     }
-
-    // Look in the well-known credential file location.
-    credential =
-      await this._tryGetApplicationCredentialsFromWellKnownFile(options);
+    // Check the environment variable first, then the well-known credential file.
+    const credential =
+      (await this._tryGetApplicationCredentialsFromEnvironmentVariable(
+        mergedOptions,
+        false,
+      )) ||
+      (await this._tryGetApplicationCredentialsFromWellKnownFile(
+        mergedOptions,
+        false,
+      ));
     if (credential) {
       if (credential instanceof JWT) {
         credential.scopes = this.scopes;
       } else if (credential instanceof BaseExternalAccountClient) {
         credential.scopes = this.getAnyScopes();
       }
+
       return await this.#prepareAndCacheClient(credential);
     }
 
     // Determine if we're running on GCE.
     if (await this._checkIsGCE()) {
-      (options as ComputeOptions).scopes = this.getAnyScopes();
-      return await this.#prepareAndCacheClient(new Compute(options));
+      (mergedOptions as ComputeOptions).scopes = this.getAnyScopes();
+      return await this.#prepareAndCacheClient(new Compute(mergedOptions));
     }
 
     throw new Error(GoogleAuthExceptionMessages.NO_ADC_FOUND);
@@ -528,12 +583,16 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
     credential: AnyAuthClient | T,
     quotaProjectIdOverride = process.env['GOOGLE_CLOUD_QUOTA_PROJECT'] || null,
   ): Promise<ADCResponse> {
-    const projectId = await this.getProjectIdOptional();
+    const projectId = await this.getProjectIdOptional(credential);
 
     if (quotaProjectIdOverride) {
       credential.quotaProjectId = quotaProjectIdOverride;
     }
 
+    const loadedJson = this.#loadedJsonContent.get(credential);
+    if (loadedJson) {
+      this.jsonContent = loadedJson;
+    }
     this.cachedCredential = credential;
 
     return {credential, projectId};
@@ -563,6 +622,7 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
    */
   async _tryGetApplicationCredentialsFromEnvironmentVariable(
     options?: AuthClientOptions,
+    cacheCredential = true,
   ): Promise<JSONClient | null> {
     const credentialsPath =
       process.env['GOOGLE_APPLICATION_CREDENTIALS'] ||
@@ -574,6 +634,7 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
       return await this._getApplicationCredentialsFromFilePath(
         credentialsPath,
         options,
+        cacheCredential,
       );
     } catch (e) {
       if (e instanceof Error) {
@@ -591,6 +652,7 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
    */
   async _tryGetApplicationCredentialsFromWellKnownFile(
     options?: AuthClientOptions,
+    cacheCredential = true,
   ): Promise<JSONClient | null> {
     // First, figure out the location of the Cloud SDK config directory. The
     // `CLOUDSDK_CONFIG` environment variable overrides the platform-specific
@@ -627,6 +689,7 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
     const client = await this._getApplicationCredentialsFromFilePath(
       location,
       options,
+      cacheCredential,
     );
     return client;
   }
@@ -640,6 +703,7 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
   async _getApplicationCredentialsFromFilePath(
     filePath: string,
     options: AuthClientOptions = {},
+    cacheCredential = true,
   ): Promise<JSONClient> {
     // Make sure the path looks like a string.
     if (!filePath || filePath.length === 0) {
@@ -666,7 +730,10 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
 
     // Now open a read stream on the file, and parse it.
     const readStream = fs.createReadStream(filePath);
-    return this.fromStream(readStream, options);
+    if (!cacheCredential) {
+      return this.fromStreamAsync(readStream, options, true, false);
+    }
+    return suppressAdcWarning(() => this.fromStream(readStream, options));
   }
 
   /**
@@ -696,7 +763,9 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
       );
     }
 
-    const sourceClient = this.fromJSON(json.source_credentials);
+    const sourceClient = suppressFromJsonWarning(() =>
+      this.fromJSON(json.source_credentials!),
+    );
 
     if (json.service_account_impersonation_url?.length > 256) {
       /**
@@ -723,8 +792,11 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
     const targetScopes =
       (this.scopes || json.scopes || this.defaultScopes) ?? [];
 
+    const endpoint = new URL(json.service_account_impersonation_url).origin;
+
     return new Impersonated({
       ...json,
+      endpoint,
       sourceClient,
       targetPrincipal,
       targetScopes: Array.isArray(targetScopes) ? targetScopes : [targetScopes],
@@ -774,10 +846,20 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
    * @returns JWT or UserRefresh Client with data
    */
   fromJSON(
-    json: JWTInput | ImpersonatedJWTInput | GdchCredentialsInput | ExternalAccountClientOptions,
+    json:
+      | JWTInput
+      | ImpersonatedJWTInput
+      | GdchCredentialsInput
+      | ExternalAccountClientOptions,
     options: AuthClientOptions = {},
   ): JSONClient {
     let client: JSONClient;
+
+    if (!isFromJsonWarningSuppressed()) {
+      console.warn(
+        'The `fromJSON` method is deprecated. Please use the `JWT` constructor instead. For more details, see https://cloud.google.com/docs/authentication/external/externally-sourced-credentials.',
+      );
+    }
 
     // user's preferred universe domain
     const preferredUniverseDomain =
@@ -824,10 +906,14 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
    * @returns JWT or UserRefresh Client with data
    */
   private _cacheClientFromJSON(
-    json: JWTInput | ImpersonatedJWTInput | GdchCredentialsInput | ExternalAccountClientOptions,
+    json:
+      | JWTInput
+      | ImpersonatedJWTInput
+      | GdchCredentialsInput
+      | ExternalAccountClientOptions,
     options?: AuthClientOptions,
   ): JSONClient {
-    const client = this.fromJSON(json, options);
+    const client = suppressFromJsonWarning(() => this.fromJSON(json, options));
 
     // cache both raw data used to instantiate client and client itself.
     this.jsonContent = json;
@@ -896,6 +982,12 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
     optionsOrCallback: AuthClientOptions | CredentialCallback = {},
     callback?: CredentialCallback,
   ): Promise<JSONClient> | void {
+    const isADC = isAdcWarningSuppressed();
+    if (!isADC) {
+      console.warn(
+        'The `fromStream` method is deprecated. Please use the `JWT` constructor with a parsed stream instead. For more details, see https://cloud.google.com/docs/authentication/external/externally-sourced-credentials.',
+      );
+    }
     let options: AuthClientOptions = {};
     if (typeof optionsOrCallback === 'function') {
       callback = optionsOrCallback;
@@ -903,18 +995,20 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
       options = optionsOrCallback;
     }
     if (callback) {
-      this.fromStreamAsync(inputStream, options).then(
+      void this.fromStreamAsync(inputStream, options, isADC).then(
         r => callback!(null, r),
         callback,
       );
     } else {
-      return this.fromStreamAsync(inputStream, options);
+      return this.fromStreamAsync(inputStream, options, isADC);
     }
   }
 
   private fromStreamAsync(
     inputStream: stream.Readable,
     options?: AuthClientOptions,
+    isADC = false,
+    cacheCredential = true,
   ): Promise<JSONClient> {
     return new Promise((resolve, reject) => {
       if (!inputStream) {
@@ -931,7 +1025,19 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
           try {
             try {
               const data = JSON.parse(chunks.join(''));
-              const r = this._cacheClientFromJSON(data, options);
+              const createClient = () => {
+                if (cacheCredential) {
+                  return this._cacheClientFromJSON(data, options);
+                }
+                const client = suppressFromJsonWarning(() =>
+                  this.fromJSON(data, options),
+                );
+                this.#loadedJsonContent.set(client, data);
+                return client;
+              };
+              const r = isADC
+                ? suppressAdcWarning(createClient)
+                : createClient();
               return resolve(r);
             } catch (err) {
               // If we failed parsing this.keyFileName, assume that it
@@ -941,7 +1047,9 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
                 ...this.clientOptions,
                 keyFile: this.keyFilename,
               });
-              this.cachedCredential = client;
+              if (cacheCredential) {
+                this.cachedCredential = client;
+              }
               this.setGapicJWTValues(client);
               return resolve(client);
             }
@@ -1016,10 +1124,13 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
    * Loads the project id from the GOOGLE_APPLICATION_CREDENTIALS json file.
    * @api private
    */
-  private async getFileProjectId(): Promise<string | undefined | null> {
-    if (this.cachedCredential) {
+  private async getFileProjectId(
+    pendingCredential?: AnyAuthClient | T | null,
+  ): Promise<string | undefined | null> {
+    const activeCredential = pendingCredential || this.cachedCredential;
+    if (activeCredential) {
       // Try to read the project ID from the cached credentials file
-      return this.cachedCredential.projectId;
+      return activeCredential.projectId;
     }
 
     // Ensure the projectId is loaded from the keyFile if available.
@@ -1031,8 +1142,15 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
       }
     }
 
+    if (pendingCredential === null) {
+      return null;
+    }
+
     // Try to load a credentials file and read its project ID
-    const r = await this._tryGetApplicationCredentialsFromEnvironmentVariable();
+    const r = await this._tryGetApplicationCredentialsFromEnvironmentVariable(
+      {...this.clientOptions},
+      false,
+    );
     if (r) {
       return r.projectId;
     } else {
@@ -1043,7 +1161,13 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
   /**
    * Gets the project ID from external account client if available.
    */
-  private async getExternalAccountClientProjectId(): Promise<string | null> {
+  private async getExternalAccountClientProjectId(
+    pendingCredential?: AnyAuthClient | T | null,
+  ): Promise<string | null> {
+    const activeCredential = pendingCredential || this.cachedCredential;
+    if (activeCredential instanceof BaseExternalAccountClient) {
+      return await activeCredential.getProjectId();
+    }
     if (!this.jsonContent || this.jsonContent.type !== EXTERNAL_ACCOUNT_TYPE) {
       return null;
     }
@@ -1095,7 +1219,7 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
     callback?: (err: Error | null, credentials?: CredentialBody) => void,
   ): void | Promise<CredentialBody> {
     if (callback) {
-      this.getCredentialsAsync().then(r => callback(null, r), callback);
+      void this.getCredentialsAsync().then(r => callback!(null, r), callback);
     } else {
       return this.getCredentialsAsync();
     }
@@ -1122,7 +1246,7 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
       return {
         client_email: (this.jsonContent as JWTInput).client_email,
         private_key: (this.jsonContent as JWTInput).private_key,
-        universe_domain: (this.jsonContent as any).universe_domain,
+        universe_domain: (this.jsonContent as JWTInput).universe_domain,
       };
     }
 
@@ -1145,6 +1269,9 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
    */
   async getClient(): Promise<AnyAuthClient | T> {
     if (this.cachedCredential) {
+      if (this.cachedCredential instanceof JWT) {
+        this.setGapicJWTValues(this.cachedCredential);
+      }
       return this.cachedCredential;
     }
 
@@ -1154,8 +1281,14 @@ export class GoogleAuth<T extends AuthClient = AuthClient> {
 
     try {
       const client = await this.#pendingAuthClient;
+      if (client instanceof JWT) {
+        this.setGapicJWTValues(client);
+      }
       if (client instanceof GdchClient && !client.apiAudience) {
-        const opts = this.clientOptions as any;
+        const opts = this.clientOptions as {
+          apiEndpoint?: string;
+          servicePath?: string;
+        };
         const endpoint = opts.apiEndpoint || opts.servicePath;
         if (endpoint) {
           const scheme = endpoint.startsWith('http') ? '' : 'https://';

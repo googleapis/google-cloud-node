@@ -430,9 +430,9 @@ const MAX_CONCURRENT_REQUESTS_PER_CLIENT = 100;
  * });
  *
  * ```
- * @example <caption>include:samples/quickstart.js</caption>
- * region_tag:firestore_quickstart
- * Full quickstart example:
+ * @example Full quickstart example:
+ * Placeholder: the quickstart sample (samples/quickstart.js, region tag
+ * firestore_quickstart) is not currently available.
  */
 export class Firestore implements firestore.Firestore {
   /**
@@ -855,6 +855,37 @@ export class Firestore implements firestore.Firestore {
       );
     }
     return this._projectId;
+  }
+
+  /**
+   * Returns the initialized Project ID, or `undefined` if `initializeIfNeeded()`
+   * has not yet run.
+   *
+   * @private
+   * @internal
+   */
+  get _initializedProjectId(): string | undefined {
+    return this._projectId;
+  }
+
+  /**
+   * Runs `fn` synchronously with a temporary placeholder project ID when the
+   * client's project ID has not yet been auto-detected, restoring `_projectId`
+   * before returning or throwing.
+   *
+   * @private
+   * @internal
+   */
+  _withPlaceholderProjectId<T>(placeholder: string, fn: () => T): T {
+    if (this._projectId !== undefined) {
+      return fn();
+    }
+    this._projectId = placeholder;
+    try {
+      return fn();
+    } finally {
+      this._projectId = undefined;
+    }
   }
 
   /**
@@ -2017,9 +2048,9 @@ export class Firestore implements firestore.Firestore {
  * });
  *
  * ```
- * @example <caption>include:samples/quickstart.js</caption>
- * region_tag:firestore_quickstart
- * Full quickstart example:
+ * @example Full quickstart example:
+ * Placeholder: the quickstart sample (samples/quickstart.js, region tag
+ * firestore_quickstart) is not currently available.
  */
 // tslint:disable-next-line:no-default-export
 export default Firestore;

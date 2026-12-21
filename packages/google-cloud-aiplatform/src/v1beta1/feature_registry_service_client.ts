@@ -300,9 +300,6 @@ export class FeatureRegistryServiceClient {
       locationPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}',
       ),
-      memoryPathTemplate: new this._gaxModule.PathTemplate(
-        'projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/memories/{memory}',
-      ),
       metadataSchemaPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/metadataStores/{metadata_store}/metadataSchemas/{metadata_schema}',
       ),
@@ -366,9 +363,25 @@ export class FeatureRegistryServiceClient {
         new this._gaxModule.PathTemplate(
           'projects/{project}/locations/{location}/featurestores/{featurestore}/entityTypes/{entity_type}/features/{feature}',
         ),
+      projectLocationMemoryBankMemoriesPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/memoryBanks/{memory_bank}/memories/{memory}',
+        ),
+      projectLocationMemoryBankMemoryMemoryRevisionPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/memoryBanks/{memory_bank}/memories/{memory}/revisions/{memory_revision}',
+        ),
       projectLocationPublisherModelPathTemplate:
         new this._gaxModule.PathTemplate(
           'projects/{project}/locations/{location}/publishers/{publisher}/models/{model}',
+        ),
+      projectLocationReasoningEngineMemoriesPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/memories/{memory}',
+        ),
+      projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/memories/{memory}/revisions/{memory_revision}',
         ),
       publisherModelPathTemplate: new this._gaxModule.PathTemplate(
         'publishers/{publisher}/models/{model}',
@@ -2753,7 +2766,7 @@ export class FeatureRegistryServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getFeatureGroup request %j', request);
+    this._log.debug('getFeatureGroup request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IFeatureGroup,
@@ -2764,7 +2777,7 @@ export class FeatureRegistryServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getFeatureGroup response %j', response);
+          this._log.debug('getFeatureGroup response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2779,7 +2792,7 @@ export class FeatureRegistryServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getFeatureGroup response %j', response);
+          this._log.debug('getFeatureGroup response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2898,7 +2911,7 @@ export class FeatureRegistryServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getFeature request %j', request);
+    this._log.debug('getFeature request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IFeature,
@@ -2909,7 +2922,7 @@ export class FeatureRegistryServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getFeature response %j', response);
+          this._log.debug('getFeature response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2921,7 +2934,7 @@ export class FeatureRegistryServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IGetFeatureRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getFeature response %j', response);
+          this._log.debug('getFeature response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3038,7 +3051,7 @@ export class FeatureRegistryServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getFeatureMonitor request %j', request);
+    this._log.debug('getFeatureMonitor request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IFeatureMonitor,
@@ -3049,7 +3062,7 @@ export class FeatureRegistryServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getFeatureMonitor response %j', response);
+          this._log.debug('getFeatureMonitor response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3064,7 +3077,7 @@ export class FeatureRegistryServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getFeatureMonitor response %j', response);
+          this._log.debug('getFeatureMonitor response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3187,7 +3200,7 @@ export class FeatureRegistryServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createFeatureMonitorJob request %j', request);
+    this._log.debug('createFeatureMonitorJob request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IFeatureMonitorJob,
@@ -3198,7 +3211,7 @@ export class FeatureRegistryServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createFeatureMonitorJob response %j', response);
+          this._log.debug('createFeatureMonitorJob response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3213,7 +3226,7 @@ export class FeatureRegistryServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('createFeatureMonitorJob response %j', response);
+          this._log.debug('createFeatureMonitorJob response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3332,7 +3345,7 @@ export class FeatureRegistryServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getFeatureMonitorJob request %j', request);
+    this._log.debug('getFeatureMonitorJob request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IFeatureMonitorJob,
@@ -3343,7 +3356,7 @@ export class FeatureRegistryServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getFeatureMonitorJob response %j', response);
+          this._log.debug('getFeatureMonitorJob response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3358,7 +3371,7 @@ export class FeatureRegistryServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getFeatureMonitorJob response %j', response);
+          this._log.debug('getFeatureMonitorJob response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3505,11 +3518,11 @@ export class FeatureRegistryServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createFeatureGroup response %j', rawResponse);
+          this._log.debug('createFeatureGroup response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createFeatureGroup request %j', request);
+    this._log.debug('createFeatureGroup request %j', request);
     return this.innerApiCalls
       .createFeatureGroup(request, options, wrappedCallback)
       ?.then(
@@ -3521,7 +3534,7 @@ export class FeatureRegistryServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createFeatureGroup response %j', rawResponse);
+          this._log.debug('createFeatureGroup response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3691,11 +3704,11 @@ export class FeatureRegistryServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateFeatureGroup response %j', rawResponse);
+          this._log.debug('updateFeatureGroup response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateFeatureGroup request %j', request);
+    this._log.debug('updateFeatureGroup request %j', request);
     return this.innerApiCalls
       .updateFeatureGroup(request, options, wrappedCallback)
       ?.then(
@@ -3707,7 +3720,7 @@ export class FeatureRegistryServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateFeatureGroup response %j', rawResponse);
+          this._log.debug('updateFeatureGroup response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3866,11 +3879,11 @@ export class FeatureRegistryServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteFeatureGroup response %j', rawResponse);
+          this._log.debug('deleteFeatureGroup response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteFeatureGroup request %j', request);
+    this._log.debug('deleteFeatureGroup request %j', request);
     return this.innerApiCalls
       .deleteFeatureGroup(request, options, wrappedCallback)
       ?.then(
@@ -3882,7 +3895,7 @@ export class FeatureRegistryServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteFeatureGroup response %j', rawResponse);
+          this._log.debug('deleteFeatureGroup response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4049,11 +4062,11 @@ export class FeatureRegistryServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createFeature response %j', rawResponse);
+          this._log.debug('createFeature response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createFeature request %j', request);
+    this._log.debug('createFeature request %j', request);
     return this.innerApiCalls
       .createFeature(request, options, wrappedCallback)
       ?.then(
@@ -4065,7 +4078,7 @@ export class FeatureRegistryServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createFeature response %j', rawResponse);
+          this._log.debug('createFeature response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4227,11 +4240,11 @@ export class FeatureRegistryServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('batchCreateFeatures response %j', rawResponse);
+          this._log.debug('batchCreateFeatures response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('batchCreateFeatures request %j', request);
+    this._log.debug('batchCreateFeatures request %j', request);
     return this.innerApiCalls
       .batchCreateFeatures(request, options, wrappedCallback)
       ?.then(
@@ -4243,7 +4256,7 @@ export class FeatureRegistryServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('batchCreateFeatures response %j', rawResponse);
+          this._log.debug('batchCreateFeatures response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4415,11 +4428,11 @@ export class FeatureRegistryServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateFeature response %j', rawResponse);
+          this._log.debug('updateFeature response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateFeature request %j', request);
+    this._log.debug('updateFeature request %j', request);
     return this.innerApiCalls
       .updateFeature(request, options, wrappedCallback)
       ?.then(
@@ -4431,7 +4444,7 @@ export class FeatureRegistryServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateFeature response %j', rawResponse);
+          this._log.debug('updateFeature response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4587,11 +4600,11 @@ export class FeatureRegistryServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteFeature response %j', rawResponse);
+          this._log.debug('deleteFeature response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteFeature request %j', request);
+    this._log.debug('deleteFeature request %j', request);
     return this.innerApiCalls
       .deleteFeature(request, options, wrappedCallback)
       ?.then(
@@ -4603,7 +4616,7 @@ export class FeatureRegistryServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteFeature response %j', rawResponse);
+          this._log.debug('deleteFeature response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4768,11 +4781,11 @@ export class FeatureRegistryServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createFeatureMonitor response %j', rawResponse);
+          this._log.debug('createFeatureMonitor response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createFeatureMonitor request %j', request);
+    this._log.debug('createFeatureMonitor request %j', request);
     return this.innerApiCalls
       .createFeatureMonitor(request, options, wrappedCallback)
       ?.then(
@@ -4784,7 +4797,7 @@ export class FeatureRegistryServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createFeatureMonitor response %j', rawResponse);
+          this._log.debug('createFeatureMonitor response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4951,11 +4964,11 @@ export class FeatureRegistryServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateFeatureMonitor response %j', rawResponse);
+          this._log.debug('updateFeatureMonitor response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateFeatureMonitor request %j', request);
+    this._log.debug('updateFeatureMonitor request %j', request);
     return this.innerApiCalls
       .updateFeatureMonitor(request, options, wrappedCallback)
       ?.then(
@@ -4967,7 +4980,7 @@ export class FeatureRegistryServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateFeatureMonitor response %j', rawResponse);
+          this._log.debug('updateFeatureMonitor response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -5122,11 +5135,11 @@ export class FeatureRegistryServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteFeatureMonitor response %j', rawResponse);
+          this._log.debug('deleteFeatureMonitor response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteFeatureMonitor request %j', request);
+    this._log.debug('deleteFeatureMonitor request %j', request);
     return this.innerApiCalls
       .deleteFeatureMonitor(request, options, wrappedCallback)
       ?.then(
@@ -5138,7 +5151,7 @@ export class FeatureRegistryServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteFeatureMonitor response %j', rawResponse);
+          this._log.debug('deleteFeatureMonitor response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -5321,11 +5334,11 @@ export class FeatureRegistryServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listFeatureGroups values %j', values);
+          this._log.debug('listFeatureGroups values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listFeatureGroups request %j', request);
+    this._log.debug('listFeatureGroups request %j', request);
     return this.innerApiCalls
       .listFeatureGroups(request, options, wrappedCallback)
       ?.then(
@@ -5334,7 +5347,7 @@ export class FeatureRegistryServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IListFeatureGroupsRequest | null,
           protos.google.cloud.aiplatform.v1beta1.IListFeatureGroupsResponse,
         ]) => {
-          this._log.info('listFeatureGroups values %j', response);
+          this._log.debug('listFeatureGroups values %j', response);
           return [response, input, output];
         },
       );
@@ -5414,7 +5427,7 @@ export class FeatureRegistryServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listFeatureGroups stream %j', request);
+    this._log.debug('listFeatureGroups stream %j', request);
     return this.descriptors.page.listFeatureGroups.createStream(
       this.innerApiCalls.listFeatureGroups as GaxCall,
       request,
@@ -5499,7 +5512,7 @@ export class FeatureRegistryServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listFeatureGroups iterate %j', request);
+    this._log.debug('listFeatureGroups iterate %j', request);
     return this.descriptors.page.listFeatureGroups.asyncIterate(
       this.innerApiCalls['listFeatureGroups'] as GaxCall,
       request as {},
@@ -5670,11 +5683,11 @@ export class FeatureRegistryServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listFeatures values %j', values);
+          this._log.debug('listFeatures values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listFeatures request %j', request);
+    this._log.debug('listFeatures request %j', request);
     return this.innerApiCalls
       .listFeatures(request, options, wrappedCallback)
       ?.then(
@@ -5683,7 +5696,7 @@ export class FeatureRegistryServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IListFeaturesRequest | null,
           protos.google.cloud.aiplatform.v1beta1.IListFeaturesResponse,
         ]) => {
-          this._log.info('listFeatures values %j', response);
+          this._log.debug('listFeatures values %j', response);
           return [response, input, output];
         },
       );
@@ -5784,7 +5797,7 @@ export class FeatureRegistryServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listFeatures stream %j', request);
+    this._log.debug('listFeatures stream %j', request);
     return this.descriptors.page.listFeatures.createStream(
       this.innerApiCalls.listFeatures as GaxCall,
       request,
@@ -5890,7 +5903,7 @@ export class FeatureRegistryServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listFeatures iterate %j', request);
+    this._log.debug('listFeatures iterate %j', request);
     return this.descriptors.page.listFeatures.asyncIterate(
       this.innerApiCalls['listFeatures'] as GaxCall,
       request as {},
@@ -6039,11 +6052,11 @@ export class FeatureRegistryServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listFeatureMonitors values %j', values);
+          this._log.debug('listFeatureMonitors values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listFeatureMonitors request %j', request);
+    this._log.debug('listFeatureMonitors request %j', request);
     return this.innerApiCalls
       .listFeatureMonitors(request, options, wrappedCallback)
       ?.then(
@@ -6052,7 +6065,7 @@ export class FeatureRegistryServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IListFeatureMonitorsRequest | null,
           protos.google.cloud.aiplatform.v1beta1.IListFeatureMonitorsResponse,
         ]) => {
-          this._log.info('listFeatureMonitors values %j', response);
+          this._log.debug('listFeatureMonitors values %j', response);
           return [response, input, output];
         },
       );
@@ -6131,7 +6144,7 @@ export class FeatureRegistryServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listFeatureMonitors stream %j', request);
+    this._log.debug('listFeatureMonitors stream %j', request);
     return this.descriptors.page.listFeatureMonitors.createStream(
       this.innerApiCalls.listFeatureMonitors as GaxCall,
       request,
@@ -6215,7 +6228,7 @@ export class FeatureRegistryServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listFeatureMonitors iterate %j', request);
+    this._log.debug('listFeatureMonitors iterate %j', request);
     return this.descriptors.page.listFeatureMonitors.asyncIterate(
       this.innerApiCalls['listFeatureMonitors'] as GaxCall,
       request as {},
@@ -6356,11 +6369,11 @@ export class FeatureRegistryServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listFeatureMonitorJobs values %j', values);
+          this._log.debug('listFeatureMonitorJobs values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listFeatureMonitorJobs request %j', request);
+    this._log.debug('listFeatureMonitorJobs request %j', request);
     return this.innerApiCalls
       .listFeatureMonitorJobs(request, options, wrappedCallback)
       ?.then(
@@ -6369,7 +6382,7 @@ export class FeatureRegistryServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IListFeatureMonitorJobsRequest | null,
           protos.google.cloud.aiplatform.v1beta1.IListFeatureMonitorJobsResponse,
         ]) => {
-          this._log.info('listFeatureMonitorJobs values %j', response);
+          this._log.debug('listFeatureMonitorJobs values %j', response);
           return [response, input, output];
         },
       );
@@ -6440,7 +6453,7 @@ export class FeatureRegistryServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listFeatureMonitorJobs stream %j', request);
+    this._log.debug('listFeatureMonitorJobs stream %j', request);
     return this.descriptors.page.listFeatureMonitorJobs.createStream(
       this.innerApiCalls.listFeatureMonitorJobs as GaxCall,
       request,
@@ -6516,7 +6529,7 @@ export class FeatureRegistryServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listFeatureMonitorJobs iterate %j', request);
+    this._log.debug('listFeatureMonitorJobs iterate %j', request);
     return this.descriptors.page.listFeatureMonitorJobs.asyncIterate(
       this.innerApiCalls['listFeatureMonitorJobs'] as GaxCall,
       request as {},
@@ -8671,74 +8684,6 @@ export class FeatureRegistryServiceClient {
   }
 
   /**
-   * Return a fully-qualified memory resource name string.
-   *
-   * @param {string} project
-   * @param {string} location
-   * @param {string} reasoning_engine
-   * @param {string} memory
-   * @returns {string} Resource name string.
-   */
-  memoryPath(
-    project: string,
-    location: string,
-    reasoningEngine: string,
-    memory: string,
-  ) {
-    return this.pathTemplates.memoryPathTemplate.render({
-      project: project,
-      location: location,
-      reasoning_engine: reasoningEngine,
-      memory: memory,
-    });
-  }
-
-  /**
-   * Parse the project from Memory resource.
-   *
-   * @param {string} memoryName
-   *   A fully-qualified path representing Memory resource.
-   * @returns {string} A string representing the project.
-   */
-  matchProjectFromMemoryName(memoryName: string) {
-    return this.pathTemplates.memoryPathTemplate.match(memoryName).project;
-  }
-
-  /**
-   * Parse the location from Memory resource.
-   *
-   * @param {string} memoryName
-   *   A fully-qualified path representing Memory resource.
-   * @returns {string} A string representing the location.
-   */
-  matchLocationFromMemoryName(memoryName: string) {
-    return this.pathTemplates.memoryPathTemplate.match(memoryName).location;
-  }
-
-  /**
-   * Parse the reasoning_engine from Memory resource.
-   *
-   * @param {string} memoryName
-   *   A fully-qualified path representing Memory resource.
-   * @returns {string} A string representing the reasoning_engine.
-   */
-  matchReasoningEngineFromMemoryName(memoryName: string) {
-    return this.pathTemplates.memoryPathTemplate.match(memoryName)
-      .reasoning_engine;
-  }
-
-  /**
-   * Parse the memory from Memory resource.
-   *
-   * @param {string} memoryName
-   *   A fully-qualified path representing Memory resource.
-   * @returns {string} A string representing the memory.
-   */
-  matchMemoryFromMemoryName(memoryName: string) {
-    return this.pathTemplates.memoryPathTemplate.match(memoryName).memory;
-  }
-
-  /**
    * Return a fully-qualified metadataSchema resource name string.
    *
    * @param {string} project
@@ -10034,6 +9979,194 @@ export class FeatureRegistryServiceClient {
   }
 
   /**
+   * Return a fully-qualified projectLocationMemoryBankMemories resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} memory_bank
+   * @param {string} memory
+   * @returns {string} Resource name string.
+   */
+  projectLocationMemoryBankMemoriesPath(
+    project: string,
+    location: string,
+    memoryBank: string,
+    memory: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        memory_bank: memoryBank,
+        memory: memory,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationMemoryBankMemories resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoriesName
+   *   A fully-qualified path representing project_location_memory_bank_memories resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationMemoryBankMemoriesName(
+    projectLocationMemoryBankMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.match(
+      projectLocationMemoryBankMemoriesName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationMemoryBankMemories resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoriesName
+   *   A fully-qualified path representing project_location_memory_bank_memories resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationMemoryBankMemoriesName(
+    projectLocationMemoryBankMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.match(
+      projectLocationMemoryBankMemoriesName,
+    ).location;
+  }
+
+  /**
+   * Parse the memory_bank from ProjectLocationMemoryBankMemories resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoriesName
+   *   A fully-qualified path representing project_location_memory_bank_memories resource.
+   * @returns {string} A string representing the memory_bank.
+   */
+  matchMemoryBankFromProjectLocationMemoryBankMemoriesName(
+    projectLocationMemoryBankMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.match(
+      projectLocationMemoryBankMemoriesName,
+    ).memory_bank;
+  }
+
+  /**
+   * Parse the memory from ProjectLocationMemoryBankMemories resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoriesName
+   *   A fully-qualified path representing project_location_memory_bank_memories resource.
+   * @returns {string} A string representing the memory.
+   */
+  matchMemoryFromProjectLocationMemoryBankMemoriesName(
+    projectLocationMemoryBankMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.match(
+      projectLocationMemoryBankMemoriesName,
+    ).memory;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationMemoryBankMemoryMemoryRevision resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} memory_bank
+   * @param {string} memory
+   * @param {string} memory_revision
+   * @returns {string} Resource name string.
+   */
+  projectLocationMemoryBankMemoryMemoryRevisionPath(
+    project: string,
+    location: string,
+    memoryBank: string,
+    memory: string,
+    memoryRevision: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        memory_bank: memoryBank,
+        memory: memory,
+        memory_revision: memoryRevision,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).location;
+  }
+
+  /**
+   * Parse the memory_bank from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the memory_bank.
+   */
+  matchMemoryBankFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).memory_bank;
+  }
+
+  /**
+   * Parse the memory from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the memory.
+   */
+  matchMemoryFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).memory;
+  }
+
+  /**
+   * Parse the memory_revision from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the memory_revision.
+   */
+  matchMemoryRevisionFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).memory_revision;
+  }
+
+  /**
    * Return a fully-qualified projectLocationPublisherModel resource name string.
    *
    * @param {string} project
@@ -10114,6 +10247,194 @@ export class FeatureRegistryServiceClient {
     return this.pathTemplates.projectLocationPublisherModelPathTemplate.match(
       projectLocationPublisherModelName,
     ).model;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationReasoningEngineMemories resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} reasoning_engine
+   * @param {string} memory
+   * @returns {string} Resource name string.
+   */
+  projectLocationReasoningEngineMemoriesPath(
+    project: string,
+    location: string,
+    reasoningEngine: string,
+    memory: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        reasoning_engine: reasoningEngine,
+        memory: memory,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationReasoningEngineMemories resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoriesName
+   *   A fully-qualified path representing project_location_reasoning_engine_memories resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationReasoningEngineMemoriesName(
+    projectLocationReasoningEngineMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.match(
+      projectLocationReasoningEngineMemoriesName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationReasoningEngineMemories resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoriesName
+   *   A fully-qualified path representing project_location_reasoning_engine_memories resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationReasoningEngineMemoriesName(
+    projectLocationReasoningEngineMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.match(
+      projectLocationReasoningEngineMemoriesName,
+    ).location;
+  }
+
+  /**
+   * Parse the reasoning_engine from ProjectLocationReasoningEngineMemories resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoriesName
+   *   A fully-qualified path representing project_location_reasoning_engine_memories resource.
+   * @returns {string} A string representing the reasoning_engine.
+   */
+  matchReasoningEngineFromProjectLocationReasoningEngineMemoriesName(
+    projectLocationReasoningEngineMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.match(
+      projectLocationReasoningEngineMemoriesName,
+    ).reasoning_engine;
+  }
+
+  /**
+   * Parse the memory from ProjectLocationReasoningEngineMemories resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoriesName
+   *   A fully-qualified path representing project_location_reasoning_engine_memories resource.
+   * @returns {string} A string representing the memory.
+   */
+  matchMemoryFromProjectLocationReasoningEngineMemoriesName(
+    projectLocationReasoningEngineMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.match(
+      projectLocationReasoningEngineMemoriesName,
+    ).memory;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationReasoningEngineMemoryMemoryRevision resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} reasoning_engine
+   * @param {string} memory
+   * @param {string} memory_revision
+   * @returns {string} Resource name string.
+   */
+  projectLocationReasoningEngineMemoryMemoryRevisionPath(
+    project: string,
+    location: string,
+    reasoningEngine: string,
+    memory: string,
+    memoryRevision: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        reasoning_engine: reasoningEngine,
+        memory: memory,
+        memory_revision: memoryRevision,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).location;
+  }
+
+  /**
+   * Parse the reasoning_engine from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the reasoning_engine.
+   */
+  matchReasoningEngineFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).reasoning_engine;
+  }
+
+  /**
+   * Parse the memory from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the memory.
+   */
+  matchMemoryFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).memory;
+  }
+
+  /**
+   * Parse the memory_revision from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the memory_revision.
+   */
+  matchMemoryRevisionFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).memory_revision;
   }
 
   /**

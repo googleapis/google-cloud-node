@@ -5,6 +5,128 @@
 
 [1]: https://www.npmjs.com/package/gax-nodejs?activeTab=versions
 
+## [6.18.1](https://github.com/googleapis/google-cloud-node/compare/google-gax-v6.18.0...google-gax-v6.18.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **gax:** Call auth.getUniverseDomain() in fallback createStub ([#10080](https://github.com/googleapis/google-cloud-node/issues/10080)) ([fb032b9](https://github.com/googleapis/google-cloud-node/commit/fb032b9755f5236809c26b5df109a92ad64f88c7))
+* **gax:** Resolve universeDomain from env for apiKey-only clients ([#10102](https://github.com/googleapis/google-cloud-node/issues/10102)) ([9ff92a7](https://github.com/googleapis/google-cloud-node/commit/9ff92a73be007ec6f4fc44ed57be76586dad9087))
+* **gax:** Restrict default host fallback for standalone OperationsClient and LocationsClient ([#10047](https://github.com/googleapis/google-cloud-node/issues/10047)) ([6d13d0c](https://github.com/googleapis/google-cloud-node/commit/6d13d0c9ca05c0b2390773c548c889447186a9e1))
+
+## [6.18.0](https://github.com/googleapis/google-cloud-node/compare/google-gax-v6.17.0...google-gax-v6.18.0) (2026-12-07)
+
+
+### Features
+
+* **gax:** Emit top-level OTel log attributes and require google-logging-utils ^2.3.0 ([#9857](https://github.com/googleapis/google-cloud-node/issues/9857)) ([0ee7b45](https://github.com/googleapis/google-cloud-node/commit/0ee7b457816a008287f2d89fd71669fd8b2377f3))
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
+
+### Bug Fixes
+
+* **gax:** Preserve universeDomain for apiKey-only options ([#10040](https://github.com/googleapis/google-cloud-node/issues/10040)) ([5d545c1](https://github.com/googleapis/google-cloud-node/commit/5d545c1a9f8c6b29447d0d8d2b0f40b68a5040c0))
+* **gax:** Resolve universeDomain in createStub, mTLS, and fallback default_host ([#10038](https://github.com/googleapis/google-cloud-node/issues/10038)) ([b51f488](https://github.com/googleapis/google-cloud-node/commit/b51f488ac293b427fa9ec1f1f76fada7190b948e))
+* **gax:** Strip universeDomain before constructing GoogleAuth ([#10008](https://github.com/googleapis/google-cloud-node/issues/10008)) ([12511f8](https://github.com/googleapis/google-cloud-node/commit/12511f837d1c419de36e0909472887ac09acec2d))
+
+## [6.17.0](https://github.com/googleapis/google-cloud-node/compare/google-gax-v6.16.0...google-gax-v6.17.0) (2026-11-09)
+
+
+### Features
+
+* **gax:** Add logging to observability sample ([#9786](https://github.com/googleapis/google-cloud-node/issues/9786)) ([7c27ae4](https://github.com/googleapis/google-cloud-node/commit/7c27ae4277ded35107fe96158747f925061ea372))
+* **gax:** Call logNetworkAttempt and logCall in createApiCall ([#9760](https://github.com/googleapis/google-cloud-node/issues/9760)) ([5cfe1b6](https://github.com/googleapis/google-cloud-node/commit/5cfe1b6251536a6b895b04632f4eab24bbda3f36))
+
+## [6.16.0](https://github.com/googleapis/google-cloud-node/compare/google-gax-v6.15.0...google-gax-v6.16.0) (2026-11-02)
+
+
+### Features
+
+* **gax:** Add error logging for low level network attempts ([#9757](https://github.com/googleapis/google-cloud-node/issues/9757)) ([1333570](https://github.com/googleapis/google-cloud-node/commit/13335708924947c4532b05c7a4a5928a3c143223))
+
+## [6.15.0](https://github.com/googleapis/google-cloud-node/compare/google-gax-v6.14.0...google-gax-v6.15.0) (2026-11-02)
+
+
+### Features
+
+* **gax:** Add error attributes for error logging ([#9743](https://github.com/googleapis/google-cloud-node/issues/9743)) ([9ad830f](https://github.com/googleapis/google-cloud-node/commit/9ad830ff456b135e33e85de8a8754c10c0b19985))
+* **gax:** Add error logging for client requests ([#9756](https://github.com/googleapis/google-cloud-node/issues/9756)) ([b0f3dad](https://github.com/googleapis/google-cloud-node/commit/b0f3dad084c8f8316659b8c95cd16f03622d95b0))
+* **gax:** Add resolveExceptionStacktrace helper for exception.stacktrace ([#9744](https://github.com/googleapis/google-cloud-node/issues/9744)) ([baed8c4](https://github.com/googleapis/google-cloud-node/commit/baed8c419d05f9f7554690b9435fd143d3b3ff3f))
+* **gax:** Add resolveResponsePayload helper for response.payload ([#9745](https://github.com/googleapis/google-cloud-node/issues/9745)) ([f4da96e](https://github.com/googleapis/google-cloud-node/commit/f4da96e90e84d77adeed85ed9c11c119ab98c1b5))
+* **gax:** Support cancelling API calls via CallOptions.signal ([#9462](https://github.com/googleapis/google-cloud-node/issues/9462)) ([4e1f88f](https://github.com/googleapis/google-cloud-node/commit/4e1f88f1265595f1da1283f7310148dabcf3f8ee))
+
+## [6.14.0](https://github.com/googleapis/google-cloud-node/compare/google-gax-v6.13.0...google-gax-v6.14.0) (2026-10-28)
+
+
+### Features
+
+* **gax:** Add observability logging flag ([#9656](https://github.com/googleapis/google-cloud-node/issues/9656)) ([c0ab589](https://github.com/googleapis/google-cloud-node/commit/c0ab589ef64398cf139779619a147761029e3c03))
+
+
+### Bug Fixes
+
+* **gax:** Suppress cancel destroy error in StreamArrayParser and add Bun certification matrix ([#9652](https://github.com/googleapis/google-cloud-node/issues/9652)) ([a802909](https://github.com/googleapis/google-cloud-node/commit/a802909df71f384c44c16e3564127151ef74f445))
+
+## [6.13.0](https://github.com/googleapis/google-cloud-node/compare/google-gax-v6.12.1...google-gax-v6.13.0) (2026-10-19)
+
+
+### Features
+
+* **gax:** Add LoggerHelper with context helper ([#9631](https://github.com/googleapis/google-cloud-node/issues/9631)) ([c410f90](https://github.com/googleapis/google-cloud-node/commit/c410f90278445e8d63a537f8faa888824597b067))
+* **gax:** Remove references to static telemetry information ([#9630](https://github.com/googleapis/google-cloud-node/issues/9630)) ([8954cff](https://github.com/googleapis/google-cloud-node/commit/8954cff885fbb9d2d526a908f11f9b7f3114fa85))
+
+## [6.12.1](https://github.com/googleapis/google-cloud-node/compare/google-gax-v6.12.0...google-gax-v6.12.1) (2026-10-08)
+
+
+### Bug Fixes
+
+* **gax:** Resolve low level network attributes ([#9564](https://github.com/googleapis/google-cloud-node/issues/9564)) ([4bab312](https://github.com/googleapis/google-cloud-node/commit/4bab3123317218621cf627a31235cecb9e4ab1dc))
+
+## [6.12.0](https://github.com/googleapis/google-cloud-node/compare/google-gax-v6.11.1...google-gax-v6.12.0) (2026-10-07)
+
+
+### Features
+
+* **tools:** Add individual CLI flags for Bun monkey patches ([#9533](https://github.com/googleapis/google-cloud-node/issues/9533)) ([a5eec89](https://github.com/googleapis/google-cloud-node/commit/a5eec894b054e0605fd8e79591a88393bb2697c6))
+
+## [6.11.1](https://github.com/googleapis/google-cloud-node/compare/google-gax-v6.11.0...google-gax-v6.11.1) (2026-10-06)
+
+
+### Bug Fixes
+
+* **gax:** Only set resend_count on T4 attempt spans ([#9540](https://github.com/googleapis/google-cloud-node/issues/9540)) ([3b3f600](https://github.com/googleapis/google-cloud-node/commit/3b3f600a7adeb27b77df12c556e54b5f08b61325))
+* **gax:** Widen port to number | string in GrpcClientOptions ([#9542](https://github.com/googleapis/google-cloud-node/issues/9542)) ([17978e7](https://github.com/googleapis/google-cloud-node/commit/17978e7f9ef7773111c6472194f20679f6e2bd6d))
+
+## [6.11.0](https://github.com/googleapis/google-cloud-node/compare/google-gax-v6.10.0...google-gax-v6.11.0) (2026-10-03)
+
+
+### Features
+
+* **gax:** Emit T4 attempt spans ([#9496](https://github.com/googleapis/google-cloud-node/issues/9496)) ([51aedce](https://github.com/googleapis/google-cloud-node/commit/51aedceb77684ff6a14825c5916836c6e71060b4))
+
+
+### Bug Fixes
+
+* **gax:** Propagate chunk granularity on resume and preserve retry error details ([#9480](https://github.com/googleapis/google-cloud-node/issues/9480)) ([02b9478](https://github.com/googleapis/google-cloud-node/commit/02b94781828d50b91a255187f89a168f8b1e3b84))
+
+## [6.10.0](https://github.com/googleapis/google-cloud-node/compare/google-gax-v6.9.0...google-gax-v6.10.0) (2026-09-29)
+
+
+### Features
+
+* **docs:** Add o11y sample ([#9456](https://github.com/googleapis/google-cloud-node/issues/9456)) ([c0e0540](https://github.com/googleapis/google-cloud-node/commit/c0e0540ebaca4c934d3439156bef2e437a2c5e32))
+
+## [6.9.0](https://github.com/googleapis/google-cloud-node/compare/google-gax-v6.8.0...google-gax-v6.9.0) (2026-09-28)
+
+
+### Features
+
+* **gax:** Allow customers to enable tracing with environmental variables ([#9438](https://github.com/googleapis/google-cloud-node/issues/9438)) ([11d6a6f](https://github.com/googleapis/google-cloud-node/commit/11d6a6fe0cec995da9f85db7a072f552873096f2))
+* **gax:** Differentiate between server side and client side errors ([#9451](https://github.com/googleapis/google-cloud-node/issues/9451)) ([c477918](https://github.com/googleapis/google-cloud-node/commit/c4779187403c213716b199690e293942c09b1bac))
+* **gax:** Propagate span context to child spans in TracerHelper ([#9455](https://github.com/googleapis/google-cloud-node/issues/9455)) ([a6c20e9](https://github.com/googleapis/google-cloud-node/commit/a6c20e9864a75b43701bd4c6d1f2bcf58ae019b9))
+* **gax:** Support resumable uploads ([#9287](https://github.com/googleapis/google-cloud-node/issues/9287)) ([8116709](https://github.com/googleapis/google-cloud-node/commit/8116709bc39e5e0ea525cd6937ce079c25a0971b))
+* **o11y:** Remove experimental flag requirement for tracing ([#9423](https://github.com/googleapis/google-cloud-node/issues/9423)) ([feb2851](https://github.com/googleapis/google-cloud-node/commit/feb2851a5d65cbea797148dce70b89fe4dc68b69))
+
 ## [6.8.0](https://github.com/googleapis/google-cloud-node/compare/google-gax-v6.7.0...google-gax-v6.8.0) (2026-09-25)
 
 

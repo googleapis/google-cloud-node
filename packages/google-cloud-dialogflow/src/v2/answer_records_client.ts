@@ -210,6 +210,9 @@ export class AnswerRecordsClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
+      companionAgentPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/companionAgents/{companion_agent}',
+      ),
       conversationDatasetPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/conversationDatasets/{conversation_dataset}',
       ),
@@ -640,7 +643,7 @@ export class AnswerRecordsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updateAnswerRecord request %j', request);
+    this._log.debug('updateAnswerRecord request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.dialogflow.v2.IAnswerRecord,
@@ -651,7 +654,7 @@ export class AnswerRecordsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updateAnswerRecord response %j', response);
+          this._log.debug('updateAnswerRecord response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -666,7 +669,7 @@ export class AnswerRecordsClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('updateAnswerRecord response %j', response);
+          this._log.debug('updateAnswerRecord response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -820,11 +823,11 @@ export class AnswerRecordsClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listAnswerRecords values %j', values);
+          this._log.debug('listAnswerRecords values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listAnswerRecords request %j', request);
+    this._log.debug('listAnswerRecords request %j', request);
     return this.innerApiCalls
       .listAnswerRecords(request, options, wrappedCallback)
       ?.then(
@@ -833,7 +836,7 @@ export class AnswerRecordsClient {
           protos.google.cloud.dialogflow.v2.IListAnswerRecordsRequest | null,
           protos.google.cloud.dialogflow.v2.IListAnswerRecordsResponse,
         ]) => {
-          this._log.info('listAnswerRecords values %j', response);
+          this._log.debug('listAnswerRecords values %j', response);
           return [response, input, output];
         },
       );
@@ -901,7 +904,7 @@ export class AnswerRecordsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listAnswerRecords stream %j', request);
+    this._log.debug('listAnswerRecords stream %j', request);
     return this.descriptors.page.listAnswerRecords.createStream(
       this.innerApiCalls.listAnswerRecords as GaxCall,
       request,
@@ -974,7 +977,7 @@ export class AnswerRecordsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listAnswerRecords iterate %j', request);
+    this._log.debug('listAnswerRecords iterate %j', request);
     return this.descriptors.page.listAnswerRecords.asyncIterate(
       this.innerApiCalls['listAnswerRecords'] as GaxCall,
       request as {},
@@ -1062,6 +1065,65 @@ export class AnswerRecordsClient {
   // --------------------
   // -- Path templates --
   // --------------------
+
+  /**
+   * Return a fully-qualified companionAgent resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} companion_agent
+   * @returns {string} Resource name string.
+   */
+  companionAgentPath(
+    project: string,
+    location: string,
+    companionAgent: string,
+  ) {
+    return this.pathTemplates.companionAgentPathTemplate.render({
+      project: project,
+      location: location,
+      companion_agent: companionAgent,
+    });
+  }
+
+  /**
+   * Parse the project from CompanionAgent resource.
+   *
+   * @param {string} companionAgentName
+   *   A fully-qualified path representing CompanionAgent resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromCompanionAgentName(companionAgentName: string) {
+    return this.pathTemplates.companionAgentPathTemplate.match(
+      companionAgentName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from CompanionAgent resource.
+   *
+   * @param {string} companionAgentName
+   *   A fully-qualified path representing CompanionAgent resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromCompanionAgentName(companionAgentName: string) {
+    return this.pathTemplates.companionAgentPathTemplate.match(
+      companionAgentName,
+    ).location;
+  }
+
+  /**
+   * Parse the companion_agent from CompanionAgent resource.
+   *
+   * @param {string} companionAgentName
+   *   A fully-qualified path representing CompanionAgent resource.
+   * @returns {string} A string representing the companion_agent.
+   */
+  matchCompanionAgentFromCompanionAgentName(companionAgentName: string) {
+    return this.pathTemplates.companionAgentPathTemplate.match(
+      companionAgentName,
+    ).companion_agent;
+  }
 
   /**
    * Return a fully-qualified conversationDataset resource name string.

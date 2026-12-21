@@ -42,6 +42,8 @@ const version = require('../../../package.json').version;
 
 /**
  *  The NetworkFirewallPolicies API.
+ *
+ *  This client uses NetworkFirewallPolicies version 2026-11-01.
  * @class
  * @memberof v1
  */
@@ -220,7 +222,10 @@ export class NetworkFirewallPoliciesClient {
       'google.cloud.compute.v1.NetworkFirewallPolicies',
       gapicConfig as gax.ClientConfig,
       opts.clientConfig || {},
-      {'x-goog-api-client': clientHeader.join(' ')},
+      {
+        'x-goog-api-client': clientHeader.join(' '),
+        'x-goog-api-version': '2026-11-01',
+      },
     );
 
     // Set up a dictionary of "inner API calls"; the core implementation
@@ -521,7 +526,7 @@ export class NetworkFirewallPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('addAssociation request %j', request);
+    this._log.debug('addAssociation request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -532,7 +537,7 @@ export class NetworkFirewallPoliciesClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('addAssociation response %j', rawResponse);
+          this._log.debug('addAssociation response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -694,7 +699,7 @@ export class NetworkFirewallPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('addPacketMirroringRule request %j', request);
+    this._log.debug('addPacketMirroringRule request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -705,7 +710,7 @@ export class NetworkFirewallPoliciesClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('addPacketMirroringRule response %j', rawResponse);
+          this._log.debug('addPacketMirroringRule response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -867,7 +872,7 @@ export class NetworkFirewallPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('addRule request %j', request);
+    this._log.debug('addRule request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -878,7 +883,7 @@ export class NetworkFirewallPoliciesClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('addRule response %j', rawResponse);
+          this._log.debug('addRule response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -1034,7 +1039,7 @@ export class NetworkFirewallPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('cloneRules request %j', request);
+    this._log.debug('cloneRules request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -1045,7 +1050,7 @@ export class NetworkFirewallPoliciesClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('cloneRules response %j', rawResponse);
+          this._log.debug('cloneRules response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -1199,7 +1204,7 @@ export class NetworkFirewallPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('delete request %j', request);
+    this._log.debug('delete request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -1210,7 +1215,7 @@ export class NetworkFirewallPoliciesClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('delete response %j', rawResponse);
+          this._log.debug('delete response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -1351,7 +1356,7 @@ export class NetworkFirewallPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('get request %j', request);
+    this._log.debug('get request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IFirewallPolicy,
@@ -1362,7 +1367,7 @@ export class NetworkFirewallPoliciesClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('get response %j', response);
+          this._log.debug('get response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1377,7 +1382,7 @@ export class NetworkFirewallPoliciesClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('get response %j', response);
+          this._log.debug('get response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1499,7 +1504,7 @@ export class NetworkFirewallPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getAssociation request %j', request);
+    this._log.debug('getAssociation request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IFirewallPolicyAssociation,
@@ -1510,7 +1515,7 @@ export class NetworkFirewallPoliciesClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getAssociation response %j', response);
+          this._log.debug('getAssociation response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1525,7 +1530,7 @@ export class NetworkFirewallPoliciesClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getAssociation response %j', response);
+          this._log.debug('getAssociation response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1648,7 +1653,7 @@ export class NetworkFirewallPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getIamPolicy request %j', request);
+    this._log.debug('getIamPolicy request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IPolicy,
@@ -1659,7 +1664,7 @@ export class NetworkFirewallPoliciesClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getIamPolicy response %j', response);
+          this._log.debug('getIamPolicy response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1674,7 +1679,7 @@ export class NetworkFirewallPoliciesClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getIamPolicy response %j', response);
+          this._log.debug('getIamPolicy response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1796,7 +1801,7 @@ export class NetworkFirewallPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getPacketMirroringRule request %j', request);
+    this._log.debug('getPacketMirroringRule request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IFirewallPolicyRule,
@@ -1807,7 +1812,7 @@ export class NetworkFirewallPoliciesClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getPacketMirroringRule response %j', response);
+          this._log.debug('getPacketMirroringRule response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1822,7 +1827,7 @@ export class NetworkFirewallPoliciesClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getPacketMirroringRule response %j', response);
+          this._log.debug('getPacketMirroringRule response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1944,7 +1949,7 @@ export class NetworkFirewallPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getRule request %j', request);
+    this._log.debug('getRule request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IFirewallPolicyRule,
@@ -1955,7 +1960,7 @@ export class NetworkFirewallPoliciesClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getRule response %j', response);
+          this._log.debug('getRule response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1970,7 +1975,7 @@ export class NetworkFirewallPoliciesClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getRule response %j', response);
+          this._log.debug('getRule response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2103,7 +2108,7 @@ export class NetworkFirewallPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('insert request %j', request);
+    this._log.debug('insert request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -2114,7 +2119,7 @@ export class NetworkFirewallPoliciesClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('insert response %j', rawResponse);
+          this._log.debug('insert response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -2270,7 +2275,7 @@ export class NetworkFirewallPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('patch request %j', request);
+    this._log.debug('patch request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -2281,7 +2286,7 @@ export class NetworkFirewallPoliciesClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('patch response %j', rawResponse);
+          this._log.debug('patch response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -2439,7 +2444,7 @@ export class NetworkFirewallPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('patchPacketMirroringRule request %j', request);
+    this._log.debug('patchPacketMirroringRule request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -2450,7 +2455,7 @@ export class NetworkFirewallPoliciesClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('patchPacketMirroringRule response %j', rawResponse);
+          this._log.debug('patchPacketMirroringRule response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -2608,7 +2613,7 @@ export class NetworkFirewallPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('patchRule request %j', request);
+    this._log.debug('patchRule request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -2619,7 +2624,7 @@ export class NetworkFirewallPoliciesClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('patchRule response %j', rawResponse);
+          this._log.debug('patchRule response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -2775,7 +2780,7 @@ export class NetworkFirewallPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('removeAssociation request %j', request);
+    this._log.debug('removeAssociation request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -2786,7 +2791,7 @@ export class NetworkFirewallPoliciesClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('removeAssociation response %j', rawResponse);
+          this._log.debug('removeAssociation response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -2942,7 +2947,7 @@ export class NetworkFirewallPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('removePacketMirroringRule request %j', request);
+    this._log.debug('removePacketMirroringRule request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -2953,7 +2958,7 @@ export class NetworkFirewallPoliciesClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('removePacketMirroringRule response %j', rawResponse);
+          this._log.debug('removePacketMirroringRule response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -3109,7 +3114,7 @@ export class NetworkFirewallPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('removeRule request %j', request);
+    this._log.debug('removeRule request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -3120,7 +3125,7 @@ export class NetworkFirewallPoliciesClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('removeRule response %j', rawResponse);
+          this._log.debug('removeRule response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -3264,7 +3269,7 @@ export class NetworkFirewallPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('setIamPolicy request %j', request);
+    this._log.debug('setIamPolicy request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IPolicy,
@@ -3275,7 +3280,7 @@ export class NetworkFirewallPoliciesClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('setIamPolicy response %j', response);
+          this._log.debug('setIamPolicy response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3290,7 +3295,7 @@ export class NetworkFirewallPoliciesClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('setIamPolicy response %j', response);
+          this._log.debug('setIamPolicy response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3412,7 +3417,7 @@ export class NetworkFirewallPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('testIamPermissions request %j', request);
+    this._log.debug('testIamPermissions request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.ITestPermissionsResponse,
@@ -3423,7 +3428,7 @@ export class NetworkFirewallPoliciesClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('testIamPermissions response %j', response);
+          this._log.debug('testIamPermissions response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3438,7 +3443,7 @@ export class NetworkFirewallPoliciesClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('testIamPermissions response %j', response);
+          this._log.debug('testIamPermissions response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3562,13 +3567,6 @@ export class NetworkFirewallPoliciesClient {
    *   the next page of results.
    * @param {string} request.project
    *   Project ID for this request.
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {number} request.serviceProjectNumber
    *   The Shared VPC service project id or service project number for which
    *   aggregated list request is invoked for subnetworks list-usable api.
@@ -3603,7 +3601,7 @@ export class NetworkFirewallPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('aggregatedList iterate %j', request);
+    this._log.debug('aggregatedList iterate %j', request);
     return this.descriptors.page.aggregatedList.asyncIterate(
       this.innerApiCalls['aggregatedList'] as GaxCall,
       request as {},
@@ -3700,13 +3698,6 @@ export class NetworkFirewallPoliciesClient {
    *   the next page of results.
    * @param {string} request.project
    *   Project ID for this request.
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
@@ -3793,11 +3784,11 @@ export class NetworkFirewallPoliciesClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('list values %j', values);
+          this._log.debug('list values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('list request %j', request);
+    this._log.debug('list request %j', request);
     return this.innerApiCalls
       .list(request, options, wrappedCallback)
       ?.then(
@@ -3806,7 +3797,7 @@ export class NetworkFirewallPoliciesClient {
           protos.google.cloud.compute.v1.IListNetworkFirewallPoliciesRequest | null,
           protos.google.cloud.compute.v1.IFirewallPolicyList,
         ]) => {
-          this._log.info('list values %j', response);
+          this._log.debug('list values %j', response);
           return [response, input, output];
         },
       );
@@ -3899,13 +3890,6 @@ export class NetworkFirewallPoliciesClient {
    *   the next page of results.
    * @param {string} request.project
    *   Project ID for this request.
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Stream}
@@ -3934,7 +3918,7 @@ export class NetworkFirewallPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('list stream %j', request);
+    this._log.debug('list stream %j', request);
     return this.descriptors.page.list.createStream(
       this.innerApiCalls.list as GaxCall,
       request,
@@ -4031,13 +4015,6 @@ export class NetworkFirewallPoliciesClient {
    *   the next page of results.
    * @param {string} request.project
    *   Project ID for this request.
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Object}
@@ -4067,7 +4044,7 @@ export class NetworkFirewallPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('list iterate %j', request);
+    this._log.debug('list iterate %j', request);
     return this.descriptors.page.list.asyncIterate(
       this.innerApiCalls['list'] as GaxCall,
       request as {},

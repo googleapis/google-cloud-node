@@ -18,7 +18,7 @@ import * as pfy from '@google-cloud/promisify';
 import * as assert from 'assert';
 import {before, beforeEach, afterEach, describe, it} from 'mocha';
 import * as extend from 'extend';
-import * as proxyquire from 'proxyquire';
+import {proxyquire} from 'google-test-utils';
 import * as sinon from 'sinon';
 import * as through from 'through2';
 
@@ -117,9 +117,11 @@ describe('Table', () => {
     );
 
     // Sort the spans by duration.
-    spans.sort((spanA, spanB) => {
-      spanA.duration < spanB.duration;
-    });
+    spans.sort(
+      (spanA, spanB) =>
+        spanA.duration[0] - spanB.duration[0] ||
+        spanA.duration[1] - spanB.duration[1],
+    );
 
     return spans;
   }

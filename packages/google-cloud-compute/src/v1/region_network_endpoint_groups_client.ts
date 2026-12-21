@@ -42,6 +42,8 @@ const version = require('../../../package.json').version;
 
 /**
  *  The RegionNetworkEndpointGroups API.
+ *
+ *  This client uses RegionNetworkEndpointGroups version 2026-11-01.
  * @class
  * @memberof v1
  */
@@ -220,7 +222,10 @@ export class RegionNetworkEndpointGroupsClient {
       'google.cloud.compute.v1.RegionNetworkEndpointGroups',
       gapicConfig as gax.ClientConfig,
       opts.clientConfig || {},
-      {'x-goog-api-client': clientHeader.join(' ')},
+      {
+        'x-goog-api-client': clientHeader.join(' '),
+        'x-goog-api-version': '2026-11-01',
+      },
     );
 
     // Set up a dictionary of "inner API calls"; the core implementation
@@ -510,7 +515,7 @@ export class RegionNetworkEndpointGroupsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('attachNetworkEndpoints request %j', request);
+    this._log.debug('attachNetworkEndpoints request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -521,7 +526,7 @@ export class RegionNetworkEndpointGroupsClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('attachNetworkEndpoints response %j', rawResponse);
+          this._log.debug('attachNetworkEndpoints response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -681,7 +686,7 @@ export class RegionNetworkEndpointGroupsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('delete request %j', request);
+    this._log.debug('delete request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -692,7 +697,7 @@ export class RegionNetworkEndpointGroupsClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('delete response %j', rawResponse);
+          this._log.debug('delete response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -855,7 +860,7 @@ export class RegionNetworkEndpointGroupsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('detachNetworkEndpoints request %j', request);
+    this._log.debug('detachNetworkEndpoints request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -866,7 +871,7 @@ export class RegionNetworkEndpointGroupsClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('detachNetworkEndpoints response %j', rawResponse);
+          this._log.debug('detachNetworkEndpoints response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -1011,7 +1016,7 @@ export class RegionNetworkEndpointGroupsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('get request %j', request);
+    this._log.debug('get request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.INetworkEndpointGroup,
@@ -1022,7 +1027,7 @@ export class RegionNetworkEndpointGroupsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('get response %j', response);
+          this._log.debug('get response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1037,7 +1042,7 @@ export class RegionNetworkEndpointGroupsClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('get response %j', response);
+          this._log.debug('get response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1189,7 +1194,7 @@ export class RegionNetworkEndpointGroupsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('insert request %j', request);
+    this._log.debug('insert request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -1200,7 +1205,7 @@ export class RegionNetworkEndpointGroupsClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('insert response %j', rawResponse);
+          this._log.debug('insert response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -1335,13 +1340,6 @@ export class RegionNetworkEndpointGroupsClient {
    * @param {string} request.region
    *   The name of theregion
    *   where the network endpoint group is located. It should comply with RFC1035.
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
@@ -1439,11 +1437,11 @@ export class RegionNetworkEndpointGroupsClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('list values %j', values);
+          this._log.debug('list values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('list request %j', request);
+    this._log.debug('list request %j', request);
     return this.innerApiCalls
       .list(request, options, wrappedCallback)
       ?.then(
@@ -1452,7 +1450,7 @@ export class RegionNetworkEndpointGroupsClient {
           protos.google.cloud.compute.v1.IListRegionNetworkEndpointGroupsRequest | null,
           protos.google.cloud.compute.v1.INetworkEndpointGroupList,
         ]) => {
-          this._log.info('list values %j', response);
+          this._log.debug('list values %j', response);
           return [response, input, output];
         },
       );
@@ -1548,13 +1546,6 @@ export class RegionNetworkEndpointGroupsClient {
    * @param {string} request.region
    *   The name of theregion
    *   where the network endpoint group is located. It should comply with RFC1035.
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Stream}
@@ -1584,7 +1575,7 @@ export class RegionNetworkEndpointGroupsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('list stream %j', request);
+    this._log.debug('list stream %j', request);
     return this.descriptors.page.list.createStream(
       this.innerApiCalls.list as GaxCall,
       request,
@@ -1684,13 +1675,6 @@ export class RegionNetworkEndpointGroupsClient {
    * @param {string} request.region
    *   The name of theregion
    *   where the network endpoint group is located. It should comply with RFC1035.
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Object}
@@ -1721,7 +1705,7 @@ export class RegionNetworkEndpointGroupsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('list iterate %j', request);
+    this._log.debug('list iterate %j', request);
     return this.descriptors.page.list.asyncIterate(
       this.innerApiCalls['list'] as GaxCall,
       request as {},
@@ -1822,13 +1806,6 @@ export class RegionNetworkEndpointGroupsClient {
    * @param {string} request.region
    *   The name of theregion
    *   where the network endpoint group is located. It should comply with RFC1035.
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
@@ -1927,11 +1904,11 @@ export class RegionNetworkEndpointGroupsClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listNetworkEndpoints values %j', values);
+          this._log.debug('listNetworkEndpoints values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listNetworkEndpoints request %j', request);
+    this._log.debug('listNetworkEndpoints request %j', request);
     return this.innerApiCalls
       .listNetworkEndpoints(request, options, wrappedCallback)
       ?.then(
@@ -1940,7 +1917,7 @@ export class RegionNetworkEndpointGroupsClient {
           protos.google.cloud.compute.v1.IListNetworkEndpointsRegionNetworkEndpointGroupsRequest | null,
           protos.google.cloud.compute.v1.INetworkEndpointGroupsListNetworkEndpoints,
         ]) => {
-          this._log.info('listNetworkEndpoints values %j', response);
+          this._log.debug('listNetworkEndpoints values %j', response);
           return [response, input, output];
         },
       );
@@ -2039,13 +2016,6 @@ export class RegionNetworkEndpointGroupsClient {
    * @param {string} request.region
    *   The name of theregion
    *   where the network endpoint group is located. It should comply with RFC1035.
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Stream}
@@ -2076,7 +2046,7 @@ export class RegionNetworkEndpointGroupsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listNetworkEndpoints stream %j', request);
+    this._log.debug('listNetworkEndpoints stream %j', request);
     return this.descriptors.page.listNetworkEndpoints.createStream(
       this.innerApiCalls.listNetworkEndpoints as GaxCall,
       request,
@@ -2179,13 +2149,6 @@ export class RegionNetworkEndpointGroupsClient {
    * @param {string} request.region
    *   The name of theregion
    *   where the network endpoint group is located. It should comply with RFC1035.
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Object}
@@ -2217,7 +2180,7 @@ export class RegionNetworkEndpointGroupsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listNetworkEndpoints iterate %j', request);
+    this._log.debug('listNetworkEndpoints iterate %j', request);
     return this.descriptors.page.listNetworkEndpoints.asyncIterate(
       this.innerApiCalls['listNetworkEndpoints'] as GaxCall,
       request as {},

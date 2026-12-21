@@ -298,9 +298,6 @@ export class FeaturestoreServiceClient {
       locationPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}',
       ),
-      memoryPathTemplate: new this._gaxModule.PathTemplate(
-        'projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/memories/{memory}',
-      ),
       metadataSchemaPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/metadataStores/{metadata_store}/metadataSchemas/{metadata_schema}',
       ),
@@ -364,9 +361,25 @@ export class FeaturestoreServiceClient {
         new this._gaxModule.PathTemplate(
           'projects/{project}/locations/{location}/featurestores/{featurestore}/entityTypes/{entity_type}/features/{feature}',
         ),
+      projectLocationMemoryBankMemoriesPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/memoryBanks/{memory_bank}/memories/{memory}',
+        ),
+      projectLocationMemoryBankMemoryMemoryRevisionPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/memoryBanks/{memory_bank}/memories/{memory}/revisions/{memory_revision}',
+        ),
       projectLocationPublisherModelPathTemplate:
         new this._gaxModule.PathTemplate(
           'projects/{project}/locations/{location}/publishers/{publisher}/models/{model}',
+        ),
+      projectLocationReasoningEngineMemoriesPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/memories/{memory}',
+        ),
+      projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/memories/{memory}/revisions/{memory_revision}',
         ),
       publisherModelPathTemplate: new this._gaxModule.PathTemplate(
         'publishers/{publisher}/models/{model}',
@@ -2779,7 +2792,7 @@ export class FeaturestoreServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getFeaturestore request %j', request);
+    this._log.debug('getFeaturestore request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IFeaturestore,
@@ -2790,7 +2803,7 @@ export class FeaturestoreServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getFeaturestore response %j', response);
+          this._log.debug('getFeaturestore response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2805,7 +2818,7 @@ export class FeaturestoreServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getFeaturestore response %j', response);
+          this._log.debug('getFeaturestore response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2918,7 +2931,7 @@ export class FeaturestoreServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getEntityType request %j', request);
+    this._log.debug('getEntityType request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IEntityType,
@@ -2929,7 +2942,7 @@ export class FeaturestoreServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getEntityType response %j', response);
+          this._log.debug('getEntityType response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2944,7 +2957,7 @@ export class FeaturestoreServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getEntityType response %j', response);
+          this._log.debug('getEntityType response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3084,7 +3097,7 @@ export class FeaturestoreServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updateEntityType request %j', request);
+    this._log.debug('updateEntityType request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IEntityType,
@@ -3095,7 +3108,7 @@ export class FeaturestoreServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updateEntityType response %j', response);
+          this._log.debug('updateEntityType response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3110,7 +3123,7 @@ export class FeaturestoreServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('updateEntityType response %j', response);
+          this._log.debug('updateEntityType response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3229,7 +3242,7 @@ export class FeaturestoreServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getFeature request %j', request);
+    this._log.debug('getFeature request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IFeature,
@@ -3240,7 +3253,7 @@ export class FeaturestoreServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getFeature response %j', response);
+          this._log.debug('getFeature response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3252,7 +3265,7 @@ export class FeaturestoreServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IGetFeatureRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getFeature response %j', response);
+          this._log.debug('getFeature response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3382,7 +3395,7 @@ export class FeaturestoreServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updateFeature request %j', request);
+    this._log.debug('updateFeature request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IFeature,
@@ -3393,7 +3406,7 @@ export class FeaturestoreServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updateFeature response %j', response);
+          this._log.debug('updateFeature response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3408,7 +3421,7 @@ export class FeaturestoreServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('updateFeature response %j', response);
+          this._log.debug('updateFeature response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3555,11 +3568,11 @@ export class FeaturestoreServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createFeaturestore response %j', rawResponse);
+          this._log.debug('createFeaturestore response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createFeaturestore request %j', request);
+    this._log.debug('createFeaturestore request %j', request);
     return this.innerApiCalls
       .createFeaturestore(request, options, wrappedCallback)
       ?.then(
@@ -3571,7 +3584,7 @@ export class FeaturestoreServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createFeaturestore response %j', rawResponse);
+          this._log.debug('createFeaturestore response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3741,11 +3754,11 @@ export class FeaturestoreServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateFeaturestore response %j', rawResponse);
+          this._log.debug('updateFeaturestore response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateFeaturestore request %j', request);
+    this._log.debug('updateFeaturestore request %j', request);
     return this.innerApiCalls
       .updateFeaturestore(request, options, wrappedCallback)
       ?.then(
@@ -3757,7 +3770,7 @@ export class FeaturestoreServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateFeaturestore response %j', rawResponse);
+          this._log.debug('updateFeaturestore response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3917,11 +3930,11 @@ export class FeaturestoreServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteFeaturestore response %j', rawResponse);
+          this._log.debug('deleteFeaturestore response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteFeaturestore request %j', request);
+    this._log.debug('deleteFeaturestore request %j', request);
     return this.innerApiCalls
       .deleteFeaturestore(request, options, wrappedCallback)
       ?.then(
@@ -3933,7 +3946,7 @@ export class FeaturestoreServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteFeaturestore response %j', rawResponse);
+          this._log.debug('deleteFeaturestore response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4098,11 +4111,11 @@ export class FeaturestoreServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createEntityType response %j', rawResponse);
+          this._log.debug('createEntityType response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createEntityType request %j', request);
+    this._log.debug('createEntityType request %j', request);
     return this.innerApiCalls
       .createEntityType(request, options, wrappedCallback)
       ?.then(
@@ -4114,7 +4127,7 @@ export class FeaturestoreServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createEntityType response %j', rawResponse);
+          this._log.debug('createEntityType response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4273,11 +4286,11 @@ export class FeaturestoreServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteEntityType response %j', rawResponse);
+          this._log.debug('deleteEntityType response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteEntityType request %j', request);
+    this._log.debug('deleteEntityType request %j', request);
     return this.innerApiCalls
       .deleteEntityType(request, options, wrappedCallback)
       ?.then(
@@ -4289,7 +4302,7 @@ export class FeaturestoreServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteEntityType response %j', rawResponse);
+          this._log.debug('deleteEntityType response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4456,11 +4469,11 @@ export class FeaturestoreServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createFeature response %j', rawResponse);
+          this._log.debug('createFeature response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createFeature request %j', request);
+    this._log.debug('createFeature request %j', request);
     return this.innerApiCalls
       .createFeature(request, options, wrappedCallback)
       ?.then(
@@ -4472,7 +4485,7 @@ export class FeaturestoreServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createFeature response %j', rawResponse);
+          this._log.debug('createFeature response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4634,11 +4647,11 @@ export class FeaturestoreServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('batchCreateFeatures response %j', rawResponse);
+          this._log.debug('batchCreateFeatures response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('batchCreateFeatures request %j', request);
+    this._log.debug('batchCreateFeatures request %j', request);
     return this.innerApiCalls
       .batchCreateFeatures(request, options, wrappedCallback)
       ?.then(
@@ -4650,7 +4663,7 @@ export class FeaturestoreServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('batchCreateFeatures response %j', rawResponse);
+          this._log.debug('batchCreateFeatures response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4806,11 +4819,11 @@ export class FeaturestoreServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteFeature response %j', rawResponse);
+          this._log.debug('deleteFeature response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteFeature request %j', request);
+    this._log.debug('deleteFeature request %j', request);
     return this.innerApiCalls
       .deleteFeature(request, options, wrappedCallback)
       ?.then(
@@ -4822,7 +4835,7 @@ export class FeaturestoreServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteFeature response %j', rawResponse);
+          this._log.debug('deleteFeature response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -5025,11 +5038,11 @@ export class FeaturestoreServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('importFeatureValues response %j', rawResponse);
+          this._log.debug('importFeatureValues response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('importFeatureValues request %j', request);
+    this._log.debug('importFeatureValues request %j', request);
     return this.innerApiCalls
       .importFeatureValues(request, options, wrappedCallback)
       ?.then(
@@ -5041,7 +5054,7 @@ export class FeaturestoreServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('importFeatureValues response %j', rawResponse);
+          this._log.debug('importFeatureValues response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -5245,11 +5258,11 @@ export class FeaturestoreServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('batchReadFeatureValues response %j', rawResponse);
+          this._log.debug('batchReadFeatureValues response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('batchReadFeatureValues request %j', request);
+    this._log.debug('batchReadFeatureValues request %j', request);
     return this.innerApiCalls
       .batchReadFeatureValues(request, options, wrappedCallback)
       ?.then(
@@ -5261,7 +5274,7 @@ export class FeaturestoreServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('batchReadFeatureValues response %j', rawResponse);
+          this._log.debug('batchReadFeatureValues response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -5428,11 +5441,11 @@ export class FeaturestoreServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('exportFeatureValues response %j', rawResponse);
+          this._log.debug('exportFeatureValues response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('exportFeatureValues request %j', request);
+    this._log.debug('exportFeatureValues request %j', request);
     return this.innerApiCalls
       .exportFeatureValues(request, options, wrappedCallback)
       ?.then(
@@ -5444,7 +5457,7 @@ export class FeaturestoreServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('exportFeatureValues response %j', rawResponse);
+          this._log.debug('exportFeatureValues response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -5613,11 +5626,11 @@ export class FeaturestoreServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteFeatureValues response %j', rawResponse);
+          this._log.debug('deleteFeatureValues response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteFeatureValues request %j', request);
+    this._log.debug('deleteFeatureValues request %j', request);
     return this.innerApiCalls
       .deleteFeatureValues(request, options, wrappedCallback)
       ?.then(
@@ -5629,7 +5642,7 @@ export class FeaturestoreServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteFeatureValues response %j', rawResponse);
+          this._log.debug('deleteFeatureValues response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -5817,11 +5830,11 @@ export class FeaturestoreServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listFeaturestores values %j', values);
+          this._log.debug('listFeaturestores values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listFeaturestores request %j', request);
+    this._log.debug('listFeaturestores request %j', request);
     return this.innerApiCalls
       .listFeaturestores(request, options, wrappedCallback)
       ?.then(
@@ -5830,7 +5843,7 @@ export class FeaturestoreServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IListFeaturestoresRequest | null,
           protos.google.cloud.aiplatform.v1beta1.IListFeaturestoresResponse,
         ]) => {
-          this._log.info('listFeaturestores values %j', response);
+          this._log.debug('listFeaturestores values %j', response);
           return [response, input, output];
         },
       );
@@ -5915,7 +5928,7 @@ export class FeaturestoreServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listFeaturestores stream %j', request);
+    this._log.debug('listFeaturestores stream %j', request);
     return this.descriptors.page.listFeaturestores.createStream(
       this.innerApiCalls.listFeaturestores as GaxCall,
       request,
@@ -6005,7 +6018,7 @@ export class FeaturestoreServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listFeaturestores iterate %j', request);
+    this._log.debug('listFeaturestores iterate %j', request);
     return this.descriptors.page.listFeaturestores.asyncIterate(
       this.innerApiCalls['listFeaturestores'] as GaxCall,
       request as {},
@@ -6160,11 +6173,11 @@ export class FeaturestoreServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listEntityTypes values %j', values);
+          this._log.debug('listEntityTypes values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listEntityTypes request %j', request);
+    this._log.debug('listEntityTypes request %j', request);
     return this.innerApiCalls
       .listEntityTypes(request, options, wrappedCallback)
       ?.then(
@@ -6173,7 +6186,7 @@ export class FeaturestoreServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IListEntityTypesRequest | null,
           protos.google.cloud.aiplatform.v1beta1.IListEntityTypesResponse,
         ]) => {
-          this._log.info('listEntityTypes values %j', response);
+          this._log.debug('listEntityTypes values %j', response);
           return [response, input, output];
         },
       );
@@ -6258,7 +6271,7 @@ export class FeaturestoreServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listEntityTypes stream %j', request);
+    this._log.debug('listEntityTypes stream %j', request);
     return this.descriptors.page.listEntityTypes.createStream(
       this.innerApiCalls.listEntityTypes as GaxCall,
       request,
@@ -6348,7 +6361,7 @@ export class FeaturestoreServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listEntityTypes iterate %j', request);
+    this._log.debug('listEntityTypes iterate %j', request);
     return this.descriptors.page.listEntityTypes.asyncIterate(
       this.innerApiCalls['listEntityTypes'] as GaxCall,
       request as {},
@@ -6519,11 +6532,11 @@ export class FeaturestoreServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listFeatures values %j', values);
+          this._log.debug('listFeatures values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listFeatures request %j', request);
+    this._log.debug('listFeatures request %j', request);
     return this.innerApiCalls
       .listFeatures(request, options, wrappedCallback)
       ?.then(
@@ -6532,7 +6545,7 @@ export class FeaturestoreServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IListFeaturesRequest | null,
           protos.google.cloud.aiplatform.v1beta1.IListFeaturesResponse,
         ]) => {
-          this._log.info('listFeatures values %j', response);
+          this._log.debug('listFeatures values %j', response);
           return [response, input, output];
         },
       );
@@ -6633,7 +6646,7 @@ export class FeaturestoreServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listFeatures stream %j', request);
+    this._log.debug('listFeatures stream %j', request);
     return this.descriptors.page.listFeatures.createStream(
       this.innerApiCalls.listFeatures as GaxCall,
       request,
@@ -6739,7 +6752,7 @@ export class FeaturestoreServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listFeatures iterate %j', request);
+    this._log.debug('listFeatures iterate %j', request);
     return this.descriptors.page.listFeatures.asyncIterate(
       this.innerApiCalls['listFeatures'] as GaxCall,
       request as {},
@@ -6925,11 +6938,11 @@ export class FeaturestoreServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('searchFeatures values %j', values);
+          this._log.debug('searchFeatures values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('searchFeatures request %j', request);
+    this._log.debug('searchFeatures request %j', request);
     return this.innerApiCalls
       .searchFeatures(request, options, wrappedCallback)
       ?.then(
@@ -6938,7 +6951,7 @@ export class FeaturestoreServiceClient {
           protos.google.cloud.aiplatform.v1beta1.ISearchFeaturesRequest | null,
           protos.google.cloud.aiplatform.v1beta1.ISearchFeaturesResponse,
         ]) => {
-          this._log.info('searchFeatures values %j', response);
+          this._log.debug('searchFeatures values %j', response);
           return [response, input, output];
         },
       );
@@ -7054,7 +7067,7 @@ export class FeaturestoreServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('searchFeatures stream %j', request);
+    this._log.debug('searchFeatures stream %j', request);
     return this.descriptors.page.searchFeatures.createStream(
       this.innerApiCalls.searchFeatures as GaxCall,
       request,
@@ -7175,7 +7188,7 @@ export class FeaturestoreServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('searchFeatures iterate %j', request);
+    this._log.debug('searchFeatures iterate %j', request);
     return this.descriptors.page.searchFeatures.asyncIterate(
       this.innerApiCalls['searchFeatures'] as GaxCall,
       request as {},
@@ -9330,74 +9343,6 @@ export class FeaturestoreServiceClient {
   }
 
   /**
-   * Return a fully-qualified memory resource name string.
-   *
-   * @param {string} project
-   * @param {string} location
-   * @param {string} reasoning_engine
-   * @param {string} memory
-   * @returns {string} Resource name string.
-   */
-  memoryPath(
-    project: string,
-    location: string,
-    reasoningEngine: string,
-    memory: string,
-  ) {
-    return this.pathTemplates.memoryPathTemplate.render({
-      project: project,
-      location: location,
-      reasoning_engine: reasoningEngine,
-      memory: memory,
-    });
-  }
-
-  /**
-   * Parse the project from Memory resource.
-   *
-   * @param {string} memoryName
-   *   A fully-qualified path representing Memory resource.
-   * @returns {string} A string representing the project.
-   */
-  matchProjectFromMemoryName(memoryName: string) {
-    return this.pathTemplates.memoryPathTemplate.match(memoryName).project;
-  }
-
-  /**
-   * Parse the location from Memory resource.
-   *
-   * @param {string} memoryName
-   *   A fully-qualified path representing Memory resource.
-   * @returns {string} A string representing the location.
-   */
-  matchLocationFromMemoryName(memoryName: string) {
-    return this.pathTemplates.memoryPathTemplate.match(memoryName).location;
-  }
-
-  /**
-   * Parse the reasoning_engine from Memory resource.
-   *
-   * @param {string} memoryName
-   *   A fully-qualified path representing Memory resource.
-   * @returns {string} A string representing the reasoning_engine.
-   */
-  matchReasoningEngineFromMemoryName(memoryName: string) {
-    return this.pathTemplates.memoryPathTemplate.match(memoryName)
-      .reasoning_engine;
-  }
-
-  /**
-   * Parse the memory from Memory resource.
-   *
-   * @param {string} memoryName
-   *   A fully-qualified path representing Memory resource.
-   * @returns {string} A string representing the memory.
-   */
-  matchMemoryFromMemoryName(memoryName: string) {
-    return this.pathTemplates.memoryPathTemplate.match(memoryName).memory;
-  }
-
-  /**
    * Return a fully-qualified metadataSchema resource name string.
    *
    * @param {string} project
@@ -10693,6 +10638,194 @@ export class FeaturestoreServiceClient {
   }
 
   /**
+   * Return a fully-qualified projectLocationMemoryBankMemories resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} memory_bank
+   * @param {string} memory
+   * @returns {string} Resource name string.
+   */
+  projectLocationMemoryBankMemoriesPath(
+    project: string,
+    location: string,
+    memoryBank: string,
+    memory: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        memory_bank: memoryBank,
+        memory: memory,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationMemoryBankMemories resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoriesName
+   *   A fully-qualified path representing project_location_memory_bank_memories resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationMemoryBankMemoriesName(
+    projectLocationMemoryBankMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.match(
+      projectLocationMemoryBankMemoriesName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationMemoryBankMemories resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoriesName
+   *   A fully-qualified path representing project_location_memory_bank_memories resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationMemoryBankMemoriesName(
+    projectLocationMemoryBankMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.match(
+      projectLocationMemoryBankMemoriesName,
+    ).location;
+  }
+
+  /**
+   * Parse the memory_bank from ProjectLocationMemoryBankMemories resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoriesName
+   *   A fully-qualified path representing project_location_memory_bank_memories resource.
+   * @returns {string} A string representing the memory_bank.
+   */
+  matchMemoryBankFromProjectLocationMemoryBankMemoriesName(
+    projectLocationMemoryBankMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.match(
+      projectLocationMemoryBankMemoriesName,
+    ).memory_bank;
+  }
+
+  /**
+   * Parse the memory from ProjectLocationMemoryBankMemories resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoriesName
+   *   A fully-qualified path representing project_location_memory_bank_memories resource.
+   * @returns {string} A string representing the memory.
+   */
+  matchMemoryFromProjectLocationMemoryBankMemoriesName(
+    projectLocationMemoryBankMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.match(
+      projectLocationMemoryBankMemoriesName,
+    ).memory;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationMemoryBankMemoryMemoryRevision resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} memory_bank
+   * @param {string} memory
+   * @param {string} memory_revision
+   * @returns {string} Resource name string.
+   */
+  projectLocationMemoryBankMemoryMemoryRevisionPath(
+    project: string,
+    location: string,
+    memoryBank: string,
+    memory: string,
+    memoryRevision: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        memory_bank: memoryBank,
+        memory: memory,
+        memory_revision: memoryRevision,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).location;
+  }
+
+  /**
+   * Parse the memory_bank from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the memory_bank.
+   */
+  matchMemoryBankFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).memory_bank;
+  }
+
+  /**
+   * Parse the memory from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the memory.
+   */
+  matchMemoryFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).memory;
+  }
+
+  /**
+   * Parse the memory_revision from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the memory_revision.
+   */
+  matchMemoryRevisionFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).memory_revision;
+  }
+
+  /**
    * Return a fully-qualified projectLocationPublisherModel resource name string.
    *
    * @param {string} project
@@ -10773,6 +10906,194 @@ export class FeaturestoreServiceClient {
     return this.pathTemplates.projectLocationPublisherModelPathTemplate.match(
       projectLocationPublisherModelName,
     ).model;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationReasoningEngineMemories resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} reasoning_engine
+   * @param {string} memory
+   * @returns {string} Resource name string.
+   */
+  projectLocationReasoningEngineMemoriesPath(
+    project: string,
+    location: string,
+    reasoningEngine: string,
+    memory: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        reasoning_engine: reasoningEngine,
+        memory: memory,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationReasoningEngineMemories resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoriesName
+   *   A fully-qualified path representing project_location_reasoning_engine_memories resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationReasoningEngineMemoriesName(
+    projectLocationReasoningEngineMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.match(
+      projectLocationReasoningEngineMemoriesName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationReasoningEngineMemories resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoriesName
+   *   A fully-qualified path representing project_location_reasoning_engine_memories resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationReasoningEngineMemoriesName(
+    projectLocationReasoningEngineMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.match(
+      projectLocationReasoningEngineMemoriesName,
+    ).location;
+  }
+
+  /**
+   * Parse the reasoning_engine from ProjectLocationReasoningEngineMemories resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoriesName
+   *   A fully-qualified path representing project_location_reasoning_engine_memories resource.
+   * @returns {string} A string representing the reasoning_engine.
+   */
+  matchReasoningEngineFromProjectLocationReasoningEngineMemoriesName(
+    projectLocationReasoningEngineMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.match(
+      projectLocationReasoningEngineMemoriesName,
+    ).reasoning_engine;
+  }
+
+  /**
+   * Parse the memory from ProjectLocationReasoningEngineMemories resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoriesName
+   *   A fully-qualified path representing project_location_reasoning_engine_memories resource.
+   * @returns {string} A string representing the memory.
+   */
+  matchMemoryFromProjectLocationReasoningEngineMemoriesName(
+    projectLocationReasoningEngineMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.match(
+      projectLocationReasoningEngineMemoriesName,
+    ).memory;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationReasoningEngineMemoryMemoryRevision resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} reasoning_engine
+   * @param {string} memory
+   * @param {string} memory_revision
+   * @returns {string} Resource name string.
+   */
+  projectLocationReasoningEngineMemoryMemoryRevisionPath(
+    project: string,
+    location: string,
+    reasoningEngine: string,
+    memory: string,
+    memoryRevision: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        reasoning_engine: reasoningEngine,
+        memory: memory,
+        memory_revision: memoryRevision,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).location;
+  }
+
+  /**
+   * Parse the reasoning_engine from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the reasoning_engine.
+   */
+  matchReasoningEngineFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).reasoning_engine;
+  }
+
+  /**
+   * Parse the memory from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the memory.
+   */
+  matchMemoryFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).memory;
+  }
+
+  /**
+   * Parse the memory_revision from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the memory_revision.
+   */
+  matchMemoryRevisionFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).memory_revision;
   }
 
   /**

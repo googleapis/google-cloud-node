@@ -41,6 +41,8 @@ const version = require('../../../package.json').version;
 
 /**
  *  The GlobalOperations API.
+ *
+ *  This client uses GlobalOperations version 2026-11-01.
  * @class
  * @memberof v1
  */
@@ -218,7 +220,10 @@ export class GlobalOperationsClient {
       'google.cloud.compute.v1.GlobalOperations',
       gapicConfig as gax.ClientConfig,
       opts.clientConfig || {},
-      {'x-goog-api-client': clientHeader.join(' ')},
+      {
+        'x-goog-api-client': clientHeader.join(' '),
+        'x-goog-api-version': '2026-11-01',
+      },
     );
 
     // Set up a dictionary of "inner API calls"; the core implementation
@@ -479,7 +484,7 @@ export class GlobalOperationsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('delete request %j', request);
+    this._log.debug('delete request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IDeleteGlobalOperationResponse,
@@ -490,7 +495,7 @@ export class GlobalOperationsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('delete response %j', response);
+          this._log.debug('delete response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -505,7 +510,7 @@ export class GlobalOperationsClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('delete response %j', response);
+          this._log.debug('delete response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -620,7 +625,7 @@ export class GlobalOperationsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('get request %j', request);
+    this._log.debug('get request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -631,7 +636,7 @@ export class GlobalOperationsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('get response %j', response);
+          this._log.debug('get response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -643,7 +648,7 @@ export class GlobalOperationsClient {
           protos.google.cloud.compute.v1.IGetGlobalOperationRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('get response %j', response);
+          this._log.debug('get response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -773,7 +778,7 @@ export class GlobalOperationsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('wait request %j', request);
+    this._log.debug('wait request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -784,7 +789,7 @@ export class GlobalOperationsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('wait response %j', response);
+          this._log.debug('wait response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -799,7 +804,7 @@ export class GlobalOperationsClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('wait response %j', response);
+          this._log.debug('wait response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -921,13 +926,6 @@ export class GlobalOperationsClient {
    *   the next page of results.
    * @param {string} request.project
    *   Project ID for this request.
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {number} request.serviceProjectNumber
    *   The Shared VPC service project id or service project number for which
    *   aggregated list request is invoked for subnetworks list-usable api.
@@ -962,7 +960,7 @@ export class GlobalOperationsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('aggregatedList iterate %j', request);
+    this._log.debug('aggregatedList iterate %j', request);
     return this.descriptors.page.aggregatedList.asyncIterate(
       this.innerApiCalls['aggregatedList'] as GaxCall,
       request as {},
@@ -1060,13 +1058,6 @@ export class GlobalOperationsClient {
    *   the next page of results.
    * @param {string} request.project
    *   Project ID for this request.
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
@@ -1153,11 +1144,11 @@ export class GlobalOperationsClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('list values %j', values);
+          this._log.debug('list values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('list request %j', request);
+    this._log.debug('list request %j', request);
     return this.innerApiCalls
       .list(request, options, wrappedCallback)
       ?.then(
@@ -1166,7 +1157,7 @@ export class GlobalOperationsClient {
           protos.google.cloud.compute.v1.IListGlobalOperationsRequest | null,
           protos.google.cloud.compute.v1.IOperationList,
         ]) => {
-          this._log.info('list values %j', response);
+          this._log.debug('list values %j', response);
           return [response, input, output];
         },
       );
@@ -1259,13 +1250,6 @@ export class GlobalOperationsClient {
    *   the next page of results.
    * @param {string} request.project
    *   Project ID for this request.
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Stream}
@@ -1294,7 +1278,7 @@ export class GlobalOperationsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('list stream %j', request);
+    this._log.debug('list stream %j', request);
     return this.descriptors.page.list.createStream(
       this.innerApiCalls.list as GaxCall,
       request,
@@ -1391,13 +1375,6 @@ export class GlobalOperationsClient {
    *   the next page of results.
    * @param {string} request.project
    *   Project ID for this request.
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Object}
@@ -1427,7 +1404,7 @@ export class GlobalOperationsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('list iterate %j', request);
+    this._log.debug('list iterate %j', request);
     return this.descriptors.page.list.asyncIterate(
       this.innerApiCalls['list'] as GaxCall,
       request as {},

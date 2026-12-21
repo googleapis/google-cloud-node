@@ -16,7 +16,7 @@ import * as assert from 'assert';
 import {describe, it, beforeEach, afterEach} from 'mocha';
 import * as child_process from 'child_process';
 import * as crypto from 'crypto';
-import {CredentialRequest} from '../src/auth/credentials';
+import {CredentialRequest, CredentialBody} from '../src/auth/credentials';
 import * as fs from 'fs';
 import {
   BASE_PATH,
@@ -45,7 +45,6 @@ import {
   AnyAuthClient,
   GdchClient,
 } from '../src';
-import {CredentialBody} from '../src/auth/credentials';
 import * as envDetect from '../src/auth/envDetect';
 import {Compute} from '../src/auth/computeclient';
 import {
@@ -62,7 +61,10 @@ import {
 import {AuthClient, DEFAULT_UNIVERSE} from '../src/auth/authclient';
 import {ExternalAccountAuthorizedUserClient} from '../src/auth/externalAccountAuthorizedUserClient';
 import {stringify} from 'querystring';
-import {GoogleAuthExceptionMessages} from '../src/auth/googleauth';
+import {
+  GoogleAuthExceptionMessages,
+  GoogleAuthOptions,
+} from '../src/auth/googleauth';
 import {IMPERSONATED_ACCOUNT_TYPE} from '../src/auth/impersonated';
 import {USER_REFRESH_ACCOUNT_TYPE} from '../src/auth/refreshclient';
 import {Gaxios, GaxiosError, GaxiosPromise, GaxiosResponse} from 'gaxios';
@@ -340,7 +342,7 @@ describe('googleauth', () => {
         }
 
         async getRequestHeaders() {
-          return Gaxios.mergeHeaders({...customRequestHeaders});
+          return Gaxios.mergeHeaders(new Headers(), customRequestHeaders);
         }
 
         request = OAuth2Client.prototype.request.bind(this);
@@ -563,7 +565,10 @@ describe('googleauth', () => {
       const result = auth.fromJSON(json);
       assert.ok(result instanceof GdchClient);
       assert.strictEqual((result as GdchClient).projectId, 'test-project');
-      assert.strictEqual((result as GdchClient).privateKey, 'private-key-pem-content');
+      assert.strictEqual(
+        (result as GdchClient).privateKey,
+        'private-key-pem-content',
+      );
     });
 
     it('fromStream should error on null stream', done => {
@@ -1775,6 +1780,148 @@ describe('googleauth', () => {
         assert(universe_domain);
         assert.notEqual(universe_domain, DEFAULT_UNIVERSE);
         assert.equal(await auth.getUniverseDomain(), universe_domain);
+      });
+
+      it('should return DEFAULT_UNIVERSE when no ADC credentials are found', async () => {
+        sandbox
+          .stub(auth, 'getClient')
+          .rejects(new Error(GoogleAuthExceptionMessages.NO_ADC_FOUND));
+
+        assert.strictEqual(await auth.getUniverseDomain(), DEFAULT_UNIVERSE);
+      });
+
+      it('should propagate non-NO_ADC_FOUND errors instead of defaulting to googleapis.com', async () => {
+        const failure = new Error('Credential preparation failed');
+        sandbox.stub(auth, 'getClient').rejects(failure);
+
+        await assert.rejects(auth.getUniverseDomain(), err => err === failure);
+      });
+
+      it('should roll back cachedCredential and fail closed when external account project lookup fails', async () => {
+        const tmpDir = fs.mkdtempSync(
+          path.join(os.tmpdir(), 'external-account-rollback-'),
+        );
+        const tmpFile = path.join(tmpDir, 'external-account.json');
+        const customUniverse = 'example.com';
+        fs.writeFileSync(
+          tmpFile,
+          JSON.stringify({
+            type: EXTERNAL_ACCOUNT_TYPE,
+            audience:
+              '//iam.googleapis.com/projects/123456/locations/global/workloadIdentityPools/pool/providers/provider',
+            subject_token_type: 'urn:ietf:params:oauth:token-type:jwt',
+            token_url: `https://sts.${customUniverse}/v1/token`,
+            universe_domain: customUniverse,
+            credential_source: {
+              file: tmpFile,
+            },
+          }),
+        );
+
+        try {
+          mockEnvVar('GOOGLE_APPLICATION_CREDENTIALS', tmpFile);
+          mockEnvVar('PATH', '');
+          sandbox.stub(gcpMetadata, 'project').rejects(new Error('not GCE'));
+          const crmError = new Error('CRM 403 Forbidden');
+          let rejectInFlight!: (err: Error) => void;
+          let markStarted!: () => void;
+          const started = new Promise<void>(resolve => {
+            markStarted = resolve;
+          });
+          sandbox
+            .stub(BaseExternalAccountClient.prototype, 'getProjectId')
+            .onFirstCall()
+            .callsFake(() => {
+              markStarted();
+              return new Promise<string>((_resolve, reject) => {
+                rejectInFlight = reject;
+              });
+            })
+            .onSecondCall()
+            .rejects(crmError)
+            .onThirdCall()
+            .resolves('recovered-project');
+
+          const inFlightUniverse = auth.getUniverseDomain();
+          await started;
+          assert.strictEqual(auth.cachedCredential, null);
+          const concurrentClient = auth.getClient();
+          rejectInFlight(crmError);
+
+          await assert.rejects(inFlightUniverse, err => err === crmError);
+          await assert.rejects(concurrentClient, err => err === crmError);
+          assert.strictEqual(auth.cachedCredential, null);
+          const jsonAfterFailure = auth.jsonContent;
+          assert.strictEqual(jsonAfterFailure, null);
+          await assert.rejects(auth.getClient(), err => err === crmError);
+          assert.strictEqual(await auth.getUniverseDomain(), customUniverse);
+          assert.ok(auth.jsonContent && 'universe_domain' in auth.jsonContent);
+          assert.strictEqual(auth.jsonContent.universe_domain, customUniverse);
+        } finally {
+          fs.rmSync(tmpDir, {recursive: true, force: true});
+        }
+      });
+
+      it('should not poison cachedCredential or jsonContent when getProjectId precedes getClient on external account failure', async () => {
+        const tmpDir = fs.mkdtempSync(
+          path.join(os.tmpdir(), 'external-account-projectid-first-'),
+        );
+        const tmpFile = path.join(tmpDir, 'external-account.json');
+        const customUniverse = 'example.com';
+        fs.writeFileSync(
+          tmpFile,
+          JSON.stringify({
+            type: EXTERNAL_ACCOUNT_TYPE,
+            audience:
+              '//iam.googleapis.com/projects/123456/locations/global/workloadIdentityPools/pool/providers/provider',
+            subject_token_type: 'urn:ietf:params:oauth:token-type:jwt',
+            token_url: `https://sts.${customUniverse}/v1/token`,
+            universe_domain: customUniverse,
+            credential_source: {
+              file: tmpFile,
+            },
+          }),
+        );
+
+        try {
+          mockEnvVar('GOOGLE_APPLICATION_CREDENTIALS', tmpFile);
+          mockEnvVar('GOOGLE_CLOUD_QUOTA_PROJECT', 'quota-proj');
+          mockEnvVar('PATH', '');
+          sandbox.stub(gcpMetadata, 'project').rejects(new Error('not GCE'));
+          const crmError = new Error('CRM 403 Forbidden');
+          const observedUniverses: string[] = [];
+          sandbox
+            .stub(BaseExternalAccountClient.prototype, 'getProjectId')
+            .onFirstCall()
+            .callsFake(async function (this: BaseExternalAccountClient) {
+              observedUniverses.push(this.universeDomain);
+              throw crmError;
+            })
+            .onSecondCall()
+            .callsFake(async function (this: BaseExternalAccountClient) {
+              observedUniverses.push(this.universeDomain);
+              return 'recovered-project';
+            });
+
+          const overrideUniverse = 'override.example.com';
+          const authWithOverride = new GoogleAuth({
+            universeDomain: overrideUniverse,
+          });
+
+          await assert.rejects(
+            authWithOverride.getProjectId(),
+            err => err === crmError,
+          );
+          assert.deepStrictEqual(observedUniverses, [overrideUniverse]);
+          assert.strictEqual(authWithOverride.cachedCredential, null);
+          assert.strictEqual(authWithOverride.jsonContent, null);
+
+          const client = await authWithOverride.getClient();
+          assert.strictEqual(client.universeDomain, overrideUniverse);
+          assert.strictEqual(client.quotaProjectId, 'quota-proj');
+        } finally {
+          fs.rmSync(tmpDir, {recursive: true, force: true});
+        }
       });
     });
 
@@ -3051,14 +3198,14 @@ describe('googleauth', () => {
         credentials: gdchJson,
         clientOptions: {
           apiEndpoint: 'hardwaremanagement.us-west1.gdch.google.com',
-        } as any,
+        } as GoogleAuthOptions['clientOptions'],
       });
 
       const client = await auth.getClient();
       assert.ok(client instanceof GdchClient);
       assert.strictEqual(
         (client as GdchClient).apiAudience,
-        'https://hardwaremanagement.us-west1.gdch.google.com'
+        'https://hardwaremanagement.us-west1.gdch.google.com',
       );
     });
 
@@ -3067,14 +3214,14 @@ describe('googleauth', () => {
         credentials: gdchJson,
         clientOptions: {
           servicePath: 'hardwaremanagement.us-west1.gdch.google.com',
-        } as any,
+        } as GoogleAuthOptions['clientOptions'],
       });
 
       const client = await auth.getClient();
       assert.ok(client instanceof GdchClient);
       assert.strictEqual(
         (client as GdchClient).apiAudience,
-        'https://hardwaremanagement.us-west1.gdch.google.com'
+        'https://hardwaremanagement.us-west1.gdch.google.com',
       );
     });
 
@@ -3083,14 +3230,14 @@ describe('googleauth', () => {
         credentials: gdchJson,
         clientOptions: {
           apiEndpoint: 'http://hardwaremanagement.us-west1.gdch.google.com///',
-        } as any,
+        } as GoogleAuthOptions['clientOptions'],
       });
 
       const client = await auth.getClient();
       assert.ok(client instanceof GdchClient);
       assert.strictEqual(
         (client as GdchClient).apiAudience,
-        'http://hardwaremanagement.us-west1.gdch.google.com'
+        'http://hardwaremanagement.us-west1.gdch.google.com',
       );
     });
 
@@ -3100,15 +3247,439 @@ describe('googleauth', () => {
         clientOptions: {
           apiAudience: 'https://explicit-audience.local/',
           apiEndpoint: 'hardwaremanagement.us-west1.gdch.google.com',
-        } as any,
+        } as GoogleAuthOptions['clientOptions'],
       });
 
       const client = await auth.getClient();
       assert.ok(client instanceof GdchClient);
       assert.strictEqual(
         (client as GdchClient).apiAudience,
-        'https://explicit-audience.local/'
+        'https://explicit-audience.local/',
       );
+    });
+  });
+
+  describe('credential deprecation and validation warnings', () => {
+    const keyFilenameWarning =
+      'The `keyFilename` option is deprecated. Please use the `auth` object constructor instead. For more details, see https://cloud.google.com/docs/authentication/external/externally-sourced-credentials.';
+    const credentialsWarning =
+      'The `credentials` option is deprecated. Please use the `auth` object constructor instead. For more details, see https://cloud.google.com/docs/authentication/external/externally-sourced-credentials.';
+    const fromJSONWarning =
+      'The `fromJSON` method is deprecated. Please use the `JWT` constructor instead. For more details, see https://cloud.google.com/docs/authentication/external/externally-sourced-credentials.';
+    const fromStreamWarning =
+      'The `fromStream` method is deprecated. Please use the `JWT` constructor with a parsed stream instead. For more details, see https://cloud.google.com/docs/authentication/external/externally-sourced-credentials.';
+    const externalAccountWarning =
+      'The `fromJSON` method does not validate the credential configuration. A security risk occurs when a credential configuration configured with malicious URLs is used. When the credential configuration is accepted from an untrusted source, you should validate it before using it with this method. For more details, see https://cloud.google.com/docs/authentication/external/externally-sourced-credentials.';
+    const impersonatedWarning =
+      'The `Impersonated` constructor does not validate the credential configuration. A security risk occurs when a credential configuration configured with malicious URLs is used. When the credential configuration is accepted from an untrusted source, you should validate it before using it with this method. For more details, see https://cloud.google.com/docs/authentication/external/externally-sourced-credentials.';
+
+    let sandbox: sinon.SinonSandbox;
+    let auth: GoogleAuth;
+    let warnSpy: sinon.SinonStub;
+
+    beforeEach(() => {
+      sandbox = sinon.createSandbox();
+      auth = new GoogleAuth();
+      warnSpy = sandbox.stub(console, 'warn');
+    });
+
+    afterEach(() => {
+      sandbox.restore();
+    });
+
+    it('should not warn when GoogleAuth is instantiated without keyFilename or credentials', () => {
+      new GoogleAuth();
+      assert.strictEqual(warnSpy.called, false);
+    });
+
+    it('should warn when GoogleAuth is instantiated with keyFilename or keyFile', () => {
+      new GoogleAuth({keyFilename: './test/fixtures/private.json'});
+      assert(warnSpy.calledOnceWithExactly(keyFilenameWarning));
+
+      warnSpy.resetHistory();
+      new GoogleAuth({keyFile: './test/fixtures/private.json'});
+      assert(warnSpy.calledOnceWithExactly(keyFilenameWarning));
+    });
+
+    it('should warn when GoogleAuth is instantiated with credentials', () => {
+      new GoogleAuth({credentials: privateJSON});
+      assert(warnSpy.calledOnceWithExactly(credentialsWarning));
+    });
+
+    it('should warn when fromJSON is called directly', () => {
+      auth.fromJSON(privateJSON);
+      assert(warnSpy.calledOnceWithExactly(fromJSONWarning));
+    });
+
+    it('should warn for both fromJSON and ExternalAccountClient when fromJSON is called with external_account', () => {
+      auth.fromJSON(externalAccountJSON);
+      assert.strictEqual(warnSpy.callCount, 2);
+      assert(warnSpy.firstCall.calledWithExactly(fromJSONWarning));
+      assert(warnSpy.secondCall.calledWithExactly(externalAccountWarning));
+    });
+
+    it('should warn for both fromJSON and Impersonated (without duplicate fromJSON warning) when fromJSON is called with impersonated_service_account', () => {
+      const impersonatedJson = JSON.parse(
+        fs.readFileSync(
+          './test/fixtures/impersonated_application_default_credentials.json',
+          'utf-8',
+        ),
+      );
+      auth.fromJSON(impersonatedJson);
+      assert.strictEqual(warnSpy.callCount, 2);
+      assert(warnSpy.firstCall.calledWithExactly(fromJSONWarning));
+      assert(warnSpy.secondCall.calledWithExactly(impersonatedWarning));
+    });
+
+    it('should warn when fromStream is called directly (without duplicate fromJSON warning)', async () => {
+      const stream = fs.createReadStream('./test/fixtures/private.json');
+      await auth.fromStream(stream);
+      assert(warnSpy.calledOnceWithExactly(fromStreamWarning));
+    });
+
+    it('should warn for both fromStream and ExternalAccountClient when fromStream is called with external_account', async () => {
+      const stream = fs.createReadStream(
+        './test/fixtures/external-account-cred.json',
+      );
+      await auth.fromStream(stream);
+      assert.strictEqual(warnSpy.callCount, 2);
+      assert(warnSpy.firstCall.calledWithExactly(fromStreamWarning));
+      assert(warnSpy.secondCall.calledWithExactly(externalAccountWarning));
+    });
+
+    it('should warn for both fromStream and Impersonated when fromStream is called with impersonated_service_account', async () => {
+      const stream = fs.createReadStream(
+        './test/fixtures/impersonated_application_default_credentials.json',
+      );
+      await auth.fromStream(stream);
+      assert.strictEqual(warnSpy.callCount, 2);
+      assert(warnSpy.firstCall.calledWithExactly(fromStreamWarning));
+      assert(warnSpy.secondCall.calledWithExactly(impersonatedWarning));
+    });
+
+    it('should warn only once for service_account via getClient() with credentials or keyFilename', async () => {
+      const authWithCreds = new GoogleAuth({credentials: privateJSON});
+      await authWithCreds.getClient();
+      assert(warnSpy.calledOnceWithExactly(credentialsWarning));
+
+      warnSpy.resetHistory();
+      const authWithKeyFile = new GoogleAuth({
+        keyFilename: './test/fixtures/private.json',
+      });
+      await authWithKeyFile.getClient();
+      assert(warnSpy.calledOnceWithExactly(keyFilenameWarning));
+    });
+
+    it('should warn for credentials/keyFilename and ExternalAccountClient via getClient() with external_account', async () => {
+      const authWithCreds = new GoogleAuth({credentials: externalAccountJSON});
+      await authWithCreds.getClient();
+      assert.strictEqual(warnSpy.callCount, 2);
+      assert(warnSpy.firstCall.calledWithExactly(credentialsWarning));
+      assert(warnSpy.secondCall.calledWithExactly(externalAccountWarning));
+
+      warnSpy.resetHistory();
+      const authWithKeyFile = new GoogleAuth({
+        keyFilename: './test/fixtures/external-account-cred.json',
+      });
+      await authWithKeyFile.getClient();
+      assert.strictEqual(warnSpy.callCount, 2);
+      assert(warnSpy.firstCall.calledWithExactly(keyFilenameWarning));
+      assert(warnSpy.secondCall.calledWithExactly(externalAccountWarning));
+    });
+
+    it('should warn for credentials/keyFilename and Impersonated via getClient() with impersonated_service_account', async () => {
+      const impersonatedJson = JSON.parse(
+        fs.readFileSync(
+          './test/fixtures/impersonated_application_default_credentials.json',
+          'utf-8',
+        ),
+      );
+      const authWithCreds = new GoogleAuth({credentials: impersonatedJson});
+      await authWithCreds.getClient();
+      assert.strictEqual(warnSpy.callCount, 2);
+      assert(warnSpy.firstCall.calledWithExactly(credentialsWarning));
+      assert(warnSpy.secondCall.calledWithExactly(impersonatedWarning));
+
+      warnSpy.resetHistory();
+      const authWithKeyFile = new GoogleAuth({
+        keyFilename:
+          './test/fixtures/impersonated_application_default_credentials.json',
+      });
+      await authWithKeyFile.getClient();
+      assert.strictEqual(warnSpy.callCount, 2);
+      assert(warnSpy.firstCall.calledWithExactly(keyFilenameWarning));
+      assert(warnSpy.secondCall.calledWithExactly(impersonatedWarning));
+    });
+
+    it('should preserve this.fromJSON in the call chain for fromStream, getClient, and fromImpersonatedJSON', async () => {
+      const fromJsonSpy = sandbox.spy(auth, 'fromJSON');
+      const stream = fs.createReadStream('./test/fixtures/private.json');
+      await auth.fromStream(stream);
+      assert.strictEqual(fromJsonSpy.callCount, 1);
+      assert(warnSpy.calledOnceWithExactly(fromStreamWarning));
+
+      fromJsonSpy.resetHistory();
+      warnSpy.resetHistory();
+      const impersonatedJson = JSON.parse(
+        fs.readFileSync(
+          './test/fixtures/impersonated_application_default_credentials.json',
+          'utf-8',
+        ),
+      );
+      auth.fromImpersonatedJSON(impersonatedJson);
+      assert.strictEqual(fromJsonSpy.callCount, 1);
+      assert(warnSpy.calledOnceWithExactly(impersonatedWarning));
+    });
+
+    it('should suppress warnings when loading credentials via ADC (_getApplicationCredentialsFromFilePath)', async () => {
+      await auth._getApplicationCredentialsFromFilePath(
+        './test/fixtures/private.json',
+      );
+      await auth._getApplicationCredentialsFromFilePath(
+        './test/fixtures/refresh.json',
+      );
+      await auth._getApplicationCredentialsFromFilePath(
+        './test/fixtures/external-account-cred.json',
+      );
+      await auth._getApplicationCredentialsFromFilePath(
+        './test/fixtures/impersonated_application_default_credentials.json',
+      );
+      assert.strictEqual(warnSpy.called, false);
+    });
+
+    it('should not suppress warnings on concurrent non-ADC calls while ADC stream is reading', async () => {
+      const otherAuth = new GoogleAuth();
+      const adcPromise = auth._getApplicationCredentialsFromFilePath(
+        './test/fixtures/external-account-cred.json',
+      );
+      // Direct fromJSON call interleaved while ADC stream I/O is in flight
+      otherAuth.fromJSON(privateJSON);
+      await adcPromise;
+      assert(warnSpy.calledOnceWithExactly(fromJSONWarning));
+    });
+
+    it('should sync GAPIC JWT values on cachedCredential when getClient() is called after getProjectId()', async () => {
+      const authWithKeyFile = new GoogleAuth({
+        keyFilename: './test/fixtures/private.json',
+        scopes: ['https://www.googleapis.com/auth/pubsub'],
+      });
+      // Resolve projectId from keyFilename, which caches the JWT client before GAPIC properties are set
+      await authWithKeyFile.getProjectId();
+      assert(authWithKeyFile.cachedCredential instanceof JWT);
+      assert.strictEqual(
+        authWithKeyFile.cachedCredential.useJWTAccessWithScope,
+        undefined,
+      );
+
+      // Simulate GAPIC client constructor setting properties on the shared GoogleAuth instance
+      authWithKeyFile.useJWTAccessWithScope = true;
+      authWithKeyFile.defaultServicePath = 'pubsub.googleapis.com';
+      authWithKeyFile.defaultScopes = [
+        'https://www.googleapis.com/auth/pubsub',
+      ];
+
+      const client = (await authWithKeyFile.getClient()) as JWT;
+      assert.strictEqual(client.useJWTAccessWithScope, true);
+      assert.strictEqual(client.defaultServicePath, 'pubsub.googleapis.com');
+      assert.deepStrictEqual(client.defaultScopes, [
+        'https://www.googleapis.com/auth/pubsub',
+      ]);
+      client.key = fs.readFileSync('./test/fixtures/private.pem', 'utf8');
+      const headers = await authWithKeyFile.getRequestHeaders();
+      assert(headers.get('authorization')?.startsWith('Bearer '));
+    });
+
+    it('should not overwrite existing defined properties on JWT in setGapicJWTValues()', () => {
+      const jwt = new JWT({
+        email: 'test@example.com',
+        key: 'key',
+      });
+      jwt.useJWTAccessWithScope = false;
+      jwt.defaultServicePath = 'custom.googleapis.com';
+      auth.useJWTAccessWithScope = undefined;
+      auth.defaultServicePath = undefined;
+      auth.defaultScopes = ['https://www.googleapis.com/auth/cloud-platform'];
+
+      auth.setGapicJWTValues(jwt);
+      assert.strictEqual(jwt.useJWTAccessWithScope, false);
+      assert.strictEqual(jwt.defaultServicePath, 'custom.googleapis.com');
+      assert.deepStrictEqual(jwt.defaultScopes, [
+        'https://www.googleapis.com/auth/cloud-platform',
+      ]);
+    });
+  });
+
+  describe('universeDomain option propagation', () => {
+    const savedEnv: Record<string, string | undefined> = {};
+    const envKeys = [
+      'GOOGLE_APPLICATION_CREDENTIALS',
+      'GCLOUD_PROJECT',
+      'GOOGLE_CLOUD_PROJECT',
+    ];
+    let sandbox: sinon.SinonSandbox;
+
+    beforeEach(() => {
+      sandbox = sinon.createSandbox();
+      sandbox.stub(console, 'warn');
+      for (const key of envKeys) {
+        savedEnv[key] = process.env[key];
+        delete process.env[key];
+      }
+    });
+
+    afterEach(() => {
+      nock.cleanAll();
+      sandbox.restore();
+      for (const key of envKeys) {
+        if (savedEnv[key] === undefined) {
+          delete process.env[key];
+        } else {
+          process.env[key] = savedEnv[key];
+        }
+      }
+    });
+
+    it('should preserve clientOptions.universeDomain when getProjectId() loads GOOGLE_APPLICATION_CREDENTIALS before getClient()', async () => {
+      process.env.GOOGLE_APPLICATION_CREDENTIALS =
+        './test/fixtures/private.json';
+      const auth = new GoogleAuth({universeDomain: 'my-universe.com'});
+
+      const projectId = await auth.getProjectId();
+      assert.strictEqual(projectId, 'not-a-project-id');
+
+      const client = await auth.getClient();
+      assert.strictEqual(client.universeDomain, 'my-universe.com');
+      assert.strictEqual(await auth.getUniverseDomain(), 'my-universe.com');
+    });
+
+    it('should merge clientOptions when getApplicationDefault() is called without options', async () => {
+      process.env.GOOGLE_APPLICATION_CREDENTIALS =
+        './test/fixtures/private.json';
+      const auth = new GoogleAuth({universeDomain: 'my-universe.com'});
+
+      const {credential} = await auth.getApplicationDefault();
+      assert.strictEqual(credential.universeDomain, 'my-universe.com');
+    });
+
+    it('should let explicit getApplicationDefault() options override clientOptions', async () => {
+      process.env.GOOGLE_APPLICATION_CREDENTIALS =
+        './test/fixtures/private.json';
+      const auth = new GoogleAuth({universeDomain: 'my-universe.com'});
+      const {credential} = await auth.getApplicationDefault({
+        universeDomain: 'override-universe.com',
+      });
+      assert.strictEqual(credential.universeDomain, 'override-universe.com');
+
+      const snakeAuth = new GoogleAuth({
+        clientOptions: {universe_domain: 'my-universe.com'},
+      });
+      const {credential: snakeCred} = await snakeAuth.getApplicationDefault({
+        universeDomain: 'override-universe.com',
+      });
+      assert.strictEqual(snakeCred.universeDomain, 'override-universe.com');
+    });
+
+    it('should preserve custom service_account_impersonation_url origin in fromImpersonatedJSON()', async () => {
+      const tomorrow = new Date(Date.now() + 3600_000).toISOString();
+      const customUniverse = 'my-universe.com';
+      const impersonatedJson = {
+        type: IMPERSONATED_ACCOUNT_TYPE,
+        service_account_impersonation_url: `https://iamcredentials.${customUniverse}/v1/projects/-/serviceAccounts/target@project.iam.gserviceaccount.com:generateAccessToken`,
+        source_credentials: {
+          type: EXTERNAL_ACCOUNT_TYPE,
+          audience: 'audience',
+          subject_token_type: 'urn:ietf:params:oauth:token-type:jwt',
+          token_url: `https://sts.${customUniverse}/v1/token`,
+          credential_source: {
+            file: './test/fixtures/private.json',
+          },
+        },
+      };
+
+      const scopes = [
+        nock(`https://sts.${customUniverse}`).post('/v1/token').reply(200, {
+          access_token: 'source-token',
+          issued_token_type: 'urn:ietf:params:oauth:token-type:access_token',
+          token_type: 'Bearer',
+          expires_in: 3600,
+        }),
+        nock(`https://iamcredentials.${customUniverse}`)
+          .post(
+            '/v1/projects/-/serviceAccounts/target@project.iam.gserviceaccount.com:generateAccessToken',
+          )
+          .reply(200, {
+            accessToken: 'impersonated-token',
+            expireTime: tomorrow,
+          }),
+      ];
+
+      const auth = new GoogleAuth();
+      const client = auth.fromImpersonatedJSON(impersonatedJson);
+      const token = await client.getAccessToken();
+      assert.strictEqual(token.token, 'impersonated-token');
+      scopes.forEach(s => s.done());
+    });
+
+    it('should throw when service_account_impersonation_url is not a valid URL', () => {
+      const auth = new GoogleAuth();
+      assert.throws(() => {
+        auth.fromImpersonatedJSON({
+          type: IMPERSONATED_ACCOUNT_TYPE,
+          service_account_impersonation_url:
+            'not-a-url/target@project.iam.gserviceaccount.com:generateAccessToken',
+          source_credentials: {
+            type: 'authorized_user',
+            client_id: 'client',
+            client_secret: 'secret',
+            refresh_token: 'refresh',
+          },
+        });
+      }, TypeError);
+    });
+
+    it('should preserve service_account_impersonation_url origin when fromJSON() applies universeDomain option', async () => {
+      const tomorrow = new Date(Date.now() + 3600_000).toISOString();
+      const customUniverse = 'my-universe.com';
+      const impersonatedJson = {
+        type: IMPERSONATED_ACCOUNT_TYPE,
+        service_account_impersonation_url: `https://iamcredentials.${customUniverse}/v1/projects/-/serviceAccounts/target@project.iam.gserviceaccount.com:generateAccessToken`,
+        source_credentials: {
+          type: EXTERNAL_ACCOUNT_TYPE,
+          audience: 'audience',
+          subject_token_type: 'urn:ietf:params:oauth:token-type:jwt',
+          token_url: `https://sts.${customUniverse}/v1/token`,
+          credential_source: {
+            file: './test/fixtures/private.json',
+          },
+        },
+      };
+
+      const scopes = [
+        nock(`https://sts.${customUniverse}`).post('/v1/token').reply(200, {
+          access_token: 'source-token',
+          issued_token_type: 'urn:ietf:params:oauth:token-type:access_token',
+          token_type: 'Bearer',
+          expires_in: 3600,
+        }),
+        nock(`https://iamcredentials.${customUniverse}`)
+          .post(
+            '/v1/projects/-/serviceAccounts/target@project.iam.gserviceaccount.com:generateAccessToken',
+          )
+          .reply(200, {
+            accessToken: 'impersonated-token',
+            expireTime: tomorrow,
+          }),
+      ];
+
+      const auth = new GoogleAuth({
+        universeDomain: customUniverse,
+        credentials: impersonatedJson,
+      });
+      const client = await auth.getClient();
+      assert.strictEqual(client.universeDomain, customUniverse);
+      const token = await client.getAccessToken();
+      assert.strictEqual(token.token, 'impersonated-token');
+      scopes.forEach(s => s.done());
     });
   });
 });

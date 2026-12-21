@@ -14504,6 +14504,12 @@ export namespace google {
                 /** User displayName */
                 displayName?: (string|null);
 
+                /** User avatarUrl */
+                avatarUrl?: (string|null);
+
+                /** User email */
+                email?: (string|null);
+
                 /** User domainId */
                 domainId?: (string|null);
 
@@ -14528,6 +14534,12 @@ export namespace google {
 
                 /** User displayName. */
                 public displayName: string;
+
+                /** User avatarUrl. */
+                public avatarUrl: string;
+
+                /** User email. */
+                public email: string;
 
                 /** User domainId. */
                 public domainId: string;
@@ -15836,6 +15848,76 @@ export namespace google {
                 public searchMessages(request: google.chat.v1.ISearchMessagesRequest): Promise<google.chat.v1.SearchMessagesResponse>;
 
                 /**
+                 * Calls CreateStreamMessage.
+                 * @param request CreateStreamMessageRequest message or plain object
+                 * @param callback Node-style callback called with the error, if any, and StreamMessage
+                 */
+                public createStreamMessage(request: google.chat.v1.ICreateStreamMessageRequest, callback: google.chat.v1.ChatService.CreateStreamMessageCallback): void;
+
+                /**
+                 * Calls CreateStreamMessage.
+                 * @param request CreateStreamMessageRequest message or plain object
+                 * @returns Promise
+                 */
+                public createStreamMessage(request: google.chat.v1.ICreateStreamMessageRequest): Promise<google.chat.v1.StreamMessage>;
+
+                /**
+                 * Calls AppendStreamMessageContent.
+                 * @param request AppendStreamMessageContentRequest message or plain object
+                 * @param callback Node-style callback called with the error, if any, and StreamMessage
+                 */
+                public appendStreamMessageContent(request: google.chat.v1.IAppendStreamMessageContentRequest, callback: google.chat.v1.ChatService.AppendStreamMessageContentCallback): void;
+
+                /**
+                 * Calls AppendStreamMessageContent.
+                 * @param request AppendStreamMessageContentRequest message or plain object
+                 * @returns Promise
+                 */
+                public appendStreamMessageContent(request: google.chat.v1.IAppendStreamMessageContentRequest): Promise<google.chat.v1.StreamMessage>;
+
+                /**
+                 * Calls UpdateStreamMessage.
+                 * @param request UpdateStreamMessageRequest message or plain object
+                 * @param callback Node-style callback called with the error, if any, and StreamMessage
+                 */
+                public updateStreamMessage(request: google.chat.v1.IUpdateStreamMessageRequest, callback: google.chat.v1.ChatService.UpdateStreamMessageCallback): void;
+
+                /**
+                 * Calls UpdateStreamMessage.
+                 * @param request UpdateStreamMessageRequest message or plain object
+                 * @returns Promise
+                 */
+                public updateStreamMessage(request: google.chat.v1.IUpdateStreamMessageRequest): Promise<google.chat.v1.StreamMessage>;
+
+                /**
+                 * Calls CommitStreamMessage.
+                 * @param request CommitStreamMessageRequest message or plain object
+                 * @param callback Node-style callback called with the error, if any, and CommitStreamMessageResponse
+                 */
+                public commitStreamMessage(request: google.chat.v1.ICommitStreamMessageRequest, callback: google.chat.v1.ChatService.CommitStreamMessageCallback): void;
+
+                /**
+                 * Calls CommitStreamMessage.
+                 * @param request CommitStreamMessageRequest message or plain object
+                 * @returns Promise
+                 */
+                public commitStreamMessage(request: google.chat.v1.ICommitStreamMessageRequest): Promise<google.chat.v1.CommitStreamMessageResponse>;
+
+                /**
+                 * Calls DeleteStreamMessage.
+                 * @param request DeleteStreamMessageRequest message or plain object
+                 * @param callback Node-style callback called with the error, if any, and Empty
+                 */
+                public deleteStreamMessage(request: google.chat.v1.IDeleteStreamMessageRequest, callback: google.chat.v1.ChatService.DeleteStreamMessageCallback): void;
+
+                /**
+                 * Calls DeleteStreamMessage.
+                 * @param request DeleteStreamMessageRequest message or plain object
+                 * @returns Promise
+                 */
+                public deleteStreamMessage(request: google.chat.v1.IDeleteStreamMessageRequest): Promise<google.protobuf.Empty>;
+
+                /**
                  * Calls GetAttachment.
                  * @param request GetAttachmentRequest message or plain object
                  * @param callback Node-style callback called with the error, if any, and Attachment
@@ -16214,6 +16296,20 @@ export namespace google {
                 public updateSpaceReadState(request: google.chat.v1.IUpdateSpaceReadStateRequest): Promise<google.chat.v1.SpaceReadState>;
 
                 /**
+                 * Calls UpdateThreadReadState.
+                 * @param request UpdateThreadReadStateRequest message or plain object
+                 * @param callback Node-style callback called with the error, if any, and ThreadReadState
+                 */
+                public updateThreadReadState(request: google.chat.v1.IUpdateThreadReadStateRequest, callback: google.chat.v1.ChatService.UpdateThreadReadStateCallback): void;
+
+                /**
+                 * Calls UpdateThreadReadState.
+                 * @param request UpdateThreadReadStateRequest message or plain object
+                 * @returns Promise
+                 */
+                public updateThreadReadState(request: google.chat.v1.IUpdateThreadReadStateRequest): Promise<google.chat.v1.ThreadReadState>;
+
+                /**
                  * Calls GetThreadReadState.
                  * @param request GetThreadReadStateRequest message or plain object
                  * @param callback Node-style callback called with the error, if any, and ThreadReadState
@@ -16226,6 +16322,48 @@ export namespace google {
                  * @returns Promise
                  */
                 public getThreadReadState(request: google.chat.v1.IGetThreadReadStateRequest): Promise<google.chat.v1.ThreadReadState>;
+
+                /**
+                 * Calls GetThread.
+                 * @param request GetThreadRequest message or plain object
+                 * @param callback Node-style callback called with the error, if any, and Thread
+                 */
+                public getThread(request: google.chat.v1.IGetThreadRequest, callback: google.chat.v1.ChatService.GetThreadCallback): void;
+
+                /**
+                 * Calls GetThread.
+                 * @param request GetThreadRequest message or plain object
+                 * @returns Promise
+                 */
+                public getThread(request: google.chat.v1.IGetThreadRequest): Promise<google.chat.v1.Thread>;
+
+                /**
+                 * Calls UpdateThread.
+                 * @param request UpdateThreadRequest message or plain object
+                 * @param callback Node-style callback called with the error, if any, and Thread
+                 */
+                public updateThread(request: google.chat.v1.IUpdateThreadRequest, callback: google.chat.v1.ChatService.UpdateThreadCallback): void;
+
+                /**
+                 * Calls UpdateThread.
+                 * @param request UpdateThreadRequest message or plain object
+                 * @returns Promise
+                 */
+                public updateThread(request: google.chat.v1.IUpdateThreadRequest): Promise<google.chat.v1.Thread>;
+
+                /**
+                 * Calls ListThreads.
+                 * @param request ListThreadsRequest message or plain object
+                 * @param callback Node-style callback called with the error, if any, and ListThreadsResponse
+                 */
+                public listThreads(request: google.chat.v1.IListThreadsRequest, callback: google.chat.v1.ChatService.ListThreadsCallback): void;
+
+                /**
+                 * Calls ListThreads.
+                 * @param request ListThreadsRequest message or plain object
+                 * @returns Promise
+                 */
+                public listThreads(request: google.chat.v1.IListThreadsRequest): Promise<google.chat.v1.ListThreadsResponse>;
 
                 /**
                  * Calls GetAvailability.
@@ -16450,6 +16588,20 @@ export namespace google {
                  * @returns Promise
                  */
                 public moveSectionItem(request: google.chat.v1.IMoveSectionItemRequest): Promise<google.chat.v1.MoveSectionItemResponse>;
+
+                /**
+                 * Calls ReplaceMessageCards.
+                 * @param request ReplaceMessageCardsRequest message or plain object
+                 * @param callback Node-style callback called with the error, if any, and ReplaceMessageCardsResponse
+                 */
+                public replaceMessageCards(request: google.chat.v1.IReplaceMessageCardsRequest, callback: google.chat.v1.ChatService.ReplaceMessageCardsCallback): void;
+
+                /**
+                 * Calls ReplaceMessageCards.
+                 * @param request ReplaceMessageCardsRequest message or plain object
+                 * @returns Promise
+                 */
+                public replaceMessageCards(request: google.chat.v1.IReplaceMessageCardsRequest): Promise<google.chat.v1.ReplaceMessageCardsResponse>;
             }
 
             namespace ChatService {
@@ -16509,6 +16661,41 @@ export namespace google {
                  * @param [response] SearchMessagesResponse
                  */
                 type SearchMessagesCallback = (error: (Error|null), response?: google.chat.v1.SearchMessagesResponse) => void;
+
+                /**
+                 * Callback as used by {@link google.chat.v1.ChatService|createStreamMessage}.
+                 * @param error Error, if any
+                 * @param [response] StreamMessage
+                 */
+                type CreateStreamMessageCallback = (error: (Error|null), response?: google.chat.v1.StreamMessage) => void;
+
+                /**
+                 * Callback as used by {@link google.chat.v1.ChatService|appendStreamMessageContent}.
+                 * @param error Error, if any
+                 * @param [response] StreamMessage
+                 */
+                type AppendStreamMessageContentCallback = (error: (Error|null), response?: google.chat.v1.StreamMessage) => void;
+
+                /**
+                 * Callback as used by {@link google.chat.v1.ChatService|updateStreamMessage}.
+                 * @param error Error, if any
+                 * @param [response] StreamMessage
+                 */
+                type UpdateStreamMessageCallback = (error: (Error|null), response?: google.chat.v1.StreamMessage) => void;
+
+                /**
+                 * Callback as used by {@link google.chat.v1.ChatService|commitStreamMessage}.
+                 * @param error Error, if any
+                 * @param [response] CommitStreamMessageResponse
+                 */
+                type CommitStreamMessageCallback = (error: (Error|null), response?: google.chat.v1.CommitStreamMessageResponse) => void;
+
+                /**
+                 * Callback as used by {@link google.chat.v1.ChatService|deleteStreamMessage}.
+                 * @param error Error, if any
+                 * @param [response] Empty
+                 */
+                type DeleteStreamMessageCallback = (error: (Error|null), response?: google.protobuf.Empty) => void;
 
                 /**
                  * Callback as used by {@link google.chat.v1.ChatService|getAttachment}.
@@ -16700,11 +16887,39 @@ export namespace google {
                 type UpdateSpaceReadStateCallback = (error: (Error|null), response?: google.chat.v1.SpaceReadState) => void;
 
                 /**
+                 * Callback as used by {@link google.chat.v1.ChatService|updateThreadReadState}.
+                 * @param error Error, if any
+                 * @param [response] ThreadReadState
+                 */
+                type UpdateThreadReadStateCallback = (error: (Error|null), response?: google.chat.v1.ThreadReadState) => void;
+
+                /**
                  * Callback as used by {@link google.chat.v1.ChatService|getThreadReadState}.
                  * @param error Error, if any
                  * @param [response] ThreadReadState
                  */
                 type GetThreadReadStateCallback = (error: (Error|null), response?: google.chat.v1.ThreadReadState) => void;
+
+                /**
+                 * Callback as used by {@link google.chat.v1.ChatService|getThread}.
+                 * @param error Error, if any
+                 * @param [response] Thread
+                 */
+                type GetThreadCallback = (error: (Error|null), response?: google.chat.v1.Thread) => void;
+
+                /**
+                 * Callback as used by {@link google.chat.v1.ChatService|updateThread}.
+                 * @param error Error, if any
+                 * @param [response] Thread
+                 */
+                type UpdateThreadCallback = (error: (Error|null), response?: google.chat.v1.Thread) => void;
+
+                /**
+                 * Callback as used by {@link google.chat.v1.ChatService|listThreads}.
+                 * @param error Error, if any
+                 * @param [response] ListThreadsResponse
+                 */
+                type ListThreadsCallback = (error: (Error|null), response?: google.chat.v1.ListThreadsResponse) => void;
 
                 /**
                  * Callback as used by {@link google.chat.v1.ChatService|getAvailability}.
@@ -16817,6 +17032,13 @@ export namespace google {
                  * @param [response] MoveSectionItemResponse
                  */
                 type MoveSectionItemCallback = (error: (Error|null), response?: google.chat.v1.MoveSectionItemResponse) => void;
+
+                /**
+                 * Callback as used by {@link google.chat.v1.ChatService|replaceMessageCards}.
+                 * @param error Error, if any
+                 * @param [response] ReplaceMessageCardsResponse
+                 */
+                type ReplaceMessageCardsCallback = (error: (Error|null), response?: google.chat.v1.ReplaceMessageCardsResponse) => void;
             }
 
             /** Properties of a Membership. */
@@ -17829,6 +18051,9 @@ export namespace google {
                 /** Message accessoryWidgets */
                 accessoryWidgets?: (google.chat.v1.IAccessoryWidget[]|null);
 
+                /** Message elements */
+                elements?: (google.chat.v1.IElements|null);
+
                 /** Message markupSyntax */
                 markupSyntax?: (google.chat.v1.MarkupSyntax|keyof typeof google.chat.v1.MarkupSyntax|null);
             }
@@ -17922,6 +18147,9 @@ export namespace google {
 
                 /** Message accessoryWidgets. */
                 public accessoryWidgets: google.chat.v1.IAccessoryWidget[];
+
+                /** Message elements. */
+                public elements?: (google.chat.v1.IElements|null);
 
                 /** Message markupSyntax. */
                 public markupSyntax: (google.chat.v1.MarkupSyntax|keyof typeof google.chat.v1.MarkupSyntax);
@@ -18464,6 +18692,9 @@ export namespace google {
 
                 /** Thread threadKey */
                 threadKey?: (string|null);
+
+                /** Thread threadMetadata */
+                threadMetadata?: (google.chat.v1.IThreadMetadata|null);
             }
 
             /** Represents a Thread. */
@@ -18480,6 +18711,9 @@ export namespace google {
 
                 /** Thread threadKey. */
                 public threadKey: string;
+
+                /** Thread threadMetadata. */
+                public threadMetadata?: (google.chat.v1.IThreadMetadata|null);
 
                 /**
                  * Creates a new Thread instance using the specified properties.
@@ -18553,6 +18787,109 @@ export namespace google {
 
                 /**
                  * Gets the default type url for Thread
+                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                 * @returns The default type url
+                 */
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+
+            /** Properties of a ThreadMetadata. */
+            interface IThreadMetadata {
+
+                /** ThreadMetadata title */
+                title?: (string|null);
+
+                /** ThreadMetadata icon */
+                icon?: (google.chat.v1.IIcon|null);
+            }
+
+            /** Represents a ThreadMetadata. */
+            class ThreadMetadata implements IThreadMetadata {
+
+                /**
+                 * Constructs a new ThreadMetadata.
+                 * @param [properties] Properties to set
+                 */
+                constructor(properties?: google.chat.v1.IThreadMetadata);
+
+                /** ThreadMetadata title. */
+                public title: string;
+
+                /** ThreadMetadata icon. */
+                public icon?: (google.chat.v1.IIcon|null);
+
+                /**
+                 * Creates a new ThreadMetadata instance using the specified properties.
+                 * @param [properties] Properties to set
+                 * @returns ThreadMetadata instance
+                 */
+                public static create(properties?: google.chat.v1.IThreadMetadata): google.chat.v1.ThreadMetadata;
+
+                /**
+                 * Encodes the specified ThreadMetadata message. Does not implicitly {@link google.chat.v1.ThreadMetadata.verify|verify} messages.
+                 * @param message ThreadMetadata message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encode(message: google.chat.v1.IThreadMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Encodes the specified ThreadMetadata message, length delimited. Does not implicitly {@link google.chat.v1.ThreadMetadata.verify|verify} messages.
+                 * @param message ThreadMetadata message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encodeDelimited(message: google.chat.v1.IThreadMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Decodes a ThreadMetadata message from the specified reader or buffer.
+                 * @param reader Reader or buffer to decode from
+                 * @param [length] Message length if known beforehand
+                 * @returns ThreadMetadata
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.chat.v1.ThreadMetadata;
+
+                /**
+                 * Decodes a ThreadMetadata message from the specified reader or buffer, length delimited.
+                 * @param reader Reader or buffer to decode from
+                 * @returns ThreadMetadata
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.chat.v1.ThreadMetadata;
+
+                /**
+                 * Verifies a ThreadMetadata message.
+                 * @param message Plain object to verify
+                 * @returns `null` if valid, otherwise the reason why it is not
+                 */
+                public static verify(message: { [k: string]: any }): (string|null);
+
+                /**
+                 * Creates a ThreadMetadata message from a plain object. Also converts values to their respective internal types.
+                 * @param object Plain object
+                 * @returns ThreadMetadata
+                 */
+                public static fromObject(object: { [k: string]: any }): google.chat.v1.ThreadMetadata;
+
+                /**
+                 * Creates a plain object from a ThreadMetadata message. Also converts values to other types if specified.
+                 * @param message ThreadMetadata
+                 * @param [options] Conversion options
+                 * @returns Plain object
+                 */
+                public static toObject(message: google.chat.v1.ThreadMetadata, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                /**
+                 * Converts this ThreadMetadata to JSON.
+                 * @returns JSON object
+                 */
+                public toJSON(): { [k: string]: any };
+
+                /**
+                 * Gets the default type url for ThreadMetadata
                  * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                  * @returns The default type url
                  */
@@ -20003,6 +20340,9 @@ export namespace google {
 
                 /** CardWithId card */
                 card?: (google.apps.card.v1.ICard|null);
+
+                /** CardWithId ownerUser */
+                ownerUser?: (google.chat.v1.IUser|null);
             }
 
             /** Represents a CardWithId. */
@@ -20019,6 +20359,9 @@ export namespace google {
 
                 /** CardWithId card. */
                 public card?: (google.apps.card.v1.ICard|null);
+
+                /** CardWithId ownerUser. */
+                public ownerUser?: (google.chat.v1.IUser|null);
 
                 /**
                  * Creates a new CardWithId instance using the specified properties.
@@ -20092,6 +20435,200 @@ export namespace google {
 
                 /**
                  * Gets the default type url for CardWithId
+                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                 * @returns The default type url
+                 */
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+
+            /** Properties of a ReplaceMessageCardsRequest. */
+            interface IReplaceMessageCardsRequest {
+
+                /** ReplaceMessageCardsRequest name */
+                name?: (string|null);
+
+                /** ReplaceMessageCardsRequest cardsV2 */
+                cardsV2?: (google.chat.v1.ICardWithId[]|null);
+            }
+
+            /** Represents a ReplaceMessageCardsRequest. */
+            class ReplaceMessageCardsRequest implements IReplaceMessageCardsRequest {
+
+                /**
+                 * Constructs a new ReplaceMessageCardsRequest.
+                 * @param [properties] Properties to set
+                 */
+                constructor(properties?: google.chat.v1.IReplaceMessageCardsRequest);
+
+                /** ReplaceMessageCardsRequest name. */
+                public name: string;
+
+                /** ReplaceMessageCardsRequest cardsV2. */
+                public cardsV2: google.chat.v1.ICardWithId[];
+
+                /**
+                 * Creates a new ReplaceMessageCardsRequest instance using the specified properties.
+                 * @param [properties] Properties to set
+                 * @returns ReplaceMessageCardsRequest instance
+                 */
+                public static create(properties?: google.chat.v1.IReplaceMessageCardsRequest): google.chat.v1.ReplaceMessageCardsRequest;
+
+                /**
+                 * Encodes the specified ReplaceMessageCardsRequest message. Does not implicitly {@link google.chat.v1.ReplaceMessageCardsRequest.verify|verify} messages.
+                 * @param message ReplaceMessageCardsRequest message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encode(message: google.chat.v1.IReplaceMessageCardsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Encodes the specified ReplaceMessageCardsRequest message, length delimited. Does not implicitly {@link google.chat.v1.ReplaceMessageCardsRequest.verify|verify} messages.
+                 * @param message ReplaceMessageCardsRequest message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encodeDelimited(message: google.chat.v1.IReplaceMessageCardsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Decodes a ReplaceMessageCardsRequest message from the specified reader or buffer.
+                 * @param reader Reader or buffer to decode from
+                 * @param [length] Message length if known beforehand
+                 * @returns ReplaceMessageCardsRequest
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.chat.v1.ReplaceMessageCardsRequest;
+
+                /**
+                 * Decodes a ReplaceMessageCardsRequest message from the specified reader or buffer, length delimited.
+                 * @param reader Reader or buffer to decode from
+                 * @returns ReplaceMessageCardsRequest
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.chat.v1.ReplaceMessageCardsRequest;
+
+                /**
+                 * Verifies a ReplaceMessageCardsRequest message.
+                 * @param message Plain object to verify
+                 * @returns `null` if valid, otherwise the reason why it is not
+                 */
+                public static verify(message: { [k: string]: any }): (string|null);
+
+                /**
+                 * Creates a ReplaceMessageCardsRequest message from a plain object. Also converts values to their respective internal types.
+                 * @param object Plain object
+                 * @returns ReplaceMessageCardsRequest
+                 */
+                public static fromObject(object: { [k: string]: any }): google.chat.v1.ReplaceMessageCardsRequest;
+
+                /**
+                 * Creates a plain object from a ReplaceMessageCardsRequest message. Also converts values to other types if specified.
+                 * @param message ReplaceMessageCardsRequest
+                 * @param [options] Conversion options
+                 * @returns Plain object
+                 */
+                public static toObject(message: google.chat.v1.ReplaceMessageCardsRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                /**
+                 * Converts this ReplaceMessageCardsRequest to JSON.
+                 * @returns JSON object
+                 */
+                public toJSON(): { [k: string]: any };
+
+                /**
+                 * Gets the default type url for ReplaceMessageCardsRequest
+                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                 * @returns The default type url
+                 */
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+
+            /** Properties of a ReplaceMessageCardsResponse. */
+            interface IReplaceMessageCardsResponse {
+            }
+
+            /** Represents a ReplaceMessageCardsResponse. */
+            class ReplaceMessageCardsResponse implements IReplaceMessageCardsResponse {
+
+                /**
+                 * Constructs a new ReplaceMessageCardsResponse.
+                 * @param [properties] Properties to set
+                 */
+                constructor(properties?: google.chat.v1.IReplaceMessageCardsResponse);
+
+                /**
+                 * Creates a new ReplaceMessageCardsResponse instance using the specified properties.
+                 * @param [properties] Properties to set
+                 * @returns ReplaceMessageCardsResponse instance
+                 */
+                public static create(properties?: google.chat.v1.IReplaceMessageCardsResponse): google.chat.v1.ReplaceMessageCardsResponse;
+
+                /**
+                 * Encodes the specified ReplaceMessageCardsResponse message. Does not implicitly {@link google.chat.v1.ReplaceMessageCardsResponse.verify|verify} messages.
+                 * @param message ReplaceMessageCardsResponse message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encode(message: google.chat.v1.IReplaceMessageCardsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Encodes the specified ReplaceMessageCardsResponse message, length delimited. Does not implicitly {@link google.chat.v1.ReplaceMessageCardsResponse.verify|verify} messages.
+                 * @param message ReplaceMessageCardsResponse message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encodeDelimited(message: google.chat.v1.IReplaceMessageCardsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Decodes a ReplaceMessageCardsResponse message from the specified reader or buffer.
+                 * @param reader Reader or buffer to decode from
+                 * @param [length] Message length if known beforehand
+                 * @returns ReplaceMessageCardsResponse
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.chat.v1.ReplaceMessageCardsResponse;
+
+                /**
+                 * Decodes a ReplaceMessageCardsResponse message from the specified reader or buffer, length delimited.
+                 * @param reader Reader or buffer to decode from
+                 * @returns ReplaceMessageCardsResponse
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.chat.v1.ReplaceMessageCardsResponse;
+
+                /**
+                 * Verifies a ReplaceMessageCardsResponse message.
+                 * @param message Plain object to verify
+                 * @returns `null` if valid, otherwise the reason why it is not
+                 */
+                public static verify(message: { [k: string]: any }): (string|null);
+
+                /**
+                 * Creates a ReplaceMessageCardsResponse message from a plain object. Also converts values to their respective internal types.
+                 * @param object Plain object
+                 * @returns ReplaceMessageCardsResponse
+                 */
+                public static fromObject(object: { [k: string]: any }): google.chat.v1.ReplaceMessageCardsResponse;
+
+                /**
+                 * Creates a plain object from a ReplaceMessageCardsResponse message. Also converts values to other types if specified.
+                 * @param message ReplaceMessageCardsResponse
+                 * @param [options] Conversion options
+                 * @returns Plain object
+                 */
+                public static toObject(message: google.chat.v1.ReplaceMessageCardsResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                /**
+                 * Converts this ReplaceMessageCardsResponse to JSON.
+                 * @returns JSON object
+                 */
+                public toJSON(): { [k: string]: any };
+
+                /**
+                 * Gets the default type url for ReplaceMessageCardsResponse
                  * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                  * @returns The default type url
                  */
@@ -22354,6 +22891,942 @@ export namespace google {
                 }
             }
 
+            /** Properties of an Elements. */
+            interface IElements {
+
+                /** Elements citedSources */
+                citedSources?: (google.chat.v1.ICitedSource[]|null);
+
+                /** Elements citations */
+                citations?: (google.chat.v1.ICitation[]|null);
+
+                /** Elements steps */
+                steps?: (google.chat.v1.ISteps|null);
+            }
+
+            /** Represents an Elements. */
+            class Elements implements IElements {
+
+                /**
+                 * Constructs a new Elements.
+                 * @param [properties] Properties to set
+                 */
+                constructor(properties?: google.chat.v1.IElements);
+
+                /** Elements citedSources. */
+                public citedSources: google.chat.v1.ICitedSource[];
+
+                /** Elements citations. */
+                public citations: google.chat.v1.ICitation[];
+
+                /** Elements steps. */
+                public steps?: (google.chat.v1.ISteps|null);
+
+                /**
+                 * Creates a new Elements instance using the specified properties.
+                 * @param [properties] Properties to set
+                 * @returns Elements instance
+                 */
+                public static create(properties?: google.chat.v1.IElements): google.chat.v1.Elements;
+
+                /**
+                 * Encodes the specified Elements message. Does not implicitly {@link google.chat.v1.Elements.verify|verify} messages.
+                 * @param message Elements message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encode(message: google.chat.v1.IElements, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Encodes the specified Elements message, length delimited. Does not implicitly {@link google.chat.v1.Elements.verify|verify} messages.
+                 * @param message Elements message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encodeDelimited(message: google.chat.v1.IElements, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Decodes an Elements message from the specified reader or buffer.
+                 * @param reader Reader or buffer to decode from
+                 * @param [length] Message length if known beforehand
+                 * @returns Elements
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.chat.v1.Elements;
+
+                /**
+                 * Decodes an Elements message from the specified reader or buffer, length delimited.
+                 * @param reader Reader or buffer to decode from
+                 * @returns Elements
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.chat.v1.Elements;
+
+                /**
+                 * Verifies an Elements message.
+                 * @param message Plain object to verify
+                 * @returns `null` if valid, otherwise the reason why it is not
+                 */
+                public static verify(message: { [k: string]: any }): (string|null);
+
+                /**
+                 * Creates an Elements message from a plain object. Also converts values to their respective internal types.
+                 * @param object Plain object
+                 * @returns Elements
+                 */
+                public static fromObject(object: { [k: string]: any }): google.chat.v1.Elements;
+
+                /**
+                 * Creates a plain object from an Elements message. Also converts values to other types if specified.
+                 * @param message Elements
+                 * @param [options] Conversion options
+                 * @returns Plain object
+                 */
+                public static toObject(message: google.chat.v1.Elements, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                /**
+                 * Converts this Elements to JSON.
+                 * @returns JSON object
+                 */
+                public toJSON(): { [k: string]: any };
+
+                /**
+                 * Gets the default type url for Elements
+                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                 * @returns The default type url
+                 */
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+
+            /** Properties of a Citation. */
+            interface ICitation {
+
+                /** Citation id */
+                id?: (string|null);
+
+                /** Citation citedSources */
+                citedSources?: (google.chat.v1.ICitedSource[]|null);
+            }
+
+            /** Represents a Citation. */
+            class Citation implements ICitation {
+
+                /**
+                 * Constructs a new Citation.
+                 * @param [properties] Properties to set
+                 */
+                constructor(properties?: google.chat.v1.ICitation);
+
+                /** Citation id. */
+                public id: string;
+
+                /** Citation citedSources. */
+                public citedSources: google.chat.v1.ICitedSource[];
+
+                /**
+                 * Creates a new Citation instance using the specified properties.
+                 * @param [properties] Properties to set
+                 * @returns Citation instance
+                 */
+                public static create(properties?: google.chat.v1.ICitation): google.chat.v1.Citation;
+
+                /**
+                 * Encodes the specified Citation message. Does not implicitly {@link google.chat.v1.Citation.verify|verify} messages.
+                 * @param message Citation message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encode(message: google.chat.v1.ICitation, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Encodes the specified Citation message, length delimited. Does not implicitly {@link google.chat.v1.Citation.verify|verify} messages.
+                 * @param message Citation message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encodeDelimited(message: google.chat.v1.ICitation, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Decodes a Citation message from the specified reader or buffer.
+                 * @param reader Reader or buffer to decode from
+                 * @param [length] Message length if known beforehand
+                 * @returns Citation
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.chat.v1.Citation;
+
+                /**
+                 * Decodes a Citation message from the specified reader or buffer, length delimited.
+                 * @param reader Reader or buffer to decode from
+                 * @returns Citation
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.chat.v1.Citation;
+
+                /**
+                 * Verifies a Citation message.
+                 * @param message Plain object to verify
+                 * @returns `null` if valid, otherwise the reason why it is not
+                 */
+                public static verify(message: { [k: string]: any }): (string|null);
+
+                /**
+                 * Creates a Citation message from a plain object. Also converts values to their respective internal types.
+                 * @param object Plain object
+                 * @returns Citation
+                 */
+                public static fromObject(object: { [k: string]: any }): google.chat.v1.Citation;
+
+                /**
+                 * Creates a plain object from a Citation message. Also converts values to other types if specified.
+                 * @param message Citation
+                 * @param [options] Conversion options
+                 * @returns Plain object
+                 */
+                public static toObject(message: google.chat.v1.Citation, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                /**
+                 * Converts this Citation to JSON.
+                 * @returns JSON object
+                 */
+                public toJSON(): { [k: string]: any };
+
+                /**
+                 * Gets the default type url for Citation
+                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                 * @returns The default type url
+                 */
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+
+            /** Properties of a CitedSource. */
+            interface ICitedSource {
+
+                /** CitedSource title */
+                title?: (string|null);
+
+                /** CitedSource uri */
+                uri?: (string|null);
+
+                /** CitedSource snippet */
+                snippet?: (google.chat.v1.CitedSource.ISnippet|null);
+
+                /** CitedSource footer */
+                footer?: (google.chat.v1.CitedSource.IFooter|null);
+            }
+
+            /** Represents a CitedSource. */
+            class CitedSource implements ICitedSource {
+
+                /**
+                 * Constructs a new CitedSource.
+                 * @param [properties] Properties to set
+                 */
+                constructor(properties?: google.chat.v1.ICitedSource);
+
+                /** CitedSource title. */
+                public title: string;
+
+                /** CitedSource uri. */
+                public uri: string;
+
+                /** CitedSource snippet. */
+                public snippet?: (google.chat.v1.CitedSource.ISnippet|null);
+
+                /** CitedSource footer. */
+                public footer?: (google.chat.v1.CitedSource.IFooter|null);
+
+                /**
+                 * Creates a new CitedSource instance using the specified properties.
+                 * @param [properties] Properties to set
+                 * @returns CitedSource instance
+                 */
+                public static create(properties?: google.chat.v1.ICitedSource): google.chat.v1.CitedSource;
+
+                /**
+                 * Encodes the specified CitedSource message. Does not implicitly {@link google.chat.v1.CitedSource.verify|verify} messages.
+                 * @param message CitedSource message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encode(message: google.chat.v1.ICitedSource, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Encodes the specified CitedSource message, length delimited. Does not implicitly {@link google.chat.v1.CitedSource.verify|verify} messages.
+                 * @param message CitedSource message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encodeDelimited(message: google.chat.v1.ICitedSource, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Decodes a CitedSource message from the specified reader or buffer.
+                 * @param reader Reader or buffer to decode from
+                 * @param [length] Message length if known beforehand
+                 * @returns CitedSource
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.chat.v1.CitedSource;
+
+                /**
+                 * Decodes a CitedSource message from the specified reader or buffer, length delimited.
+                 * @param reader Reader or buffer to decode from
+                 * @returns CitedSource
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.chat.v1.CitedSource;
+
+                /**
+                 * Verifies a CitedSource message.
+                 * @param message Plain object to verify
+                 * @returns `null` if valid, otherwise the reason why it is not
+                 */
+                public static verify(message: { [k: string]: any }): (string|null);
+
+                /**
+                 * Creates a CitedSource message from a plain object. Also converts values to their respective internal types.
+                 * @param object Plain object
+                 * @returns CitedSource
+                 */
+                public static fromObject(object: { [k: string]: any }): google.chat.v1.CitedSource;
+
+                /**
+                 * Creates a plain object from a CitedSource message. Also converts values to other types if specified.
+                 * @param message CitedSource
+                 * @param [options] Conversion options
+                 * @returns Plain object
+                 */
+                public static toObject(message: google.chat.v1.CitedSource, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                /**
+                 * Converts this CitedSource to JSON.
+                 * @returns JSON object
+                 */
+                public toJSON(): { [k: string]: any };
+
+                /**
+                 * Gets the default type url for CitedSource
+                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                 * @returns The default type url
+                 */
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+
+            namespace CitedSource {
+
+                /** Properties of a Snippet. */
+                interface ISnippet {
+
+                    /** Snippet text */
+                    text?: (string|null);
+
+                    /** Snippet imagePreview */
+                    imagePreview?: (google.chat.v1.IElementsImage|null);
+                }
+
+                /** Represents a Snippet. */
+                class Snippet implements ISnippet {
+
+                    /**
+                     * Constructs a new Snippet.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.chat.v1.CitedSource.ISnippet);
+
+                    /** Snippet text. */
+                    public text: string;
+
+                    /** Snippet imagePreview. */
+                    public imagePreview?: (google.chat.v1.IElementsImage|null);
+
+                    /**
+                     * Creates a new Snippet instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Snippet instance
+                     */
+                    public static create(properties?: google.chat.v1.CitedSource.ISnippet): google.chat.v1.CitedSource.Snippet;
+
+                    /**
+                     * Encodes the specified Snippet message. Does not implicitly {@link google.chat.v1.CitedSource.Snippet.verify|verify} messages.
+                     * @param message Snippet message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.chat.v1.CitedSource.ISnippet, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Snippet message, length delimited. Does not implicitly {@link google.chat.v1.CitedSource.Snippet.verify|verify} messages.
+                     * @param message Snippet message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.chat.v1.CitedSource.ISnippet, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a Snippet message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Snippet
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.chat.v1.CitedSource.Snippet;
+
+                    /**
+                     * Decodes a Snippet message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Snippet
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.chat.v1.CitedSource.Snippet;
+
+                    /**
+                     * Verifies a Snippet message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a Snippet message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Snippet
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.chat.v1.CitedSource.Snippet;
+
+                    /**
+                     * Creates a plain object from a Snippet message. Also converts values to other types if specified.
+                     * @param message Snippet
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.chat.v1.CitedSource.Snippet, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Snippet to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Snippet
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a Footer. */
+                interface IFooter {
+
+                    /** Footer text */
+                    text?: (string|null);
+                }
+
+                /** Represents a Footer. */
+                class Footer implements IFooter {
+
+                    /**
+                     * Constructs a new Footer.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.chat.v1.CitedSource.IFooter);
+
+                    /** Footer text. */
+                    public text: string;
+
+                    /**
+                     * Creates a new Footer instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Footer instance
+                     */
+                    public static create(properties?: google.chat.v1.CitedSource.IFooter): google.chat.v1.CitedSource.Footer;
+
+                    /**
+                     * Encodes the specified Footer message. Does not implicitly {@link google.chat.v1.CitedSource.Footer.verify|verify} messages.
+                     * @param message Footer message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.chat.v1.CitedSource.IFooter, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Footer message, length delimited. Does not implicitly {@link google.chat.v1.CitedSource.Footer.verify|verify} messages.
+                     * @param message Footer message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.chat.v1.CitedSource.IFooter, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a Footer message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Footer
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.chat.v1.CitedSource.Footer;
+
+                    /**
+                     * Decodes a Footer message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Footer
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.chat.v1.CitedSource.Footer;
+
+                    /**
+                     * Verifies a Footer message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a Footer message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Footer
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.chat.v1.CitedSource.Footer;
+
+                    /**
+                     * Creates a plain object from a Footer message. Also converts values to other types if specified.
+                     * @param message Footer
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.chat.v1.CitedSource.Footer, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Footer to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Footer
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+            }
+
+            /** Properties of an ElementsImage. */
+            interface IElementsImage {
+
+                /** ElementsImage imageUri */
+                imageUri?: (string|null);
+            }
+
+            /** Represents an ElementsImage. */
+            class ElementsImage implements IElementsImage {
+
+                /**
+                 * Constructs a new ElementsImage.
+                 * @param [properties] Properties to set
+                 */
+                constructor(properties?: google.chat.v1.IElementsImage);
+
+                /** ElementsImage imageUri. */
+                public imageUri?: (string|null);
+
+                /** ElementsImage image. */
+                public image?: "imageUri";
+
+                /**
+                 * Creates a new ElementsImage instance using the specified properties.
+                 * @param [properties] Properties to set
+                 * @returns ElementsImage instance
+                 */
+                public static create(properties?: google.chat.v1.IElementsImage): google.chat.v1.ElementsImage;
+
+                /**
+                 * Encodes the specified ElementsImage message. Does not implicitly {@link google.chat.v1.ElementsImage.verify|verify} messages.
+                 * @param message ElementsImage message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encode(message: google.chat.v1.IElementsImage, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Encodes the specified ElementsImage message, length delimited. Does not implicitly {@link google.chat.v1.ElementsImage.verify|verify} messages.
+                 * @param message ElementsImage message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encodeDelimited(message: google.chat.v1.IElementsImage, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Decodes an ElementsImage message from the specified reader or buffer.
+                 * @param reader Reader or buffer to decode from
+                 * @param [length] Message length if known beforehand
+                 * @returns ElementsImage
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.chat.v1.ElementsImage;
+
+                /**
+                 * Decodes an ElementsImage message from the specified reader or buffer, length delimited.
+                 * @param reader Reader or buffer to decode from
+                 * @returns ElementsImage
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.chat.v1.ElementsImage;
+
+                /**
+                 * Verifies an ElementsImage message.
+                 * @param message Plain object to verify
+                 * @returns `null` if valid, otherwise the reason why it is not
+                 */
+                public static verify(message: { [k: string]: any }): (string|null);
+
+                /**
+                 * Creates an ElementsImage message from a plain object. Also converts values to their respective internal types.
+                 * @param object Plain object
+                 * @returns ElementsImage
+                 */
+                public static fromObject(object: { [k: string]: any }): google.chat.v1.ElementsImage;
+
+                /**
+                 * Creates a plain object from an ElementsImage message. Also converts values to other types if specified.
+                 * @param message ElementsImage
+                 * @param [options] Conversion options
+                 * @returns Plain object
+                 */
+                public static toObject(message: google.chat.v1.ElementsImage, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                /**
+                 * Converts this ElementsImage to JSON.
+                 * @returns JSON object
+                 */
+                public toJSON(): { [k: string]: any };
+
+                /**
+                 * Gets the default type url for ElementsImage
+                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                 * @returns The default type url
+                 */
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+
+            /** Properties of a Steps. */
+            interface ISteps {
+
+                /** Steps steps */
+                steps?: (google.chat.v1.IStep[]|null);
+            }
+
+            /** Represents a Steps. */
+            class Steps implements ISteps {
+
+                /**
+                 * Constructs a new Steps.
+                 * @param [properties] Properties to set
+                 */
+                constructor(properties?: google.chat.v1.ISteps);
+
+                /** Steps steps. */
+                public steps: google.chat.v1.IStep[];
+
+                /**
+                 * Creates a new Steps instance using the specified properties.
+                 * @param [properties] Properties to set
+                 * @returns Steps instance
+                 */
+                public static create(properties?: google.chat.v1.ISteps): google.chat.v1.Steps;
+
+                /**
+                 * Encodes the specified Steps message. Does not implicitly {@link google.chat.v1.Steps.verify|verify} messages.
+                 * @param message Steps message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encode(message: google.chat.v1.ISteps, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Encodes the specified Steps message, length delimited. Does not implicitly {@link google.chat.v1.Steps.verify|verify} messages.
+                 * @param message Steps message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encodeDelimited(message: google.chat.v1.ISteps, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Decodes a Steps message from the specified reader or buffer.
+                 * @param reader Reader or buffer to decode from
+                 * @param [length] Message length if known beforehand
+                 * @returns Steps
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.chat.v1.Steps;
+
+                /**
+                 * Decodes a Steps message from the specified reader or buffer, length delimited.
+                 * @param reader Reader or buffer to decode from
+                 * @returns Steps
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.chat.v1.Steps;
+
+                /**
+                 * Verifies a Steps message.
+                 * @param message Plain object to verify
+                 * @returns `null` if valid, otherwise the reason why it is not
+                 */
+                public static verify(message: { [k: string]: any }): (string|null);
+
+                /**
+                 * Creates a Steps message from a plain object. Also converts values to their respective internal types.
+                 * @param object Plain object
+                 * @returns Steps
+                 */
+                public static fromObject(object: { [k: string]: any }): google.chat.v1.Steps;
+
+                /**
+                 * Creates a plain object from a Steps message. Also converts values to other types if specified.
+                 * @param message Steps
+                 * @param [options] Conversion options
+                 * @returns Plain object
+                 */
+                public static toObject(message: google.chat.v1.Steps, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                /**
+                 * Converts this Steps to JSON.
+                 * @returns JSON object
+                 */
+                public toJSON(): { [k: string]: any };
+
+                /**
+                 * Gets the default type url for Steps
+                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                 * @returns The default type url
+                 */
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+
+            /** Properties of a Step. */
+            interface IStep {
+
+                /** Step title */
+                title?: (string|null);
+
+                /** Step description */
+                description?: (string|null);
+            }
+
+            /** Represents a Step. */
+            class Step implements IStep {
+
+                /**
+                 * Constructs a new Step.
+                 * @param [properties] Properties to set
+                 */
+                constructor(properties?: google.chat.v1.IStep);
+
+                /** Step title. */
+                public title: string;
+
+                /** Step description. */
+                public description: string;
+
+                /**
+                 * Creates a new Step instance using the specified properties.
+                 * @param [properties] Properties to set
+                 * @returns Step instance
+                 */
+                public static create(properties?: google.chat.v1.IStep): google.chat.v1.Step;
+
+                /**
+                 * Encodes the specified Step message. Does not implicitly {@link google.chat.v1.Step.verify|verify} messages.
+                 * @param message Step message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encode(message: google.chat.v1.IStep, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Encodes the specified Step message, length delimited. Does not implicitly {@link google.chat.v1.Step.verify|verify} messages.
+                 * @param message Step message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encodeDelimited(message: google.chat.v1.IStep, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Decodes a Step message from the specified reader or buffer.
+                 * @param reader Reader or buffer to decode from
+                 * @param [length] Message length if known beforehand
+                 * @returns Step
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.chat.v1.Step;
+
+                /**
+                 * Decodes a Step message from the specified reader or buffer, length delimited.
+                 * @param reader Reader or buffer to decode from
+                 * @returns Step
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.chat.v1.Step;
+
+                /**
+                 * Verifies a Step message.
+                 * @param message Plain object to verify
+                 * @returns `null` if valid, otherwise the reason why it is not
+                 */
+                public static verify(message: { [k: string]: any }): (string|null);
+
+                /**
+                 * Creates a Step message from a plain object. Also converts values to their respective internal types.
+                 * @param object Plain object
+                 * @returns Step
+                 */
+                public static fromObject(object: { [k: string]: any }): google.chat.v1.Step;
+
+                /**
+                 * Creates a plain object from a Step message. Also converts values to other types if specified.
+                 * @param message Step
+                 * @param [options] Conversion options
+                 * @returns Plain object
+                 */
+                public static toObject(message: google.chat.v1.Step, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                /**
+                 * Converts this Step to JSON.
+                 * @returns JSON object
+                 */
+                public toJSON(): { [k: string]: any };
+
+                /**
+                 * Gets the default type url for Step
+                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                 * @returns The default type url
+                 */
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+
+            /** Properties of an Icon. */
+            interface IIcon {
+
+                /** Icon altText */
+                altText?: (string|null);
+
+                /** Icon materialIcon */
+                materialIcon?: (google.apps.card.v1.IMaterialIcon|null);
+            }
+
+            /** Represents an Icon. */
+            class Icon implements IIcon {
+
+                /**
+                 * Constructs a new Icon.
+                 * @param [properties] Properties to set
+                 */
+                constructor(properties?: google.chat.v1.IIcon);
+
+                /** Icon altText. */
+                public altText: string;
+
+                /** Icon materialIcon. */
+                public materialIcon?: (google.apps.card.v1.IMaterialIcon|null);
+
+                /** Icon icons. */
+                public icons?: "materialIcon";
+
+                /**
+                 * Creates a new Icon instance using the specified properties.
+                 * @param [properties] Properties to set
+                 * @returns Icon instance
+                 */
+                public static create(properties?: google.chat.v1.IIcon): google.chat.v1.Icon;
+
+                /**
+                 * Encodes the specified Icon message. Does not implicitly {@link google.chat.v1.Icon.verify|verify} messages.
+                 * @param message Icon message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encode(message: google.chat.v1.IIcon, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Encodes the specified Icon message, length delimited. Does not implicitly {@link google.chat.v1.Icon.verify|verify} messages.
+                 * @param message Icon message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encodeDelimited(message: google.chat.v1.IIcon, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Decodes an Icon message from the specified reader or buffer.
+                 * @param reader Reader or buffer to decode from
+                 * @param [length] Message length if known beforehand
+                 * @returns Icon
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.chat.v1.Icon;
+
+                /**
+                 * Decodes an Icon message from the specified reader or buffer, length delimited.
+                 * @param reader Reader or buffer to decode from
+                 * @returns Icon
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.chat.v1.Icon;
+
+                /**
+                 * Verifies an Icon message.
+                 * @param message Plain object to verify
+                 * @returns `null` if valid, otherwise the reason why it is not
+                 */
+                public static verify(message: { [k: string]: any }): (string|null);
+
+                /**
+                 * Creates an Icon message from a plain object. Also converts values to their respective internal types.
+                 * @param object Plain object
+                 * @returns Icon
+                 */
+                public static fromObject(object: { [k: string]: any }): google.chat.v1.Icon;
+
+                /**
+                 * Creates a plain object from an Icon message. Also converts values to other types if specified.
+                 * @param message Icon
+                 * @param [options] Conversion options
+                 * @returns Plain object
+                 */
+                public static toObject(message: google.chat.v1.Icon, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                /**
+                 * Converts this Icon to JSON.
+                 * @returns JSON object
+                 */
+                public toJSON(): { [k: string]: any };
+
+                /**
+                 * Gets the default type url for Icon
+                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                 * @returns The default type url
+                 */
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+
             /** MarkupSyntax enum. */
             enum MarkupSyntax {
                 MARKUP_SYNTAX_UNSPECIFIED = 0,
@@ -22618,6 +24091,12 @@ export namespace google {
                 /** Space permissionSettings */
                 permissionSettings?: (google.chat.v1.Space.IPermissionSettings|null);
 
+                /** Space sessionState */
+                sessionState?: (google.chat.v1.Space.SpaceSessionState|keyof typeof google.chat.v1.Space.SpaceSessionState|null);
+
+                /** Space sessionEnableTime */
+                sessionEnableTime?: (google.protobuf.ITimestamp|null);
+
                 /** Space importModeExpireTime */
                 importModeExpireTime?: (google.protobuf.ITimestamp|null);
             }
@@ -22690,6 +24169,12 @@ export namespace google {
 
                 /** Space permissionSettings. */
                 public permissionSettings?: (google.chat.v1.Space.IPermissionSettings|null);
+
+                /** Space sessionState. */
+                public sessionState: (google.chat.v1.Space.SpaceSessionState|keyof typeof google.chat.v1.Space.SpaceSessionState);
+
+                /** Space sessionEnableTime. */
+                public sessionEnableTime?: (google.protobuf.ITimestamp|null);
 
                 /** Space importModeExpireTime. */
                 public importModeExpireTime?: (google.protobuf.ITimestamp|null);
@@ -23690,6 +25175,13 @@ export namespace google {
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** SpaceSessionState enum. */
+                enum SpaceSessionState {
+                    SPACE_SESSION_STATE_UNSPECIFIED = 0,
+                    NOT_SUPPORTED = 1,
+                    THREAD = 2
                 }
             }
 
@@ -30103,6 +31595,1302 @@ export namespace google {
                 public static getTypeUrl(typeUrlPrefix?: string): string;
             }
 
+            /** Properties of a StreamMessage. */
+            interface IStreamMessage {
+
+                /** StreamMessage name */
+                name?: (string|null);
+
+                /** StreamMessage referencedMessage */
+                referencedMessage?: (string|null);
+
+                /** StreamMessage progressText */
+                progressText?: (string|null);
+
+                /** StreamMessage streamContentChunks */
+                streamContentChunks?: (google.chat.v1.IStreamContentChunk[]|null);
+
+                /** StreamMessage markupSyntax */
+                markupSyntax?: (google.chat.v1.MarkupSyntax|keyof typeof google.chat.v1.MarkupSyntax|null);
+
+                /** StreamMessage nextChunkToken */
+                nextChunkToken?: (string|null);
+            }
+
+            /** Represents a StreamMessage. */
+            class StreamMessage implements IStreamMessage {
+
+                /**
+                 * Constructs a new StreamMessage.
+                 * @param [properties] Properties to set
+                 */
+                constructor(properties?: google.chat.v1.IStreamMessage);
+
+                /** StreamMessage name. */
+                public name: string;
+
+                /** StreamMessage referencedMessage. */
+                public referencedMessage?: (string|null);
+
+                /** StreamMessage progressText. */
+                public progressText: string;
+
+                /** StreamMessage streamContentChunks. */
+                public streamContentChunks: google.chat.v1.IStreamContentChunk[];
+
+                /** StreamMessage markupSyntax. */
+                public markupSyntax: (google.chat.v1.MarkupSyntax|keyof typeof google.chat.v1.MarkupSyntax);
+
+                /** StreamMessage nextChunkToken. */
+                public nextChunkToken: string;
+
+                /** StreamMessage reference. */
+                public reference?: "referencedMessage";
+
+                /**
+                 * Creates a new StreamMessage instance using the specified properties.
+                 * @param [properties] Properties to set
+                 * @returns StreamMessage instance
+                 */
+                public static create(properties?: google.chat.v1.IStreamMessage): google.chat.v1.StreamMessage;
+
+                /**
+                 * Encodes the specified StreamMessage message. Does not implicitly {@link google.chat.v1.StreamMessage.verify|verify} messages.
+                 * @param message StreamMessage message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encode(message: google.chat.v1.IStreamMessage, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Encodes the specified StreamMessage message, length delimited. Does not implicitly {@link google.chat.v1.StreamMessage.verify|verify} messages.
+                 * @param message StreamMessage message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encodeDelimited(message: google.chat.v1.IStreamMessage, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Decodes a StreamMessage message from the specified reader or buffer.
+                 * @param reader Reader or buffer to decode from
+                 * @param [length] Message length if known beforehand
+                 * @returns StreamMessage
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.chat.v1.StreamMessage;
+
+                /**
+                 * Decodes a StreamMessage message from the specified reader or buffer, length delimited.
+                 * @param reader Reader or buffer to decode from
+                 * @returns StreamMessage
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.chat.v1.StreamMessage;
+
+                /**
+                 * Verifies a StreamMessage message.
+                 * @param message Plain object to verify
+                 * @returns `null` if valid, otherwise the reason why it is not
+                 */
+                public static verify(message: { [k: string]: any }): (string|null);
+
+                /**
+                 * Creates a StreamMessage message from a plain object. Also converts values to their respective internal types.
+                 * @param object Plain object
+                 * @returns StreamMessage
+                 */
+                public static fromObject(object: { [k: string]: any }): google.chat.v1.StreamMessage;
+
+                /**
+                 * Creates a plain object from a StreamMessage message. Also converts values to other types if specified.
+                 * @param message StreamMessage
+                 * @param [options] Conversion options
+                 * @returns Plain object
+                 */
+                public static toObject(message: google.chat.v1.StreamMessage, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                /**
+                 * Converts this StreamMessage to JSON.
+                 * @returns JSON object
+                 */
+                public toJSON(): { [k: string]: any };
+
+                /**
+                 * Gets the default type url for StreamMessage
+                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                 * @returns The default type url
+                 */
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+
+            /** Properties of a StreamContentChunk. */
+            interface IStreamContentChunk {
+
+                /** StreamContentChunk text */
+                text?: (string|null);
+
+                /** StreamContentChunk step */
+                step?: (google.chat.v1.IStep|null);
+
+                /** StreamContentChunk card */
+                card?: (google.chat.v1.ICardWithId|null);
+
+                /** StreamContentChunk accessoryWidget */
+                accessoryWidget?: (google.chat.v1.IAccessoryWidget|null);
+
+                /** StreamContentChunk citation */
+                citation?: (google.chat.v1.ICitation|null);
+
+                /** StreamContentChunk citedSource */
+                citedSource?: (google.chat.v1.ICitedSource|null);
+            }
+
+            /** Represents a StreamContentChunk. */
+            class StreamContentChunk implements IStreamContentChunk {
+
+                /**
+                 * Constructs a new StreamContentChunk.
+                 * @param [properties] Properties to set
+                 */
+                constructor(properties?: google.chat.v1.IStreamContentChunk);
+
+                /** StreamContentChunk text. */
+                public text?: (string|null);
+
+                /** StreamContentChunk step. */
+                public step?: (google.chat.v1.IStep|null);
+
+                /** StreamContentChunk card. */
+                public card?: (google.chat.v1.ICardWithId|null);
+
+                /** StreamContentChunk accessoryWidget. */
+                public accessoryWidget?: (google.chat.v1.IAccessoryWidget|null);
+
+                /** StreamContentChunk citation. */
+                public citation?: (google.chat.v1.ICitation|null);
+
+                /** StreamContentChunk citedSource. */
+                public citedSource?: (google.chat.v1.ICitedSource|null);
+
+                /** StreamContentChunk chunk. */
+                public chunk?: ("text"|"step"|"card"|"accessoryWidget"|"citation"|"citedSource");
+
+                /**
+                 * Creates a new StreamContentChunk instance using the specified properties.
+                 * @param [properties] Properties to set
+                 * @returns StreamContentChunk instance
+                 */
+                public static create(properties?: google.chat.v1.IStreamContentChunk): google.chat.v1.StreamContentChunk;
+
+                /**
+                 * Encodes the specified StreamContentChunk message. Does not implicitly {@link google.chat.v1.StreamContentChunk.verify|verify} messages.
+                 * @param message StreamContentChunk message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encode(message: google.chat.v1.IStreamContentChunk, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Encodes the specified StreamContentChunk message, length delimited. Does not implicitly {@link google.chat.v1.StreamContentChunk.verify|verify} messages.
+                 * @param message StreamContentChunk message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encodeDelimited(message: google.chat.v1.IStreamContentChunk, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Decodes a StreamContentChunk message from the specified reader or buffer.
+                 * @param reader Reader or buffer to decode from
+                 * @param [length] Message length if known beforehand
+                 * @returns StreamContentChunk
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.chat.v1.StreamContentChunk;
+
+                /**
+                 * Decodes a StreamContentChunk message from the specified reader or buffer, length delimited.
+                 * @param reader Reader or buffer to decode from
+                 * @returns StreamContentChunk
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.chat.v1.StreamContentChunk;
+
+                /**
+                 * Verifies a StreamContentChunk message.
+                 * @param message Plain object to verify
+                 * @returns `null` if valid, otherwise the reason why it is not
+                 */
+                public static verify(message: { [k: string]: any }): (string|null);
+
+                /**
+                 * Creates a StreamContentChunk message from a plain object. Also converts values to their respective internal types.
+                 * @param object Plain object
+                 * @returns StreamContentChunk
+                 */
+                public static fromObject(object: { [k: string]: any }): google.chat.v1.StreamContentChunk;
+
+                /**
+                 * Creates a plain object from a StreamContentChunk message. Also converts values to other types if specified.
+                 * @param message StreamContentChunk
+                 * @param [options] Conversion options
+                 * @returns Plain object
+                 */
+                public static toObject(message: google.chat.v1.StreamContentChunk, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                /**
+                 * Converts this StreamContentChunk to JSON.
+                 * @returns JSON object
+                 */
+                public toJSON(): { [k: string]: any };
+
+                /**
+                 * Gets the default type url for StreamContentChunk
+                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                 * @returns The default type url
+                 */
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+
+            /** Properties of a CreateStreamMessageRequest. */
+            interface ICreateStreamMessageRequest {
+
+                /** CreateStreamMessageRequest parent */
+                parent?: (string|null);
+
+                /** CreateStreamMessageRequest streamMessage */
+                streamMessage?: (google.chat.v1.IStreamMessage|null);
+            }
+
+            /** Represents a CreateStreamMessageRequest. */
+            class CreateStreamMessageRequest implements ICreateStreamMessageRequest {
+
+                /**
+                 * Constructs a new CreateStreamMessageRequest.
+                 * @param [properties] Properties to set
+                 */
+                constructor(properties?: google.chat.v1.ICreateStreamMessageRequest);
+
+                /** CreateStreamMessageRequest parent. */
+                public parent: string;
+
+                /** CreateStreamMessageRequest streamMessage. */
+                public streamMessage?: (google.chat.v1.IStreamMessage|null);
+
+                /**
+                 * Creates a new CreateStreamMessageRequest instance using the specified properties.
+                 * @param [properties] Properties to set
+                 * @returns CreateStreamMessageRequest instance
+                 */
+                public static create(properties?: google.chat.v1.ICreateStreamMessageRequest): google.chat.v1.CreateStreamMessageRequest;
+
+                /**
+                 * Encodes the specified CreateStreamMessageRequest message. Does not implicitly {@link google.chat.v1.CreateStreamMessageRequest.verify|verify} messages.
+                 * @param message CreateStreamMessageRequest message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encode(message: google.chat.v1.ICreateStreamMessageRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Encodes the specified CreateStreamMessageRequest message, length delimited. Does not implicitly {@link google.chat.v1.CreateStreamMessageRequest.verify|verify} messages.
+                 * @param message CreateStreamMessageRequest message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encodeDelimited(message: google.chat.v1.ICreateStreamMessageRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Decodes a CreateStreamMessageRequest message from the specified reader or buffer.
+                 * @param reader Reader or buffer to decode from
+                 * @param [length] Message length if known beforehand
+                 * @returns CreateStreamMessageRequest
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.chat.v1.CreateStreamMessageRequest;
+
+                /**
+                 * Decodes a CreateStreamMessageRequest message from the specified reader or buffer, length delimited.
+                 * @param reader Reader or buffer to decode from
+                 * @returns CreateStreamMessageRequest
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.chat.v1.CreateStreamMessageRequest;
+
+                /**
+                 * Verifies a CreateStreamMessageRequest message.
+                 * @param message Plain object to verify
+                 * @returns `null` if valid, otherwise the reason why it is not
+                 */
+                public static verify(message: { [k: string]: any }): (string|null);
+
+                /**
+                 * Creates a CreateStreamMessageRequest message from a plain object. Also converts values to their respective internal types.
+                 * @param object Plain object
+                 * @returns CreateStreamMessageRequest
+                 */
+                public static fromObject(object: { [k: string]: any }): google.chat.v1.CreateStreamMessageRequest;
+
+                /**
+                 * Creates a plain object from a CreateStreamMessageRequest message. Also converts values to other types if specified.
+                 * @param message CreateStreamMessageRequest
+                 * @param [options] Conversion options
+                 * @returns Plain object
+                 */
+                public static toObject(message: google.chat.v1.CreateStreamMessageRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                /**
+                 * Converts this CreateStreamMessageRequest to JSON.
+                 * @returns JSON object
+                 */
+                public toJSON(): { [k: string]: any };
+
+                /**
+                 * Gets the default type url for CreateStreamMessageRequest
+                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                 * @returns The default type url
+                 */
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+
+            /** Properties of an AppendStreamMessageContentRequest. */
+            interface IAppendStreamMessageContentRequest {
+
+                /** AppendStreamMessageContentRequest name */
+                name?: (string|null);
+
+                /** AppendStreamMessageContentRequest chunkToken */
+                chunkToken?: (string|null);
+
+                /** AppendStreamMessageContentRequest progressText */
+                progressText?: (string|null);
+
+                /** AppendStreamMessageContentRequest streamContentChunks */
+                streamContentChunks?: (google.chat.v1.IStreamContentChunk[]|null);
+            }
+
+            /** Represents an AppendStreamMessageContentRequest. */
+            class AppendStreamMessageContentRequest implements IAppendStreamMessageContentRequest {
+
+                /**
+                 * Constructs a new AppendStreamMessageContentRequest.
+                 * @param [properties] Properties to set
+                 */
+                constructor(properties?: google.chat.v1.IAppendStreamMessageContentRequest);
+
+                /** AppendStreamMessageContentRequest name. */
+                public name: string;
+
+                /** AppendStreamMessageContentRequest chunkToken. */
+                public chunkToken: string;
+
+                /** AppendStreamMessageContentRequest progressText. */
+                public progressText: string;
+
+                /** AppendStreamMessageContentRequest streamContentChunks. */
+                public streamContentChunks: google.chat.v1.IStreamContentChunk[];
+
+                /**
+                 * Creates a new AppendStreamMessageContentRequest instance using the specified properties.
+                 * @param [properties] Properties to set
+                 * @returns AppendStreamMessageContentRequest instance
+                 */
+                public static create(properties?: google.chat.v1.IAppendStreamMessageContentRequest): google.chat.v1.AppendStreamMessageContentRequest;
+
+                /**
+                 * Encodes the specified AppendStreamMessageContentRequest message. Does not implicitly {@link google.chat.v1.AppendStreamMessageContentRequest.verify|verify} messages.
+                 * @param message AppendStreamMessageContentRequest message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encode(message: google.chat.v1.IAppendStreamMessageContentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Encodes the specified AppendStreamMessageContentRequest message, length delimited. Does not implicitly {@link google.chat.v1.AppendStreamMessageContentRequest.verify|verify} messages.
+                 * @param message AppendStreamMessageContentRequest message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encodeDelimited(message: google.chat.v1.IAppendStreamMessageContentRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Decodes an AppendStreamMessageContentRequest message from the specified reader or buffer.
+                 * @param reader Reader or buffer to decode from
+                 * @param [length] Message length if known beforehand
+                 * @returns AppendStreamMessageContentRequest
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.chat.v1.AppendStreamMessageContentRequest;
+
+                /**
+                 * Decodes an AppendStreamMessageContentRequest message from the specified reader or buffer, length delimited.
+                 * @param reader Reader or buffer to decode from
+                 * @returns AppendStreamMessageContentRequest
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.chat.v1.AppendStreamMessageContentRequest;
+
+                /**
+                 * Verifies an AppendStreamMessageContentRequest message.
+                 * @param message Plain object to verify
+                 * @returns `null` if valid, otherwise the reason why it is not
+                 */
+                public static verify(message: { [k: string]: any }): (string|null);
+
+                /**
+                 * Creates an AppendStreamMessageContentRequest message from a plain object. Also converts values to their respective internal types.
+                 * @param object Plain object
+                 * @returns AppendStreamMessageContentRequest
+                 */
+                public static fromObject(object: { [k: string]: any }): google.chat.v1.AppendStreamMessageContentRequest;
+
+                /**
+                 * Creates a plain object from an AppendStreamMessageContentRequest message. Also converts values to other types if specified.
+                 * @param message AppendStreamMessageContentRequest
+                 * @param [options] Conversion options
+                 * @returns Plain object
+                 */
+                public static toObject(message: google.chat.v1.AppendStreamMessageContentRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                /**
+                 * Converts this AppendStreamMessageContentRequest to JSON.
+                 * @returns JSON object
+                 */
+                public toJSON(): { [k: string]: any };
+
+                /**
+                 * Gets the default type url for AppendStreamMessageContentRequest
+                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                 * @returns The default type url
+                 */
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+
+            /** Properties of an UpdateStreamMessageRequest. */
+            interface IUpdateStreamMessageRequest {
+
+                /** UpdateStreamMessageRequest streamMessage */
+                streamMessage?: (google.chat.v1.IStreamMessage|null);
+
+                /** UpdateStreamMessageRequest updateMask */
+                updateMask?: (google.protobuf.IFieldMask|null);
+            }
+
+            /** Represents an UpdateStreamMessageRequest. */
+            class UpdateStreamMessageRequest implements IUpdateStreamMessageRequest {
+
+                /**
+                 * Constructs a new UpdateStreamMessageRequest.
+                 * @param [properties] Properties to set
+                 */
+                constructor(properties?: google.chat.v1.IUpdateStreamMessageRequest);
+
+                /** UpdateStreamMessageRequest streamMessage. */
+                public streamMessage?: (google.chat.v1.IStreamMessage|null);
+
+                /** UpdateStreamMessageRequest updateMask. */
+                public updateMask?: (google.protobuf.IFieldMask|null);
+
+                /**
+                 * Creates a new UpdateStreamMessageRequest instance using the specified properties.
+                 * @param [properties] Properties to set
+                 * @returns UpdateStreamMessageRequest instance
+                 */
+                public static create(properties?: google.chat.v1.IUpdateStreamMessageRequest): google.chat.v1.UpdateStreamMessageRequest;
+
+                /**
+                 * Encodes the specified UpdateStreamMessageRequest message. Does not implicitly {@link google.chat.v1.UpdateStreamMessageRequest.verify|verify} messages.
+                 * @param message UpdateStreamMessageRequest message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encode(message: google.chat.v1.IUpdateStreamMessageRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Encodes the specified UpdateStreamMessageRequest message, length delimited. Does not implicitly {@link google.chat.v1.UpdateStreamMessageRequest.verify|verify} messages.
+                 * @param message UpdateStreamMessageRequest message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encodeDelimited(message: google.chat.v1.IUpdateStreamMessageRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Decodes an UpdateStreamMessageRequest message from the specified reader or buffer.
+                 * @param reader Reader or buffer to decode from
+                 * @param [length] Message length if known beforehand
+                 * @returns UpdateStreamMessageRequest
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.chat.v1.UpdateStreamMessageRequest;
+
+                /**
+                 * Decodes an UpdateStreamMessageRequest message from the specified reader or buffer, length delimited.
+                 * @param reader Reader or buffer to decode from
+                 * @returns UpdateStreamMessageRequest
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.chat.v1.UpdateStreamMessageRequest;
+
+                /**
+                 * Verifies an UpdateStreamMessageRequest message.
+                 * @param message Plain object to verify
+                 * @returns `null` if valid, otherwise the reason why it is not
+                 */
+                public static verify(message: { [k: string]: any }): (string|null);
+
+                /**
+                 * Creates an UpdateStreamMessageRequest message from a plain object. Also converts values to their respective internal types.
+                 * @param object Plain object
+                 * @returns UpdateStreamMessageRequest
+                 */
+                public static fromObject(object: { [k: string]: any }): google.chat.v1.UpdateStreamMessageRequest;
+
+                /**
+                 * Creates a plain object from an UpdateStreamMessageRequest message. Also converts values to other types if specified.
+                 * @param message UpdateStreamMessageRequest
+                 * @param [options] Conversion options
+                 * @returns Plain object
+                 */
+                public static toObject(message: google.chat.v1.UpdateStreamMessageRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                /**
+                 * Converts this UpdateStreamMessageRequest to JSON.
+                 * @returns JSON object
+                 */
+                public toJSON(): { [k: string]: any };
+
+                /**
+                 * Gets the default type url for UpdateStreamMessageRequest
+                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                 * @returns The default type url
+                 */
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+
+            /** Properties of a CommitStreamMessageRequest. */
+            interface ICommitStreamMessageRequest {
+
+                /** CommitStreamMessageRequest name */
+                name?: (string|null);
+
+                /** CommitStreamMessageRequest chunkToken */
+                chunkToken?: (string|null);
+
+                /** CommitStreamMessageRequest streamContentChunks */
+                streamContentChunks?: (google.chat.v1.IStreamContentChunk[]|null);
+            }
+
+            /** Represents a CommitStreamMessageRequest. */
+            class CommitStreamMessageRequest implements ICommitStreamMessageRequest {
+
+                /**
+                 * Constructs a new CommitStreamMessageRequest.
+                 * @param [properties] Properties to set
+                 */
+                constructor(properties?: google.chat.v1.ICommitStreamMessageRequest);
+
+                /** CommitStreamMessageRequest name. */
+                public name: string;
+
+                /** CommitStreamMessageRequest chunkToken. */
+                public chunkToken: string;
+
+                /** CommitStreamMessageRequest streamContentChunks. */
+                public streamContentChunks: google.chat.v1.IStreamContentChunk[];
+
+                /**
+                 * Creates a new CommitStreamMessageRequest instance using the specified properties.
+                 * @param [properties] Properties to set
+                 * @returns CommitStreamMessageRequest instance
+                 */
+                public static create(properties?: google.chat.v1.ICommitStreamMessageRequest): google.chat.v1.CommitStreamMessageRequest;
+
+                /**
+                 * Encodes the specified CommitStreamMessageRequest message. Does not implicitly {@link google.chat.v1.CommitStreamMessageRequest.verify|verify} messages.
+                 * @param message CommitStreamMessageRequest message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encode(message: google.chat.v1.ICommitStreamMessageRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Encodes the specified CommitStreamMessageRequest message, length delimited. Does not implicitly {@link google.chat.v1.CommitStreamMessageRequest.verify|verify} messages.
+                 * @param message CommitStreamMessageRequest message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encodeDelimited(message: google.chat.v1.ICommitStreamMessageRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Decodes a CommitStreamMessageRequest message from the specified reader or buffer.
+                 * @param reader Reader or buffer to decode from
+                 * @param [length] Message length if known beforehand
+                 * @returns CommitStreamMessageRequest
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.chat.v1.CommitStreamMessageRequest;
+
+                /**
+                 * Decodes a CommitStreamMessageRequest message from the specified reader or buffer, length delimited.
+                 * @param reader Reader or buffer to decode from
+                 * @returns CommitStreamMessageRequest
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.chat.v1.CommitStreamMessageRequest;
+
+                /**
+                 * Verifies a CommitStreamMessageRequest message.
+                 * @param message Plain object to verify
+                 * @returns `null` if valid, otherwise the reason why it is not
+                 */
+                public static verify(message: { [k: string]: any }): (string|null);
+
+                /**
+                 * Creates a CommitStreamMessageRequest message from a plain object. Also converts values to their respective internal types.
+                 * @param object Plain object
+                 * @returns CommitStreamMessageRequest
+                 */
+                public static fromObject(object: { [k: string]: any }): google.chat.v1.CommitStreamMessageRequest;
+
+                /**
+                 * Creates a plain object from a CommitStreamMessageRequest message. Also converts values to other types if specified.
+                 * @param message CommitStreamMessageRequest
+                 * @param [options] Conversion options
+                 * @returns Plain object
+                 */
+                public static toObject(message: google.chat.v1.CommitStreamMessageRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                /**
+                 * Converts this CommitStreamMessageRequest to JSON.
+                 * @returns JSON object
+                 */
+                public toJSON(): { [k: string]: any };
+
+                /**
+                 * Gets the default type url for CommitStreamMessageRequest
+                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                 * @returns The default type url
+                 */
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+
+            /** Properties of a CommitStreamMessageResponse. */
+            interface ICommitStreamMessageResponse {
+
+                /** CommitStreamMessageResponse message */
+                message?: (google.chat.v1.IMessage|null);
+            }
+
+            /** Represents a CommitStreamMessageResponse. */
+            class CommitStreamMessageResponse implements ICommitStreamMessageResponse {
+
+                /**
+                 * Constructs a new CommitStreamMessageResponse.
+                 * @param [properties] Properties to set
+                 */
+                constructor(properties?: google.chat.v1.ICommitStreamMessageResponse);
+
+                /** CommitStreamMessageResponse message. */
+                public message?: (google.chat.v1.IMessage|null);
+
+                /**
+                 * Creates a new CommitStreamMessageResponse instance using the specified properties.
+                 * @param [properties] Properties to set
+                 * @returns CommitStreamMessageResponse instance
+                 */
+                public static create(properties?: google.chat.v1.ICommitStreamMessageResponse): google.chat.v1.CommitStreamMessageResponse;
+
+                /**
+                 * Encodes the specified CommitStreamMessageResponse message. Does not implicitly {@link google.chat.v1.CommitStreamMessageResponse.verify|verify} messages.
+                 * @param message CommitStreamMessageResponse message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encode(message: google.chat.v1.ICommitStreamMessageResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Encodes the specified CommitStreamMessageResponse message, length delimited. Does not implicitly {@link google.chat.v1.CommitStreamMessageResponse.verify|verify} messages.
+                 * @param message CommitStreamMessageResponse message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encodeDelimited(message: google.chat.v1.ICommitStreamMessageResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Decodes a CommitStreamMessageResponse message from the specified reader or buffer.
+                 * @param reader Reader or buffer to decode from
+                 * @param [length] Message length if known beforehand
+                 * @returns CommitStreamMessageResponse
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.chat.v1.CommitStreamMessageResponse;
+
+                /**
+                 * Decodes a CommitStreamMessageResponse message from the specified reader or buffer, length delimited.
+                 * @param reader Reader or buffer to decode from
+                 * @returns CommitStreamMessageResponse
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.chat.v1.CommitStreamMessageResponse;
+
+                /**
+                 * Verifies a CommitStreamMessageResponse message.
+                 * @param message Plain object to verify
+                 * @returns `null` if valid, otherwise the reason why it is not
+                 */
+                public static verify(message: { [k: string]: any }): (string|null);
+
+                /**
+                 * Creates a CommitStreamMessageResponse message from a plain object. Also converts values to their respective internal types.
+                 * @param object Plain object
+                 * @returns CommitStreamMessageResponse
+                 */
+                public static fromObject(object: { [k: string]: any }): google.chat.v1.CommitStreamMessageResponse;
+
+                /**
+                 * Creates a plain object from a CommitStreamMessageResponse message. Also converts values to other types if specified.
+                 * @param message CommitStreamMessageResponse
+                 * @param [options] Conversion options
+                 * @returns Plain object
+                 */
+                public static toObject(message: google.chat.v1.CommitStreamMessageResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                /**
+                 * Converts this CommitStreamMessageResponse to JSON.
+                 * @returns JSON object
+                 */
+                public toJSON(): { [k: string]: any };
+
+                /**
+                 * Gets the default type url for CommitStreamMessageResponse
+                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                 * @returns The default type url
+                 */
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+
+            /** Properties of a DeleteStreamMessageRequest. */
+            interface IDeleteStreamMessageRequest {
+
+                /** DeleteStreamMessageRequest name */
+                name?: (string|null);
+            }
+
+            /** Represents a DeleteStreamMessageRequest. */
+            class DeleteStreamMessageRequest implements IDeleteStreamMessageRequest {
+
+                /**
+                 * Constructs a new DeleteStreamMessageRequest.
+                 * @param [properties] Properties to set
+                 */
+                constructor(properties?: google.chat.v1.IDeleteStreamMessageRequest);
+
+                /** DeleteStreamMessageRequest name. */
+                public name: string;
+
+                /**
+                 * Creates a new DeleteStreamMessageRequest instance using the specified properties.
+                 * @param [properties] Properties to set
+                 * @returns DeleteStreamMessageRequest instance
+                 */
+                public static create(properties?: google.chat.v1.IDeleteStreamMessageRequest): google.chat.v1.DeleteStreamMessageRequest;
+
+                /**
+                 * Encodes the specified DeleteStreamMessageRequest message. Does not implicitly {@link google.chat.v1.DeleteStreamMessageRequest.verify|verify} messages.
+                 * @param message DeleteStreamMessageRequest message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encode(message: google.chat.v1.IDeleteStreamMessageRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Encodes the specified DeleteStreamMessageRequest message, length delimited. Does not implicitly {@link google.chat.v1.DeleteStreamMessageRequest.verify|verify} messages.
+                 * @param message DeleteStreamMessageRequest message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encodeDelimited(message: google.chat.v1.IDeleteStreamMessageRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Decodes a DeleteStreamMessageRequest message from the specified reader or buffer.
+                 * @param reader Reader or buffer to decode from
+                 * @param [length] Message length if known beforehand
+                 * @returns DeleteStreamMessageRequest
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.chat.v1.DeleteStreamMessageRequest;
+
+                /**
+                 * Decodes a DeleteStreamMessageRequest message from the specified reader or buffer, length delimited.
+                 * @param reader Reader or buffer to decode from
+                 * @returns DeleteStreamMessageRequest
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.chat.v1.DeleteStreamMessageRequest;
+
+                /**
+                 * Verifies a DeleteStreamMessageRequest message.
+                 * @param message Plain object to verify
+                 * @returns `null` if valid, otherwise the reason why it is not
+                 */
+                public static verify(message: { [k: string]: any }): (string|null);
+
+                /**
+                 * Creates a DeleteStreamMessageRequest message from a plain object. Also converts values to their respective internal types.
+                 * @param object Plain object
+                 * @returns DeleteStreamMessageRequest
+                 */
+                public static fromObject(object: { [k: string]: any }): google.chat.v1.DeleteStreamMessageRequest;
+
+                /**
+                 * Creates a plain object from a DeleteStreamMessageRequest message. Also converts values to other types if specified.
+                 * @param message DeleteStreamMessageRequest
+                 * @param [options] Conversion options
+                 * @returns Plain object
+                 */
+                public static toObject(message: google.chat.v1.DeleteStreamMessageRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                /**
+                 * Converts this DeleteStreamMessageRequest to JSON.
+                 * @returns JSON object
+                 */
+                public toJSON(): { [k: string]: any };
+
+                /**
+                 * Gets the default type url for DeleteStreamMessageRequest
+                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                 * @returns The default type url
+                 */
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+
+            /** Properties of a GetThreadRequest. */
+            interface IGetThreadRequest {
+
+                /** GetThreadRequest name */
+                name?: (string|null);
+            }
+
+            /** Represents a GetThreadRequest. */
+            class GetThreadRequest implements IGetThreadRequest {
+
+                /**
+                 * Constructs a new GetThreadRequest.
+                 * @param [properties] Properties to set
+                 */
+                constructor(properties?: google.chat.v1.IGetThreadRequest);
+
+                /** GetThreadRequest name. */
+                public name: string;
+
+                /**
+                 * Creates a new GetThreadRequest instance using the specified properties.
+                 * @param [properties] Properties to set
+                 * @returns GetThreadRequest instance
+                 */
+                public static create(properties?: google.chat.v1.IGetThreadRequest): google.chat.v1.GetThreadRequest;
+
+                /**
+                 * Encodes the specified GetThreadRequest message. Does not implicitly {@link google.chat.v1.GetThreadRequest.verify|verify} messages.
+                 * @param message GetThreadRequest message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encode(message: google.chat.v1.IGetThreadRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Encodes the specified GetThreadRequest message, length delimited. Does not implicitly {@link google.chat.v1.GetThreadRequest.verify|verify} messages.
+                 * @param message GetThreadRequest message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encodeDelimited(message: google.chat.v1.IGetThreadRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Decodes a GetThreadRequest message from the specified reader or buffer.
+                 * @param reader Reader or buffer to decode from
+                 * @param [length] Message length if known beforehand
+                 * @returns GetThreadRequest
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.chat.v1.GetThreadRequest;
+
+                /**
+                 * Decodes a GetThreadRequest message from the specified reader or buffer, length delimited.
+                 * @param reader Reader or buffer to decode from
+                 * @returns GetThreadRequest
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.chat.v1.GetThreadRequest;
+
+                /**
+                 * Verifies a GetThreadRequest message.
+                 * @param message Plain object to verify
+                 * @returns `null` if valid, otherwise the reason why it is not
+                 */
+                public static verify(message: { [k: string]: any }): (string|null);
+
+                /**
+                 * Creates a GetThreadRequest message from a plain object. Also converts values to their respective internal types.
+                 * @param object Plain object
+                 * @returns GetThreadRequest
+                 */
+                public static fromObject(object: { [k: string]: any }): google.chat.v1.GetThreadRequest;
+
+                /**
+                 * Creates a plain object from a GetThreadRequest message. Also converts values to other types if specified.
+                 * @param message GetThreadRequest
+                 * @param [options] Conversion options
+                 * @returns Plain object
+                 */
+                public static toObject(message: google.chat.v1.GetThreadRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                /**
+                 * Converts this GetThreadRequest to JSON.
+                 * @returns JSON object
+                 */
+                public toJSON(): { [k: string]: any };
+
+                /**
+                 * Gets the default type url for GetThreadRequest
+                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                 * @returns The default type url
+                 */
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+
+            /** Properties of an UpdateThreadRequest. */
+            interface IUpdateThreadRequest {
+
+                /** UpdateThreadRequest thread */
+                thread?: (google.chat.v1.IThread|null);
+
+                /** UpdateThreadRequest updateMask */
+                updateMask?: (google.protobuf.IFieldMask|null);
+            }
+
+            /** Represents an UpdateThreadRequest. */
+            class UpdateThreadRequest implements IUpdateThreadRequest {
+
+                /**
+                 * Constructs a new UpdateThreadRequest.
+                 * @param [properties] Properties to set
+                 */
+                constructor(properties?: google.chat.v1.IUpdateThreadRequest);
+
+                /** UpdateThreadRequest thread. */
+                public thread?: (google.chat.v1.IThread|null);
+
+                /** UpdateThreadRequest updateMask. */
+                public updateMask?: (google.protobuf.IFieldMask|null);
+
+                /**
+                 * Creates a new UpdateThreadRequest instance using the specified properties.
+                 * @param [properties] Properties to set
+                 * @returns UpdateThreadRequest instance
+                 */
+                public static create(properties?: google.chat.v1.IUpdateThreadRequest): google.chat.v1.UpdateThreadRequest;
+
+                /**
+                 * Encodes the specified UpdateThreadRequest message. Does not implicitly {@link google.chat.v1.UpdateThreadRequest.verify|verify} messages.
+                 * @param message UpdateThreadRequest message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encode(message: google.chat.v1.IUpdateThreadRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Encodes the specified UpdateThreadRequest message, length delimited. Does not implicitly {@link google.chat.v1.UpdateThreadRequest.verify|verify} messages.
+                 * @param message UpdateThreadRequest message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encodeDelimited(message: google.chat.v1.IUpdateThreadRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Decodes an UpdateThreadRequest message from the specified reader or buffer.
+                 * @param reader Reader or buffer to decode from
+                 * @param [length] Message length if known beforehand
+                 * @returns UpdateThreadRequest
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.chat.v1.UpdateThreadRequest;
+
+                /**
+                 * Decodes an UpdateThreadRequest message from the specified reader or buffer, length delimited.
+                 * @param reader Reader or buffer to decode from
+                 * @returns UpdateThreadRequest
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.chat.v1.UpdateThreadRequest;
+
+                /**
+                 * Verifies an UpdateThreadRequest message.
+                 * @param message Plain object to verify
+                 * @returns `null` if valid, otherwise the reason why it is not
+                 */
+                public static verify(message: { [k: string]: any }): (string|null);
+
+                /**
+                 * Creates an UpdateThreadRequest message from a plain object. Also converts values to their respective internal types.
+                 * @param object Plain object
+                 * @returns UpdateThreadRequest
+                 */
+                public static fromObject(object: { [k: string]: any }): google.chat.v1.UpdateThreadRequest;
+
+                /**
+                 * Creates a plain object from an UpdateThreadRequest message. Also converts values to other types if specified.
+                 * @param message UpdateThreadRequest
+                 * @param [options] Conversion options
+                 * @returns Plain object
+                 */
+                public static toObject(message: google.chat.v1.UpdateThreadRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                /**
+                 * Converts this UpdateThreadRequest to JSON.
+                 * @returns JSON object
+                 */
+                public toJSON(): { [k: string]: any };
+
+                /**
+                 * Gets the default type url for UpdateThreadRequest
+                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                 * @returns The default type url
+                 */
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+
+            /** Properties of a ListThreadsRequest. */
+            interface IListThreadsRequest {
+
+                /** ListThreadsRequest parent */
+                parent?: (string|null);
+
+                /** ListThreadsRequest pageSize */
+                pageSize?: (number|null);
+
+                /** ListThreadsRequest pageToken */
+                pageToken?: (string|null);
+            }
+
+            /** Represents a ListThreadsRequest. */
+            class ListThreadsRequest implements IListThreadsRequest {
+
+                /**
+                 * Constructs a new ListThreadsRequest.
+                 * @param [properties] Properties to set
+                 */
+                constructor(properties?: google.chat.v1.IListThreadsRequest);
+
+                /** ListThreadsRequest parent. */
+                public parent: string;
+
+                /** ListThreadsRequest pageSize. */
+                public pageSize: number;
+
+                /** ListThreadsRequest pageToken. */
+                public pageToken: string;
+
+                /**
+                 * Creates a new ListThreadsRequest instance using the specified properties.
+                 * @param [properties] Properties to set
+                 * @returns ListThreadsRequest instance
+                 */
+                public static create(properties?: google.chat.v1.IListThreadsRequest): google.chat.v1.ListThreadsRequest;
+
+                /**
+                 * Encodes the specified ListThreadsRequest message. Does not implicitly {@link google.chat.v1.ListThreadsRequest.verify|verify} messages.
+                 * @param message ListThreadsRequest message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encode(message: google.chat.v1.IListThreadsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Encodes the specified ListThreadsRequest message, length delimited. Does not implicitly {@link google.chat.v1.ListThreadsRequest.verify|verify} messages.
+                 * @param message ListThreadsRequest message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encodeDelimited(message: google.chat.v1.IListThreadsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Decodes a ListThreadsRequest message from the specified reader or buffer.
+                 * @param reader Reader or buffer to decode from
+                 * @param [length] Message length if known beforehand
+                 * @returns ListThreadsRequest
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.chat.v1.ListThreadsRequest;
+
+                /**
+                 * Decodes a ListThreadsRequest message from the specified reader or buffer, length delimited.
+                 * @param reader Reader or buffer to decode from
+                 * @returns ListThreadsRequest
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.chat.v1.ListThreadsRequest;
+
+                /**
+                 * Verifies a ListThreadsRequest message.
+                 * @param message Plain object to verify
+                 * @returns `null` if valid, otherwise the reason why it is not
+                 */
+                public static verify(message: { [k: string]: any }): (string|null);
+
+                /**
+                 * Creates a ListThreadsRequest message from a plain object. Also converts values to their respective internal types.
+                 * @param object Plain object
+                 * @returns ListThreadsRequest
+                 */
+                public static fromObject(object: { [k: string]: any }): google.chat.v1.ListThreadsRequest;
+
+                /**
+                 * Creates a plain object from a ListThreadsRequest message. Also converts values to other types if specified.
+                 * @param message ListThreadsRequest
+                 * @param [options] Conversion options
+                 * @returns Plain object
+                 */
+                public static toObject(message: google.chat.v1.ListThreadsRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                /**
+                 * Converts this ListThreadsRequest to JSON.
+                 * @returns JSON object
+                 */
+                public toJSON(): { [k: string]: any };
+
+                /**
+                 * Gets the default type url for ListThreadsRequest
+                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                 * @returns The default type url
+                 */
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+
+            /** Properties of a ListThreadsResponse. */
+            interface IListThreadsResponse {
+
+                /** ListThreadsResponse threads */
+                threads?: (google.chat.v1.IThread[]|null);
+
+                /** ListThreadsResponse nextPageToken */
+                nextPageToken?: (string|null);
+            }
+
+            /** Represents a ListThreadsResponse. */
+            class ListThreadsResponse implements IListThreadsResponse {
+
+                /**
+                 * Constructs a new ListThreadsResponse.
+                 * @param [properties] Properties to set
+                 */
+                constructor(properties?: google.chat.v1.IListThreadsResponse);
+
+                /** ListThreadsResponse threads. */
+                public threads: google.chat.v1.IThread[];
+
+                /** ListThreadsResponse nextPageToken. */
+                public nextPageToken: string;
+
+                /**
+                 * Creates a new ListThreadsResponse instance using the specified properties.
+                 * @param [properties] Properties to set
+                 * @returns ListThreadsResponse instance
+                 */
+                public static create(properties?: google.chat.v1.IListThreadsResponse): google.chat.v1.ListThreadsResponse;
+
+                /**
+                 * Encodes the specified ListThreadsResponse message. Does not implicitly {@link google.chat.v1.ListThreadsResponse.verify|verify} messages.
+                 * @param message ListThreadsResponse message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encode(message: google.chat.v1.IListThreadsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Encodes the specified ListThreadsResponse message, length delimited. Does not implicitly {@link google.chat.v1.ListThreadsResponse.verify|verify} messages.
+                 * @param message ListThreadsResponse message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encodeDelimited(message: google.chat.v1.IListThreadsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Decodes a ListThreadsResponse message from the specified reader or buffer.
+                 * @param reader Reader or buffer to decode from
+                 * @param [length] Message length if known beforehand
+                 * @returns ListThreadsResponse
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.chat.v1.ListThreadsResponse;
+
+                /**
+                 * Decodes a ListThreadsResponse message from the specified reader or buffer, length delimited.
+                 * @param reader Reader or buffer to decode from
+                 * @returns ListThreadsResponse
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.chat.v1.ListThreadsResponse;
+
+                /**
+                 * Verifies a ListThreadsResponse message.
+                 * @param message Plain object to verify
+                 * @returns `null` if valid, otherwise the reason why it is not
+                 */
+                public static verify(message: { [k: string]: any }): (string|null);
+
+                /**
+                 * Creates a ListThreadsResponse message from a plain object. Also converts values to their respective internal types.
+                 * @param object Plain object
+                 * @returns ListThreadsResponse
+                 */
+                public static fromObject(object: { [k: string]: any }): google.chat.v1.ListThreadsResponse;
+
+                /**
+                 * Creates a plain object from a ListThreadsResponse message. Also converts values to other types if specified.
+                 * @param message ListThreadsResponse
+                 * @param [options] Conversion options
+                 * @returns Plain object
+                 */
+                public static toObject(message: google.chat.v1.ListThreadsResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                /**
+                 * Converts this ListThreadsResponse to JSON.
+                 * @returns JSON object
+                 */
+                public toJSON(): { [k: string]: any };
+
+                /**
+                 * Gets the default type url for ListThreadsResponse
+                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                 * @returns The default type url
+                 */
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+
             /** Properties of a ThreadReadState. */
             interface IThreadReadState {
 
@@ -30302,31 +33090,309 @@ export namespace google {
                  */
                 public static getTypeUrl(typeUrlPrefix?: string): string;
             }
-        }
-    }
 
-    /** Namespace rpc. */
-    namespace rpc {
+            /** Properties of an UpdateThreadReadStateRequest. */
+            interface IUpdateThreadReadStateRequest {
 
-        /** Code enum. */
-        enum Code {
-            OK = 0,
-            CANCELLED = 1,
-            UNKNOWN = 2,
-            INVALID_ARGUMENT = 3,
-            DEADLINE_EXCEEDED = 4,
-            NOT_FOUND = 5,
-            ALREADY_EXISTS = 6,
-            PERMISSION_DENIED = 7,
-            UNAUTHENTICATED = 16,
-            RESOURCE_EXHAUSTED = 8,
-            FAILED_PRECONDITION = 9,
-            ABORTED = 10,
-            OUT_OF_RANGE = 11,
-            UNIMPLEMENTED = 12,
-            INTERNAL = 13,
-            UNAVAILABLE = 14,
-            DATA_LOSS = 15
+                /** UpdateThreadReadStateRequest threadReadState */
+                threadReadState?: (google.chat.v1.IThreadReadState|null);
+
+                /** UpdateThreadReadStateRequest updateMask */
+                updateMask?: (google.protobuf.IFieldMask|null);
+            }
+
+            /** Represents an UpdateThreadReadStateRequest. */
+            class UpdateThreadReadStateRequest implements IUpdateThreadReadStateRequest {
+
+                /**
+                 * Constructs a new UpdateThreadReadStateRequest.
+                 * @param [properties] Properties to set
+                 */
+                constructor(properties?: google.chat.v1.IUpdateThreadReadStateRequest);
+
+                /** UpdateThreadReadStateRequest threadReadState. */
+                public threadReadState?: (google.chat.v1.IThreadReadState|null);
+
+                /** UpdateThreadReadStateRequest updateMask. */
+                public updateMask?: (google.protobuf.IFieldMask|null);
+
+                /**
+                 * Creates a new UpdateThreadReadStateRequest instance using the specified properties.
+                 * @param [properties] Properties to set
+                 * @returns UpdateThreadReadStateRequest instance
+                 */
+                public static create(properties?: google.chat.v1.IUpdateThreadReadStateRequest): google.chat.v1.UpdateThreadReadStateRequest;
+
+                /**
+                 * Encodes the specified UpdateThreadReadStateRequest message. Does not implicitly {@link google.chat.v1.UpdateThreadReadStateRequest.verify|verify} messages.
+                 * @param message UpdateThreadReadStateRequest message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encode(message: google.chat.v1.IUpdateThreadReadStateRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Encodes the specified UpdateThreadReadStateRequest message, length delimited. Does not implicitly {@link google.chat.v1.UpdateThreadReadStateRequest.verify|verify} messages.
+                 * @param message UpdateThreadReadStateRequest message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encodeDelimited(message: google.chat.v1.IUpdateThreadReadStateRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Decodes an UpdateThreadReadStateRequest message from the specified reader or buffer.
+                 * @param reader Reader or buffer to decode from
+                 * @param [length] Message length if known beforehand
+                 * @returns UpdateThreadReadStateRequest
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.chat.v1.UpdateThreadReadStateRequest;
+
+                /**
+                 * Decodes an UpdateThreadReadStateRequest message from the specified reader or buffer, length delimited.
+                 * @param reader Reader or buffer to decode from
+                 * @returns UpdateThreadReadStateRequest
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.chat.v1.UpdateThreadReadStateRequest;
+
+                /**
+                 * Verifies an UpdateThreadReadStateRequest message.
+                 * @param message Plain object to verify
+                 * @returns `null` if valid, otherwise the reason why it is not
+                 */
+                public static verify(message: { [k: string]: any }): (string|null);
+
+                /**
+                 * Creates an UpdateThreadReadStateRequest message from a plain object. Also converts values to their respective internal types.
+                 * @param object Plain object
+                 * @returns UpdateThreadReadStateRequest
+                 */
+                public static fromObject(object: { [k: string]: any }): google.chat.v1.UpdateThreadReadStateRequest;
+
+                /**
+                 * Creates a plain object from an UpdateThreadReadStateRequest message. Also converts values to other types if specified.
+                 * @param message UpdateThreadReadStateRequest
+                 * @param [options] Conversion options
+                 * @returns Plain object
+                 */
+                public static toObject(message: google.chat.v1.UpdateThreadReadStateRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                /**
+                 * Converts this UpdateThreadReadStateRequest to JSON.
+                 * @returns JSON object
+                 */
+                public toJSON(): { [k: string]: any };
+
+                /**
+                 * Gets the default type url for UpdateThreadReadStateRequest
+                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                 * @returns The default type url
+                 */
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+
+            /** Properties of a SystemCommandMetadata. */
+            interface ISystemCommandMetadata {
+
+                /** SystemCommandMetadata cancelStream */
+                cancelStream?: (google.chat.v1.SystemCommandMetadata.ICancelStream|null);
+            }
+
+            /** Represents a SystemCommandMetadata. */
+            class SystemCommandMetadata implements ISystemCommandMetadata {
+
+                /**
+                 * Constructs a new SystemCommandMetadata.
+                 * @param [properties] Properties to set
+                 */
+                constructor(properties?: google.chat.v1.ISystemCommandMetadata);
+
+                /** SystemCommandMetadata cancelStream. */
+                public cancelStream?: (google.chat.v1.SystemCommandMetadata.ICancelStream|null);
+
+                /** SystemCommandMetadata command. */
+                public command?: "cancelStream";
+
+                /**
+                 * Creates a new SystemCommandMetadata instance using the specified properties.
+                 * @param [properties] Properties to set
+                 * @returns SystemCommandMetadata instance
+                 */
+                public static create(properties?: google.chat.v1.ISystemCommandMetadata): google.chat.v1.SystemCommandMetadata;
+
+                /**
+                 * Encodes the specified SystemCommandMetadata message. Does not implicitly {@link google.chat.v1.SystemCommandMetadata.verify|verify} messages.
+                 * @param message SystemCommandMetadata message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encode(message: google.chat.v1.ISystemCommandMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Encodes the specified SystemCommandMetadata message, length delimited. Does not implicitly {@link google.chat.v1.SystemCommandMetadata.verify|verify} messages.
+                 * @param message SystemCommandMetadata message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                public static encodeDelimited(message: google.chat.v1.ISystemCommandMetadata, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                /**
+                 * Decodes a SystemCommandMetadata message from the specified reader or buffer.
+                 * @param reader Reader or buffer to decode from
+                 * @param [length] Message length if known beforehand
+                 * @returns SystemCommandMetadata
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.chat.v1.SystemCommandMetadata;
+
+                /**
+                 * Decodes a SystemCommandMetadata message from the specified reader or buffer, length delimited.
+                 * @param reader Reader or buffer to decode from
+                 * @returns SystemCommandMetadata
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.chat.v1.SystemCommandMetadata;
+
+                /**
+                 * Verifies a SystemCommandMetadata message.
+                 * @param message Plain object to verify
+                 * @returns `null` if valid, otherwise the reason why it is not
+                 */
+                public static verify(message: { [k: string]: any }): (string|null);
+
+                /**
+                 * Creates a SystemCommandMetadata message from a plain object. Also converts values to their respective internal types.
+                 * @param object Plain object
+                 * @returns SystemCommandMetadata
+                 */
+                public static fromObject(object: { [k: string]: any }): google.chat.v1.SystemCommandMetadata;
+
+                /**
+                 * Creates a plain object from a SystemCommandMetadata message. Also converts values to other types if specified.
+                 * @param message SystemCommandMetadata
+                 * @param [options] Conversion options
+                 * @returns Plain object
+                 */
+                public static toObject(message: google.chat.v1.SystemCommandMetadata, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                /**
+                 * Converts this SystemCommandMetadata to JSON.
+                 * @returns JSON object
+                 */
+                public toJSON(): { [k: string]: any };
+
+                /**
+                 * Gets the default type url for SystemCommandMetadata
+                 * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                 * @returns The default type url
+                 */
+                public static getTypeUrl(typeUrlPrefix?: string): string;
+            }
+
+            namespace SystemCommandMetadata {
+
+                /** Properties of a CancelStream. */
+                interface ICancelStream {
+
+                    /** CancelStream streamMessage */
+                    streamMessage?: (string|null);
+                }
+
+                /** Represents a CancelStream. */
+                class CancelStream implements ICancelStream {
+
+                    /**
+                     * Constructs a new CancelStream.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.chat.v1.SystemCommandMetadata.ICancelStream);
+
+                    /** CancelStream streamMessage. */
+                    public streamMessage: string;
+
+                    /**
+                     * Creates a new CancelStream instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns CancelStream instance
+                     */
+                    public static create(properties?: google.chat.v1.SystemCommandMetadata.ICancelStream): google.chat.v1.SystemCommandMetadata.CancelStream;
+
+                    /**
+                     * Encodes the specified CancelStream message. Does not implicitly {@link google.chat.v1.SystemCommandMetadata.CancelStream.verify|verify} messages.
+                     * @param message CancelStream message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.chat.v1.SystemCommandMetadata.ICancelStream, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified CancelStream message, length delimited. Does not implicitly {@link google.chat.v1.SystemCommandMetadata.CancelStream.verify|verify} messages.
+                     * @param message CancelStream message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.chat.v1.SystemCommandMetadata.ICancelStream, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a CancelStream message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns CancelStream
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.chat.v1.SystemCommandMetadata.CancelStream;
+
+                    /**
+                     * Decodes a CancelStream message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns CancelStream
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.chat.v1.SystemCommandMetadata.CancelStream;
+
+                    /**
+                     * Verifies a CancelStream message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a CancelStream message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns CancelStream
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.chat.v1.SystemCommandMetadata.CancelStream;
+
+                    /**
+                     * Creates a plain object from a CancelStream message. Also converts values to other types if specified.
+                     * @param message CancelStream
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.chat.v1.SystemCommandMetadata.CancelStream, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this CancelStream to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for CancelStream
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+            }
         }
     }
 
@@ -33265,6 +36331,31 @@ export namespace google {
             BETA = 3,
             GA = 4,
             DEPRECATED = 5
+        }
+    }
+
+    /** Namespace rpc. */
+    namespace rpc {
+
+        /** Code enum. */
+        enum Code {
+            OK = 0,
+            CANCELLED = 1,
+            UNKNOWN = 2,
+            INVALID_ARGUMENT = 3,
+            DEADLINE_EXCEEDED = 4,
+            NOT_FOUND = 5,
+            ALREADY_EXISTS = 6,
+            PERMISSION_DENIED = 7,
+            UNAUTHENTICATED = 16,
+            RESOURCE_EXHAUSTED = 8,
+            FAILED_PRECONDITION = 9,
+            ABORTED = 10,
+            OUT_OF_RANGE = 11,
+            UNIMPLEMENTED = 12,
+            INTERNAL = 13,
+            UNAVAILABLE = 14,
+            DATA_LOSS = 15
         }
     }
 }

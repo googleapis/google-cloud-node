@@ -213,6 +213,9 @@ export class LintingServiceClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
+      addonPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/addons/{addon}',
+      ),
       apiPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/apis/{api}',
       ),
@@ -415,7 +418,11 @@ export class LintingServiceClient {
    * @returns {string[]} List of default scopes.
    */
   static get scopes() {
-    return ['https://www.googleapis.com/auth/cloud-platform'];
+    return [
+      'https://www.googleapis.com/auth/apihub.readonly',
+      'https://www.googleapis.com/auth/apihub.readwrite',
+      'https://www.googleapis.com/auth/cloud-platform',
+    ];
   }
 
   getProjectId(): Promise<string>;
@@ -523,7 +530,7 @@ export class LintingServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getStyleGuide request %j', request);
+    this._log.debug('getStyleGuide request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apihub.v1.IStyleGuide,
@@ -534,7 +541,7 @@ export class LintingServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getStyleGuide response %j', response);
+          this._log.debug('getStyleGuide response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -546,7 +553,7 @@ export class LintingServiceClient {
           protos.google.cloud.apihub.v1.IGetStyleGuideRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getStyleGuide response %j', response);
+          this._log.debug('getStyleGuide response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -653,7 +660,7 @@ export class LintingServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updateStyleGuide request %j', request);
+    this._log.debug('updateStyleGuide request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apihub.v1.IStyleGuide,
@@ -664,7 +671,7 @@ export class LintingServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updateStyleGuide response %j', response);
+          this._log.debug('updateStyleGuide response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -676,7 +683,7 @@ export class LintingServiceClient {
           protos.google.cloud.apihub.v1.IUpdateStyleGuideRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateStyleGuide response %j', response);
+          this._log.debug('updateStyleGuide response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -790,7 +797,7 @@ export class LintingServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getStyleGuideContents request %j', request);
+    this._log.debug('getStyleGuideContents request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apihub.v1.IStyleGuideContents,
@@ -801,7 +808,7 @@ export class LintingServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getStyleGuideContents response %j', response);
+          this._log.debug('getStyleGuideContents response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -816,7 +823,7 @@ export class LintingServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getStyleGuideContents response %j', response);
+          this._log.debug('getStyleGuideContents response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -923,7 +930,7 @@ export class LintingServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('lintSpec request %j', request);
+    this._log.debug('lintSpec request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.protobuf.IEmpty,
@@ -932,7 +939,7 @@ export class LintingServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('lintSpec response %j', response);
+          this._log.debug('lintSpec response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -944,7 +951,7 @@ export class LintingServiceClient {
           protos.google.cloud.apihub.v1.ILintSpecRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('lintSpec response %j', response);
+          this._log.debug('lintSpec response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1046,6 +1053,55 @@ export class LintingServiceClient {
   // --------------------
   // -- Path templates --
   // --------------------
+
+  /**
+   * Return a fully-qualified addon resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} addon
+   * @returns {string} Resource name string.
+   */
+  addonPath(project: string, location: string, addon: string) {
+    return this.pathTemplates.addonPathTemplate.render({
+      project: project,
+      location: location,
+      addon: addon,
+    });
+  }
+
+  /**
+   * Parse the project from Addon resource.
+   *
+   * @param {string} addonName
+   *   A fully-qualified path representing Addon resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAddonName(addonName: string) {
+    return this.pathTemplates.addonPathTemplate.match(addonName).project;
+  }
+
+  /**
+   * Parse the location from Addon resource.
+   *
+   * @param {string} addonName
+   *   A fully-qualified path representing Addon resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAddonName(addonName: string) {
+    return this.pathTemplates.addonPathTemplate.match(addonName).location;
+  }
+
+  /**
+   * Parse the addon from Addon resource.
+   *
+   * @param {string} addonName
+   *   A fully-qualified path representing Addon resource.
+   * @returns {string} A string representing the addon.
+   */
+  matchAddonFromAddonName(addonName: string) {
+    return this.pathTemplates.addonPathTemplate.match(addonName).addon;
+  }
 
   /**
    * Return a fully-qualified api resource name string.

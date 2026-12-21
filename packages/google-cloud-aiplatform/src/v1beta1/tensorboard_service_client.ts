@@ -298,9 +298,6 @@ export class TensorboardServiceClient {
       locationPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}',
       ),
-      memoryPathTemplate: new this._gaxModule.PathTemplate(
-        'projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/memories/{memory}',
-      ),
       metadataSchemaPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/metadataStores/{metadata_store}/metadataSchemas/{metadata_schema}',
       ),
@@ -364,9 +361,25 @@ export class TensorboardServiceClient {
         new this._gaxModule.PathTemplate(
           'projects/{project}/locations/{location}/featurestores/{featurestore}/entityTypes/{entity_type}/features/{feature}',
         ),
+      projectLocationMemoryBankMemoriesPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/memoryBanks/{memory_bank}/memories/{memory}',
+        ),
+      projectLocationMemoryBankMemoryMemoryRevisionPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/memoryBanks/{memory_bank}/memories/{memory}/revisions/{memory_revision}',
+        ),
       projectLocationPublisherModelPathTemplate:
         new this._gaxModule.PathTemplate(
           'projects/{project}/locations/{location}/publishers/{publisher}/models/{model}',
+        ),
+      projectLocationReasoningEngineMemoriesPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/memories/{memory}',
+        ),
+      projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/memories/{memory}/revisions/{memory_revision}',
         ),
       publisherModelPathTemplate: new this._gaxModule.PathTemplate(
         'publishers/{publisher}/models/{model}',
@@ -2750,7 +2763,7 @@ export class TensorboardServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getTensorboard request %j', request);
+    this._log.debug('getTensorboard request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.ITensorboard,
@@ -2761,7 +2774,7 @@ export class TensorboardServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getTensorboard response %j', response);
+          this._log.debug('getTensorboard response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2776,7 +2789,7 @@ export class TensorboardServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getTensorboard response %j', response);
+          this._log.debug('getTensorboard response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2895,7 +2908,7 @@ export class TensorboardServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('readTensorboardUsage request %j', request);
+    this._log.debug('readTensorboardUsage request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IReadTensorboardUsageResponse,
@@ -2906,7 +2919,7 @@ export class TensorboardServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('readTensorboardUsage response %j', response);
+          this._log.debug('readTensorboardUsage response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2921,7 +2934,7 @@ export class TensorboardServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('readTensorboardUsage response %j', response);
+          this._log.debug('readTensorboardUsage response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3040,7 +3053,7 @@ export class TensorboardServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('readTensorboardSize request %j', request);
+    this._log.debug('readTensorboardSize request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IReadTensorboardSizeResponse,
@@ -3051,7 +3064,7 @@ export class TensorboardServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('readTensorboardSize response %j', response);
+          this._log.debug('readTensorboardSize response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3066,7 +3079,7 @@ export class TensorboardServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('readTensorboardSize response %j', response);
+          this._log.debug('readTensorboardSize response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3193,7 +3206,7 @@ export class TensorboardServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createTensorboardExperiment request %j', request);
+    this._log.debug('createTensorboardExperiment request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.ITensorboardExperiment,
@@ -3204,7 +3217,7 @@ export class TensorboardServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createTensorboardExperiment response %j', response);
+          this._log.debug('createTensorboardExperiment response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3219,7 +3232,7 @@ export class TensorboardServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('createTensorboardExperiment response %j', response);
+          this._log.debug('createTensorboardExperiment response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3338,7 +3351,7 @@ export class TensorboardServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getTensorboardExperiment request %j', request);
+    this._log.debug('getTensorboardExperiment request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.ITensorboardExperiment,
@@ -3349,7 +3362,7 @@ export class TensorboardServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getTensorboardExperiment response %j', response);
+          this._log.debug('getTensorboardExperiment response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3364,7 +3377,7 @@ export class TensorboardServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getTensorboardExperiment response %j', response);
+          this._log.debug('getTensorboardExperiment response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3491,7 +3504,7 @@ export class TensorboardServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updateTensorboardExperiment request %j', request);
+    this._log.debug('updateTensorboardExperiment request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.ITensorboardExperiment,
@@ -3502,7 +3515,7 @@ export class TensorboardServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updateTensorboardExperiment response %j', response);
+          this._log.debug('updateTensorboardExperiment response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3517,7 +3530,7 @@ export class TensorboardServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('updateTensorboardExperiment response %j', response);
+          this._log.debug('updateTensorboardExperiment response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3644,7 +3657,7 @@ export class TensorboardServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createTensorboardRun request %j', request);
+    this._log.debug('createTensorboardRun request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.ITensorboardRun,
@@ -3655,7 +3668,7 @@ export class TensorboardServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createTensorboardRun response %j', response);
+          this._log.debug('createTensorboardRun response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3670,7 +3683,7 @@ export class TensorboardServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('createTensorboardRun response %j', response);
+          this._log.debug('createTensorboardRun response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3794,7 +3807,7 @@ export class TensorboardServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('batchCreateTensorboardRuns request %j', request);
+    this._log.debug('batchCreateTensorboardRuns request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IBatchCreateTensorboardRunsResponse,
@@ -3805,7 +3818,7 @@ export class TensorboardServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('batchCreateTensorboardRuns response %j', response);
+          this._log.debug('batchCreateTensorboardRuns response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3820,7 +3833,7 @@ export class TensorboardServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('batchCreateTensorboardRuns response %j', response);
+          this._log.debug('batchCreateTensorboardRuns response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3939,7 +3952,7 @@ export class TensorboardServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getTensorboardRun request %j', request);
+    this._log.debug('getTensorboardRun request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.ITensorboardRun,
@@ -3950,7 +3963,7 @@ export class TensorboardServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getTensorboardRun response %j', response);
+          this._log.debug('getTensorboardRun response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3965,7 +3978,7 @@ export class TensorboardServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getTensorboardRun response %j', response);
+          this._log.debug('getTensorboardRun response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -4091,7 +4104,7 @@ export class TensorboardServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updateTensorboardRun request %j', request);
+    this._log.debug('updateTensorboardRun request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.ITensorboardRun,
@@ -4102,7 +4115,7 @@ export class TensorboardServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updateTensorboardRun response %j', response);
+          this._log.debug('updateTensorboardRun response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -4117,7 +4130,7 @@ export class TensorboardServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('updateTensorboardRun response %j', response);
+          this._log.debug('updateTensorboardRun response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -4243,7 +4256,7 @@ export class TensorboardServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('batchCreateTensorboardTimeSeries request %j', request);
+    this._log.debug('batchCreateTensorboardTimeSeries request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IBatchCreateTensorboardTimeSeriesResponse,
@@ -4254,7 +4267,7 @@ export class TensorboardServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info(
+          this._log.debug(
             'batchCreateTensorboardTimeSeries response %j',
             response,
           );
@@ -4272,7 +4285,7 @@ export class TensorboardServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'batchCreateTensorboardTimeSeries response %j',
             response,
           );
@@ -4402,7 +4415,7 @@ export class TensorboardServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createTensorboardTimeSeries request %j', request);
+    this._log.debug('createTensorboardTimeSeries request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.ITensorboardTimeSeries,
@@ -4413,7 +4426,7 @@ export class TensorboardServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createTensorboardTimeSeries response %j', response);
+          this._log.debug('createTensorboardTimeSeries response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -4428,7 +4441,7 @@ export class TensorboardServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('createTensorboardTimeSeries response %j', response);
+          this._log.debug('createTensorboardTimeSeries response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -4547,7 +4560,7 @@ export class TensorboardServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getTensorboardTimeSeries request %j', request);
+    this._log.debug('getTensorboardTimeSeries request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.ITensorboardTimeSeries,
@@ -4558,7 +4571,7 @@ export class TensorboardServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getTensorboardTimeSeries response %j', response);
+          this._log.debug('getTensorboardTimeSeries response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -4573,7 +4586,7 @@ export class TensorboardServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getTensorboardTimeSeries response %j', response);
+          this._log.debug('getTensorboardTimeSeries response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -4701,7 +4714,7 @@ export class TensorboardServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updateTensorboardTimeSeries request %j', request);
+    this._log.debug('updateTensorboardTimeSeries request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.ITensorboardTimeSeries,
@@ -4712,7 +4725,7 @@ export class TensorboardServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updateTensorboardTimeSeries response %j', response);
+          this._log.debug('updateTensorboardTimeSeries response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -4727,7 +4740,7 @@ export class TensorboardServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('updateTensorboardTimeSeries response %j', response);
+          this._log.debug('updateTensorboardTimeSeries response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -4857,7 +4870,7 @@ export class TensorboardServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('batchReadTensorboardTimeSeriesData request %j', request);
+    this._log.debug('batchReadTensorboardTimeSeriesData request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IBatchReadTensorboardTimeSeriesDataResponse,
@@ -4868,7 +4881,7 @@ export class TensorboardServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info(
+          this._log.debug(
             'batchReadTensorboardTimeSeriesData response %j',
             response,
           );
@@ -4886,7 +4899,7 @@ export class TensorboardServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'batchReadTensorboardTimeSeriesData response %j',
             response,
           );
@@ -5019,7 +5032,7 @@ export class TensorboardServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('readTensorboardTimeSeriesData request %j', request);
+    this._log.debug('readTensorboardTimeSeriesData request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IReadTensorboardTimeSeriesDataResponse,
@@ -5030,7 +5043,10 @@ export class TensorboardServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('readTensorboardTimeSeriesData response %j', response);
+          this._log.debug(
+            'readTensorboardTimeSeriesData response %j',
+            response,
+          );
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -5045,7 +5061,10 @@ export class TensorboardServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('readTensorboardTimeSeriesData response %j', response);
+          this._log.debug(
+            'readTensorboardTimeSeriesData response %j',
+            response,
+          );
           return [response, options, rawResponse];
         },
       )
@@ -5167,7 +5186,7 @@ export class TensorboardServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('writeTensorboardExperimentData request %j', request);
+    this._log.debug('writeTensorboardExperimentData request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IWriteTensorboardExperimentDataResponse,
@@ -5178,7 +5197,7 @@ export class TensorboardServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info(
+          this._log.debug(
             'writeTensorboardExperimentData response %j',
             response,
           );
@@ -5196,7 +5215,7 @@ export class TensorboardServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'writeTensorboardExperimentData response %j',
             response,
           );
@@ -5325,7 +5344,7 @@ export class TensorboardServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('writeTensorboardRunData request %j', request);
+    this._log.debug('writeTensorboardRunData request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IWriteTensorboardRunDataResponse,
@@ -5336,7 +5355,7 @@ export class TensorboardServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('writeTensorboardRunData response %j', response);
+          this._log.debug('writeTensorboardRunData response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -5351,7 +5370,7 @@ export class TensorboardServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('writeTensorboardRunData response %j', response);
+          this._log.debug('writeTensorboardRunData response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -5411,7 +5430,7 @@ export class TensorboardServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('readTensorboardBlobData stream %j', options);
+    this._log.debug('readTensorboardBlobData stream %j', options);
     return this.innerApiCalls.readTensorboardBlobData(request, options);
   }
 
@@ -5531,11 +5550,11 @@ export class TensorboardServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createTensorboard response %j', rawResponse);
+          this._log.debug('createTensorboard response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createTensorboard request %j', request);
+    this._log.debug('createTensorboard request %j', request);
     return this.innerApiCalls
       .createTensorboard(request, options, wrappedCallback)
       ?.then(
@@ -5547,7 +5566,7 @@ export class TensorboardServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createTensorboard response %j', rawResponse);
+          this._log.debug('createTensorboard response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -5709,11 +5728,11 @@ export class TensorboardServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateTensorboard response %j', rawResponse);
+          this._log.debug('updateTensorboard response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateTensorboard request %j', request);
+    this._log.debug('updateTensorboard request %j', request);
     return this.innerApiCalls
       .updateTensorboard(request, options, wrappedCallback)
       ?.then(
@@ -5725,7 +5744,7 @@ export class TensorboardServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateTensorboard response %j', rawResponse);
+          this._log.debug('updateTensorboard response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -5880,11 +5899,11 @@ export class TensorboardServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteTensorboard response %j', rawResponse);
+          this._log.debug('deleteTensorboard response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteTensorboard request %j', request);
+    this._log.debug('deleteTensorboard request %j', request);
     return this.innerApiCalls
       .deleteTensorboard(request, options, wrappedCallback)
       ?.then(
@@ -5896,7 +5915,7 @@ export class TensorboardServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteTensorboard response %j', rawResponse);
+          this._log.debug('deleteTensorboard response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -6051,14 +6070,14 @@ export class TensorboardServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info(
+          this._log.debug(
             'deleteTensorboardExperiment response %j',
             rawResponse,
           );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteTensorboardExperiment request %j', request);
+    this._log.debug('deleteTensorboardExperiment request %j', request);
     return this.innerApiCalls
       .deleteTensorboardExperiment(request, options, wrappedCallback)
       ?.then(
@@ -6070,7 +6089,7 @@ export class TensorboardServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'deleteTensorboardExperiment response %j',
             rawResponse,
           );
@@ -6228,11 +6247,11 @@ export class TensorboardServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteTensorboardRun response %j', rawResponse);
+          this._log.debug('deleteTensorboardRun response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteTensorboardRun request %j', request);
+    this._log.debug('deleteTensorboardRun request %j', request);
     return this.innerApiCalls
       .deleteTensorboardRun(request, options, wrappedCallback)
       ?.then(
@@ -6244,7 +6263,7 @@ export class TensorboardServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteTensorboardRun response %j', rawResponse);
+          this._log.debug('deleteTensorboardRun response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -6399,14 +6418,14 @@ export class TensorboardServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info(
+          this._log.debug(
             'deleteTensorboardTimeSeries response %j',
             rawResponse,
           );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteTensorboardTimeSeries request %j', request);
+    this._log.debug('deleteTensorboardTimeSeries request %j', request);
     return this.innerApiCalls
       .deleteTensorboardTimeSeries(request, options, wrappedCallback)
       ?.then(
@@ -6418,7 +6437,7 @@ export class TensorboardServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'deleteTensorboardTimeSeries response %j',
             rawResponse,
           );
@@ -6585,11 +6604,11 @@ export class TensorboardServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listTensorboards values %j', values);
+          this._log.debug('listTensorboards values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listTensorboards request %j', request);
+    this._log.debug('listTensorboards request %j', request);
     return this.innerApiCalls
       .listTensorboards(request, options, wrappedCallback)
       ?.then(
@@ -6598,7 +6617,7 @@ export class TensorboardServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IListTensorboardsRequest | null,
           protos.google.cloud.aiplatform.v1beta1.IListTensorboardsResponse,
         ]) => {
-          this._log.info('listTensorboards values %j', response);
+          this._log.debug('listTensorboards values %j', response);
           return [response, input, output];
         },
       );
@@ -6659,7 +6678,7 @@ export class TensorboardServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listTensorboards stream %j', request);
+    this._log.debug('listTensorboards stream %j', request);
     return this.descriptors.page.listTensorboards.createStream(
       this.innerApiCalls.listTensorboards as GaxCall,
       request,
@@ -6725,7 +6744,7 @@ export class TensorboardServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listTensorboards iterate %j', request);
+    this._log.debug('listTensorboards iterate %j', request);
     return this.descriptors.page.listTensorboards.asyncIterate(
       this.innerApiCalls['listTensorboards'] as GaxCall,
       request as {},
@@ -6856,11 +6875,11 @@ export class TensorboardServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listTensorboardExperiments values %j', values);
+          this._log.debug('listTensorboardExperiments values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listTensorboardExperiments request %j', request);
+    this._log.debug('listTensorboardExperiments request %j', request);
     return this.innerApiCalls
       .listTensorboardExperiments(request, options, wrappedCallback)
       ?.then(
@@ -6869,7 +6888,7 @@ export class TensorboardServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IListTensorboardExperimentsRequest | null,
           protos.google.cloud.aiplatform.v1beta1.IListTensorboardExperimentsResponse,
         ]) => {
-          this._log.info('listTensorboardExperiments values %j', response);
+          this._log.debug('listTensorboardExperiments values %j', response);
           return [response, input, output];
         },
       );
@@ -6930,7 +6949,7 @@ export class TensorboardServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listTensorboardExperiments stream %j', request);
+    this._log.debug('listTensorboardExperiments stream %j', request);
     return this.descriptors.page.listTensorboardExperiments.createStream(
       this.innerApiCalls.listTensorboardExperiments as GaxCall,
       request,
@@ -6996,7 +7015,7 @@ export class TensorboardServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listTensorboardExperiments iterate %j', request);
+    this._log.debug('listTensorboardExperiments iterate %j', request);
     return this.descriptors.page.listTensorboardExperiments.asyncIterate(
       this.innerApiCalls['listTensorboardExperiments'] as GaxCall,
       request as {},
@@ -7127,11 +7146,11 @@ export class TensorboardServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listTensorboardRuns values %j', values);
+          this._log.debug('listTensorboardRuns values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listTensorboardRuns request %j', request);
+    this._log.debug('listTensorboardRuns request %j', request);
     return this.innerApiCalls
       .listTensorboardRuns(request, options, wrappedCallback)
       ?.then(
@@ -7140,7 +7159,7 @@ export class TensorboardServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IListTensorboardRunsRequest | null,
           protos.google.cloud.aiplatform.v1beta1.IListTensorboardRunsResponse,
         ]) => {
-          this._log.info('listTensorboardRuns values %j', response);
+          this._log.debug('listTensorboardRuns values %j', response);
           return [response, input, output];
         },
       );
@@ -7201,7 +7220,7 @@ export class TensorboardServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listTensorboardRuns stream %j', request);
+    this._log.debug('listTensorboardRuns stream %j', request);
     return this.descriptors.page.listTensorboardRuns.createStream(
       this.innerApiCalls.listTensorboardRuns as GaxCall,
       request,
@@ -7267,7 +7286,7 @@ export class TensorboardServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listTensorboardRuns iterate %j', request);
+    this._log.debug('listTensorboardRuns iterate %j', request);
     return this.descriptors.page.listTensorboardRuns.asyncIterate(
       this.innerApiCalls['listTensorboardRuns'] as GaxCall,
       request as {},
@@ -7398,11 +7417,11 @@ export class TensorboardServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listTensorboardTimeSeries values %j', values);
+          this._log.debug('listTensorboardTimeSeries values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listTensorboardTimeSeries request %j', request);
+    this._log.debug('listTensorboardTimeSeries request %j', request);
     return this.innerApiCalls
       .listTensorboardTimeSeries(request, options, wrappedCallback)
       ?.then(
@@ -7411,7 +7430,7 @@ export class TensorboardServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IListTensorboardTimeSeriesRequest | null,
           protos.google.cloud.aiplatform.v1beta1.IListTensorboardTimeSeriesResponse,
         ]) => {
-          this._log.info('listTensorboardTimeSeries values %j', response);
+          this._log.debug('listTensorboardTimeSeries values %j', response);
           return [response, input, output];
         },
       );
@@ -7472,7 +7491,7 @@ export class TensorboardServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listTensorboardTimeSeries stream %j', request);
+    this._log.debug('listTensorboardTimeSeries stream %j', request);
     return this.descriptors.page.listTensorboardTimeSeries.createStream(
       this.innerApiCalls.listTensorboardTimeSeries as GaxCall,
       request,
@@ -7538,7 +7557,7 @@ export class TensorboardServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listTensorboardTimeSeries iterate %j', request);
+    this._log.debug('listTensorboardTimeSeries iterate %j', request);
     return this.descriptors.page.listTensorboardTimeSeries.asyncIterate(
       this.innerApiCalls['listTensorboardTimeSeries'] as GaxCall,
       request as {},
@@ -7669,11 +7688,11 @@ export class TensorboardServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('exportTensorboardTimeSeriesData values %j', values);
+          this._log.debug('exportTensorboardTimeSeriesData values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('exportTensorboardTimeSeriesData request %j', request);
+    this._log.debug('exportTensorboardTimeSeriesData request %j', request);
     return this.innerApiCalls
       .exportTensorboardTimeSeriesData(request, options, wrappedCallback)
       ?.then(
@@ -7682,7 +7701,10 @@ export class TensorboardServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IExportTensorboardTimeSeriesDataRequest | null,
           protos.google.cloud.aiplatform.v1beta1.IExportTensorboardTimeSeriesDataResponse,
         ]) => {
-          this._log.info('exportTensorboardTimeSeriesData values %j', response);
+          this._log.debug(
+            'exportTensorboardTimeSeriesData values %j',
+            response,
+          );
           return [response, input, output];
         },
       );
@@ -7743,7 +7765,7 @@ export class TensorboardServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('exportTensorboardTimeSeriesData stream %j', request);
+    this._log.debug('exportTensorboardTimeSeriesData stream %j', request);
     return this.descriptors.page.exportTensorboardTimeSeriesData.createStream(
       this.innerApiCalls.exportTensorboardTimeSeriesData as GaxCall,
       request,
@@ -7809,7 +7831,7 @@ export class TensorboardServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('exportTensorboardTimeSeriesData iterate %j', request);
+    this._log.debug('exportTensorboardTimeSeriesData iterate %j', request);
     return this.descriptors.page.exportTensorboardTimeSeriesData.asyncIterate(
       this.innerApiCalls['exportTensorboardTimeSeriesData'] as GaxCall,
       request as {},
@@ -9964,74 +9986,6 @@ export class TensorboardServiceClient {
   }
 
   /**
-   * Return a fully-qualified memory resource name string.
-   *
-   * @param {string} project
-   * @param {string} location
-   * @param {string} reasoning_engine
-   * @param {string} memory
-   * @returns {string} Resource name string.
-   */
-  memoryPath(
-    project: string,
-    location: string,
-    reasoningEngine: string,
-    memory: string,
-  ) {
-    return this.pathTemplates.memoryPathTemplate.render({
-      project: project,
-      location: location,
-      reasoning_engine: reasoningEngine,
-      memory: memory,
-    });
-  }
-
-  /**
-   * Parse the project from Memory resource.
-   *
-   * @param {string} memoryName
-   *   A fully-qualified path representing Memory resource.
-   * @returns {string} A string representing the project.
-   */
-  matchProjectFromMemoryName(memoryName: string) {
-    return this.pathTemplates.memoryPathTemplate.match(memoryName).project;
-  }
-
-  /**
-   * Parse the location from Memory resource.
-   *
-   * @param {string} memoryName
-   *   A fully-qualified path representing Memory resource.
-   * @returns {string} A string representing the location.
-   */
-  matchLocationFromMemoryName(memoryName: string) {
-    return this.pathTemplates.memoryPathTemplate.match(memoryName).location;
-  }
-
-  /**
-   * Parse the reasoning_engine from Memory resource.
-   *
-   * @param {string} memoryName
-   *   A fully-qualified path representing Memory resource.
-   * @returns {string} A string representing the reasoning_engine.
-   */
-  matchReasoningEngineFromMemoryName(memoryName: string) {
-    return this.pathTemplates.memoryPathTemplate.match(memoryName)
-      .reasoning_engine;
-  }
-
-  /**
-   * Parse the memory from Memory resource.
-   *
-   * @param {string} memoryName
-   *   A fully-qualified path representing Memory resource.
-   * @returns {string} A string representing the memory.
-   */
-  matchMemoryFromMemoryName(memoryName: string) {
-    return this.pathTemplates.memoryPathTemplate.match(memoryName).memory;
-  }
-
-  /**
    * Return a fully-qualified metadataSchema resource name string.
    *
    * @param {string} project
@@ -11327,6 +11281,194 @@ export class TensorboardServiceClient {
   }
 
   /**
+   * Return a fully-qualified projectLocationMemoryBankMemories resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} memory_bank
+   * @param {string} memory
+   * @returns {string} Resource name string.
+   */
+  projectLocationMemoryBankMemoriesPath(
+    project: string,
+    location: string,
+    memoryBank: string,
+    memory: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        memory_bank: memoryBank,
+        memory: memory,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationMemoryBankMemories resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoriesName
+   *   A fully-qualified path representing project_location_memory_bank_memories resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationMemoryBankMemoriesName(
+    projectLocationMemoryBankMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.match(
+      projectLocationMemoryBankMemoriesName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationMemoryBankMemories resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoriesName
+   *   A fully-qualified path representing project_location_memory_bank_memories resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationMemoryBankMemoriesName(
+    projectLocationMemoryBankMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.match(
+      projectLocationMemoryBankMemoriesName,
+    ).location;
+  }
+
+  /**
+   * Parse the memory_bank from ProjectLocationMemoryBankMemories resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoriesName
+   *   A fully-qualified path representing project_location_memory_bank_memories resource.
+   * @returns {string} A string representing the memory_bank.
+   */
+  matchMemoryBankFromProjectLocationMemoryBankMemoriesName(
+    projectLocationMemoryBankMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.match(
+      projectLocationMemoryBankMemoriesName,
+    ).memory_bank;
+  }
+
+  /**
+   * Parse the memory from ProjectLocationMemoryBankMemories resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoriesName
+   *   A fully-qualified path representing project_location_memory_bank_memories resource.
+   * @returns {string} A string representing the memory.
+   */
+  matchMemoryFromProjectLocationMemoryBankMemoriesName(
+    projectLocationMemoryBankMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.match(
+      projectLocationMemoryBankMemoriesName,
+    ).memory;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationMemoryBankMemoryMemoryRevision resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} memory_bank
+   * @param {string} memory
+   * @param {string} memory_revision
+   * @returns {string} Resource name string.
+   */
+  projectLocationMemoryBankMemoryMemoryRevisionPath(
+    project: string,
+    location: string,
+    memoryBank: string,
+    memory: string,
+    memoryRevision: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        memory_bank: memoryBank,
+        memory: memory,
+        memory_revision: memoryRevision,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).location;
+  }
+
+  /**
+   * Parse the memory_bank from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the memory_bank.
+   */
+  matchMemoryBankFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).memory_bank;
+  }
+
+  /**
+   * Parse the memory from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the memory.
+   */
+  matchMemoryFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).memory;
+  }
+
+  /**
+   * Parse the memory_revision from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the memory_revision.
+   */
+  matchMemoryRevisionFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).memory_revision;
+  }
+
+  /**
    * Return a fully-qualified projectLocationPublisherModel resource name string.
    *
    * @param {string} project
@@ -11407,6 +11549,194 @@ export class TensorboardServiceClient {
     return this.pathTemplates.projectLocationPublisherModelPathTemplate.match(
       projectLocationPublisherModelName,
     ).model;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationReasoningEngineMemories resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} reasoning_engine
+   * @param {string} memory
+   * @returns {string} Resource name string.
+   */
+  projectLocationReasoningEngineMemoriesPath(
+    project: string,
+    location: string,
+    reasoningEngine: string,
+    memory: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        reasoning_engine: reasoningEngine,
+        memory: memory,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationReasoningEngineMemories resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoriesName
+   *   A fully-qualified path representing project_location_reasoning_engine_memories resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationReasoningEngineMemoriesName(
+    projectLocationReasoningEngineMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.match(
+      projectLocationReasoningEngineMemoriesName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationReasoningEngineMemories resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoriesName
+   *   A fully-qualified path representing project_location_reasoning_engine_memories resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationReasoningEngineMemoriesName(
+    projectLocationReasoningEngineMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.match(
+      projectLocationReasoningEngineMemoriesName,
+    ).location;
+  }
+
+  /**
+   * Parse the reasoning_engine from ProjectLocationReasoningEngineMemories resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoriesName
+   *   A fully-qualified path representing project_location_reasoning_engine_memories resource.
+   * @returns {string} A string representing the reasoning_engine.
+   */
+  matchReasoningEngineFromProjectLocationReasoningEngineMemoriesName(
+    projectLocationReasoningEngineMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.match(
+      projectLocationReasoningEngineMemoriesName,
+    ).reasoning_engine;
+  }
+
+  /**
+   * Parse the memory from ProjectLocationReasoningEngineMemories resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoriesName
+   *   A fully-qualified path representing project_location_reasoning_engine_memories resource.
+   * @returns {string} A string representing the memory.
+   */
+  matchMemoryFromProjectLocationReasoningEngineMemoriesName(
+    projectLocationReasoningEngineMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.match(
+      projectLocationReasoningEngineMemoriesName,
+    ).memory;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationReasoningEngineMemoryMemoryRevision resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} reasoning_engine
+   * @param {string} memory
+   * @param {string} memory_revision
+   * @returns {string} Resource name string.
+   */
+  projectLocationReasoningEngineMemoryMemoryRevisionPath(
+    project: string,
+    location: string,
+    reasoningEngine: string,
+    memory: string,
+    memoryRevision: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        reasoning_engine: reasoningEngine,
+        memory: memory,
+        memory_revision: memoryRevision,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).location;
+  }
+
+  /**
+   * Parse the reasoning_engine from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the reasoning_engine.
+   */
+  matchReasoningEngineFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).reasoning_engine;
+  }
+
+  /**
+   * Parse the memory from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the memory.
+   */
+  matchMemoryFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).memory;
+  }
+
+  /**
+   * Parse the memory_revision from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the memory_revision.
+   */
+  matchMemoryRevisionFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).memory_revision;
   }
 
   /**

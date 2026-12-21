@@ -50,13 +50,18 @@ message Slate {
   optional string display_name = 2 [(google.api.field_behavior) = REQUIRED];
 
   // Output only. The status of this Slate. Slates are created in the
-  // [SlateStatus.ACTIVE][] state.
+  // [SlateStatusEnum.SlateStatus.ACTIVE][google.ads.admanager.v1.SlateStatusEnum.SlateStatus.ACTIVE]
+  // state.
   optional SlateStatusEnum.SlateStatus status = 3
       [(google.api.field_behavior) = OUTPUT_ONLY];
 
   // Output only. Server side transcoding status of the current slate.
   optional VideoTranscodeStatusEnum.VideoTranscodeStatus transcode_status = 4
       [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. Server side HEVC transcoding status of the current slate.
+  optional VideoTranscodeStatusEnum.VideoTranscodeStatus hevc_transcode_status =
+      13 [(google.api.field_behavior) = OUTPUT_ONLY];
 
   // Optional. The location of the original asset if publisher provided and
   // slate is externally hosted.

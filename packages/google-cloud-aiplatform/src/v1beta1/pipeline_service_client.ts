@@ -300,9 +300,6 @@ export class PipelineServiceClient {
       locationPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}',
       ),
-      memoryPathTemplate: new this._gaxModule.PathTemplate(
-        'projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/memories/{memory}',
-      ),
       metadataSchemaPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/metadataStores/{metadata_store}/metadataSchemas/{metadata_schema}',
       ),
@@ -366,9 +363,25 @@ export class PipelineServiceClient {
         new this._gaxModule.PathTemplate(
           'projects/{project}/locations/{location}/featurestores/{featurestore}/entityTypes/{entity_type}/features/{feature}',
         ),
+      projectLocationMemoryBankMemoriesPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/memoryBanks/{memory_bank}/memories/{memory}',
+        ),
+      projectLocationMemoryBankMemoryMemoryRevisionPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/memoryBanks/{memory_bank}/memories/{memory}/revisions/{memory_revision}',
+        ),
       projectLocationPublisherModelPathTemplate:
         new this._gaxModule.PathTemplate(
           'projects/{project}/locations/{location}/publishers/{publisher}/models/{model}',
+        ),
+      projectLocationReasoningEngineMemoriesPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/memories/{memory}',
+        ),
+      projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/memories/{memory}/revisions/{memory_revision}',
         ),
       publisherModelPathTemplate: new this._gaxModule.PathTemplate(
         'publishers/{publisher}/models/{model}',
@@ -2685,7 +2698,7 @@ export class PipelineServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createTrainingPipeline request %j', request);
+    this._log.debug('createTrainingPipeline request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.ITrainingPipeline,
@@ -2696,7 +2709,7 @@ export class PipelineServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createTrainingPipeline response %j', response);
+          this._log.debug('createTrainingPipeline response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2711,7 +2724,7 @@ export class PipelineServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('createTrainingPipeline response %j', response);
+          this._log.debug('createTrainingPipeline response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2830,7 +2843,7 @@ export class PipelineServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getTrainingPipeline request %j', request);
+    this._log.debug('getTrainingPipeline request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.ITrainingPipeline,
@@ -2841,7 +2854,7 @@ export class PipelineServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getTrainingPipeline response %j', response);
+          this._log.debug('getTrainingPipeline response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2856,7 +2869,7 @@ export class PipelineServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getTrainingPipeline response %j', response);
+          this._log.debug('getTrainingPipeline response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2988,7 +3001,7 @@ export class PipelineServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('cancelTrainingPipeline request %j', request);
+    this._log.debug('cancelTrainingPipeline request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.protobuf.IEmpty,
@@ -2999,7 +3012,7 @@ export class PipelineServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('cancelTrainingPipeline response %j', response);
+          this._log.debug('cancelTrainingPipeline response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3014,7 +3027,7 @@ export class PipelineServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('cancelTrainingPipeline response %j', response);
+          this._log.debug('cancelTrainingPipeline response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3141,7 +3154,7 @@ export class PipelineServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createPipelineJob request %j', request);
+    this._log.debug('createPipelineJob request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IPipelineJob,
@@ -3152,7 +3165,7 @@ export class PipelineServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createPipelineJob response %j', response);
+          this._log.debug('createPipelineJob response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3167,7 +3180,7 @@ export class PipelineServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('createPipelineJob response %j', response);
+          this._log.debug('createPipelineJob response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3280,7 +3293,7 @@ export class PipelineServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getPipelineJob request %j', request);
+    this._log.debug('getPipelineJob request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IPipelineJob,
@@ -3291,7 +3304,7 @@ export class PipelineServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getPipelineJob response %j', response);
+          this._log.debug('getPipelineJob response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3306,7 +3319,7 @@ export class PipelineServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getPipelineJob response %j', response);
+          this._log.debug('getPipelineJob response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3437,7 +3450,7 @@ export class PipelineServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('cancelPipelineJob request %j', request);
+    this._log.debug('cancelPipelineJob request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.protobuf.IEmpty,
@@ -3448,7 +3461,7 @@ export class PipelineServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('cancelPipelineJob response %j', response);
+          this._log.debug('cancelPipelineJob response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3463,7 +3476,7 @@ export class PipelineServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('cancelPipelineJob response %j', response);
+          this._log.debug('cancelPipelineJob response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3600,11 +3613,11 @@ export class PipelineServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteTrainingPipeline response %j', rawResponse);
+          this._log.debug('deleteTrainingPipeline response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteTrainingPipeline request %j', request);
+    this._log.debug('deleteTrainingPipeline request %j', request);
     return this.innerApiCalls
       .deleteTrainingPipeline(request, options, wrappedCallback)
       ?.then(
@@ -3616,7 +3629,7 @@ export class PipelineServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteTrainingPipeline response %j', rawResponse);
+          this._log.debug('deleteTrainingPipeline response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3771,11 +3784,11 @@ export class PipelineServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deletePipelineJob response %j', rawResponse);
+          this._log.debug('deletePipelineJob response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deletePipelineJob request %j', request);
+    this._log.debug('deletePipelineJob request %j', request);
     return this.innerApiCalls
       .deletePipelineJob(request, options, wrappedCallback)
       ?.then(
@@ -3787,7 +3800,7 @@ export class PipelineServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deletePipelineJob response %j', rawResponse);
+          this._log.debug('deletePipelineJob response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3948,11 +3961,11 @@ export class PipelineServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('batchDeletePipelineJobs response %j', rawResponse);
+          this._log.debug('batchDeletePipelineJobs response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('batchDeletePipelineJobs request %j', request);
+    this._log.debug('batchDeletePipelineJobs request %j', request);
     return this.innerApiCalls
       .batchDeletePipelineJobs(request, options, wrappedCallback)
       ?.then(
@@ -3964,7 +3977,7 @@ export class PipelineServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('batchDeletePipelineJobs response %j', rawResponse);
+          this._log.debug('batchDeletePipelineJobs response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4129,11 +4142,11 @@ export class PipelineServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('batchCancelPipelineJobs response %j', rawResponse);
+          this._log.debug('batchCancelPipelineJobs response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('batchCancelPipelineJobs request %j', request);
+    this._log.debug('batchCancelPipelineJobs request %j', request);
     return this.innerApiCalls
       .batchCancelPipelineJobs(request, options, wrappedCallback)
       ?.then(
@@ -4145,7 +4158,7 @@ export class PipelineServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('batchCancelPipelineJobs response %j', rawResponse);
+          this._log.debug('batchCancelPipelineJobs response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4321,11 +4334,11 @@ export class PipelineServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listTrainingPipelines values %j', values);
+          this._log.debug('listTrainingPipelines values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listTrainingPipelines request %j', request);
+    this._log.debug('listTrainingPipelines request %j', request);
     return this.innerApiCalls
       .listTrainingPipelines(request, options, wrappedCallback)
       ?.then(
@@ -4334,7 +4347,7 @@ export class PipelineServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IListTrainingPipelinesRequest | null,
           protos.google.cloud.aiplatform.v1beta1.IListTrainingPipelinesResponse,
         ]) => {
-          this._log.info('listTrainingPipelines values %j', response);
+          this._log.debug('listTrainingPipelines values %j', response);
           return [response, input, output];
         },
       );
@@ -4407,7 +4420,7 @@ export class PipelineServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listTrainingPipelines stream %j', request);
+    this._log.debug('listTrainingPipelines stream %j', request);
     return this.descriptors.page.listTrainingPipelines.createStream(
       this.innerApiCalls.listTrainingPipelines as GaxCall,
       request,
@@ -4485,7 +4498,7 @@ export class PipelineServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listTrainingPipelines iterate %j', request);
+    this._log.debug('listTrainingPipelines iterate %j', request);
     return this.descriptors.page.listTrainingPipelines.asyncIterate(
       this.innerApiCalls['listTrainingPipelines'] as GaxCall,
       request as {},
@@ -4656,11 +4669,11 @@ export class PipelineServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listPipelineJobs values %j', values);
+          this._log.debug('listPipelineJobs values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listPipelineJobs request %j', request);
+    this._log.debug('listPipelineJobs request %j', request);
     return this.innerApiCalls
       .listPipelineJobs(request, options, wrappedCallback)
       ?.then(
@@ -4669,7 +4682,7 @@ export class PipelineServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IListPipelineJobsRequest | null,
           protos.google.cloud.aiplatform.v1beta1.IListPipelineJobsResponse,
         ]) => {
-          this._log.info('listPipelineJobs values %j', response);
+          this._log.debug('listPipelineJobs values %j', response);
           return [response, input, output];
         },
       );
@@ -4770,7 +4783,7 @@ export class PipelineServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listPipelineJobs stream %j', request);
+    this._log.debug('listPipelineJobs stream %j', request);
     return this.descriptors.page.listPipelineJobs.createStream(
       this.innerApiCalls.listPipelineJobs as GaxCall,
       request,
@@ -4876,7 +4889,7 @@ export class PipelineServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listPipelineJobs iterate %j', request);
+    this._log.debug('listPipelineJobs iterate %j', request);
     return this.descriptors.page.listPipelineJobs.asyncIterate(
       this.innerApiCalls['listPipelineJobs'] as GaxCall,
       request as {},
@@ -7031,74 +7044,6 @@ export class PipelineServiceClient {
   }
 
   /**
-   * Return a fully-qualified memory resource name string.
-   *
-   * @param {string} project
-   * @param {string} location
-   * @param {string} reasoning_engine
-   * @param {string} memory
-   * @returns {string} Resource name string.
-   */
-  memoryPath(
-    project: string,
-    location: string,
-    reasoningEngine: string,
-    memory: string,
-  ) {
-    return this.pathTemplates.memoryPathTemplate.render({
-      project: project,
-      location: location,
-      reasoning_engine: reasoningEngine,
-      memory: memory,
-    });
-  }
-
-  /**
-   * Parse the project from Memory resource.
-   *
-   * @param {string} memoryName
-   *   A fully-qualified path representing Memory resource.
-   * @returns {string} A string representing the project.
-   */
-  matchProjectFromMemoryName(memoryName: string) {
-    return this.pathTemplates.memoryPathTemplate.match(memoryName).project;
-  }
-
-  /**
-   * Parse the location from Memory resource.
-   *
-   * @param {string} memoryName
-   *   A fully-qualified path representing Memory resource.
-   * @returns {string} A string representing the location.
-   */
-  matchLocationFromMemoryName(memoryName: string) {
-    return this.pathTemplates.memoryPathTemplate.match(memoryName).location;
-  }
-
-  /**
-   * Parse the reasoning_engine from Memory resource.
-   *
-   * @param {string} memoryName
-   *   A fully-qualified path representing Memory resource.
-   * @returns {string} A string representing the reasoning_engine.
-   */
-  matchReasoningEngineFromMemoryName(memoryName: string) {
-    return this.pathTemplates.memoryPathTemplate.match(memoryName)
-      .reasoning_engine;
-  }
-
-  /**
-   * Parse the memory from Memory resource.
-   *
-   * @param {string} memoryName
-   *   A fully-qualified path representing Memory resource.
-   * @returns {string} A string representing the memory.
-   */
-  matchMemoryFromMemoryName(memoryName: string) {
-    return this.pathTemplates.memoryPathTemplate.match(memoryName).memory;
-  }
-
-  /**
    * Return a fully-qualified metadataSchema resource name string.
    *
    * @param {string} project
@@ -8394,6 +8339,194 @@ export class PipelineServiceClient {
   }
 
   /**
+   * Return a fully-qualified projectLocationMemoryBankMemories resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} memory_bank
+   * @param {string} memory
+   * @returns {string} Resource name string.
+   */
+  projectLocationMemoryBankMemoriesPath(
+    project: string,
+    location: string,
+    memoryBank: string,
+    memory: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        memory_bank: memoryBank,
+        memory: memory,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationMemoryBankMemories resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoriesName
+   *   A fully-qualified path representing project_location_memory_bank_memories resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationMemoryBankMemoriesName(
+    projectLocationMemoryBankMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.match(
+      projectLocationMemoryBankMemoriesName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationMemoryBankMemories resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoriesName
+   *   A fully-qualified path representing project_location_memory_bank_memories resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationMemoryBankMemoriesName(
+    projectLocationMemoryBankMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.match(
+      projectLocationMemoryBankMemoriesName,
+    ).location;
+  }
+
+  /**
+   * Parse the memory_bank from ProjectLocationMemoryBankMemories resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoriesName
+   *   A fully-qualified path representing project_location_memory_bank_memories resource.
+   * @returns {string} A string representing the memory_bank.
+   */
+  matchMemoryBankFromProjectLocationMemoryBankMemoriesName(
+    projectLocationMemoryBankMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.match(
+      projectLocationMemoryBankMemoriesName,
+    ).memory_bank;
+  }
+
+  /**
+   * Parse the memory from ProjectLocationMemoryBankMemories resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoriesName
+   *   A fully-qualified path representing project_location_memory_bank_memories resource.
+   * @returns {string} A string representing the memory.
+   */
+  matchMemoryFromProjectLocationMemoryBankMemoriesName(
+    projectLocationMemoryBankMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.match(
+      projectLocationMemoryBankMemoriesName,
+    ).memory;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationMemoryBankMemoryMemoryRevision resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} memory_bank
+   * @param {string} memory
+   * @param {string} memory_revision
+   * @returns {string} Resource name string.
+   */
+  projectLocationMemoryBankMemoryMemoryRevisionPath(
+    project: string,
+    location: string,
+    memoryBank: string,
+    memory: string,
+    memoryRevision: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        memory_bank: memoryBank,
+        memory: memory,
+        memory_revision: memoryRevision,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).location;
+  }
+
+  /**
+   * Parse the memory_bank from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the memory_bank.
+   */
+  matchMemoryBankFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).memory_bank;
+  }
+
+  /**
+   * Parse the memory from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the memory.
+   */
+  matchMemoryFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).memory;
+  }
+
+  /**
+   * Parse the memory_revision from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the memory_revision.
+   */
+  matchMemoryRevisionFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).memory_revision;
+  }
+
+  /**
    * Return a fully-qualified projectLocationPublisherModel resource name string.
    *
    * @param {string} project
@@ -8474,6 +8607,194 @@ export class PipelineServiceClient {
     return this.pathTemplates.projectLocationPublisherModelPathTemplate.match(
       projectLocationPublisherModelName,
     ).model;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationReasoningEngineMemories resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} reasoning_engine
+   * @param {string} memory
+   * @returns {string} Resource name string.
+   */
+  projectLocationReasoningEngineMemoriesPath(
+    project: string,
+    location: string,
+    reasoningEngine: string,
+    memory: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        reasoning_engine: reasoningEngine,
+        memory: memory,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationReasoningEngineMemories resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoriesName
+   *   A fully-qualified path representing project_location_reasoning_engine_memories resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationReasoningEngineMemoriesName(
+    projectLocationReasoningEngineMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.match(
+      projectLocationReasoningEngineMemoriesName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationReasoningEngineMemories resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoriesName
+   *   A fully-qualified path representing project_location_reasoning_engine_memories resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationReasoningEngineMemoriesName(
+    projectLocationReasoningEngineMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.match(
+      projectLocationReasoningEngineMemoriesName,
+    ).location;
+  }
+
+  /**
+   * Parse the reasoning_engine from ProjectLocationReasoningEngineMemories resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoriesName
+   *   A fully-qualified path representing project_location_reasoning_engine_memories resource.
+   * @returns {string} A string representing the reasoning_engine.
+   */
+  matchReasoningEngineFromProjectLocationReasoningEngineMemoriesName(
+    projectLocationReasoningEngineMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.match(
+      projectLocationReasoningEngineMemoriesName,
+    ).reasoning_engine;
+  }
+
+  /**
+   * Parse the memory from ProjectLocationReasoningEngineMemories resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoriesName
+   *   A fully-qualified path representing project_location_reasoning_engine_memories resource.
+   * @returns {string} A string representing the memory.
+   */
+  matchMemoryFromProjectLocationReasoningEngineMemoriesName(
+    projectLocationReasoningEngineMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.match(
+      projectLocationReasoningEngineMemoriesName,
+    ).memory;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationReasoningEngineMemoryMemoryRevision resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} reasoning_engine
+   * @param {string} memory
+   * @param {string} memory_revision
+   * @returns {string} Resource name string.
+   */
+  projectLocationReasoningEngineMemoryMemoryRevisionPath(
+    project: string,
+    location: string,
+    reasoningEngine: string,
+    memory: string,
+    memoryRevision: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        reasoning_engine: reasoningEngine,
+        memory: memory,
+        memory_revision: memoryRevision,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).location;
+  }
+
+  /**
+   * Parse the reasoning_engine from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the reasoning_engine.
+   */
+  matchReasoningEngineFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).reasoning_engine;
+  }
+
+  /**
+   * Parse the memory from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the memory.
+   */
+  matchMemoryFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).memory;
+  }
+
+  /**
+   * Parse the memory_revision from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the memory_revision.
+   */
+  matchMemoryRevisionFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).memory_revision;
   }
 
   /**

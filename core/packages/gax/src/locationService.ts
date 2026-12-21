@@ -18,7 +18,8 @@ import {warn} from './warnings';
 import type {GrpcClient} from './grpc';
 import type {GrpcClient as FallbackGrpcClient} from './fallback';
 import {createApiCall} from './createApiCall';
-import type {GoogleAuth} from 'google-auth-library';
+import {DEFAULT_UNIVERSE, type GoogleAuth} from 'google-auth-library';
+import {resolveUniverseDomain} from './util';
 import * as routingHeader from './routingHeader';
 import * as protos from '../protos/locations';
 import type {
@@ -105,17 +106,40 @@ export class LocationsClient {
     // Ensure that options include all the required fields.
     this.gaxGrpc = gaxGrpc;
     const staticMembers = this.constructor as typeof LocationsClient;
-    const servicePath =
-      opts?.servicePath || opts?.apiEndpoint || staticMembers.servicePath;
-    this._providedCustomServicePath = !!(
-      opts?.servicePath || opts?.apiEndpoint
+    const gaxGrpcEndpoint = gaxGrpc as unknown as {
+      _servicePath?: string;
+      _port?: number;
+    };
+    const universeDomain = resolveUniverseDomain(
+      opts?.universeDomain,
+      opts?.universe_domain,
     );
-    const port = opts?.port || staticMembers.port;
+    const explicitServicePath =
+      opts?.servicePath || opts?.apiEndpoint || gaxGrpcEndpoint._servicePath;
+    const servicePath =
+      explicitServicePath ||
+      (universeDomain === DEFAULT_UNIVERSE
+        ? staticMembers.servicePath
+        : undefined);
+    if (!servicePath) {
+      throw new Error(
+        'Cannot determine service API path for service Locations. ' +
+          'Provide servicePath or apiEndpoint when using a non-default universe domain.',
+      );
+    }
+    this._providedCustomServicePath = !!explicitServicePath;
+    const port = opts?.port ?? gaxGrpcEndpoint._port ?? staticMembers.port;
     const clientConfig = opts?.clientConfig ?? {};
     const fallback =
       opts?.fallback ??
-      (typeof window !== 'undefined' && typeof window?.fetch === 'function');
-    opts = Object.assign({servicePath, port, clientConfig, fallback}, opts);
+      (gaxGrpc.fallback ||
+        (typeof window !== 'undefined' && typeof window?.fetch === 'function'));
+    opts = Object.assign({clientConfig}, opts, {
+      servicePath,
+      port,
+      fallback,
+      universeDomain,
+    });
 
     // If scopes are unset in options and we're connecting to a non-default endpoint, set scopes just in case.
     if (servicePath !== staticMembers.servicePath && !('scopes' in opts)) {
@@ -168,7 +192,23 @@ export class LocationsClient {
       gapicConfig as gax.ClientConfig,
       opts.clientConfig || {},
       {'x-goog-api-client': clientHeader.join(' ')},
+      opts.enableTelemetryTracing,
+      undefined,
+      opts.enableTelemetryLogging,
     );
+    const parsedPort =
+      typeof opts.port === 'string' ? parseInt(opts.port, 10) : opts.port;
+    for (const methodName of Object.keys(this._defaults)) {
+      const otherArgs = this._defaults[methodName].otherArgs;
+      if (otherArgs) {
+        if (opts.servicePath) {
+          otherArgs.servicePath = opts.servicePath;
+        }
+        if (parsedPort !== undefined && !Number.isNaN(parsedPort)) {
+          otherArgs.port = parsedPort;
+        }
+      }
+    }
 
     // Set up a dictionary of "inner API calls"; the core implementation
     // of calling the API is handled in `google-gax`, with this code
@@ -232,6 +272,7 @@ export class LocationsClient {
         callPromise,
         this._defaults[methodName],
         descriptor,
+        this._opts.fallback || this.gaxGrpc.fallback,
       );
 
       this.innerApiCalls[methodName] = apiCall;
@@ -521,6 +562,7 @@ export class LocationsClient {
   close(): Promise<void> {
     this.initialize().catch(console.error);
     if (!this._terminated) {
+      // eslint-disable-next-line promise/always-return
       return this.locationsStub!.then(stub => {
         this._terminated = true;
         stub.close();

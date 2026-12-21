@@ -221,6 +221,9 @@ export class InternalRangeServiceClient {
       destinationPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/multicloudDataTransferConfigs/{multicloud_data_transfer_config}/destinations/{destination}',
       ),
+      gatewayAdvertisedRoutePathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/spokes/{spoke}/gatewayAdvertisedRoutes/{gateway_advertised_route}',
+      ),
       groupPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/global/hubs/{hub}/groups/{group}',
       ),
@@ -725,7 +728,7 @@ export class InternalRangeServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getInternalRange request %j', request);
+    this._log.debug('getInternalRange request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.networkconnectivity.v1.IInternalRange,
@@ -736,7 +739,7 @@ export class InternalRangeServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getInternalRange response %j', response);
+          this._log.debug('getInternalRange response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -751,7 +754,7 @@ export class InternalRangeServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getInternalRange response %j', response);
+          this._log.debug('getInternalRange response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -907,11 +910,11 @@ export class InternalRangeServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createInternalRange response %j', rawResponse);
+          this._log.debug('createInternalRange response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createInternalRange request %j', request);
+    this._log.debug('createInternalRange request %j', request);
     return this.innerApiCalls
       .createInternalRange(request, options, wrappedCallback)
       ?.then(
@@ -923,7 +926,7 @@ export class InternalRangeServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createInternalRange response %j', rawResponse);
+          this._log.debug('createInternalRange response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1096,11 +1099,11 @@ export class InternalRangeServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateInternalRange response %j', rawResponse);
+          this._log.debug('updateInternalRange response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateInternalRange request %j', request);
+    this._log.debug('updateInternalRange request %j', request);
     return this.innerApiCalls
       .updateInternalRange(request, options, wrappedCallback)
       ?.then(
@@ -1112,7 +1115,7 @@ export class InternalRangeServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateInternalRange response %j', rawResponse);
+          this._log.debug('updateInternalRange response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1279,11 +1282,11 @@ export class InternalRangeServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteInternalRange response %j', rawResponse);
+          this._log.debug('deleteInternalRange response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteInternalRange request %j', request);
+    this._log.debug('deleteInternalRange request %j', request);
     return this.innerApiCalls
       .deleteInternalRange(request, options, wrappedCallback)
       ?.then(
@@ -1295,7 +1298,7 @@ export class InternalRangeServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteInternalRange response %j', rawResponse);
+          this._log.debug('deleteInternalRange response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1446,11 +1449,11 @@ export class InternalRangeServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listInternalRanges values %j', values);
+          this._log.debug('listInternalRanges values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listInternalRanges request %j', request);
+    this._log.debug('listInternalRanges request %j', request);
     return this.innerApiCalls
       .listInternalRanges(request, options, wrappedCallback)
       ?.then(
@@ -1459,7 +1462,7 @@ export class InternalRangeServiceClient {
           protos.google.cloud.networkconnectivity.v1.IListInternalRangesRequest | null,
           protos.google.cloud.networkconnectivity.v1.IListInternalRangesResponse,
         ]) => {
-          this._log.info('listInternalRanges values %j', response);
+          this._log.debug('listInternalRanges values %j', response);
           return [response, input, output];
         },
       );
@@ -1507,7 +1510,7 @@ export class InternalRangeServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listInternalRanges stream %j', request);
+    this._log.debug('listInternalRanges stream %j', request);
     return this.descriptors.page.listInternalRanges.createStream(
       this.innerApiCalls.listInternalRanges as GaxCall,
       request,
@@ -1560,7 +1563,7 @@ export class InternalRangeServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listInternalRanges iterate %j', request);
+    this._log.debug('listInternalRanges iterate %j', request);
     return this.descriptors.page.listInternalRanges.asyncIterate(
       this.innerApiCalls['listInternalRanges'] as GaxCall,
       request as {},
@@ -2080,6 +2083,87 @@ export class InternalRangeServiceClient {
   matchDestinationFromDestinationName(destinationName: string) {
     return this.pathTemplates.destinationPathTemplate.match(destinationName)
       .destination;
+  }
+
+  /**
+   * Return a fully-qualified gatewayAdvertisedRoute resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} spoke
+   * @param {string} gateway_advertised_route
+   * @returns {string} Resource name string.
+   */
+  gatewayAdvertisedRoutePath(
+    project: string,
+    location: string,
+    spoke: string,
+    gatewayAdvertisedRoute: string,
+  ) {
+    return this.pathTemplates.gatewayAdvertisedRoutePathTemplate.render({
+      project: project,
+      location: location,
+      spoke: spoke,
+      gateway_advertised_route: gatewayAdvertisedRoute,
+    });
+  }
+
+  /**
+   * Parse the project from GatewayAdvertisedRoute resource.
+   *
+   * @param {string} gatewayAdvertisedRouteName
+   *   A fully-qualified path representing GatewayAdvertisedRoute resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromGatewayAdvertisedRouteName(
+    gatewayAdvertisedRouteName: string,
+  ) {
+    return this.pathTemplates.gatewayAdvertisedRoutePathTemplate.match(
+      gatewayAdvertisedRouteName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from GatewayAdvertisedRoute resource.
+   *
+   * @param {string} gatewayAdvertisedRouteName
+   *   A fully-qualified path representing GatewayAdvertisedRoute resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromGatewayAdvertisedRouteName(
+    gatewayAdvertisedRouteName: string,
+  ) {
+    return this.pathTemplates.gatewayAdvertisedRoutePathTemplate.match(
+      gatewayAdvertisedRouteName,
+    ).location;
+  }
+
+  /**
+   * Parse the spoke from GatewayAdvertisedRoute resource.
+   *
+   * @param {string} gatewayAdvertisedRouteName
+   *   A fully-qualified path representing GatewayAdvertisedRoute resource.
+   * @returns {string} A string representing the spoke.
+   */
+  matchSpokeFromGatewayAdvertisedRouteName(gatewayAdvertisedRouteName: string) {
+    return this.pathTemplates.gatewayAdvertisedRoutePathTemplate.match(
+      gatewayAdvertisedRouteName,
+    ).spoke;
+  }
+
+  /**
+   * Parse the gateway_advertised_route from GatewayAdvertisedRoute resource.
+   *
+   * @param {string} gatewayAdvertisedRouteName
+   *   A fully-qualified path representing GatewayAdvertisedRoute resource.
+   * @returns {string} A string representing the gateway_advertised_route.
+   */
+  matchGatewayAdvertisedRouteFromGatewayAdvertisedRouteName(
+    gatewayAdvertisedRouteName: string,
+  ) {
+    return this.pathTemplates.gatewayAdvertisedRoutePathTemplate.match(
+      gatewayAdvertisedRouteName,
+    ).gateway_advertised_route;
   }
 
   /**

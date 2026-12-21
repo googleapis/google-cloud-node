@@ -42,6 +42,8 @@ const version = require('../../../package.json').version;
 
 /**
  *  The TargetHttpsProxies API.
+ *
+ *  This client uses TargetHttpsProxies version 2026-11-01.
  * @class
  * @memberof v1
  */
@@ -219,7 +221,10 @@ export class TargetHttpsProxiesClient {
       'google.cloud.compute.v1.TargetHttpsProxies',
       gapicConfig as gax.ClientConfig,
       opts.clientConfig || {},
-      {'x-goog-api-client': clientHeader.join(' ')},
+      {
+        'x-goog-api-client': clientHeader.join(' '),
+        'x-goog-api-version': '2026-11-01',
+      },
     );
 
     // Set up a dictionary of "inner API calls"; the core implementation
@@ -504,7 +509,7 @@ export class TargetHttpsProxiesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('delete request %j', request);
+    this._log.debug('delete request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -515,7 +520,7 @@ export class TargetHttpsProxiesClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('delete response %j', rawResponse);
+          this._log.debug('delete response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -650,7 +655,7 @@ export class TargetHttpsProxiesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('get request %j', request);
+    this._log.debug('get request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.ITargetHttpsProxy,
@@ -661,7 +666,7 @@ export class TargetHttpsProxiesClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('get response %j', response);
+          this._log.debug('get response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -676,7 +681,7 @@ export class TargetHttpsProxiesClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('get response %j', response);
+          this._log.debug('get response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -809,7 +814,7 @@ export class TargetHttpsProxiesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('insert request %j', request);
+    this._log.debug('insert request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -820,7 +825,7 @@ export class TargetHttpsProxiesClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('insert response %j', rawResponse);
+          this._log.debug('insert response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -979,7 +984,7 @@ export class TargetHttpsProxiesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('patch request %j', request);
+    this._log.debug('patch request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -990,7 +995,7 @@ export class TargetHttpsProxiesClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('patch response %j', rawResponse);
+          this._log.debug('patch response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -1147,7 +1152,7 @@ export class TargetHttpsProxiesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('setCertificateMap request %j', request);
+    this._log.debug('setCertificateMap request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -1158,7 +1163,7 @@ export class TargetHttpsProxiesClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('setCertificateMap response %j', rawResponse);
+          this._log.debug('setCertificateMap response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -1315,7 +1320,7 @@ export class TargetHttpsProxiesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('setQuicOverride request %j', request);
+    this._log.debug('setQuicOverride request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -1326,7 +1331,7 @@ export class TargetHttpsProxiesClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('setQuicOverride response %j', rawResponse);
+          this._log.debug('setQuicOverride response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -1483,7 +1488,7 @@ export class TargetHttpsProxiesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('setSslCertificates request %j', request);
+    this._log.debug('setSslCertificates request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -1494,7 +1499,7 @@ export class TargetHttpsProxiesClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('setSslCertificates response %j', rawResponse);
+          this._log.debug('setSslCertificates response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -1654,7 +1659,7 @@ export class TargetHttpsProxiesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('setSslPolicy request %j', request);
+    this._log.debug('setSslPolicy request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -1665,7 +1670,7 @@ export class TargetHttpsProxiesClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('setSslPolicy response %j', rawResponse);
+          this._log.debug('setSslPolicy response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -1822,7 +1827,7 @@ export class TargetHttpsProxiesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('setUrlMap request %j', request);
+    this._log.debug('setUrlMap request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -1833,7 +1838,7 @@ export class TargetHttpsProxiesClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('setUrlMap response %j', rawResponse);
+          this._log.debug('setUrlMap response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -1977,13 +1982,6 @@ export class TargetHttpsProxiesClient {
    *   the next page of results.
    * @param {string} request.project
    *   Name of the project scoping this request.
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {number} request.serviceProjectNumber
    *   The Shared VPC service project id or service project number for which
    *   aggregated list request is invoked for subnetworks list-usable api.
@@ -2018,7 +2016,7 @@ export class TargetHttpsProxiesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('aggregatedList iterate %j', request);
+    this._log.debug('aggregatedList iterate %j', request);
     return this.descriptors.page.aggregatedList.asyncIterate(
       this.innerApiCalls['aggregatedList'] as GaxCall,
       request as {},
@@ -2116,13 +2114,6 @@ export class TargetHttpsProxiesClient {
    *   the next page of results.
    * @param {string} request.project
    *   Project ID for this request.
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
@@ -2213,11 +2204,11 @@ export class TargetHttpsProxiesClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('list values %j', values);
+          this._log.debug('list values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('list request %j', request);
+    this._log.debug('list request %j', request);
     return this.innerApiCalls
       .list(request, options, wrappedCallback)
       ?.then(
@@ -2226,7 +2217,7 @@ export class TargetHttpsProxiesClient {
           protos.google.cloud.compute.v1.IListTargetHttpsProxiesRequest | null,
           protos.google.cloud.compute.v1.ITargetHttpsProxyList,
         ]) => {
-          this._log.info('list values %j', response);
+          this._log.debug('list values %j', response);
           return [response, input, output];
         },
       );
@@ -2319,13 +2310,6 @@ export class TargetHttpsProxiesClient {
    *   the next page of results.
    * @param {string} request.project
    *   Project ID for this request.
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Stream}
@@ -2354,7 +2338,7 @@ export class TargetHttpsProxiesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('list stream %j', request);
+    this._log.debug('list stream %j', request);
     return this.descriptors.page.list.createStream(
       this.innerApiCalls.list as GaxCall,
       request,
@@ -2451,13 +2435,6 @@ export class TargetHttpsProxiesClient {
    *   the next page of results.
    * @param {string} request.project
    *   Project ID for this request.
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Object}
@@ -2487,7 +2464,7 @@ export class TargetHttpsProxiesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('list iterate %j', request);
+    this._log.debug('list iterate %j', request);
     return this.descriptors.page.list.asyncIterate(
       this.innerApiCalls['list'] as GaxCall,
       request as {},

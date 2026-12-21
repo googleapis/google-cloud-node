@@ -39,6 +39,8 @@ const version = require('../../../package.json').version;
 
 /**
  *  The ImageFamilyViews API.
+ *
+ *  This client uses ImageFamilyViews version 2026-11-01.
  * @class
  * @memberof v1
  */
@@ -200,7 +202,10 @@ export class ImageFamilyViewsClient {
       'google.cloud.compute.v1.ImageFamilyViews',
       gapicConfig as gax.ClientConfig,
       opts.clientConfig || {},
-      {'x-goog-api-client': clientHeader.join(' ')},
+      {
+        'x-goog-api-client': clientHeader.join(' '),
+        'x-goog-api-version': '2026-11-01',
+      },
     );
 
     // Set up a dictionary of "inner API calls"; the core implementation
@@ -459,7 +464,7 @@ export class ImageFamilyViewsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('get request %j', request);
+    this._log.debug('get request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IImageFamilyView,
@@ -470,7 +475,7 @@ export class ImageFamilyViewsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('get response %j', response);
+          this._log.debug('get response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -482,7 +487,7 @@ export class ImageFamilyViewsClient {
           protos.google.cloud.compute.v1.IGetImageFamilyViewRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('get response %j', response);
+          this._log.debug('get response %j', response);
           return [response, options, rawResponse];
         },
       )

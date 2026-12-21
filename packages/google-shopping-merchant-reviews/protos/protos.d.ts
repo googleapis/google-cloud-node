@@ -26,1320 +26,8 @@ export namespace google {
             /** Namespace reviews. */
             namespace reviews {
 
-                /** Namespace v1beta. */
-                namespace v1beta {
-
-                    /** Represents a MerchantReviewsService */
-                    class MerchantReviewsService extends $protobuf.rpc.Service {
-
-                        /**
-                         * Constructs a new MerchantReviewsService service.
-                         * @param rpcImpl RPC implementation
-                         * @param [requestDelimited=false] Whether requests are length-delimited
-                         * @param [responseDelimited=false] Whether responses are length-delimited
-                         */
-                        constructor(rpcImpl: $protobuf.RPCImpl, requestDelimited?: boolean, responseDelimited?: boolean);
-
-                        /**
-                         * Creates new MerchantReviewsService service using the specified rpc implementation.
-                         * @param rpcImpl RPC implementation
-                         * @param [requestDelimited=false] Whether requests are length-delimited
-                         * @param [responseDelimited=false] Whether responses are length-delimited
-                         * @returns RPC service. Useful where requests and/or responses are streamed.
-                         */
-                        public static create(rpcImpl: $protobuf.RPCImpl, requestDelimited?: boolean, responseDelimited?: boolean): MerchantReviewsService;
-
-                        /**
-                         * Calls GetMerchantReview.
-                         * @param request GetMerchantReviewRequest message or plain object
-                         * @param callback Node-style callback called with the error, if any, and MerchantReview
-                         */
-                        public getMerchantReview(request: google.shopping.merchant.reviews.v1beta.IGetMerchantReviewRequest, callback: google.shopping.merchant.reviews.v1beta.MerchantReviewsService.GetMerchantReviewCallback): void;
-
-                        /**
-                         * Calls GetMerchantReview.
-                         * @param request GetMerchantReviewRequest message or plain object
-                         * @returns Promise
-                         */
-                        public getMerchantReview(request: google.shopping.merchant.reviews.v1beta.IGetMerchantReviewRequest): Promise<google.shopping.merchant.reviews.v1beta.MerchantReview>;
-
-                        /**
-                         * Calls ListMerchantReviews.
-                         * @param request ListMerchantReviewsRequest message or plain object
-                         * @param callback Node-style callback called with the error, if any, and ListMerchantReviewsResponse
-                         */
-                        public listMerchantReviews(request: google.shopping.merchant.reviews.v1beta.IListMerchantReviewsRequest, callback: google.shopping.merchant.reviews.v1beta.MerchantReviewsService.ListMerchantReviewsCallback): void;
-
-                        /**
-                         * Calls ListMerchantReviews.
-                         * @param request ListMerchantReviewsRequest message or plain object
-                         * @returns Promise
-                         */
-                        public listMerchantReviews(request: google.shopping.merchant.reviews.v1beta.IListMerchantReviewsRequest): Promise<google.shopping.merchant.reviews.v1beta.ListMerchantReviewsResponse>;
-
-                        /**
-                         * Calls InsertMerchantReview.
-                         * @param request InsertMerchantReviewRequest message or plain object
-                         * @param callback Node-style callback called with the error, if any, and MerchantReview
-                         */
-                        public insertMerchantReview(request: google.shopping.merchant.reviews.v1beta.IInsertMerchantReviewRequest, callback: google.shopping.merchant.reviews.v1beta.MerchantReviewsService.InsertMerchantReviewCallback): void;
-
-                        /**
-                         * Calls InsertMerchantReview.
-                         * @param request InsertMerchantReviewRequest message or plain object
-                         * @returns Promise
-                         */
-                        public insertMerchantReview(request: google.shopping.merchant.reviews.v1beta.IInsertMerchantReviewRequest): Promise<google.shopping.merchant.reviews.v1beta.MerchantReview>;
-
-                        /**
-                         * Calls DeleteMerchantReview.
-                         * @param request DeleteMerchantReviewRequest message or plain object
-                         * @param callback Node-style callback called with the error, if any, and Empty
-                         */
-                        public deleteMerchantReview(request: google.shopping.merchant.reviews.v1beta.IDeleteMerchantReviewRequest, callback: google.shopping.merchant.reviews.v1beta.MerchantReviewsService.DeleteMerchantReviewCallback): void;
-
-                        /**
-                         * Calls DeleteMerchantReview.
-                         * @param request DeleteMerchantReviewRequest message or plain object
-                         * @returns Promise
-                         */
-                        public deleteMerchantReview(request: google.shopping.merchant.reviews.v1beta.IDeleteMerchantReviewRequest): Promise<google.protobuf.Empty>;
-                    }
-
-                    namespace MerchantReviewsService {
-
-                        /**
-                         * Callback as used by {@link google.shopping.merchant.reviews.v1beta.MerchantReviewsService|getMerchantReview}.
-                         * @param error Error, if any
-                         * @param [response] MerchantReview
-                         */
-                        type GetMerchantReviewCallback = (error: (Error|null), response?: google.shopping.merchant.reviews.v1beta.MerchantReview) => void;
-
-                        /**
-                         * Callback as used by {@link google.shopping.merchant.reviews.v1beta.MerchantReviewsService|listMerchantReviews}.
-                         * @param error Error, if any
-                         * @param [response] ListMerchantReviewsResponse
-                         */
-                        type ListMerchantReviewsCallback = (error: (Error|null), response?: google.shopping.merchant.reviews.v1beta.ListMerchantReviewsResponse) => void;
-
-                        /**
-                         * Callback as used by {@link google.shopping.merchant.reviews.v1beta.MerchantReviewsService|insertMerchantReview}.
-                         * @param error Error, if any
-                         * @param [response] MerchantReview
-                         */
-                        type InsertMerchantReviewCallback = (error: (Error|null), response?: google.shopping.merchant.reviews.v1beta.MerchantReview) => void;
-
-                        /**
-                         * Callback as used by {@link google.shopping.merchant.reviews.v1beta.MerchantReviewsService|deleteMerchantReview}.
-                         * @param error Error, if any
-                         * @param [response] Empty
-                         */
-                        type DeleteMerchantReviewCallback = (error: (Error|null), response?: google.protobuf.Empty) => void;
-                    }
-
-                    /** Properties of a GetMerchantReviewRequest. */
-                    interface IGetMerchantReviewRequest {
-
-                        /** GetMerchantReviewRequest name */
-                        name?: (string|null);
-                    }
-
-                    /** Represents a GetMerchantReviewRequest. */
-                    class GetMerchantReviewRequest implements IGetMerchantReviewRequest {
-
-                        /**
-                         * Constructs a new GetMerchantReviewRequest.
-                         * @param [properties] Properties to set
-                         */
-                        constructor(properties?: google.shopping.merchant.reviews.v1beta.IGetMerchantReviewRequest);
-
-                        /** GetMerchantReviewRequest name. */
-                        public name: string;
-
-                        /**
-                         * Creates a new GetMerchantReviewRequest instance using the specified properties.
-                         * @param [properties] Properties to set
-                         * @returns GetMerchantReviewRequest instance
-                         */
-                        public static create(properties?: google.shopping.merchant.reviews.v1beta.IGetMerchantReviewRequest): google.shopping.merchant.reviews.v1beta.GetMerchantReviewRequest;
-
-                        /**
-                         * Encodes the specified GetMerchantReviewRequest message. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.GetMerchantReviewRequest.verify|verify} messages.
-                         * @param message GetMerchantReviewRequest message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encode(message: google.shopping.merchant.reviews.v1beta.IGetMerchantReviewRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Encodes the specified GetMerchantReviewRequest message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.GetMerchantReviewRequest.verify|verify} messages.
-                         * @param message GetMerchantReviewRequest message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encodeDelimited(message: google.shopping.merchant.reviews.v1beta.IGetMerchantReviewRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Decodes a GetMerchantReviewRequest message from the specified reader or buffer.
-                         * @param reader Reader or buffer to decode from
-                         * @param [length] Message length if known beforehand
-                         * @returns GetMerchantReviewRequest
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1beta.GetMerchantReviewRequest;
-
-                        /**
-                         * Decodes a GetMerchantReviewRequest message from the specified reader or buffer, length delimited.
-                         * @param reader Reader or buffer to decode from
-                         * @returns GetMerchantReviewRequest
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1beta.GetMerchantReviewRequest;
-
-                        /**
-                         * Verifies a GetMerchantReviewRequest message.
-                         * @param message Plain object to verify
-                         * @returns `null` if valid, otherwise the reason why it is not
-                         */
-                        public static verify(message: { [k: string]: any }): (string|null);
-
-                        /**
-                         * Creates a GetMerchantReviewRequest message from a plain object. Also converts values to their respective internal types.
-                         * @param object Plain object
-                         * @returns GetMerchantReviewRequest
-                         */
-                        public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1beta.GetMerchantReviewRequest;
-
-                        /**
-                         * Creates a plain object from a GetMerchantReviewRequest message. Also converts values to other types if specified.
-                         * @param message GetMerchantReviewRequest
-                         * @param [options] Conversion options
-                         * @returns Plain object
-                         */
-                        public static toObject(message: google.shopping.merchant.reviews.v1beta.GetMerchantReviewRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                        /**
-                         * Converts this GetMerchantReviewRequest to JSON.
-                         * @returns JSON object
-                         */
-                        public toJSON(): { [k: string]: any };
-
-                        /**
-                         * Gets the default type url for GetMerchantReviewRequest
-                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                         * @returns The default type url
-                         */
-                        public static getTypeUrl(typeUrlPrefix?: string): string;
-                    }
-
-                    /** Properties of a DeleteMerchantReviewRequest. */
-                    interface IDeleteMerchantReviewRequest {
-
-                        /** DeleteMerchantReviewRequest name */
-                        name?: (string|null);
-                    }
-
-                    /** Represents a DeleteMerchantReviewRequest. */
-                    class DeleteMerchantReviewRequest implements IDeleteMerchantReviewRequest {
-
-                        /**
-                         * Constructs a new DeleteMerchantReviewRequest.
-                         * @param [properties] Properties to set
-                         */
-                        constructor(properties?: google.shopping.merchant.reviews.v1beta.IDeleteMerchantReviewRequest);
-
-                        /** DeleteMerchantReviewRequest name. */
-                        public name: string;
-
-                        /**
-                         * Creates a new DeleteMerchantReviewRequest instance using the specified properties.
-                         * @param [properties] Properties to set
-                         * @returns DeleteMerchantReviewRequest instance
-                         */
-                        public static create(properties?: google.shopping.merchant.reviews.v1beta.IDeleteMerchantReviewRequest): google.shopping.merchant.reviews.v1beta.DeleteMerchantReviewRequest;
-
-                        /**
-                         * Encodes the specified DeleteMerchantReviewRequest message. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.DeleteMerchantReviewRequest.verify|verify} messages.
-                         * @param message DeleteMerchantReviewRequest message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encode(message: google.shopping.merchant.reviews.v1beta.IDeleteMerchantReviewRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Encodes the specified DeleteMerchantReviewRequest message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.DeleteMerchantReviewRequest.verify|verify} messages.
-                         * @param message DeleteMerchantReviewRequest message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encodeDelimited(message: google.shopping.merchant.reviews.v1beta.IDeleteMerchantReviewRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Decodes a DeleteMerchantReviewRequest message from the specified reader or buffer.
-                         * @param reader Reader or buffer to decode from
-                         * @param [length] Message length if known beforehand
-                         * @returns DeleteMerchantReviewRequest
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1beta.DeleteMerchantReviewRequest;
-
-                        /**
-                         * Decodes a DeleteMerchantReviewRequest message from the specified reader or buffer, length delimited.
-                         * @param reader Reader or buffer to decode from
-                         * @returns DeleteMerchantReviewRequest
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1beta.DeleteMerchantReviewRequest;
-
-                        /**
-                         * Verifies a DeleteMerchantReviewRequest message.
-                         * @param message Plain object to verify
-                         * @returns `null` if valid, otherwise the reason why it is not
-                         */
-                        public static verify(message: { [k: string]: any }): (string|null);
-
-                        /**
-                         * Creates a DeleteMerchantReviewRequest message from a plain object. Also converts values to their respective internal types.
-                         * @param object Plain object
-                         * @returns DeleteMerchantReviewRequest
-                         */
-                        public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1beta.DeleteMerchantReviewRequest;
-
-                        /**
-                         * Creates a plain object from a DeleteMerchantReviewRequest message. Also converts values to other types if specified.
-                         * @param message DeleteMerchantReviewRequest
-                         * @param [options] Conversion options
-                         * @returns Plain object
-                         */
-                        public static toObject(message: google.shopping.merchant.reviews.v1beta.DeleteMerchantReviewRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                        /**
-                         * Converts this DeleteMerchantReviewRequest to JSON.
-                         * @returns JSON object
-                         */
-                        public toJSON(): { [k: string]: any };
-
-                        /**
-                         * Gets the default type url for DeleteMerchantReviewRequest
-                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                         * @returns The default type url
-                         */
-                        public static getTypeUrl(typeUrlPrefix?: string): string;
-                    }
-
-                    /** Properties of a ListMerchantReviewsRequest. */
-                    interface IListMerchantReviewsRequest {
-
-                        /** ListMerchantReviewsRequest parent */
-                        parent?: (string|null);
-
-                        /** ListMerchantReviewsRequest pageSize */
-                        pageSize?: (number|null);
-
-                        /** ListMerchantReviewsRequest pageToken */
-                        pageToken?: (string|null);
-                    }
-
-                    /** Represents a ListMerchantReviewsRequest. */
-                    class ListMerchantReviewsRequest implements IListMerchantReviewsRequest {
-
-                        /**
-                         * Constructs a new ListMerchantReviewsRequest.
-                         * @param [properties] Properties to set
-                         */
-                        constructor(properties?: google.shopping.merchant.reviews.v1beta.IListMerchantReviewsRequest);
-
-                        /** ListMerchantReviewsRequest parent. */
-                        public parent: string;
-
-                        /** ListMerchantReviewsRequest pageSize. */
-                        public pageSize: number;
-
-                        /** ListMerchantReviewsRequest pageToken. */
-                        public pageToken: string;
-
-                        /**
-                         * Creates a new ListMerchantReviewsRequest instance using the specified properties.
-                         * @param [properties] Properties to set
-                         * @returns ListMerchantReviewsRequest instance
-                         */
-                        public static create(properties?: google.shopping.merchant.reviews.v1beta.IListMerchantReviewsRequest): google.shopping.merchant.reviews.v1beta.ListMerchantReviewsRequest;
-
-                        /**
-                         * Encodes the specified ListMerchantReviewsRequest message. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.ListMerchantReviewsRequest.verify|verify} messages.
-                         * @param message ListMerchantReviewsRequest message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encode(message: google.shopping.merchant.reviews.v1beta.IListMerchantReviewsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Encodes the specified ListMerchantReviewsRequest message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.ListMerchantReviewsRequest.verify|verify} messages.
-                         * @param message ListMerchantReviewsRequest message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encodeDelimited(message: google.shopping.merchant.reviews.v1beta.IListMerchantReviewsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Decodes a ListMerchantReviewsRequest message from the specified reader or buffer.
-                         * @param reader Reader or buffer to decode from
-                         * @param [length] Message length if known beforehand
-                         * @returns ListMerchantReviewsRequest
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1beta.ListMerchantReviewsRequest;
-
-                        /**
-                         * Decodes a ListMerchantReviewsRequest message from the specified reader or buffer, length delimited.
-                         * @param reader Reader or buffer to decode from
-                         * @returns ListMerchantReviewsRequest
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1beta.ListMerchantReviewsRequest;
-
-                        /**
-                         * Verifies a ListMerchantReviewsRequest message.
-                         * @param message Plain object to verify
-                         * @returns `null` if valid, otherwise the reason why it is not
-                         */
-                        public static verify(message: { [k: string]: any }): (string|null);
-
-                        /**
-                         * Creates a ListMerchantReviewsRequest message from a plain object. Also converts values to their respective internal types.
-                         * @param object Plain object
-                         * @returns ListMerchantReviewsRequest
-                         */
-                        public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1beta.ListMerchantReviewsRequest;
-
-                        /**
-                         * Creates a plain object from a ListMerchantReviewsRequest message. Also converts values to other types if specified.
-                         * @param message ListMerchantReviewsRequest
-                         * @param [options] Conversion options
-                         * @returns Plain object
-                         */
-                        public static toObject(message: google.shopping.merchant.reviews.v1beta.ListMerchantReviewsRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                        /**
-                         * Converts this ListMerchantReviewsRequest to JSON.
-                         * @returns JSON object
-                         */
-                        public toJSON(): { [k: string]: any };
-
-                        /**
-                         * Gets the default type url for ListMerchantReviewsRequest
-                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                         * @returns The default type url
-                         */
-                        public static getTypeUrl(typeUrlPrefix?: string): string;
-                    }
-
-                    /** Properties of an InsertMerchantReviewRequest. */
-                    interface IInsertMerchantReviewRequest {
-
-                        /** InsertMerchantReviewRequest parent */
-                        parent?: (string|null);
-
-                        /** InsertMerchantReviewRequest merchantReview */
-                        merchantReview?: (google.shopping.merchant.reviews.v1beta.IMerchantReview|null);
-
-                        /** InsertMerchantReviewRequest dataSource */
-                        dataSource?: (string|null);
-                    }
-
-                    /** Represents an InsertMerchantReviewRequest. */
-                    class InsertMerchantReviewRequest implements IInsertMerchantReviewRequest {
-
-                        /**
-                         * Constructs a new InsertMerchantReviewRequest.
-                         * @param [properties] Properties to set
-                         */
-                        constructor(properties?: google.shopping.merchant.reviews.v1beta.IInsertMerchantReviewRequest);
-
-                        /** InsertMerchantReviewRequest parent. */
-                        public parent: string;
-
-                        /** InsertMerchantReviewRequest merchantReview. */
-                        public merchantReview?: (google.shopping.merchant.reviews.v1beta.IMerchantReview|null);
-
-                        /** InsertMerchantReviewRequest dataSource. */
-                        public dataSource: string;
-
-                        /**
-                         * Creates a new InsertMerchantReviewRequest instance using the specified properties.
-                         * @param [properties] Properties to set
-                         * @returns InsertMerchantReviewRequest instance
-                         */
-                        public static create(properties?: google.shopping.merchant.reviews.v1beta.IInsertMerchantReviewRequest): google.shopping.merchant.reviews.v1beta.InsertMerchantReviewRequest;
-
-                        /**
-                         * Encodes the specified InsertMerchantReviewRequest message. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.InsertMerchantReviewRequest.verify|verify} messages.
-                         * @param message InsertMerchantReviewRequest message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encode(message: google.shopping.merchant.reviews.v1beta.IInsertMerchantReviewRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Encodes the specified InsertMerchantReviewRequest message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.InsertMerchantReviewRequest.verify|verify} messages.
-                         * @param message InsertMerchantReviewRequest message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encodeDelimited(message: google.shopping.merchant.reviews.v1beta.IInsertMerchantReviewRequest, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Decodes an InsertMerchantReviewRequest message from the specified reader or buffer.
-                         * @param reader Reader or buffer to decode from
-                         * @param [length] Message length if known beforehand
-                         * @returns InsertMerchantReviewRequest
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1beta.InsertMerchantReviewRequest;
-
-                        /**
-                         * Decodes an InsertMerchantReviewRequest message from the specified reader or buffer, length delimited.
-                         * @param reader Reader or buffer to decode from
-                         * @returns InsertMerchantReviewRequest
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1beta.InsertMerchantReviewRequest;
-
-                        /**
-                         * Verifies an InsertMerchantReviewRequest message.
-                         * @param message Plain object to verify
-                         * @returns `null` if valid, otherwise the reason why it is not
-                         */
-                        public static verify(message: { [k: string]: any }): (string|null);
-
-                        /**
-                         * Creates an InsertMerchantReviewRequest message from a plain object. Also converts values to their respective internal types.
-                         * @param object Plain object
-                         * @returns InsertMerchantReviewRequest
-                         */
-                        public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1beta.InsertMerchantReviewRequest;
-
-                        /**
-                         * Creates a plain object from an InsertMerchantReviewRequest message. Also converts values to other types if specified.
-                         * @param message InsertMerchantReviewRequest
-                         * @param [options] Conversion options
-                         * @returns Plain object
-                         */
-                        public static toObject(message: google.shopping.merchant.reviews.v1beta.InsertMerchantReviewRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                        /**
-                         * Converts this InsertMerchantReviewRequest to JSON.
-                         * @returns JSON object
-                         */
-                        public toJSON(): { [k: string]: any };
-
-                        /**
-                         * Gets the default type url for InsertMerchantReviewRequest
-                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                         * @returns The default type url
-                         */
-                        public static getTypeUrl(typeUrlPrefix?: string): string;
-                    }
-
-                    /** Properties of a ListMerchantReviewsResponse. */
-                    interface IListMerchantReviewsResponse {
-
-                        /** ListMerchantReviewsResponse merchantReviews */
-                        merchantReviews?: (google.shopping.merchant.reviews.v1beta.IMerchantReview[]|null);
-
-                        /** ListMerchantReviewsResponse nextPageToken */
-                        nextPageToken?: (string|null);
-                    }
-
-                    /** Represents a ListMerchantReviewsResponse. */
-                    class ListMerchantReviewsResponse implements IListMerchantReviewsResponse {
-
-                        /**
-                         * Constructs a new ListMerchantReviewsResponse.
-                         * @param [properties] Properties to set
-                         */
-                        constructor(properties?: google.shopping.merchant.reviews.v1beta.IListMerchantReviewsResponse);
-
-                        /** ListMerchantReviewsResponse merchantReviews. */
-                        public merchantReviews: google.shopping.merchant.reviews.v1beta.IMerchantReview[];
-
-                        /** ListMerchantReviewsResponse nextPageToken. */
-                        public nextPageToken: string;
-
-                        /**
-                         * Creates a new ListMerchantReviewsResponse instance using the specified properties.
-                         * @param [properties] Properties to set
-                         * @returns ListMerchantReviewsResponse instance
-                         */
-                        public static create(properties?: google.shopping.merchant.reviews.v1beta.IListMerchantReviewsResponse): google.shopping.merchant.reviews.v1beta.ListMerchantReviewsResponse;
-
-                        /**
-                         * Encodes the specified ListMerchantReviewsResponse message. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.ListMerchantReviewsResponse.verify|verify} messages.
-                         * @param message ListMerchantReviewsResponse message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encode(message: google.shopping.merchant.reviews.v1beta.IListMerchantReviewsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Encodes the specified ListMerchantReviewsResponse message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.ListMerchantReviewsResponse.verify|verify} messages.
-                         * @param message ListMerchantReviewsResponse message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encodeDelimited(message: google.shopping.merchant.reviews.v1beta.IListMerchantReviewsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Decodes a ListMerchantReviewsResponse message from the specified reader or buffer.
-                         * @param reader Reader or buffer to decode from
-                         * @param [length] Message length if known beforehand
-                         * @returns ListMerchantReviewsResponse
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1beta.ListMerchantReviewsResponse;
-
-                        /**
-                         * Decodes a ListMerchantReviewsResponse message from the specified reader or buffer, length delimited.
-                         * @param reader Reader or buffer to decode from
-                         * @returns ListMerchantReviewsResponse
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1beta.ListMerchantReviewsResponse;
-
-                        /**
-                         * Verifies a ListMerchantReviewsResponse message.
-                         * @param message Plain object to verify
-                         * @returns `null` if valid, otherwise the reason why it is not
-                         */
-                        public static verify(message: { [k: string]: any }): (string|null);
-
-                        /**
-                         * Creates a ListMerchantReviewsResponse message from a plain object. Also converts values to their respective internal types.
-                         * @param object Plain object
-                         * @returns ListMerchantReviewsResponse
-                         */
-                        public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1beta.ListMerchantReviewsResponse;
-
-                        /**
-                         * Creates a plain object from a ListMerchantReviewsResponse message. Also converts values to other types if specified.
-                         * @param message ListMerchantReviewsResponse
-                         * @param [options] Conversion options
-                         * @returns Plain object
-                         */
-                        public static toObject(message: google.shopping.merchant.reviews.v1beta.ListMerchantReviewsResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                        /**
-                         * Converts this ListMerchantReviewsResponse to JSON.
-                         * @returns JSON object
-                         */
-                        public toJSON(): { [k: string]: any };
-
-                        /**
-                         * Gets the default type url for ListMerchantReviewsResponse
-                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                         * @returns The default type url
-                         */
-                        public static getTypeUrl(typeUrlPrefix?: string): string;
-                    }
-
-                    /** Properties of a MerchantReview. */
-                    interface IMerchantReview {
-
-                        /** MerchantReview name */
-                        name?: (string|null);
-
-                        /** MerchantReview merchantReviewId */
-                        merchantReviewId?: (string|null);
-
-                        /** MerchantReview merchantReviewAttributes */
-                        merchantReviewAttributes?: (google.shopping.merchant.reviews.v1beta.IMerchantReviewAttributes|null);
-
-                        /** MerchantReview customAttributes */
-                        customAttributes?: (google.shopping.type.ICustomAttribute[]|null);
-
-                        /** MerchantReview dataSource */
-                        dataSource?: (string|null);
-
-                        /** MerchantReview merchantReviewStatus */
-                        merchantReviewStatus?: (google.shopping.merchant.reviews.v1beta.IMerchantReviewStatus|null);
-                    }
-
-                    /** Represents a MerchantReview. */
-                    class MerchantReview implements IMerchantReview {
-
-                        /**
-                         * Constructs a new MerchantReview.
-                         * @param [properties] Properties to set
-                         */
-                        constructor(properties?: google.shopping.merchant.reviews.v1beta.IMerchantReview);
-
-                        /** MerchantReview name. */
-                        public name: string;
-
-                        /** MerchantReview merchantReviewId. */
-                        public merchantReviewId: string;
-
-                        /** MerchantReview merchantReviewAttributes. */
-                        public merchantReviewAttributes?: (google.shopping.merchant.reviews.v1beta.IMerchantReviewAttributes|null);
-
-                        /** MerchantReview customAttributes. */
-                        public customAttributes: google.shopping.type.ICustomAttribute[];
-
-                        /** MerchantReview dataSource. */
-                        public dataSource: string;
-
-                        /** MerchantReview merchantReviewStatus. */
-                        public merchantReviewStatus?: (google.shopping.merchant.reviews.v1beta.IMerchantReviewStatus|null);
-
-                        /**
-                         * Creates a new MerchantReview instance using the specified properties.
-                         * @param [properties] Properties to set
-                         * @returns MerchantReview instance
-                         */
-                        public static create(properties?: google.shopping.merchant.reviews.v1beta.IMerchantReview): google.shopping.merchant.reviews.v1beta.MerchantReview;
-
-                        /**
-                         * Encodes the specified MerchantReview message. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.MerchantReview.verify|verify} messages.
-                         * @param message MerchantReview message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encode(message: google.shopping.merchant.reviews.v1beta.IMerchantReview, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Encodes the specified MerchantReview message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.MerchantReview.verify|verify} messages.
-                         * @param message MerchantReview message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encodeDelimited(message: google.shopping.merchant.reviews.v1beta.IMerchantReview, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Decodes a MerchantReview message from the specified reader or buffer.
-                         * @param reader Reader or buffer to decode from
-                         * @param [length] Message length if known beforehand
-                         * @returns MerchantReview
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1beta.MerchantReview;
-
-                        /**
-                         * Decodes a MerchantReview message from the specified reader or buffer, length delimited.
-                         * @param reader Reader or buffer to decode from
-                         * @returns MerchantReview
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1beta.MerchantReview;
-
-                        /**
-                         * Verifies a MerchantReview message.
-                         * @param message Plain object to verify
-                         * @returns `null` if valid, otherwise the reason why it is not
-                         */
-                        public static verify(message: { [k: string]: any }): (string|null);
-
-                        /**
-                         * Creates a MerchantReview message from a plain object. Also converts values to their respective internal types.
-                         * @param object Plain object
-                         * @returns MerchantReview
-                         */
-                        public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1beta.MerchantReview;
-
-                        /**
-                         * Creates a plain object from a MerchantReview message. Also converts values to other types if specified.
-                         * @param message MerchantReview
-                         * @param [options] Conversion options
-                         * @returns Plain object
-                         */
-                        public static toObject(message: google.shopping.merchant.reviews.v1beta.MerchantReview, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                        /**
-                         * Converts this MerchantReview to JSON.
-                         * @returns JSON object
-                         */
-                        public toJSON(): { [k: string]: any };
-
-                        /**
-                         * Gets the default type url for MerchantReview
-                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                         * @returns The default type url
-                         */
-                        public static getTypeUrl(typeUrlPrefix?: string): string;
-                    }
-
-                    /** Properties of a MerchantReviewAttributes. */
-                    interface IMerchantReviewAttributes {
-
-                        /** MerchantReviewAttributes merchantId */
-                        merchantId?: (string|null);
-
-                        /** MerchantReviewAttributes merchantDisplayName */
-                        merchantDisplayName?: (string|null);
-
-                        /** MerchantReviewAttributes merchantLink */
-                        merchantLink?: (string|null);
-
-                        /** MerchantReviewAttributes merchantRatingLink */
-                        merchantRatingLink?: (string|null);
-
-                        /** MerchantReviewAttributes minRating */
-                        minRating?: (number|Long|string|null);
-
-                        /** MerchantReviewAttributes maxRating */
-                        maxRating?: (number|Long|string|null);
-
-                        /** MerchantReviewAttributes rating */
-                        rating?: (number|null);
-
-                        /** MerchantReviewAttributes title */
-                        title?: (string|null);
-
-                        /** MerchantReviewAttributes content */
-                        content?: (string|null);
-
-                        /** MerchantReviewAttributes reviewerId */
-                        reviewerId?: (string|null);
-
-                        /** MerchantReviewAttributes reviewerUsername */
-                        reviewerUsername?: (string|null);
-
-                        /** MerchantReviewAttributes isAnonymous */
-                        isAnonymous?: (boolean|null);
-
-                        /** MerchantReviewAttributes collectionMethod */
-                        collectionMethod?: (google.shopping.merchant.reviews.v1beta.MerchantReviewAttributes.CollectionMethod|keyof typeof google.shopping.merchant.reviews.v1beta.MerchantReviewAttributes.CollectionMethod|null);
-
-                        /** MerchantReviewAttributes reviewTime */
-                        reviewTime?: (google.protobuf.ITimestamp|null);
-
-                        /** MerchantReviewAttributes reviewLanguage */
-                        reviewLanguage?: (string|null);
-
-                        /** MerchantReviewAttributes reviewCountry */
-                        reviewCountry?: (string|null);
-                    }
-
-                    /** Represents a MerchantReviewAttributes. */
-                    class MerchantReviewAttributes implements IMerchantReviewAttributes {
-
-                        /**
-                         * Constructs a new MerchantReviewAttributes.
-                         * @param [properties] Properties to set
-                         */
-                        constructor(properties?: google.shopping.merchant.reviews.v1beta.IMerchantReviewAttributes);
-
-                        /** MerchantReviewAttributes merchantId. */
-                        public merchantId?: (string|null);
-
-                        /** MerchantReviewAttributes merchantDisplayName. */
-                        public merchantDisplayName?: (string|null);
-
-                        /** MerchantReviewAttributes merchantLink. */
-                        public merchantLink?: (string|null);
-
-                        /** MerchantReviewAttributes merchantRatingLink. */
-                        public merchantRatingLink?: (string|null);
-
-                        /** MerchantReviewAttributes minRating. */
-                        public minRating?: (number|Long|string|null);
-
-                        /** MerchantReviewAttributes maxRating. */
-                        public maxRating?: (number|Long|string|null);
-
-                        /** MerchantReviewAttributes rating. */
-                        public rating?: (number|null);
-
-                        /** MerchantReviewAttributes title. */
-                        public title?: (string|null);
-
-                        /** MerchantReviewAttributes content. */
-                        public content?: (string|null);
-
-                        /** MerchantReviewAttributes reviewerId. */
-                        public reviewerId?: (string|null);
-
-                        /** MerchantReviewAttributes reviewerUsername. */
-                        public reviewerUsername?: (string|null);
-
-                        /** MerchantReviewAttributes isAnonymous. */
-                        public isAnonymous?: (boolean|null);
-
-                        /** MerchantReviewAttributes collectionMethod. */
-                        public collectionMethod?: (google.shopping.merchant.reviews.v1beta.MerchantReviewAttributes.CollectionMethod|keyof typeof google.shopping.merchant.reviews.v1beta.MerchantReviewAttributes.CollectionMethod|null);
-
-                        /** MerchantReviewAttributes reviewTime. */
-                        public reviewTime?: (google.protobuf.ITimestamp|null);
-
-                        /** MerchantReviewAttributes reviewLanguage. */
-                        public reviewLanguage?: (string|null);
-
-                        /** MerchantReviewAttributes reviewCountry. */
-                        public reviewCountry?: (string|null);
-
-                        /**
-                         * Creates a new MerchantReviewAttributes instance using the specified properties.
-                         * @param [properties] Properties to set
-                         * @returns MerchantReviewAttributes instance
-                         */
-                        public static create(properties?: google.shopping.merchant.reviews.v1beta.IMerchantReviewAttributes): google.shopping.merchant.reviews.v1beta.MerchantReviewAttributes;
-
-                        /**
-                         * Encodes the specified MerchantReviewAttributes message. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.MerchantReviewAttributes.verify|verify} messages.
-                         * @param message MerchantReviewAttributes message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encode(message: google.shopping.merchant.reviews.v1beta.IMerchantReviewAttributes, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Encodes the specified MerchantReviewAttributes message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.MerchantReviewAttributes.verify|verify} messages.
-                         * @param message MerchantReviewAttributes message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encodeDelimited(message: google.shopping.merchant.reviews.v1beta.IMerchantReviewAttributes, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Decodes a MerchantReviewAttributes message from the specified reader or buffer.
-                         * @param reader Reader or buffer to decode from
-                         * @param [length] Message length if known beforehand
-                         * @returns MerchantReviewAttributes
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1beta.MerchantReviewAttributes;
-
-                        /**
-                         * Decodes a MerchantReviewAttributes message from the specified reader or buffer, length delimited.
-                         * @param reader Reader or buffer to decode from
-                         * @returns MerchantReviewAttributes
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1beta.MerchantReviewAttributes;
-
-                        /**
-                         * Verifies a MerchantReviewAttributes message.
-                         * @param message Plain object to verify
-                         * @returns `null` if valid, otherwise the reason why it is not
-                         */
-                        public static verify(message: { [k: string]: any }): (string|null);
-
-                        /**
-                         * Creates a MerchantReviewAttributes message from a plain object. Also converts values to their respective internal types.
-                         * @param object Plain object
-                         * @returns MerchantReviewAttributes
-                         */
-                        public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1beta.MerchantReviewAttributes;
-
-                        /**
-                         * Creates a plain object from a MerchantReviewAttributes message. Also converts values to other types if specified.
-                         * @param message MerchantReviewAttributes
-                         * @param [options] Conversion options
-                         * @returns Plain object
-                         */
-                        public static toObject(message: google.shopping.merchant.reviews.v1beta.MerchantReviewAttributes, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                        /**
-                         * Converts this MerchantReviewAttributes to JSON.
-                         * @returns JSON object
-                         */
-                        public toJSON(): { [k: string]: any };
-
-                        /**
-                         * Gets the default type url for MerchantReviewAttributes
-                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                         * @returns The default type url
-                         */
-                        public static getTypeUrl(typeUrlPrefix?: string): string;
-                    }
-
-                    namespace MerchantReviewAttributes {
-
-                        /** CollectionMethod enum. */
-                        enum CollectionMethod {
-                            COLLECTION_METHOD_UNSPECIFIED = 0,
-                            MERCHANT_UNSOLICITED = 1,
-                            POINT_OF_SALE = 2,
-                            AFTER_FULFILLMENT = 3
-                        }
-                    }
-
-                    /** Properties of a MerchantReviewStatus. */
-                    interface IMerchantReviewStatus {
-
-                        /** MerchantReviewStatus destinationStatuses */
-                        destinationStatuses?: (google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.IMerchantReviewDestinationStatus[]|null);
-
-                        /** MerchantReviewStatus itemLevelIssues */
-                        itemLevelIssues?: (google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.IMerchantReviewItemLevelIssue[]|null);
-
-                        /** MerchantReviewStatus createTime */
-                        createTime?: (google.protobuf.ITimestamp|null);
-
-                        /** MerchantReviewStatus lastUpdateTime */
-                        lastUpdateTime?: (google.protobuf.ITimestamp|null);
-                    }
-
-                    /** Represents a MerchantReviewStatus. */
-                    class MerchantReviewStatus implements IMerchantReviewStatus {
-
-                        /**
-                         * Constructs a new MerchantReviewStatus.
-                         * @param [properties] Properties to set
-                         */
-                        constructor(properties?: google.shopping.merchant.reviews.v1beta.IMerchantReviewStatus);
-
-                        /** MerchantReviewStatus destinationStatuses. */
-                        public destinationStatuses: google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.IMerchantReviewDestinationStatus[];
-
-                        /** MerchantReviewStatus itemLevelIssues. */
-                        public itemLevelIssues: google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.IMerchantReviewItemLevelIssue[];
-
-                        /** MerchantReviewStatus createTime. */
-                        public createTime?: (google.protobuf.ITimestamp|null);
-
-                        /** MerchantReviewStatus lastUpdateTime. */
-                        public lastUpdateTime?: (google.protobuf.ITimestamp|null);
-
-                        /**
-                         * Creates a new MerchantReviewStatus instance using the specified properties.
-                         * @param [properties] Properties to set
-                         * @returns MerchantReviewStatus instance
-                         */
-                        public static create(properties?: google.shopping.merchant.reviews.v1beta.IMerchantReviewStatus): google.shopping.merchant.reviews.v1beta.MerchantReviewStatus;
-
-                        /**
-                         * Encodes the specified MerchantReviewStatus message. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.verify|verify} messages.
-                         * @param message MerchantReviewStatus message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encode(message: google.shopping.merchant.reviews.v1beta.IMerchantReviewStatus, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Encodes the specified MerchantReviewStatus message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.verify|verify} messages.
-                         * @param message MerchantReviewStatus message or plain object to encode
-                         * @param [writer] Writer to encode to
-                         * @returns Writer
-                         */
-                        public static encodeDelimited(message: google.shopping.merchant.reviews.v1beta.IMerchantReviewStatus, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                        /**
-                         * Decodes a MerchantReviewStatus message from the specified reader or buffer.
-                         * @param reader Reader or buffer to decode from
-                         * @param [length] Message length if known beforehand
-                         * @returns MerchantReviewStatus
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1beta.MerchantReviewStatus;
-
-                        /**
-                         * Decodes a MerchantReviewStatus message from the specified reader or buffer, length delimited.
-                         * @param reader Reader or buffer to decode from
-                         * @returns MerchantReviewStatus
-                         * @throws {Error} If the payload is not a reader or valid buffer
-                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                         */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1beta.MerchantReviewStatus;
-
-                        /**
-                         * Verifies a MerchantReviewStatus message.
-                         * @param message Plain object to verify
-                         * @returns `null` if valid, otherwise the reason why it is not
-                         */
-                        public static verify(message: { [k: string]: any }): (string|null);
-
-                        /**
-                         * Creates a MerchantReviewStatus message from a plain object. Also converts values to their respective internal types.
-                         * @param object Plain object
-                         * @returns MerchantReviewStatus
-                         */
-                        public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1beta.MerchantReviewStatus;
-
-                        /**
-                         * Creates a plain object from a MerchantReviewStatus message. Also converts values to other types if specified.
-                         * @param message MerchantReviewStatus
-                         * @param [options] Conversion options
-                         * @returns Plain object
-                         */
-                        public static toObject(message: google.shopping.merchant.reviews.v1beta.MerchantReviewStatus, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                        /**
-                         * Converts this MerchantReviewStatus to JSON.
-                         * @returns JSON object
-                         */
-                        public toJSON(): { [k: string]: any };
-
-                        /**
-                         * Gets the default type url for MerchantReviewStatus
-                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                         * @returns The default type url
-                         */
-                        public static getTypeUrl(typeUrlPrefix?: string): string;
-                    }
-
-                    namespace MerchantReviewStatus {
-
-                        /** Properties of a MerchantReviewDestinationStatus. */
-                        interface IMerchantReviewDestinationStatus {
-
-                            /** MerchantReviewDestinationStatus reportingContext */
-                            reportingContext?: (google.shopping.type.ReportingContext.ReportingContextEnum|keyof typeof google.shopping.type.ReportingContext.ReportingContextEnum|null);
-                        }
-
-                        /** Represents a MerchantReviewDestinationStatus. */
-                        class MerchantReviewDestinationStatus implements IMerchantReviewDestinationStatus {
-
-                            /**
-                             * Constructs a new MerchantReviewDestinationStatus.
-                             * @param [properties] Properties to set
-                             */
-                            constructor(properties?: google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.IMerchantReviewDestinationStatus);
-
-                            /** MerchantReviewDestinationStatus reportingContext. */
-                            public reportingContext: (google.shopping.type.ReportingContext.ReportingContextEnum|keyof typeof google.shopping.type.ReportingContext.ReportingContextEnum);
-
-                            /**
-                             * Creates a new MerchantReviewDestinationStatus instance using the specified properties.
-                             * @param [properties] Properties to set
-                             * @returns MerchantReviewDestinationStatus instance
-                             */
-                            public static create(properties?: google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.IMerchantReviewDestinationStatus): google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.MerchantReviewDestinationStatus;
-
-                            /**
-                             * Encodes the specified MerchantReviewDestinationStatus message. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.MerchantReviewDestinationStatus.verify|verify} messages.
-                             * @param message MerchantReviewDestinationStatus message or plain object to encode
-                             * @param [writer] Writer to encode to
-                             * @returns Writer
-                             */
-                            public static encode(message: google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.IMerchantReviewDestinationStatus, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                            /**
-                             * Encodes the specified MerchantReviewDestinationStatus message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.MerchantReviewDestinationStatus.verify|verify} messages.
-                             * @param message MerchantReviewDestinationStatus message or plain object to encode
-                             * @param [writer] Writer to encode to
-                             * @returns Writer
-                             */
-                            public static encodeDelimited(message: google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.IMerchantReviewDestinationStatus, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                            /**
-                             * Decodes a MerchantReviewDestinationStatus message from the specified reader or buffer.
-                             * @param reader Reader or buffer to decode from
-                             * @param [length] Message length if known beforehand
-                             * @returns MerchantReviewDestinationStatus
-                             * @throws {Error} If the payload is not a reader or valid buffer
-                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                             */
-                            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.MerchantReviewDestinationStatus;
-
-                            /**
-                             * Decodes a MerchantReviewDestinationStatus message from the specified reader or buffer, length delimited.
-                             * @param reader Reader or buffer to decode from
-                             * @returns MerchantReviewDestinationStatus
-                             * @throws {Error} If the payload is not a reader or valid buffer
-                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                             */
-                            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.MerchantReviewDestinationStatus;
-
-                            /**
-                             * Verifies a MerchantReviewDestinationStatus message.
-                             * @param message Plain object to verify
-                             * @returns `null` if valid, otherwise the reason why it is not
-                             */
-                            public static verify(message: { [k: string]: any }): (string|null);
-
-                            /**
-                             * Creates a MerchantReviewDestinationStatus message from a plain object. Also converts values to their respective internal types.
-                             * @param object Plain object
-                             * @returns MerchantReviewDestinationStatus
-                             */
-                            public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.MerchantReviewDestinationStatus;
-
-                            /**
-                             * Creates a plain object from a MerchantReviewDestinationStatus message. Also converts values to other types if specified.
-                             * @param message MerchantReviewDestinationStatus
-                             * @param [options] Conversion options
-                             * @returns Plain object
-                             */
-                            public static toObject(message: google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.MerchantReviewDestinationStatus, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                            /**
-                             * Converts this MerchantReviewDestinationStatus to JSON.
-                             * @returns JSON object
-                             */
-                            public toJSON(): { [k: string]: any };
-
-                            /**
-                             * Gets the default type url for MerchantReviewDestinationStatus
-                             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                             * @returns The default type url
-                             */
-                            public static getTypeUrl(typeUrlPrefix?: string): string;
-                        }
-
-                        /** Properties of a MerchantReviewItemLevelIssue. */
-                        interface IMerchantReviewItemLevelIssue {
-
-                            /** MerchantReviewItemLevelIssue code */
-                            code?: (string|null);
-
-                            /** MerchantReviewItemLevelIssue severity */
-                            severity?: (google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.MerchantReviewItemLevelIssue.Severity|keyof typeof google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.MerchantReviewItemLevelIssue.Severity|null);
-
-                            /** MerchantReviewItemLevelIssue resolution */
-                            resolution?: (string|null);
-
-                            /** MerchantReviewItemLevelIssue attribute */
-                            attribute?: (string|null);
-
-                            /** MerchantReviewItemLevelIssue reportingContext */
-                            reportingContext?: (google.shopping.type.ReportingContext.ReportingContextEnum|keyof typeof google.shopping.type.ReportingContext.ReportingContextEnum|null);
-
-                            /** MerchantReviewItemLevelIssue description */
-                            description?: (string|null);
-
-                            /** MerchantReviewItemLevelIssue detail */
-                            detail?: (string|null);
-
-                            /** MerchantReviewItemLevelIssue documentation */
-                            documentation?: (string|null);
-                        }
-
-                        /** Represents a MerchantReviewItemLevelIssue. */
-                        class MerchantReviewItemLevelIssue implements IMerchantReviewItemLevelIssue {
-
-                            /**
-                             * Constructs a new MerchantReviewItemLevelIssue.
-                             * @param [properties] Properties to set
-                             */
-                            constructor(properties?: google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.IMerchantReviewItemLevelIssue);
-
-                            /** MerchantReviewItemLevelIssue code. */
-                            public code: string;
-
-                            /** MerchantReviewItemLevelIssue severity. */
-                            public severity: (google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.MerchantReviewItemLevelIssue.Severity|keyof typeof google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.MerchantReviewItemLevelIssue.Severity);
-
-                            /** MerchantReviewItemLevelIssue resolution. */
-                            public resolution: string;
-
-                            /** MerchantReviewItemLevelIssue attribute. */
-                            public attribute: string;
-
-                            /** MerchantReviewItemLevelIssue reportingContext. */
-                            public reportingContext: (google.shopping.type.ReportingContext.ReportingContextEnum|keyof typeof google.shopping.type.ReportingContext.ReportingContextEnum);
-
-                            /** MerchantReviewItemLevelIssue description. */
-                            public description: string;
-
-                            /** MerchantReviewItemLevelIssue detail. */
-                            public detail: string;
-
-                            /** MerchantReviewItemLevelIssue documentation. */
-                            public documentation: string;
-
-                            /**
-                             * Creates a new MerchantReviewItemLevelIssue instance using the specified properties.
-                             * @param [properties] Properties to set
-                             * @returns MerchantReviewItemLevelIssue instance
-                             */
-                            public static create(properties?: google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.IMerchantReviewItemLevelIssue): google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.MerchantReviewItemLevelIssue;
-
-                            /**
-                             * Encodes the specified MerchantReviewItemLevelIssue message. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.MerchantReviewItemLevelIssue.verify|verify} messages.
-                             * @param message MerchantReviewItemLevelIssue message or plain object to encode
-                             * @param [writer] Writer to encode to
-                             * @returns Writer
-                             */
-                            public static encode(message: google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.IMerchantReviewItemLevelIssue, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                            /**
-                             * Encodes the specified MerchantReviewItemLevelIssue message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.MerchantReviewItemLevelIssue.verify|verify} messages.
-                             * @param message MerchantReviewItemLevelIssue message or plain object to encode
-                             * @param [writer] Writer to encode to
-                             * @returns Writer
-                             */
-                            public static encodeDelimited(message: google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.IMerchantReviewItemLevelIssue, writer?: $protobuf.Writer): $protobuf.Writer;
-
-                            /**
-                             * Decodes a MerchantReviewItemLevelIssue message from the specified reader or buffer.
-                             * @param reader Reader or buffer to decode from
-                             * @param [length] Message length if known beforehand
-                             * @returns MerchantReviewItemLevelIssue
-                             * @throws {Error} If the payload is not a reader or valid buffer
-                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                             */
-                            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.MerchantReviewItemLevelIssue;
-
-                            /**
-                             * Decodes a MerchantReviewItemLevelIssue message from the specified reader or buffer, length delimited.
-                             * @param reader Reader or buffer to decode from
-                             * @returns MerchantReviewItemLevelIssue
-                             * @throws {Error} If the payload is not a reader or valid buffer
-                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                             */
-                            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.MerchantReviewItemLevelIssue;
-
-                            /**
-                             * Verifies a MerchantReviewItemLevelIssue message.
-                             * @param message Plain object to verify
-                             * @returns `null` if valid, otherwise the reason why it is not
-                             */
-                            public static verify(message: { [k: string]: any }): (string|null);
-
-                            /**
-                             * Creates a MerchantReviewItemLevelIssue message from a plain object. Also converts values to their respective internal types.
-                             * @param object Plain object
-                             * @returns MerchantReviewItemLevelIssue
-                             */
-                            public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.MerchantReviewItemLevelIssue;
-
-                            /**
-                             * Creates a plain object from a MerchantReviewItemLevelIssue message. Also converts values to other types if specified.
-                             * @param message MerchantReviewItemLevelIssue
-                             * @param [options] Conversion options
-                             * @returns Plain object
-                             */
-                            public static toObject(message: google.shopping.merchant.reviews.v1beta.MerchantReviewStatus.MerchantReviewItemLevelIssue, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-                            /**
-                             * Converts this MerchantReviewItemLevelIssue to JSON.
-                             * @returns JSON object
-                             */
-                            public toJSON(): { [k: string]: any };
-
-                            /**
-                             * Gets the default type url for MerchantReviewItemLevelIssue
-                             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-                             * @returns The default type url
-                             */
-                            public static getTypeUrl(typeUrlPrefix?: string): string;
-                        }
-
-                        namespace MerchantReviewItemLevelIssue {
-
-                            /** Severity enum. */
-                            enum Severity {
-                                SEVERITY_UNSPECIFIED = 0,
-                                NOT_IMPACTED = 1,
-                                DISAPPROVED = 2
-                            }
-                        }
-                    }
+                /** Namespace v1. */
+                namespace v1 {
 
                     /** Represents a ProductReviewsService */
                     class ProductReviewsService extends $protobuf.rpc.Service {
@@ -1366,83 +54,83 @@ export namespace google {
                          * @param request GetProductReviewRequest message or plain object
                          * @param callback Node-style callback called with the error, if any, and ProductReview
                          */
-                        public getProductReview(request: google.shopping.merchant.reviews.v1beta.IGetProductReviewRequest, callback: google.shopping.merchant.reviews.v1beta.ProductReviewsService.GetProductReviewCallback): void;
+                        public getProductReview(request: google.shopping.merchant.reviews.v1.IGetProductReviewRequest, callback: google.shopping.merchant.reviews.v1.ProductReviewsService.GetProductReviewCallback): void;
 
                         /**
                          * Calls GetProductReview.
                          * @param request GetProductReviewRequest message or plain object
                          * @returns Promise
                          */
-                        public getProductReview(request: google.shopping.merchant.reviews.v1beta.IGetProductReviewRequest): Promise<google.shopping.merchant.reviews.v1beta.ProductReview>;
+                        public getProductReview(request: google.shopping.merchant.reviews.v1.IGetProductReviewRequest): Promise<google.shopping.merchant.reviews.v1.ProductReview>;
 
                         /**
                          * Calls ListProductReviews.
                          * @param request ListProductReviewsRequest message or plain object
                          * @param callback Node-style callback called with the error, if any, and ListProductReviewsResponse
                          */
-                        public listProductReviews(request: google.shopping.merchant.reviews.v1beta.IListProductReviewsRequest, callback: google.shopping.merchant.reviews.v1beta.ProductReviewsService.ListProductReviewsCallback): void;
+                        public listProductReviews(request: google.shopping.merchant.reviews.v1.IListProductReviewsRequest, callback: google.shopping.merchant.reviews.v1.ProductReviewsService.ListProductReviewsCallback): void;
 
                         /**
                          * Calls ListProductReviews.
                          * @param request ListProductReviewsRequest message or plain object
                          * @returns Promise
                          */
-                        public listProductReviews(request: google.shopping.merchant.reviews.v1beta.IListProductReviewsRequest): Promise<google.shopping.merchant.reviews.v1beta.ListProductReviewsResponse>;
+                        public listProductReviews(request: google.shopping.merchant.reviews.v1.IListProductReviewsRequest): Promise<google.shopping.merchant.reviews.v1.ListProductReviewsResponse>;
 
                         /**
                          * Calls InsertProductReview.
                          * @param request InsertProductReviewRequest message or plain object
                          * @param callback Node-style callback called with the error, if any, and ProductReview
                          */
-                        public insertProductReview(request: google.shopping.merchant.reviews.v1beta.IInsertProductReviewRequest, callback: google.shopping.merchant.reviews.v1beta.ProductReviewsService.InsertProductReviewCallback): void;
+                        public insertProductReview(request: google.shopping.merchant.reviews.v1.IInsertProductReviewRequest, callback: google.shopping.merchant.reviews.v1.ProductReviewsService.InsertProductReviewCallback): void;
 
                         /**
                          * Calls InsertProductReview.
                          * @param request InsertProductReviewRequest message or plain object
                          * @returns Promise
                          */
-                        public insertProductReview(request: google.shopping.merchant.reviews.v1beta.IInsertProductReviewRequest): Promise<google.shopping.merchant.reviews.v1beta.ProductReview>;
+                        public insertProductReview(request: google.shopping.merchant.reviews.v1.IInsertProductReviewRequest): Promise<google.shopping.merchant.reviews.v1.ProductReview>;
 
                         /**
                          * Calls DeleteProductReview.
                          * @param request DeleteProductReviewRequest message or plain object
                          * @param callback Node-style callback called with the error, if any, and Empty
                          */
-                        public deleteProductReview(request: google.shopping.merchant.reviews.v1beta.IDeleteProductReviewRequest, callback: google.shopping.merchant.reviews.v1beta.ProductReviewsService.DeleteProductReviewCallback): void;
+                        public deleteProductReview(request: google.shopping.merchant.reviews.v1.IDeleteProductReviewRequest, callback: google.shopping.merchant.reviews.v1.ProductReviewsService.DeleteProductReviewCallback): void;
 
                         /**
                          * Calls DeleteProductReview.
                          * @param request DeleteProductReviewRequest message or plain object
                          * @returns Promise
                          */
-                        public deleteProductReview(request: google.shopping.merchant.reviews.v1beta.IDeleteProductReviewRequest): Promise<google.protobuf.Empty>;
+                        public deleteProductReview(request: google.shopping.merchant.reviews.v1.IDeleteProductReviewRequest): Promise<google.protobuf.Empty>;
                     }
 
                     namespace ProductReviewsService {
 
                         /**
-                         * Callback as used by {@link google.shopping.merchant.reviews.v1beta.ProductReviewsService|getProductReview}.
+                         * Callback as used by {@link google.shopping.merchant.reviews.v1.ProductReviewsService|getProductReview}.
                          * @param error Error, if any
                          * @param [response] ProductReview
                          */
-                        type GetProductReviewCallback = (error: (Error|null), response?: google.shopping.merchant.reviews.v1beta.ProductReview) => void;
+                        type GetProductReviewCallback = (error: (Error|null), response?: google.shopping.merchant.reviews.v1.ProductReview) => void;
 
                         /**
-                         * Callback as used by {@link google.shopping.merchant.reviews.v1beta.ProductReviewsService|listProductReviews}.
+                         * Callback as used by {@link google.shopping.merchant.reviews.v1.ProductReviewsService|listProductReviews}.
                          * @param error Error, if any
                          * @param [response] ListProductReviewsResponse
                          */
-                        type ListProductReviewsCallback = (error: (Error|null), response?: google.shopping.merchant.reviews.v1beta.ListProductReviewsResponse) => void;
+                        type ListProductReviewsCallback = (error: (Error|null), response?: google.shopping.merchant.reviews.v1.ListProductReviewsResponse) => void;
 
                         /**
-                         * Callback as used by {@link google.shopping.merchant.reviews.v1beta.ProductReviewsService|insertProductReview}.
+                         * Callback as used by {@link google.shopping.merchant.reviews.v1.ProductReviewsService|insertProductReview}.
                          * @param error Error, if any
                          * @param [response] ProductReview
                          */
-                        type InsertProductReviewCallback = (error: (Error|null), response?: google.shopping.merchant.reviews.v1beta.ProductReview) => void;
+                        type InsertProductReviewCallback = (error: (Error|null), response?: google.shopping.merchant.reviews.v1.ProductReview) => void;
 
                         /**
-                         * Callback as used by {@link google.shopping.merchant.reviews.v1beta.ProductReviewsService|deleteProductReview}.
+                         * Callback as used by {@link google.shopping.merchant.reviews.v1.ProductReviewsService|deleteProductReview}.
                          * @param error Error, if any
                          * @param [response] Empty
                          */
@@ -1463,7 +151,7 @@ export namespace google {
                          * Constructs a new GetProductReviewRequest.
                          * @param [properties] Properties to set
                          */
-                        constructor(properties?: google.shopping.merchant.reviews.v1beta.IGetProductReviewRequest);
+                        constructor(properties?: google.shopping.merchant.reviews.v1.IGetProductReviewRequest);
 
                         /** GetProductReviewRequest name. */
                         public name: string;
@@ -1473,23 +161,23 @@ export namespace google {
                          * @param [properties] Properties to set
                          * @returns GetProductReviewRequest instance
                          */
-                        public static create(properties?: google.shopping.merchant.reviews.v1beta.IGetProductReviewRequest): google.shopping.merchant.reviews.v1beta.GetProductReviewRequest;
+                        public static create(properties?: google.shopping.merchant.reviews.v1.IGetProductReviewRequest): google.shopping.merchant.reviews.v1.GetProductReviewRequest;
 
                         /**
-                         * Encodes the specified GetProductReviewRequest message. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.GetProductReviewRequest.verify|verify} messages.
+                         * Encodes the specified GetProductReviewRequest message. Does not implicitly {@link google.shopping.merchant.reviews.v1.GetProductReviewRequest.verify|verify} messages.
                          * @param message GetProductReviewRequest message or plain object to encode
                          * @param [writer] Writer to encode to
                          * @returns Writer
                          */
-                        public static encode(message: google.shopping.merchant.reviews.v1beta.IGetProductReviewRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+                        public static encode(message: google.shopping.merchant.reviews.v1.IGetProductReviewRequest, writer?: $protobuf.Writer): $protobuf.Writer;
 
                         /**
-                         * Encodes the specified GetProductReviewRequest message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.GetProductReviewRequest.verify|verify} messages.
+                         * Encodes the specified GetProductReviewRequest message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1.GetProductReviewRequest.verify|verify} messages.
                          * @param message GetProductReviewRequest message or plain object to encode
                          * @param [writer] Writer to encode to
                          * @returns Writer
                          */
-                        public static encodeDelimited(message: google.shopping.merchant.reviews.v1beta.IGetProductReviewRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+                        public static encodeDelimited(message: google.shopping.merchant.reviews.v1.IGetProductReviewRequest, writer?: $protobuf.Writer): $protobuf.Writer;
 
                         /**
                          * Decodes a GetProductReviewRequest message from the specified reader or buffer.
@@ -1499,7 +187,7 @@ export namespace google {
                          * @throws {Error} If the payload is not a reader or valid buffer
                          * @throws {$protobuf.util.ProtocolError} If required fields are missing
                          */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1beta.GetProductReviewRequest;
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1.GetProductReviewRequest;
 
                         /**
                          * Decodes a GetProductReviewRequest message from the specified reader or buffer, length delimited.
@@ -1508,7 +196,7 @@ export namespace google {
                          * @throws {Error} If the payload is not a reader or valid buffer
                          * @throws {$protobuf.util.ProtocolError} If required fields are missing
                          */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1beta.GetProductReviewRequest;
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1.GetProductReviewRequest;
 
                         /**
                          * Verifies a GetProductReviewRequest message.
@@ -1522,7 +210,7 @@ export namespace google {
                          * @param object Plain object
                          * @returns GetProductReviewRequest
                          */
-                        public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1beta.GetProductReviewRequest;
+                        public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1.GetProductReviewRequest;
 
                         /**
                          * Creates a plain object from a GetProductReviewRequest message. Also converts values to other types if specified.
@@ -1530,7 +218,7 @@ export namespace google {
                          * @param [options] Conversion options
                          * @returns Plain object
                          */
-                        public static toObject(message: google.shopping.merchant.reviews.v1beta.GetProductReviewRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+                        public static toObject(message: google.shopping.merchant.reviews.v1.GetProductReviewRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
                         /**
                          * Converts this GetProductReviewRequest to JSON.
@@ -1560,7 +248,7 @@ export namespace google {
                          * Constructs a new DeleteProductReviewRequest.
                          * @param [properties] Properties to set
                          */
-                        constructor(properties?: google.shopping.merchant.reviews.v1beta.IDeleteProductReviewRequest);
+                        constructor(properties?: google.shopping.merchant.reviews.v1.IDeleteProductReviewRequest);
 
                         /** DeleteProductReviewRequest name. */
                         public name: string;
@@ -1570,23 +258,23 @@ export namespace google {
                          * @param [properties] Properties to set
                          * @returns DeleteProductReviewRequest instance
                          */
-                        public static create(properties?: google.shopping.merchant.reviews.v1beta.IDeleteProductReviewRequest): google.shopping.merchant.reviews.v1beta.DeleteProductReviewRequest;
+                        public static create(properties?: google.shopping.merchant.reviews.v1.IDeleteProductReviewRequest): google.shopping.merchant.reviews.v1.DeleteProductReviewRequest;
 
                         /**
-                         * Encodes the specified DeleteProductReviewRequest message. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.DeleteProductReviewRequest.verify|verify} messages.
+                         * Encodes the specified DeleteProductReviewRequest message. Does not implicitly {@link google.shopping.merchant.reviews.v1.DeleteProductReviewRequest.verify|verify} messages.
                          * @param message DeleteProductReviewRequest message or plain object to encode
                          * @param [writer] Writer to encode to
                          * @returns Writer
                          */
-                        public static encode(message: google.shopping.merchant.reviews.v1beta.IDeleteProductReviewRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+                        public static encode(message: google.shopping.merchant.reviews.v1.IDeleteProductReviewRequest, writer?: $protobuf.Writer): $protobuf.Writer;
 
                         /**
-                         * Encodes the specified DeleteProductReviewRequest message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.DeleteProductReviewRequest.verify|verify} messages.
+                         * Encodes the specified DeleteProductReviewRequest message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1.DeleteProductReviewRequest.verify|verify} messages.
                          * @param message DeleteProductReviewRequest message or plain object to encode
                          * @param [writer] Writer to encode to
                          * @returns Writer
                          */
-                        public static encodeDelimited(message: google.shopping.merchant.reviews.v1beta.IDeleteProductReviewRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+                        public static encodeDelimited(message: google.shopping.merchant.reviews.v1.IDeleteProductReviewRequest, writer?: $protobuf.Writer): $protobuf.Writer;
 
                         /**
                          * Decodes a DeleteProductReviewRequest message from the specified reader or buffer.
@@ -1596,7 +284,7 @@ export namespace google {
                          * @throws {Error} If the payload is not a reader or valid buffer
                          * @throws {$protobuf.util.ProtocolError} If required fields are missing
                          */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1beta.DeleteProductReviewRequest;
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1.DeleteProductReviewRequest;
 
                         /**
                          * Decodes a DeleteProductReviewRequest message from the specified reader or buffer, length delimited.
@@ -1605,7 +293,7 @@ export namespace google {
                          * @throws {Error} If the payload is not a reader or valid buffer
                          * @throws {$protobuf.util.ProtocolError} If required fields are missing
                          */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1beta.DeleteProductReviewRequest;
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1.DeleteProductReviewRequest;
 
                         /**
                          * Verifies a DeleteProductReviewRequest message.
@@ -1619,7 +307,7 @@ export namespace google {
                          * @param object Plain object
                          * @returns DeleteProductReviewRequest
                          */
-                        public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1beta.DeleteProductReviewRequest;
+                        public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1.DeleteProductReviewRequest;
 
                         /**
                          * Creates a plain object from a DeleteProductReviewRequest message. Also converts values to other types if specified.
@@ -1627,7 +315,7 @@ export namespace google {
                          * @param [options] Conversion options
                          * @returns Plain object
                          */
-                        public static toObject(message: google.shopping.merchant.reviews.v1beta.DeleteProductReviewRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+                        public static toObject(message: google.shopping.merchant.reviews.v1.DeleteProductReviewRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
                         /**
                          * Converts this DeleteProductReviewRequest to JSON.
@@ -1663,7 +351,7 @@ export namespace google {
                          * Constructs a new ListProductReviewsRequest.
                          * @param [properties] Properties to set
                          */
-                        constructor(properties?: google.shopping.merchant.reviews.v1beta.IListProductReviewsRequest);
+                        constructor(properties?: google.shopping.merchant.reviews.v1.IListProductReviewsRequest);
 
                         /** ListProductReviewsRequest parent. */
                         public parent: string;
@@ -1679,23 +367,23 @@ export namespace google {
                          * @param [properties] Properties to set
                          * @returns ListProductReviewsRequest instance
                          */
-                        public static create(properties?: google.shopping.merchant.reviews.v1beta.IListProductReviewsRequest): google.shopping.merchant.reviews.v1beta.ListProductReviewsRequest;
+                        public static create(properties?: google.shopping.merchant.reviews.v1.IListProductReviewsRequest): google.shopping.merchant.reviews.v1.ListProductReviewsRequest;
 
                         /**
-                         * Encodes the specified ListProductReviewsRequest message. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.ListProductReviewsRequest.verify|verify} messages.
+                         * Encodes the specified ListProductReviewsRequest message. Does not implicitly {@link google.shopping.merchant.reviews.v1.ListProductReviewsRequest.verify|verify} messages.
                          * @param message ListProductReviewsRequest message or plain object to encode
                          * @param [writer] Writer to encode to
                          * @returns Writer
                          */
-                        public static encode(message: google.shopping.merchant.reviews.v1beta.IListProductReviewsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+                        public static encode(message: google.shopping.merchant.reviews.v1.IListProductReviewsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
 
                         /**
-                         * Encodes the specified ListProductReviewsRequest message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.ListProductReviewsRequest.verify|verify} messages.
+                         * Encodes the specified ListProductReviewsRequest message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1.ListProductReviewsRequest.verify|verify} messages.
                          * @param message ListProductReviewsRequest message or plain object to encode
                          * @param [writer] Writer to encode to
                          * @returns Writer
                          */
-                        public static encodeDelimited(message: google.shopping.merchant.reviews.v1beta.IListProductReviewsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+                        public static encodeDelimited(message: google.shopping.merchant.reviews.v1.IListProductReviewsRequest, writer?: $protobuf.Writer): $protobuf.Writer;
 
                         /**
                          * Decodes a ListProductReviewsRequest message from the specified reader or buffer.
@@ -1705,7 +393,7 @@ export namespace google {
                          * @throws {Error} If the payload is not a reader or valid buffer
                          * @throws {$protobuf.util.ProtocolError} If required fields are missing
                          */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1beta.ListProductReviewsRequest;
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1.ListProductReviewsRequest;
 
                         /**
                          * Decodes a ListProductReviewsRequest message from the specified reader or buffer, length delimited.
@@ -1714,7 +402,7 @@ export namespace google {
                          * @throws {Error} If the payload is not a reader or valid buffer
                          * @throws {$protobuf.util.ProtocolError} If required fields are missing
                          */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1beta.ListProductReviewsRequest;
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1.ListProductReviewsRequest;
 
                         /**
                          * Verifies a ListProductReviewsRequest message.
@@ -1728,7 +416,7 @@ export namespace google {
                          * @param object Plain object
                          * @returns ListProductReviewsRequest
                          */
-                        public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1beta.ListProductReviewsRequest;
+                        public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1.ListProductReviewsRequest;
 
                         /**
                          * Creates a plain object from a ListProductReviewsRequest message. Also converts values to other types if specified.
@@ -1736,7 +424,7 @@ export namespace google {
                          * @param [options] Conversion options
                          * @returns Plain object
                          */
-                        public static toObject(message: google.shopping.merchant.reviews.v1beta.ListProductReviewsRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+                        public static toObject(message: google.shopping.merchant.reviews.v1.ListProductReviewsRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
                         /**
                          * Converts this ListProductReviewsRequest to JSON.
@@ -1759,7 +447,7 @@ export namespace google {
                         parent?: (string|null);
 
                         /** InsertProductReviewRequest productReview */
-                        productReview?: (google.shopping.merchant.reviews.v1beta.IProductReview|null);
+                        productReview?: (google.shopping.merchant.reviews.v1.IProductReview|null);
 
                         /** InsertProductReviewRequest dataSource */
                         dataSource?: (string|null);
@@ -1772,13 +460,13 @@ export namespace google {
                          * Constructs a new InsertProductReviewRequest.
                          * @param [properties] Properties to set
                          */
-                        constructor(properties?: google.shopping.merchant.reviews.v1beta.IInsertProductReviewRequest);
+                        constructor(properties?: google.shopping.merchant.reviews.v1.IInsertProductReviewRequest);
 
                         /** InsertProductReviewRequest parent. */
                         public parent: string;
 
                         /** InsertProductReviewRequest productReview. */
-                        public productReview?: (google.shopping.merchant.reviews.v1beta.IProductReview|null);
+                        public productReview?: (google.shopping.merchant.reviews.v1.IProductReview|null);
 
                         /** InsertProductReviewRequest dataSource. */
                         public dataSource: string;
@@ -1788,23 +476,23 @@ export namespace google {
                          * @param [properties] Properties to set
                          * @returns InsertProductReviewRequest instance
                          */
-                        public static create(properties?: google.shopping.merchant.reviews.v1beta.IInsertProductReviewRequest): google.shopping.merchant.reviews.v1beta.InsertProductReviewRequest;
+                        public static create(properties?: google.shopping.merchant.reviews.v1.IInsertProductReviewRequest): google.shopping.merchant.reviews.v1.InsertProductReviewRequest;
 
                         /**
-                         * Encodes the specified InsertProductReviewRequest message. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.InsertProductReviewRequest.verify|verify} messages.
+                         * Encodes the specified InsertProductReviewRequest message. Does not implicitly {@link google.shopping.merchant.reviews.v1.InsertProductReviewRequest.verify|verify} messages.
                          * @param message InsertProductReviewRequest message or plain object to encode
                          * @param [writer] Writer to encode to
                          * @returns Writer
                          */
-                        public static encode(message: google.shopping.merchant.reviews.v1beta.IInsertProductReviewRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+                        public static encode(message: google.shopping.merchant.reviews.v1.IInsertProductReviewRequest, writer?: $protobuf.Writer): $protobuf.Writer;
 
                         /**
-                         * Encodes the specified InsertProductReviewRequest message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.InsertProductReviewRequest.verify|verify} messages.
+                         * Encodes the specified InsertProductReviewRequest message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1.InsertProductReviewRequest.verify|verify} messages.
                          * @param message InsertProductReviewRequest message or plain object to encode
                          * @param [writer] Writer to encode to
                          * @returns Writer
                          */
-                        public static encodeDelimited(message: google.shopping.merchant.reviews.v1beta.IInsertProductReviewRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+                        public static encodeDelimited(message: google.shopping.merchant.reviews.v1.IInsertProductReviewRequest, writer?: $protobuf.Writer): $protobuf.Writer;
 
                         /**
                          * Decodes an InsertProductReviewRequest message from the specified reader or buffer.
@@ -1814,7 +502,7 @@ export namespace google {
                          * @throws {Error} If the payload is not a reader or valid buffer
                          * @throws {$protobuf.util.ProtocolError} If required fields are missing
                          */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1beta.InsertProductReviewRequest;
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1.InsertProductReviewRequest;
 
                         /**
                          * Decodes an InsertProductReviewRequest message from the specified reader or buffer, length delimited.
@@ -1823,7 +511,7 @@ export namespace google {
                          * @throws {Error} If the payload is not a reader or valid buffer
                          * @throws {$protobuf.util.ProtocolError} If required fields are missing
                          */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1beta.InsertProductReviewRequest;
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1.InsertProductReviewRequest;
 
                         /**
                          * Verifies an InsertProductReviewRequest message.
@@ -1837,7 +525,7 @@ export namespace google {
                          * @param object Plain object
                          * @returns InsertProductReviewRequest
                          */
-                        public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1beta.InsertProductReviewRequest;
+                        public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1.InsertProductReviewRequest;
 
                         /**
                          * Creates a plain object from an InsertProductReviewRequest message. Also converts values to other types if specified.
@@ -1845,7 +533,7 @@ export namespace google {
                          * @param [options] Conversion options
                          * @returns Plain object
                          */
-                        public static toObject(message: google.shopping.merchant.reviews.v1beta.InsertProductReviewRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+                        public static toObject(message: google.shopping.merchant.reviews.v1.InsertProductReviewRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
                         /**
                          * Converts this InsertProductReviewRequest to JSON.
@@ -1865,7 +553,7 @@ export namespace google {
                     interface IListProductReviewsResponse {
 
                         /** ListProductReviewsResponse productReviews */
-                        productReviews?: (google.shopping.merchant.reviews.v1beta.IProductReview[]|null);
+                        productReviews?: (google.shopping.merchant.reviews.v1.IProductReview[]|null);
 
                         /** ListProductReviewsResponse nextPageToken */
                         nextPageToken?: (string|null);
@@ -1878,10 +566,10 @@ export namespace google {
                          * Constructs a new ListProductReviewsResponse.
                          * @param [properties] Properties to set
                          */
-                        constructor(properties?: google.shopping.merchant.reviews.v1beta.IListProductReviewsResponse);
+                        constructor(properties?: google.shopping.merchant.reviews.v1.IListProductReviewsResponse);
 
                         /** ListProductReviewsResponse productReviews. */
-                        public productReviews: google.shopping.merchant.reviews.v1beta.IProductReview[];
+                        public productReviews: google.shopping.merchant.reviews.v1.IProductReview[];
 
                         /** ListProductReviewsResponse nextPageToken. */
                         public nextPageToken: string;
@@ -1891,23 +579,23 @@ export namespace google {
                          * @param [properties] Properties to set
                          * @returns ListProductReviewsResponse instance
                          */
-                        public static create(properties?: google.shopping.merchant.reviews.v1beta.IListProductReviewsResponse): google.shopping.merchant.reviews.v1beta.ListProductReviewsResponse;
+                        public static create(properties?: google.shopping.merchant.reviews.v1.IListProductReviewsResponse): google.shopping.merchant.reviews.v1.ListProductReviewsResponse;
 
                         /**
-                         * Encodes the specified ListProductReviewsResponse message. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.ListProductReviewsResponse.verify|verify} messages.
+                         * Encodes the specified ListProductReviewsResponse message. Does not implicitly {@link google.shopping.merchant.reviews.v1.ListProductReviewsResponse.verify|verify} messages.
                          * @param message ListProductReviewsResponse message or plain object to encode
                          * @param [writer] Writer to encode to
                          * @returns Writer
                          */
-                        public static encode(message: google.shopping.merchant.reviews.v1beta.IListProductReviewsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+                        public static encode(message: google.shopping.merchant.reviews.v1.IListProductReviewsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
 
                         /**
-                         * Encodes the specified ListProductReviewsResponse message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.ListProductReviewsResponse.verify|verify} messages.
+                         * Encodes the specified ListProductReviewsResponse message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1.ListProductReviewsResponse.verify|verify} messages.
                          * @param message ListProductReviewsResponse message or plain object to encode
                          * @param [writer] Writer to encode to
                          * @returns Writer
                          */
-                        public static encodeDelimited(message: google.shopping.merchant.reviews.v1beta.IListProductReviewsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+                        public static encodeDelimited(message: google.shopping.merchant.reviews.v1.IListProductReviewsResponse, writer?: $protobuf.Writer): $protobuf.Writer;
 
                         /**
                          * Decodes a ListProductReviewsResponse message from the specified reader or buffer.
@@ -1917,7 +605,7 @@ export namespace google {
                          * @throws {Error} If the payload is not a reader or valid buffer
                          * @throws {$protobuf.util.ProtocolError} If required fields are missing
                          */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1beta.ListProductReviewsResponse;
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1.ListProductReviewsResponse;
 
                         /**
                          * Decodes a ListProductReviewsResponse message from the specified reader or buffer, length delimited.
@@ -1926,7 +614,7 @@ export namespace google {
                          * @throws {Error} If the payload is not a reader or valid buffer
                          * @throws {$protobuf.util.ProtocolError} If required fields are missing
                          */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1beta.ListProductReviewsResponse;
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1.ListProductReviewsResponse;
 
                         /**
                          * Verifies a ListProductReviewsResponse message.
@@ -1940,7 +628,7 @@ export namespace google {
                          * @param object Plain object
                          * @returns ListProductReviewsResponse
                          */
-                        public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1beta.ListProductReviewsResponse;
+                        public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1.ListProductReviewsResponse;
 
                         /**
                          * Creates a plain object from a ListProductReviewsResponse message. Also converts values to other types if specified.
@@ -1948,7 +636,7 @@ export namespace google {
                          * @param [options] Conversion options
                          * @returns Plain object
                          */
-                        public static toObject(message: google.shopping.merchant.reviews.v1beta.ListProductReviewsResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+                        public static toObject(message: google.shopping.merchant.reviews.v1.ListProductReviewsResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
                         /**
                          * Converts this ListProductReviewsResponse to JSON.
@@ -1974,7 +662,7 @@ export namespace google {
                         productReviewId?: (string|null);
 
                         /** ProductReview productReviewAttributes */
-                        productReviewAttributes?: (google.shopping.merchant.reviews.v1beta.IProductReviewAttributes|null);
+                        productReviewAttributes?: (google.shopping.merchant.reviews.v1.IProductReviewAttributes|null);
 
                         /** ProductReview customAttributes */
                         customAttributes?: (google.shopping.type.ICustomAttribute[]|null);
@@ -1983,7 +671,7 @@ export namespace google {
                         dataSource?: (string|null);
 
                         /** ProductReview productReviewStatus */
-                        productReviewStatus?: (google.shopping.merchant.reviews.v1beta.IProductReviewStatus|null);
+                        productReviewStatus?: (google.shopping.merchant.reviews.v1.IProductReviewStatus|null);
                     }
 
                     /** Represents a ProductReview. */
@@ -1993,7 +681,7 @@ export namespace google {
                          * Constructs a new ProductReview.
                          * @param [properties] Properties to set
                          */
-                        constructor(properties?: google.shopping.merchant.reviews.v1beta.IProductReview);
+                        constructor(properties?: google.shopping.merchant.reviews.v1.IProductReview);
 
                         /** ProductReview name. */
                         public name: string;
@@ -2002,7 +690,7 @@ export namespace google {
                         public productReviewId: string;
 
                         /** ProductReview productReviewAttributes. */
-                        public productReviewAttributes?: (google.shopping.merchant.reviews.v1beta.IProductReviewAttributes|null);
+                        public productReviewAttributes?: (google.shopping.merchant.reviews.v1.IProductReviewAttributes|null);
 
                         /** ProductReview customAttributes. */
                         public customAttributes: google.shopping.type.ICustomAttribute[];
@@ -2011,30 +699,30 @@ export namespace google {
                         public dataSource: string;
 
                         /** ProductReview productReviewStatus. */
-                        public productReviewStatus?: (google.shopping.merchant.reviews.v1beta.IProductReviewStatus|null);
+                        public productReviewStatus?: (google.shopping.merchant.reviews.v1.IProductReviewStatus|null);
 
                         /**
                          * Creates a new ProductReview instance using the specified properties.
                          * @param [properties] Properties to set
                          * @returns ProductReview instance
                          */
-                        public static create(properties?: google.shopping.merchant.reviews.v1beta.IProductReview): google.shopping.merchant.reviews.v1beta.ProductReview;
+                        public static create(properties?: google.shopping.merchant.reviews.v1.IProductReview): google.shopping.merchant.reviews.v1.ProductReview;
 
                         /**
-                         * Encodes the specified ProductReview message. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.ProductReview.verify|verify} messages.
+                         * Encodes the specified ProductReview message. Does not implicitly {@link google.shopping.merchant.reviews.v1.ProductReview.verify|verify} messages.
                          * @param message ProductReview message or plain object to encode
                          * @param [writer] Writer to encode to
                          * @returns Writer
                          */
-                        public static encode(message: google.shopping.merchant.reviews.v1beta.IProductReview, writer?: $protobuf.Writer): $protobuf.Writer;
+                        public static encode(message: google.shopping.merchant.reviews.v1.IProductReview, writer?: $protobuf.Writer): $protobuf.Writer;
 
                         /**
-                         * Encodes the specified ProductReview message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.ProductReview.verify|verify} messages.
+                         * Encodes the specified ProductReview message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1.ProductReview.verify|verify} messages.
                          * @param message ProductReview message or plain object to encode
                          * @param [writer] Writer to encode to
                          * @returns Writer
                          */
-                        public static encodeDelimited(message: google.shopping.merchant.reviews.v1beta.IProductReview, writer?: $protobuf.Writer): $protobuf.Writer;
+                        public static encodeDelimited(message: google.shopping.merchant.reviews.v1.IProductReview, writer?: $protobuf.Writer): $protobuf.Writer;
 
                         /**
                          * Decodes a ProductReview message from the specified reader or buffer.
@@ -2044,7 +732,7 @@ export namespace google {
                          * @throws {Error} If the payload is not a reader or valid buffer
                          * @throws {$protobuf.util.ProtocolError} If required fields are missing
                          */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1beta.ProductReview;
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1.ProductReview;
 
                         /**
                          * Decodes a ProductReview message from the specified reader or buffer, length delimited.
@@ -2053,7 +741,7 @@ export namespace google {
                          * @throws {Error} If the payload is not a reader or valid buffer
                          * @throws {$protobuf.util.ProtocolError} If required fields are missing
                          */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1beta.ProductReview;
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1.ProductReview;
 
                         /**
                          * Verifies a ProductReview message.
@@ -2067,7 +755,7 @@ export namespace google {
                          * @param object Plain object
                          * @returns ProductReview
                          */
-                        public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1beta.ProductReview;
+                        public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1.ProductReview;
 
                         /**
                          * Creates a plain object from a ProductReview message. Also converts values to other types if specified.
@@ -2075,7 +763,7 @@ export namespace google {
                          * @param [options] Conversion options
                          * @returns Plain object
                          */
-                        public static toObject(message: google.shopping.merchant.reviews.v1beta.ProductReview, options?: $protobuf.IConversionOptions): { [k: string]: any };
+                        public static toObject(message: google.shopping.merchant.reviews.v1.ProductReview, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
                         /**
                          * Converts this ProductReview to JSON.
@@ -2137,7 +825,7 @@ export namespace google {
                         cons?: (string[]|null);
 
                         /** ProductReviewAttributes reviewLink */
-                        reviewLink?: (google.shopping.merchant.reviews.v1beta.ProductReviewAttributes.IReviewLink|null);
+                        reviewLink?: (google.shopping.merchant.reviews.v1.ProductReviewAttributes.IReviewLink|null);
 
                         /** ProductReviewAttributes reviewerImageLinks */
                         reviewerImageLinks?: (string[]|null);
@@ -2182,7 +870,7 @@ export namespace google {
                         isIncentivizedReview?: (boolean|null);
 
                         /** ProductReviewAttributes collectionMethod */
-                        collectionMethod?: (google.shopping.merchant.reviews.v1beta.ProductReviewAttributes.CollectionMethod|keyof typeof google.shopping.merchant.reviews.v1beta.ProductReviewAttributes.CollectionMethod|null);
+                        collectionMethod?: (google.shopping.merchant.reviews.v1.ProductReviewAttributes.CollectionMethod|keyof typeof google.shopping.merchant.reviews.v1.ProductReviewAttributes.CollectionMethod|null);
 
                         /** ProductReviewAttributes transactionId */
                         transactionId?: (string|null);
@@ -2195,7 +883,7 @@ export namespace google {
                          * Constructs a new ProductReviewAttributes.
                          * @param [properties] Properties to set
                          */
-                        constructor(properties?: google.shopping.merchant.reviews.v1beta.IProductReviewAttributes);
+                        constructor(properties?: google.shopping.merchant.reviews.v1.IProductReviewAttributes);
 
                         /** ProductReviewAttributes aggregatorName. */
                         public aggregatorName?: (string|null);
@@ -2240,7 +928,7 @@ export namespace google {
                         public cons: string[];
 
                         /** ProductReviewAttributes reviewLink. */
-                        public reviewLink?: (google.shopping.merchant.reviews.v1beta.ProductReviewAttributes.IReviewLink|null);
+                        public reviewLink?: (google.shopping.merchant.reviews.v1.ProductReviewAttributes.IReviewLink|null);
 
                         /** ProductReviewAttributes reviewerImageLinks. */
                         public reviewerImageLinks: string[];
@@ -2285,7 +973,7 @@ export namespace google {
                         public isIncentivizedReview?: (boolean|null);
 
                         /** ProductReviewAttributes collectionMethod. */
-                        public collectionMethod: (google.shopping.merchant.reviews.v1beta.ProductReviewAttributes.CollectionMethod|keyof typeof google.shopping.merchant.reviews.v1beta.ProductReviewAttributes.CollectionMethod);
+                        public collectionMethod: (google.shopping.merchant.reviews.v1.ProductReviewAttributes.CollectionMethod|keyof typeof google.shopping.merchant.reviews.v1.ProductReviewAttributes.CollectionMethod);
 
                         /** ProductReviewAttributes transactionId. */
                         public transactionId: string;
@@ -2295,23 +983,23 @@ export namespace google {
                          * @param [properties] Properties to set
                          * @returns ProductReviewAttributes instance
                          */
-                        public static create(properties?: google.shopping.merchant.reviews.v1beta.IProductReviewAttributes): google.shopping.merchant.reviews.v1beta.ProductReviewAttributes;
+                        public static create(properties?: google.shopping.merchant.reviews.v1.IProductReviewAttributes): google.shopping.merchant.reviews.v1.ProductReviewAttributes;
 
                         /**
-                         * Encodes the specified ProductReviewAttributes message. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.ProductReviewAttributes.verify|verify} messages.
+                         * Encodes the specified ProductReviewAttributes message. Does not implicitly {@link google.shopping.merchant.reviews.v1.ProductReviewAttributes.verify|verify} messages.
                          * @param message ProductReviewAttributes message or plain object to encode
                          * @param [writer] Writer to encode to
                          * @returns Writer
                          */
-                        public static encode(message: google.shopping.merchant.reviews.v1beta.IProductReviewAttributes, writer?: $protobuf.Writer): $protobuf.Writer;
+                        public static encode(message: google.shopping.merchant.reviews.v1.IProductReviewAttributes, writer?: $protobuf.Writer): $protobuf.Writer;
 
                         /**
-                         * Encodes the specified ProductReviewAttributes message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.ProductReviewAttributes.verify|verify} messages.
+                         * Encodes the specified ProductReviewAttributes message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1.ProductReviewAttributes.verify|verify} messages.
                          * @param message ProductReviewAttributes message or plain object to encode
                          * @param [writer] Writer to encode to
                          * @returns Writer
                          */
-                        public static encodeDelimited(message: google.shopping.merchant.reviews.v1beta.IProductReviewAttributes, writer?: $protobuf.Writer): $protobuf.Writer;
+                        public static encodeDelimited(message: google.shopping.merchant.reviews.v1.IProductReviewAttributes, writer?: $protobuf.Writer): $protobuf.Writer;
 
                         /**
                          * Decodes a ProductReviewAttributes message from the specified reader or buffer.
@@ -2321,7 +1009,7 @@ export namespace google {
                          * @throws {Error} If the payload is not a reader or valid buffer
                          * @throws {$protobuf.util.ProtocolError} If required fields are missing
                          */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1beta.ProductReviewAttributes;
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1.ProductReviewAttributes;
 
                         /**
                          * Decodes a ProductReviewAttributes message from the specified reader or buffer, length delimited.
@@ -2330,7 +1018,7 @@ export namespace google {
                          * @throws {Error} If the payload is not a reader or valid buffer
                          * @throws {$protobuf.util.ProtocolError} If required fields are missing
                          */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1beta.ProductReviewAttributes;
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1.ProductReviewAttributes;
 
                         /**
                          * Verifies a ProductReviewAttributes message.
@@ -2344,7 +1032,7 @@ export namespace google {
                          * @param object Plain object
                          * @returns ProductReviewAttributes
                          */
-                        public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1beta.ProductReviewAttributes;
+                        public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1.ProductReviewAttributes;
 
                         /**
                          * Creates a plain object from a ProductReviewAttributes message. Also converts values to other types if specified.
@@ -2352,7 +1040,7 @@ export namespace google {
                          * @param [options] Conversion options
                          * @returns Plain object
                          */
-                        public static toObject(message: google.shopping.merchant.reviews.v1beta.ProductReviewAttributes, options?: $protobuf.IConversionOptions): { [k: string]: any };
+                        public static toObject(message: google.shopping.merchant.reviews.v1.ProductReviewAttributes, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
                         /**
                          * Converts this ProductReviewAttributes to JSON.
@@ -2374,7 +1062,7 @@ export namespace google {
                         interface IReviewLink {
 
                             /** ReviewLink type */
-                            type?: (google.shopping.merchant.reviews.v1beta.ProductReviewAttributes.ReviewLink.Type|keyof typeof google.shopping.merchant.reviews.v1beta.ProductReviewAttributes.ReviewLink.Type|null);
+                            type?: (google.shopping.merchant.reviews.v1.ProductReviewAttributes.ReviewLink.Type|keyof typeof google.shopping.merchant.reviews.v1.ProductReviewAttributes.ReviewLink.Type|null);
 
                             /** ReviewLink link */
                             link?: (string|null);
@@ -2387,10 +1075,10 @@ export namespace google {
                              * Constructs a new ReviewLink.
                              * @param [properties] Properties to set
                              */
-                            constructor(properties?: google.shopping.merchant.reviews.v1beta.ProductReviewAttributes.IReviewLink);
+                            constructor(properties?: google.shopping.merchant.reviews.v1.ProductReviewAttributes.IReviewLink);
 
                             /** ReviewLink type. */
-                            public type: (google.shopping.merchant.reviews.v1beta.ProductReviewAttributes.ReviewLink.Type|keyof typeof google.shopping.merchant.reviews.v1beta.ProductReviewAttributes.ReviewLink.Type);
+                            public type: (google.shopping.merchant.reviews.v1.ProductReviewAttributes.ReviewLink.Type|keyof typeof google.shopping.merchant.reviews.v1.ProductReviewAttributes.ReviewLink.Type);
 
                             /** ReviewLink link. */
                             public link: string;
@@ -2400,23 +1088,23 @@ export namespace google {
                              * @param [properties] Properties to set
                              * @returns ReviewLink instance
                              */
-                            public static create(properties?: google.shopping.merchant.reviews.v1beta.ProductReviewAttributes.IReviewLink): google.shopping.merchant.reviews.v1beta.ProductReviewAttributes.ReviewLink;
+                            public static create(properties?: google.shopping.merchant.reviews.v1.ProductReviewAttributes.IReviewLink): google.shopping.merchant.reviews.v1.ProductReviewAttributes.ReviewLink;
 
                             /**
-                             * Encodes the specified ReviewLink message. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.ProductReviewAttributes.ReviewLink.verify|verify} messages.
+                             * Encodes the specified ReviewLink message. Does not implicitly {@link google.shopping.merchant.reviews.v1.ProductReviewAttributes.ReviewLink.verify|verify} messages.
                              * @param message ReviewLink message or plain object to encode
                              * @param [writer] Writer to encode to
                              * @returns Writer
                              */
-                            public static encode(message: google.shopping.merchant.reviews.v1beta.ProductReviewAttributes.IReviewLink, writer?: $protobuf.Writer): $protobuf.Writer;
+                            public static encode(message: google.shopping.merchant.reviews.v1.ProductReviewAttributes.IReviewLink, writer?: $protobuf.Writer): $protobuf.Writer;
 
                             /**
-                             * Encodes the specified ReviewLink message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.ProductReviewAttributes.ReviewLink.verify|verify} messages.
+                             * Encodes the specified ReviewLink message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1.ProductReviewAttributes.ReviewLink.verify|verify} messages.
                              * @param message ReviewLink message or plain object to encode
                              * @param [writer] Writer to encode to
                              * @returns Writer
                              */
-                            public static encodeDelimited(message: google.shopping.merchant.reviews.v1beta.ProductReviewAttributes.IReviewLink, writer?: $protobuf.Writer): $protobuf.Writer;
+                            public static encodeDelimited(message: google.shopping.merchant.reviews.v1.ProductReviewAttributes.IReviewLink, writer?: $protobuf.Writer): $protobuf.Writer;
 
                             /**
                              * Decodes a ReviewLink message from the specified reader or buffer.
@@ -2426,7 +1114,7 @@ export namespace google {
                              * @throws {Error} If the payload is not a reader or valid buffer
                              * @throws {$protobuf.util.ProtocolError} If required fields are missing
                              */
-                            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1beta.ProductReviewAttributes.ReviewLink;
+                            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1.ProductReviewAttributes.ReviewLink;
 
                             /**
                              * Decodes a ReviewLink message from the specified reader or buffer, length delimited.
@@ -2435,7 +1123,7 @@ export namespace google {
                              * @throws {Error} If the payload is not a reader or valid buffer
                              * @throws {$protobuf.util.ProtocolError} If required fields are missing
                              */
-                            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1beta.ProductReviewAttributes.ReviewLink;
+                            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1.ProductReviewAttributes.ReviewLink;
 
                             /**
                              * Verifies a ReviewLink message.
@@ -2449,7 +1137,7 @@ export namespace google {
                              * @param object Plain object
                              * @returns ReviewLink
                              */
-                            public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1beta.ProductReviewAttributes.ReviewLink;
+                            public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1.ProductReviewAttributes.ReviewLink;
 
                             /**
                              * Creates a plain object from a ReviewLink message. Also converts values to other types if specified.
@@ -2457,7 +1145,7 @@ export namespace google {
                              * @param [options] Conversion options
                              * @returns Plain object
                              */
-                            public static toObject(message: google.shopping.merchant.reviews.v1beta.ProductReviewAttributes.ReviewLink, options?: $protobuf.IConversionOptions): { [k: string]: any };
+                            public static toObject(message: google.shopping.merchant.reviews.v1.ProductReviewAttributes.ReviewLink, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
                             /**
                              * Converts this ReviewLink to JSON.
@@ -2495,10 +1183,10 @@ export namespace google {
                     interface IProductReviewStatus {
 
                         /** ProductReviewStatus destinationStatuses */
-                        destinationStatuses?: (google.shopping.merchant.reviews.v1beta.ProductReviewStatus.IProductReviewDestinationStatus[]|null);
+                        destinationStatuses?: (google.shopping.merchant.reviews.v1.ProductReviewStatus.IProductReviewDestinationStatus[]|null);
 
                         /** ProductReviewStatus itemLevelIssues */
-                        itemLevelIssues?: (google.shopping.merchant.reviews.v1beta.ProductReviewStatus.IProductReviewItemLevelIssue[]|null);
+                        itemLevelIssues?: (google.shopping.merchant.reviews.v1.ProductReviewStatus.IProductReviewItemLevelIssue[]|null);
 
                         /** ProductReviewStatus createTime */
                         createTime?: (google.protobuf.ITimestamp|null);
@@ -2514,13 +1202,13 @@ export namespace google {
                          * Constructs a new ProductReviewStatus.
                          * @param [properties] Properties to set
                          */
-                        constructor(properties?: google.shopping.merchant.reviews.v1beta.IProductReviewStatus);
+                        constructor(properties?: google.shopping.merchant.reviews.v1.IProductReviewStatus);
 
                         /** ProductReviewStatus destinationStatuses. */
-                        public destinationStatuses: google.shopping.merchant.reviews.v1beta.ProductReviewStatus.IProductReviewDestinationStatus[];
+                        public destinationStatuses: google.shopping.merchant.reviews.v1.ProductReviewStatus.IProductReviewDestinationStatus[];
 
                         /** ProductReviewStatus itemLevelIssues. */
-                        public itemLevelIssues: google.shopping.merchant.reviews.v1beta.ProductReviewStatus.IProductReviewItemLevelIssue[];
+                        public itemLevelIssues: google.shopping.merchant.reviews.v1.ProductReviewStatus.IProductReviewItemLevelIssue[];
 
                         /** ProductReviewStatus createTime. */
                         public createTime?: (google.protobuf.ITimestamp|null);
@@ -2533,23 +1221,23 @@ export namespace google {
                          * @param [properties] Properties to set
                          * @returns ProductReviewStatus instance
                          */
-                        public static create(properties?: google.shopping.merchant.reviews.v1beta.IProductReviewStatus): google.shopping.merchant.reviews.v1beta.ProductReviewStatus;
+                        public static create(properties?: google.shopping.merchant.reviews.v1.IProductReviewStatus): google.shopping.merchant.reviews.v1.ProductReviewStatus;
 
                         /**
-                         * Encodes the specified ProductReviewStatus message. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.ProductReviewStatus.verify|verify} messages.
+                         * Encodes the specified ProductReviewStatus message. Does not implicitly {@link google.shopping.merchant.reviews.v1.ProductReviewStatus.verify|verify} messages.
                          * @param message ProductReviewStatus message or plain object to encode
                          * @param [writer] Writer to encode to
                          * @returns Writer
                          */
-                        public static encode(message: google.shopping.merchant.reviews.v1beta.IProductReviewStatus, writer?: $protobuf.Writer): $protobuf.Writer;
+                        public static encode(message: google.shopping.merchant.reviews.v1.IProductReviewStatus, writer?: $protobuf.Writer): $protobuf.Writer;
 
                         /**
-                         * Encodes the specified ProductReviewStatus message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.ProductReviewStatus.verify|verify} messages.
+                         * Encodes the specified ProductReviewStatus message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1.ProductReviewStatus.verify|verify} messages.
                          * @param message ProductReviewStatus message or plain object to encode
                          * @param [writer] Writer to encode to
                          * @returns Writer
                          */
-                        public static encodeDelimited(message: google.shopping.merchant.reviews.v1beta.IProductReviewStatus, writer?: $protobuf.Writer): $protobuf.Writer;
+                        public static encodeDelimited(message: google.shopping.merchant.reviews.v1.IProductReviewStatus, writer?: $protobuf.Writer): $protobuf.Writer;
 
                         /**
                          * Decodes a ProductReviewStatus message from the specified reader or buffer.
@@ -2559,7 +1247,7 @@ export namespace google {
                          * @throws {Error} If the payload is not a reader or valid buffer
                          * @throws {$protobuf.util.ProtocolError} If required fields are missing
                          */
-                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1beta.ProductReviewStatus;
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1.ProductReviewStatus;
 
                         /**
                          * Decodes a ProductReviewStatus message from the specified reader or buffer, length delimited.
@@ -2568,7 +1256,7 @@ export namespace google {
                          * @throws {Error} If the payload is not a reader or valid buffer
                          * @throws {$protobuf.util.ProtocolError} If required fields are missing
                          */
-                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1beta.ProductReviewStatus;
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1.ProductReviewStatus;
 
                         /**
                          * Verifies a ProductReviewStatus message.
@@ -2582,7 +1270,7 @@ export namespace google {
                          * @param object Plain object
                          * @returns ProductReviewStatus
                          */
-                        public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1beta.ProductReviewStatus;
+                        public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1.ProductReviewStatus;
 
                         /**
                          * Creates a plain object from a ProductReviewStatus message. Also converts values to other types if specified.
@@ -2590,7 +1278,7 @@ export namespace google {
                          * @param [options] Conversion options
                          * @returns Plain object
                          */
-                        public static toObject(message: google.shopping.merchant.reviews.v1beta.ProductReviewStatus, options?: $protobuf.IConversionOptions): { [k: string]: any };
+                        public static toObject(message: google.shopping.merchant.reviews.v1.ProductReviewStatus, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
                         /**
                          * Converts this ProductReviewStatus to JSON.
@@ -2622,7 +1310,7 @@ export namespace google {
                              * Constructs a new ProductReviewDestinationStatus.
                              * @param [properties] Properties to set
                              */
-                            constructor(properties?: google.shopping.merchant.reviews.v1beta.ProductReviewStatus.IProductReviewDestinationStatus);
+                            constructor(properties?: google.shopping.merchant.reviews.v1.ProductReviewStatus.IProductReviewDestinationStatus);
 
                             /** ProductReviewDestinationStatus reportingContext. */
                             public reportingContext: (google.shopping.type.ReportingContext.ReportingContextEnum|keyof typeof google.shopping.type.ReportingContext.ReportingContextEnum);
@@ -2632,23 +1320,23 @@ export namespace google {
                              * @param [properties] Properties to set
                              * @returns ProductReviewDestinationStatus instance
                              */
-                            public static create(properties?: google.shopping.merchant.reviews.v1beta.ProductReviewStatus.IProductReviewDestinationStatus): google.shopping.merchant.reviews.v1beta.ProductReviewStatus.ProductReviewDestinationStatus;
+                            public static create(properties?: google.shopping.merchant.reviews.v1.ProductReviewStatus.IProductReviewDestinationStatus): google.shopping.merchant.reviews.v1.ProductReviewStatus.ProductReviewDestinationStatus;
 
                             /**
-                             * Encodes the specified ProductReviewDestinationStatus message. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.ProductReviewStatus.ProductReviewDestinationStatus.verify|verify} messages.
+                             * Encodes the specified ProductReviewDestinationStatus message. Does not implicitly {@link google.shopping.merchant.reviews.v1.ProductReviewStatus.ProductReviewDestinationStatus.verify|verify} messages.
                              * @param message ProductReviewDestinationStatus message or plain object to encode
                              * @param [writer] Writer to encode to
                              * @returns Writer
                              */
-                            public static encode(message: google.shopping.merchant.reviews.v1beta.ProductReviewStatus.IProductReviewDestinationStatus, writer?: $protobuf.Writer): $protobuf.Writer;
+                            public static encode(message: google.shopping.merchant.reviews.v1.ProductReviewStatus.IProductReviewDestinationStatus, writer?: $protobuf.Writer): $protobuf.Writer;
 
                             /**
-                             * Encodes the specified ProductReviewDestinationStatus message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.ProductReviewStatus.ProductReviewDestinationStatus.verify|verify} messages.
+                             * Encodes the specified ProductReviewDestinationStatus message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1.ProductReviewStatus.ProductReviewDestinationStatus.verify|verify} messages.
                              * @param message ProductReviewDestinationStatus message or plain object to encode
                              * @param [writer] Writer to encode to
                              * @returns Writer
                              */
-                            public static encodeDelimited(message: google.shopping.merchant.reviews.v1beta.ProductReviewStatus.IProductReviewDestinationStatus, writer?: $protobuf.Writer): $protobuf.Writer;
+                            public static encodeDelimited(message: google.shopping.merchant.reviews.v1.ProductReviewStatus.IProductReviewDestinationStatus, writer?: $protobuf.Writer): $protobuf.Writer;
 
                             /**
                              * Decodes a ProductReviewDestinationStatus message from the specified reader or buffer.
@@ -2658,7 +1346,7 @@ export namespace google {
                              * @throws {Error} If the payload is not a reader or valid buffer
                              * @throws {$protobuf.util.ProtocolError} If required fields are missing
                              */
-                            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1beta.ProductReviewStatus.ProductReviewDestinationStatus;
+                            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1.ProductReviewStatus.ProductReviewDestinationStatus;
 
                             /**
                              * Decodes a ProductReviewDestinationStatus message from the specified reader or buffer, length delimited.
@@ -2667,7 +1355,7 @@ export namespace google {
                              * @throws {Error} If the payload is not a reader or valid buffer
                              * @throws {$protobuf.util.ProtocolError} If required fields are missing
                              */
-                            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1beta.ProductReviewStatus.ProductReviewDestinationStatus;
+                            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1.ProductReviewStatus.ProductReviewDestinationStatus;
 
                             /**
                              * Verifies a ProductReviewDestinationStatus message.
@@ -2681,7 +1369,7 @@ export namespace google {
                              * @param object Plain object
                              * @returns ProductReviewDestinationStatus
                              */
-                            public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1beta.ProductReviewStatus.ProductReviewDestinationStatus;
+                            public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1.ProductReviewStatus.ProductReviewDestinationStatus;
 
                             /**
                              * Creates a plain object from a ProductReviewDestinationStatus message. Also converts values to other types if specified.
@@ -2689,7 +1377,7 @@ export namespace google {
                              * @param [options] Conversion options
                              * @returns Plain object
                              */
-                            public static toObject(message: google.shopping.merchant.reviews.v1beta.ProductReviewStatus.ProductReviewDestinationStatus, options?: $protobuf.IConversionOptions): { [k: string]: any };
+                            public static toObject(message: google.shopping.merchant.reviews.v1.ProductReviewStatus.ProductReviewDestinationStatus, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
                             /**
                              * Converts this ProductReviewDestinationStatus to JSON.
@@ -2712,7 +1400,7 @@ export namespace google {
                             code?: (string|null);
 
                             /** ProductReviewItemLevelIssue severity */
-                            severity?: (google.shopping.merchant.reviews.v1beta.ProductReviewStatus.ProductReviewItemLevelIssue.Severity|keyof typeof google.shopping.merchant.reviews.v1beta.ProductReviewStatus.ProductReviewItemLevelIssue.Severity|null);
+                            severity?: (google.shopping.merchant.reviews.v1.ProductReviewStatus.ProductReviewItemLevelIssue.Severity|keyof typeof google.shopping.merchant.reviews.v1.ProductReviewStatus.ProductReviewItemLevelIssue.Severity|null);
 
                             /** ProductReviewItemLevelIssue resolution */
                             resolution?: (string|null);
@@ -2740,13 +1428,13 @@ export namespace google {
                              * Constructs a new ProductReviewItemLevelIssue.
                              * @param [properties] Properties to set
                              */
-                            constructor(properties?: google.shopping.merchant.reviews.v1beta.ProductReviewStatus.IProductReviewItemLevelIssue);
+                            constructor(properties?: google.shopping.merchant.reviews.v1.ProductReviewStatus.IProductReviewItemLevelIssue);
 
                             /** ProductReviewItemLevelIssue code. */
                             public code: string;
 
                             /** ProductReviewItemLevelIssue severity. */
-                            public severity: (google.shopping.merchant.reviews.v1beta.ProductReviewStatus.ProductReviewItemLevelIssue.Severity|keyof typeof google.shopping.merchant.reviews.v1beta.ProductReviewStatus.ProductReviewItemLevelIssue.Severity);
+                            public severity: (google.shopping.merchant.reviews.v1.ProductReviewStatus.ProductReviewItemLevelIssue.Severity|keyof typeof google.shopping.merchant.reviews.v1.ProductReviewStatus.ProductReviewItemLevelIssue.Severity);
 
                             /** ProductReviewItemLevelIssue resolution. */
                             public resolution: string;
@@ -2771,23 +1459,23 @@ export namespace google {
                              * @param [properties] Properties to set
                              * @returns ProductReviewItemLevelIssue instance
                              */
-                            public static create(properties?: google.shopping.merchant.reviews.v1beta.ProductReviewStatus.IProductReviewItemLevelIssue): google.shopping.merchant.reviews.v1beta.ProductReviewStatus.ProductReviewItemLevelIssue;
+                            public static create(properties?: google.shopping.merchant.reviews.v1.ProductReviewStatus.IProductReviewItemLevelIssue): google.shopping.merchant.reviews.v1.ProductReviewStatus.ProductReviewItemLevelIssue;
 
                             /**
-                             * Encodes the specified ProductReviewItemLevelIssue message. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.ProductReviewStatus.ProductReviewItemLevelIssue.verify|verify} messages.
+                             * Encodes the specified ProductReviewItemLevelIssue message. Does not implicitly {@link google.shopping.merchant.reviews.v1.ProductReviewStatus.ProductReviewItemLevelIssue.verify|verify} messages.
                              * @param message ProductReviewItemLevelIssue message or plain object to encode
                              * @param [writer] Writer to encode to
                              * @returns Writer
                              */
-                            public static encode(message: google.shopping.merchant.reviews.v1beta.ProductReviewStatus.IProductReviewItemLevelIssue, writer?: $protobuf.Writer): $protobuf.Writer;
+                            public static encode(message: google.shopping.merchant.reviews.v1.ProductReviewStatus.IProductReviewItemLevelIssue, writer?: $protobuf.Writer): $protobuf.Writer;
 
                             /**
-                             * Encodes the specified ProductReviewItemLevelIssue message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1beta.ProductReviewStatus.ProductReviewItemLevelIssue.verify|verify} messages.
+                             * Encodes the specified ProductReviewItemLevelIssue message, length delimited. Does not implicitly {@link google.shopping.merchant.reviews.v1.ProductReviewStatus.ProductReviewItemLevelIssue.verify|verify} messages.
                              * @param message ProductReviewItemLevelIssue message or plain object to encode
                              * @param [writer] Writer to encode to
                              * @returns Writer
                              */
-                            public static encodeDelimited(message: google.shopping.merchant.reviews.v1beta.ProductReviewStatus.IProductReviewItemLevelIssue, writer?: $protobuf.Writer): $protobuf.Writer;
+                            public static encodeDelimited(message: google.shopping.merchant.reviews.v1.ProductReviewStatus.IProductReviewItemLevelIssue, writer?: $protobuf.Writer): $protobuf.Writer;
 
                             /**
                              * Decodes a ProductReviewItemLevelIssue message from the specified reader or buffer.
@@ -2797,7 +1485,7 @@ export namespace google {
                              * @throws {Error} If the payload is not a reader or valid buffer
                              * @throws {$protobuf.util.ProtocolError} If required fields are missing
                              */
-                            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1beta.ProductReviewStatus.ProductReviewItemLevelIssue;
+                            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.shopping.merchant.reviews.v1.ProductReviewStatus.ProductReviewItemLevelIssue;
 
                             /**
                              * Decodes a ProductReviewItemLevelIssue message from the specified reader or buffer, length delimited.
@@ -2806,7 +1494,7 @@ export namespace google {
                              * @throws {Error} If the payload is not a reader or valid buffer
                              * @throws {$protobuf.util.ProtocolError} If required fields are missing
                              */
-                            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1beta.ProductReviewStatus.ProductReviewItemLevelIssue;
+                            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.shopping.merchant.reviews.v1.ProductReviewStatus.ProductReviewItemLevelIssue;
 
                             /**
                              * Verifies a ProductReviewItemLevelIssue message.
@@ -2820,7 +1508,7 @@ export namespace google {
                              * @param object Plain object
                              * @returns ProductReviewItemLevelIssue
                              */
-                            public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1beta.ProductReviewStatus.ProductReviewItemLevelIssue;
+                            public static fromObject(object: { [k: string]: any }): google.shopping.merchant.reviews.v1.ProductReviewStatus.ProductReviewItemLevelIssue;
 
                             /**
                              * Creates a plain object from a ProductReviewItemLevelIssue message. Also converts values to other types if specified.
@@ -2828,7 +1516,7 @@ export namespace google {
                              * @param [options] Conversion options
                              * @returns Plain object
                              */
-                            public static toObject(message: google.shopping.merchant.reviews.v1beta.ProductReviewStatus.ProductReviewItemLevelIssue, options?: $protobuf.IConversionOptions): { [k: string]: any };
+                            public static toObject(message: google.shopping.merchant.reviews.v1.ProductReviewStatus.ProductReviewItemLevelIssue, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
                             /**
                              * Converts this ProductReviewItemLevelIssue to JSON.

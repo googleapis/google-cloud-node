@@ -210,6 +210,9 @@ export class SessionEntityTypesClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
+      companionAgentPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/companionAgents/{companion_agent}',
+      ),
       encryptionSpecPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/encryptionSpec',
       ),
@@ -656,7 +659,7 @@ export class SessionEntityTypesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getSessionEntityType request %j', request);
+    this._log.debug('getSessionEntityType request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.dialogflow.v2beta1.ISessionEntityType,
@@ -667,7 +670,7 @@ export class SessionEntityTypesClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getSessionEntityType response %j', response);
+          this._log.debug('getSessionEntityType response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -682,7 +685,7 @@ export class SessionEntityTypesClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getSessionEntityType response %j', response);
+          this._log.debug('getSessionEntityType response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -821,7 +824,7 @@ export class SessionEntityTypesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createSessionEntityType request %j', request);
+    this._log.debug('createSessionEntityType request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.dialogflow.v2beta1.ISessionEntityType,
@@ -832,7 +835,7 @@ export class SessionEntityTypesClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createSessionEntityType response %j', response);
+          this._log.debug('createSessionEntityType response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -847,7 +850,7 @@ export class SessionEntityTypesClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('createSessionEntityType response %j', response);
+          this._log.debug('createSessionEntityType response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -970,7 +973,7 @@ export class SessionEntityTypesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updateSessionEntityType request %j', request);
+    this._log.debug('updateSessionEntityType request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.dialogflow.v2beta1.ISessionEntityType,
@@ -981,7 +984,7 @@ export class SessionEntityTypesClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updateSessionEntityType response %j', response);
+          this._log.debug('updateSessionEntityType response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -996,7 +999,7 @@ export class SessionEntityTypesClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('updateSessionEntityType response %j', response);
+          this._log.debug('updateSessionEntityType response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1131,7 +1134,7 @@ export class SessionEntityTypesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('deleteSessionEntityType request %j', request);
+    this._log.debug('deleteSessionEntityType request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.protobuf.IEmpty,
@@ -1142,7 +1145,7 @@ export class SessionEntityTypesClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('deleteSessionEntityType response %j', response);
+          this._log.debug('deleteSessionEntityType response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1157,7 +1160,7 @@ export class SessionEntityTypesClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('deleteSessionEntityType response %j', response);
+          this._log.debug('deleteSessionEntityType response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1304,11 +1307,11 @@ export class SessionEntityTypesClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listSessionEntityTypes values %j', values);
+          this._log.debug('listSessionEntityTypes values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listSessionEntityTypes request %j', request);
+    this._log.debug('listSessionEntityTypes request %j', request);
     return this.innerApiCalls
       .listSessionEntityTypes(request, options, wrappedCallback)
       ?.then(
@@ -1317,7 +1320,7 @@ export class SessionEntityTypesClient {
           protos.google.cloud.dialogflow.v2beta1.IListSessionEntityTypesRequest | null,
           protos.google.cloud.dialogflow.v2beta1.IListSessionEntityTypesResponse,
         ]) => {
-          this._log.info('listSessionEntityTypes values %j', response);
+          this._log.debug('listSessionEntityTypes values %j', response);
           return [response, input, output];
         },
       );
@@ -1375,7 +1378,7 @@ export class SessionEntityTypesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listSessionEntityTypes stream %j', request);
+    this._log.debug('listSessionEntityTypes stream %j', request);
     return this.descriptors.page.listSessionEntityTypes.createStream(
       this.innerApiCalls.listSessionEntityTypes as GaxCall,
       request,
@@ -1438,7 +1441,7 @@ export class SessionEntityTypesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listSessionEntityTypes iterate %j', request);
+    this._log.debug('listSessionEntityTypes iterate %j', request);
     return this.descriptors.page.listSessionEntityTypes.asyncIterate(
       this.innerApiCalls['listSessionEntityTypes'] as GaxCall,
       request as {},
@@ -1526,6 +1529,65 @@ export class SessionEntityTypesClient {
   // --------------------
   // -- Path templates --
   // --------------------
+
+  /**
+   * Return a fully-qualified companionAgent resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} companion_agent
+   * @returns {string} Resource name string.
+   */
+  companionAgentPath(
+    project: string,
+    location: string,
+    companionAgent: string,
+  ) {
+    return this.pathTemplates.companionAgentPathTemplate.render({
+      project: project,
+      location: location,
+      companion_agent: companionAgent,
+    });
+  }
+
+  /**
+   * Parse the project from CompanionAgent resource.
+   *
+   * @param {string} companionAgentName
+   *   A fully-qualified path representing CompanionAgent resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromCompanionAgentName(companionAgentName: string) {
+    return this.pathTemplates.companionAgentPathTemplate.match(
+      companionAgentName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from CompanionAgent resource.
+   *
+   * @param {string} companionAgentName
+   *   A fully-qualified path representing CompanionAgent resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromCompanionAgentName(companionAgentName: string) {
+    return this.pathTemplates.companionAgentPathTemplate.match(
+      companionAgentName,
+    ).location;
+  }
+
+  /**
+   * Parse the companion_agent from CompanionAgent resource.
+   *
+   * @param {string} companionAgentName
+   *   A fully-qualified path representing CompanionAgent resource.
+   * @returns {string} A string representing the companion_agent.
+   */
+  matchCompanionAgentFromCompanionAgentName(companionAgentName: string) {
+    return this.pathTemplates.companionAgentPathTemplate.match(
+      companionAgentName,
+    ).companion_agent;
+  }
 
   /**
    * Return a fully-qualified encryptionSpec resource name string.

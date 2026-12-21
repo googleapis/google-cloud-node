@@ -19,7 +19,7 @@ import * as assert from 'assert';
 import {before, beforeEach, afterEach, describe, it} from 'mocha';
 import {EventEmitter} from 'events';
 import {common as p} from 'protobufjs';
-import * as proxyquire from 'proxyquire';
+import {proxyquire} from 'google-test-utils';
 import * as sinon from 'sinon';
 
 import {codec} from '../src/codec';
@@ -41,8 +41,8 @@ import {
   BatchUpdateOptions,
   ExecuteSqlRequest,
   ReadRequest,
-  RunCallback,
 } from '../src/transaction';
+import {Session} from '../src/session';
 import {Row} from '../src/partial-result-stream';
 import {grpc} from 'google-gax';
 import * as through from 'through2';
@@ -84,6 +84,21 @@ describe('Transaction', () => {
       [AFE_SERVER_TIMING_HEADER]: 'true',
     },
   };
+
+  function createSession(options?: {routeToLeaderEnabled?: boolean}): Session {
+    return Object.assign({}, SESSION, {
+      parent: {
+        ...DATABASE,
+        parent: {
+          ...INSTANCE,
+          parent: {
+            ...SPANNER,
+            routeToLeaderEnabled: options?.routeToLeaderEnabled,
+          },
+        },
+      },
+    }) as unknown as Session;
+  }
 
   const PARTIAL_RESULT_STREAM = sandbox.stub();
   const PROMISIFY_ALL = sandbox.stub();
@@ -266,6 +281,22 @@ describe('Transaction', () => {
           [AFE_SERVER_TIMING_HEADER]: 'true',
         });
       });
+
+      it('should not include leader-aware routing header in commonHeaders_ even when routeToLeaderEnabled is true', () => {
+        const s = new Snapshot(SESSION);
+        assert.strictEqual(
+          s.commonHeaders_[LEADER_AWARE_ROUTING_HEADER],
+          undefined,
+        );
+      });
+
+      it('should not include leader-aware routing header in commonHeaders_ when routeToLeaderEnabled is false', () => {
+        const s = new Snapshot(createSession({routeToLeaderEnabled: false}));
+        assert.strictEqual(
+          s.commonHeaders_[LEADER_AWARE_ROUTING_HEADER],
+          undefined,
+        );
+      });
     });
 
     describe('begin', () => {
@@ -284,6 +315,13 @@ describe('Transaction', () => {
         assert.strictEqual(reqOpts.session, SESSION_NAME);
         assert.deepStrictEqual(gaxOpts, {});
         assert.deepStrictEqual(headers, snapshot.commonHeaders_);
+      });
+
+      it('should not include leader-aware routing header in beginTransaction request', () => {
+        snapshot.begin();
+
+        const {headers} = REQUEST.lastCall.args[0];
+        assert.strictEqual(headers[LEADER_AWARE_ROUTING_HEADER], undefined);
       });
 
       it('should accept gaxOptions', done => {
@@ -407,6 +445,21 @@ describe('Transaction', () => {
           ...snapshot.commonHeaders_,
           [X_GOOG_SPANNER_REQUEST_ID_HEADER]: craftRequestId(1, 1, 1, 1),
         });
+      });
+
+      it('should not include leader-aware routing header in single-use read', () => {
+        snapshot.createReadStream(TABLE);
+
+        const {headers} = REQUEST_STREAM.lastCall.args[0];
+        assert.strictEqual(headers[LEADER_AWARE_ROUTING_HEADER], undefined);
+      });
+
+      it('should not include leader-aware routing header in multi-use read', () => {
+        snapshot.id = 'transaction-id-123';
+        snapshot.createReadStream(TABLE);
+
+        const {headers} = REQUEST_STREAM.lastCall.args[0];
+        assert.strictEqual(headers[LEADER_AWARE_ROUTING_HEADER], undefined);
       });
 
       it('should use the transaction id if present', () => {
@@ -823,6 +876,84 @@ describe('Transaction', () => {
             done();
           } catch (error) {
             done(error);
+          }
+        });
+
+        fakeRequestStream.push({
+          metadata: {
+            rowType: {
+              fields: [{name: 'col1', type: {code: 'STRING'}}],
+            },
+          },
+          values: [convertToIValue('val1')],
+          last: true,
+        });
+      });
+
+      it('should pass preEncodedParams through _run without double-encoding', done => {
+        const fakeRequestStream = through.obj();
+        REQUEST_STREAM.returns(fakeRequestStream);
+        const encodeParamsSpy = sandbox.spy(Snapshot, 'encodeParams');
+        const partition = {
+          sql: 'SELECT * FROM `MyTable` WHERE id = @id',
+          params: {fields: {id: {stringValue: '1'}}},
+          paramTypes: {id: {code: google.spanner.v1.TypeCode.STRING}},
+        };
+
+        snapshot._run(
+          partition,
+          err => {
+            try {
+              assert.ifError(err);
+              const {reqOpts} = REQUEST_STREAM.lastCall.args[0];
+              assert.strictEqual(encodeParamsSpy.callCount, 1);
+              assert.deepStrictEqual(encodeParamsSpy.lastCall.args[1], {
+                preEncodedParams: true,
+              });
+              assert.deepStrictEqual(reqOpts.params, partition.params);
+              assert.deepStrictEqual(reqOpts.paramTypes, partition.paramTypes);
+              done();
+            } catch (assertionError) {
+              done(assertionError);
+            }
+          },
+          {preEncodedParams: true},
+        );
+
+        fakeRequestStream.push({
+          metadata: {
+            rowType: {
+              fields: [{name: 'col1', type: {code: 'STRING'}}],
+            },
+          },
+          values: [convertToIValue('val1')],
+          last: true,
+        });
+      });
+
+      it('should encode params.fields normally alongside sibling params in run', done => {
+        const fakeRequestStream = through.obj();
+        REQUEST_STREAM.returns(fakeRequestStream);
+        const query = {
+          sql: 'SELECT * FROM `MyTable` WHERE tenant_id = @tenantId',
+          params: {
+            fields: {tenantId: {stringValue: 'other'}},
+            tenantId: 'expected',
+          },
+        };
+
+        snapshot.run(query, err => {
+          try {
+            assert.ifError(err);
+            const {reqOpts} = REQUEST_STREAM.lastCall.args[0];
+            assert.deepStrictEqual(reqOpts.params.fields.tenantId, {
+              stringValue: 'expected',
+            });
+            assert.ok(reqOpts.params.fields.fields);
+            assert.strictEqual(reqOpts.paramTypes.tenantId.code, 'STRING');
+            done();
+          } catch (assertionError) {
+            done(assertionError);
           }
         });
 
@@ -1621,6 +1752,21 @@ describe('Transaction', () => {
         });
       });
 
+      it('should not include leader-aware routing header in single-use read-only query', () => {
+        snapshot.runStream(QUERY);
+
+        const {headers} = REQUEST_STREAM.lastCall.args[0];
+        assert.strictEqual(headers[LEADER_AWARE_ROUTING_HEADER], undefined);
+      });
+
+      it('should not include leader-aware routing header in multi-use read-only query', () => {
+        snapshot.id = 'transaction-id-123';
+        snapshot.runStream(QUERY);
+
+        const {headers} = REQUEST_STREAM.lastCall.args[0];
+        assert.strictEqual(headers[LEADER_AWARE_ROUTING_HEADER], undefined);
+      });
+
       it('should use the transaction id if present', () => {
         const id = 'transaction-id-123';
         const expectedTransaction = {id};
@@ -1705,6 +1851,50 @@ describe('Transaction', () => {
           firstCallReqOpts.requestOptions,
           secondCallReqOpts.requestOptions,
         );
+      });
+
+      it('should pass preEncodedParams through _runStream without double-encoding', () => {
+        const encodeParamsSpy = sandbox.spy(Snapshot, 'encodeParams');
+        const partition = {
+          sql: 'SELECT * FROM `MyTable` WHERE id = @id',
+          params: {fields: {id: {stringValue: '1'}}},
+          paramTypes: {id: {code: google.spanner.v1.TypeCode.STRING}},
+        };
+
+        snapshot._runStream(partition, {preEncodedParams: true});
+
+        const makeRequest = PARTIAL_RESULT_STREAM.lastCall.args[0];
+        makeRequest();
+        const {reqOpts} = REQUEST_STREAM.lastCall.args[0];
+
+        assert.strictEqual(encodeParamsSpy.callCount, 1);
+        assert.deepStrictEqual(encodeParamsSpy.lastCall.args[1], {
+          preEncodedParams: true,
+        });
+        assert.deepStrictEqual(reqOpts.params, partition.params);
+        assert.deepStrictEqual(reqOpts.paramTypes, partition.paramTypes);
+      });
+
+      it('should encode params.fields normally alongside sibling params in runStream', () => {
+        const query = {
+          sql: 'SELECT * FROM `MyTable` WHERE tenant_id = @tenantId',
+          params: {
+            fields: {tenantId: {stringValue: 'other'}},
+            tenantId: 'expected',
+          },
+        };
+
+        snapshot.runStream(query);
+
+        const makeRequest = PARTIAL_RESULT_STREAM.lastCall.args[0];
+        makeRequest();
+        const {reqOpts} = REQUEST_STREAM.lastCall.args[0];
+
+        assert.deepStrictEqual(reqOpts.params.fields.tenantId, {
+          stringValue: 'expected',
+        });
+        assert.ok(reqOpts.params.fields.fields);
+        assert.strictEqual(reqOpts.paramTypes.tenantId.code, 'STRING');
       });
 
       it('should set request tag', () => {
@@ -2285,6 +2475,115 @@ describe('Transaction', () => {
           }
         }
       });
+
+      it('should encode params normally and not drop sibling params when params.fields is an object', () => {
+        const nestedFields = {tenantId: {stringValue: 'other-tenant'}};
+        const fakeParams = {
+          fields: nestedFields,
+          tenantId: 'expected-tenant',
+        };
+
+        const {params, paramTypes} = Snapshot.encodeParams({
+          params: fakeParams,
+        });
+
+        assert.deepStrictEqual(params.fields!.tenantId, {
+          stringValue: 'expected-tenant',
+        });
+        assert.deepStrictEqual(
+          params.fields!.fields,
+          codec.encode(nestedFields),
+        );
+        assert.deepStrictEqual(paramTypes.tenantId, {code: 'STRING'});
+        assert.strictEqual(paramTypes.fields.code, 'JSON');
+      });
+
+      it('should encode a legitimate @fields parameter alongside sibling parameters', () => {
+        const fakeParams = {fields: 'name,email', id: '123'};
+
+        const {params, paramTypes} = Snapshot.encodeParams({
+          params: fakeParams,
+        });
+
+        assert.deepStrictEqual(params, {
+          fields: {
+            fields: {stringValue: 'name,email'},
+            id: {stringValue: '123'},
+          },
+        });
+        assert.deepStrictEqual(paramTypes, {
+          fields: {code: 'STRING'},
+          id: {code: 'STRING'},
+        });
+      });
+
+      it('should ignore request.paramTypes when preEncodedParams is not set', () => {
+        const onlyParamTypes = Snapshot.encodeParams({
+          paramTypes: {
+            extra: {code: google.spanner.v1.TypeCode.STRING},
+          },
+        });
+        assert.deepStrictEqual(onlyParamTypes, {
+          params: {fields: {}},
+          paramTypes: {},
+        });
+
+        const withParams = Snapshot.encodeParams({
+          params: {id: '123'},
+          paramTypes: {
+            extra: {code: google.spanner.v1.TypeCode.STRING},
+          },
+        });
+        assert.deepStrictEqual(withParams.paramTypes, {
+          id: {code: 'STRING'},
+        });
+      });
+
+      it('should preserve pre-encoded params and paramTypes when preEncodedParams is true', () => {
+        const encodeSpy = sandbox.spy(codec, 'encode');
+        const originalPartition = {
+          sql: 'SELECT * FROM T WHERE f = @fields AND tenant = @tenantId',
+          params: {
+            fields: {
+              fields: {stringValue: 'name'},
+              tenantId: {stringValue: 'expected-tenant'},
+            },
+          },
+          paramTypes: {
+            fields: {code: google.spanner.v1.TypeCode.STRING},
+            tenantId: {code: google.spanner.v1.TypeCode.STRING},
+          },
+        };
+        const deserializedPartition = JSON.parse(
+          JSON.stringify(originalPartition),
+        );
+
+        const {params, paramTypes} = Snapshot.encodeParams(
+          deserializedPartition,
+          {preEncodedParams: true},
+        );
+
+        assert.strictEqual(encodeSpy.callCount, 0);
+        assert.deepStrictEqual(params, originalPartition.params);
+        assert.deepStrictEqual(paramTypes, originalPartition.paramTypes);
+        assert.notStrictEqual(
+          params.fields,
+          deserializedPartition.params.fields,
+        );
+        assert.notStrictEqual(paramTypes, deserializedPartition.paramTypes);
+      });
+
+      it('should handle empty or missing params.fields when preEncodedParams is true', () => {
+        const result = Snapshot.encodeParams(
+          {params: {}, paramTypes: {}},
+          {preEncodedParams: true},
+        );
+
+        assert.deepStrictEqual(result, {
+          params: {fields: {}},
+          paramTypes: {},
+        });
+      });
     });
 
     describe('configureTagOptions', () => {
@@ -2456,6 +2755,63 @@ describe('Transaction', () => {
       it('should inherit from Dml', () => {
         assert(transaction instanceof Dml);
       });
+
+      it('should precompute leader-aware routing header in commonHeaders_ when routeToLeaderEnabled is true', () => {
+        const txn = new Transaction(SESSION);
+        assert.strictEqual(
+          txn.commonHeaders_[LEADER_AWARE_ROUTING_HEADER],
+          'true',
+        );
+      });
+
+      it('should not mutate session.commonHeaders_ when routeToLeaderEnabled is true', () => {
+        const session = createSession({routeToLeaderEnabled: true});
+        const originalHeaders = {...session.commonHeaders_};
+        const txn = new Transaction(session);
+        assert.strictEqual(
+          txn.commonHeaders_[LEADER_AWARE_ROUTING_HEADER],
+          'true',
+        );
+        assert.deepStrictEqual(session.commonHeaders_, originalHeaders);
+        assert.strictEqual(
+          session.commonHeaders_[LEADER_AWARE_ROUTING_HEADER],
+          undefined,
+        );
+      });
+
+      it('should not include leader-aware routing header in commonHeaders_ when routeToLeaderEnabled is false', () => {
+        const txn = new Transaction(
+          createSession({routeToLeaderEnabled: false}),
+        );
+        assert.strictEqual(
+          txn.commonHeaders_[LEADER_AWARE_ROUTING_HEADER],
+          undefined,
+        );
+      });
+
+      it('should not include leader-aware routing header when routeToLeaderEnabled is undefined', () => {
+        const txn = new Transaction(
+          createSession({routeToLeaderEnabled: undefined}),
+        );
+        assert.strictEqual(
+          txn.commonHeaders_[LEADER_AWARE_ROUTING_HEADER],
+          undefined,
+        );
+      });
+
+      it('should safely initialize when session lacks parent hierarchy', () => {
+        const mockSession = {
+          request: sandbox.stub(),
+          requestStream: sandbox.stub(),
+          parent: {formattedName_: 'database-name'},
+          commonHeaders_: {},
+        };
+        const txn = new Transaction(mockSession as unknown as Session);
+        assert.strictEqual(
+          txn.commonHeaders_[LEADER_AWARE_ROUTING_HEADER],
+          undefined,
+        );
+      });
     });
 
     describe('batchUpdate', () => {
@@ -2612,6 +2968,17 @@ describe('Transaction', () => {
             transaction.commonHeaders_,
           ),
         );
+      });
+
+      it('should not include leader-aware routing header when routeToLeaderEnabled is false', () => {
+        const txn = new Transaction(
+          createSession({routeToLeaderEnabled: false}),
+        );
+        const stub = sandbox.stub(txn, 'request');
+        txn.batchUpdate(STRING_STATEMENTS, assert.ifError);
+
+        const {headers} = stub.lastCall.args[0];
+        assert.strictEqual(headers[LEADER_AWARE_ROUTING_HEADER], undefined);
       });
 
       it('should encode sql string statements', () => {
@@ -2776,6 +3143,17 @@ describe('Transaction', () => {
             transaction.commonHeaders_,
           ),
         );
+      });
+
+      it('should not include leader-aware routing header when routeToLeaderEnabled is false', () => {
+        const txn = new Transaction(
+          createSession({routeToLeaderEnabled: false}),
+        );
+        const stub = sandbox.stub(txn, 'request');
+        txn.begin();
+
+        const {headers} = stub.lastCall.args[0];
+        assert.strictEqual(headers[LEADER_AWARE_ROUTING_HEADER], undefined);
       });
 
       it('should accept gaxOptions', done => {
@@ -2993,6 +3371,17 @@ describe('Transaction', () => {
             transaction.commonHeaders_,
           ),
         );
+      });
+
+      it('should not include leader-aware routing header when routeToLeaderEnabled is false', () => {
+        const txn = new Transaction(
+          createSession({routeToLeaderEnabled: false}),
+        );
+        const stub = sandbox.stub(txn, 'request');
+        txn.commit();
+
+        const {headers} = stub.lastCall.args[0];
+        assert.strictEqual(headers[LEADER_AWARE_ROUTING_HEADER], undefined);
       });
 
       it('should inject _unbindGaxOpts for commit if _affinityKey is present', () => {
@@ -3618,10 +4007,23 @@ describe('Transaction', () => {
         assert.deepStrictEqual(
           headers,
           Object.assign(
-            {[LEADER_AWARE_ROUTING_HEADER]: true},
+            {[LEADER_AWARE_ROUTING_HEADER]: 'true'},
             transaction.commonHeaders_,
           ),
         );
+        assert.notStrictEqual(headers, transaction.commonHeaders_);
+      });
+
+      it('should not include leader-aware routing header when routeToLeaderEnabled is false', () => {
+        const txn = new Transaction(
+          createSession({routeToLeaderEnabled: false}),
+        );
+        const stub = sandbox.stub(txn, 'request');
+        txn.id = 'transaction-id-123';
+        txn.rollback();
+
+        const {headers} = stub.lastCall.args[0];
+        assert.strictEqual(headers[LEADER_AWARE_ROUTING_HEADER], undefined);
       });
 
       it('should inject _unbindGaxOpts for rollback if _affinityKey is present', () => {
@@ -3993,7 +4395,9 @@ describe('Transaction', () => {
                 REQUEST_STREAM.secondCall.args[0].reqOpts;
               assert.deepStrictEqual(firstCallReqOpts.transaction, {
                 begin: {
-                  readWrite: {},
+                  readWrite: {
+                    multiplexedSessionPreviousTransactionId: undefined,
+                  },
                   isolationLevel: IsolationLevel.ISOLATION_LEVEL_UNSPECIFIED,
                 },
               });
@@ -4310,6 +4714,25 @@ describe('Transaction', () => {
         transaction.runStream(QUERY);
       });
 
+      it('should not include leader-aware routing header when routeToLeaderEnabled is false', done => {
+        const txn = new Transaction(
+          createSession({routeToLeaderEnabled: false}),
+        );
+        const QUERY: ExecuteSqlRequest = {
+          sql: 'SELET * FROM `MyTable`',
+        };
+
+        txn.requestStream = config => {
+          assert.strictEqual(
+            config.headers[LEADER_AWARE_ROUTING_HEADER],
+            undefined,
+          );
+          done();
+        };
+
+        txn.runStream(QUERY);
+      });
+
       it('should set transaction tag when not `singleUse`', done => {
         const QUERY: ExecuteSqlRequest = {
           sql: 'SELET * FROM `MyTable`',
@@ -4380,6 +4803,17 @@ describe('Transaction', () => {
             transaction.commonHeaders_,
           ),
         );
+      });
+
+      it('should not include leader-aware routing header when routeToLeaderEnabled is false', () => {
+        const txn = new Transaction(
+          createSession({routeToLeaderEnabled: false}),
+        );
+        const TABLE = 'my-table-123';
+        txn.createReadStream(TABLE);
+
+        const {headers} = REQUEST_STREAM.lastCall.args[0];
+        assert.strictEqual(headers[LEADER_AWARE_ROUTING_HEADER], undefined);
       });
 
       it('should set transaction tag if not `singleUse`', () => {
@@ -4518,6 +4952,65 @@ describe('Transaction', () => {
       it('should inherit from Dml', () => {
         assert(pdml instanceof Dml);
       });
+
+      it('should precompute leader-aware routing header in commonHeaders_ when routeToLeaderEnabled is true', () => {
+        const partitionedDml = new PartitionedDml(SESSION);
+        assert.strictEqual(
+          partitionedDml.commonHeaders_[LEADER_AWARE_ROUTING_HEADER],
+          'true',
+        );
+      });
+
+      it('should not mutate session.commonHeaders_ when routeToLeaderEnabled is true', () => {
+        const session = createSession({routeToLeaderEnabled: true});
+        const originalHeaders = {...session.commonHeaders_};
+        const partitionedDml = new PartitionedDml(session);
+        assert.strictEqual(
+          partitionedDml.commonHeaders_[LEADER_AWARE_ROUTING_HEADER],
+          'true',
+        );
+        assert.deepStrictEqual(session.commonHeaders_, originalHeaders);
+        assert.strictEqual(
+          session.commonHeaders_[LEADER_AWARE_ROUTING_HEADER],
+          undefined,
+        );
+      });
+
+      it('should not include leader-aware routing header in commonHeaders_ when routeToLeaderEnabled is false', () => {
+        const partitionedDml = new PartitionedDml(
+          createSession({routeToLeaderEnabled: false}),
+        );
+        assert.strictEqual(
+          partitionedDml.commonHeaders_[LEADER_AWARE_ROUTING_HEADER],
+          undefined,
+        );
+      });
+
+      it('should not include leader-aware routing header when routeToLeaderEnabled is undefined', () => {
+        const partitionedDml = new PartitionedDml(
+          createSession({routeToLeaderEnabled: undefined}),
+        );
+        assert.strictEqual(
+          partitionedDml.commonHeaders_[LEADER_AWARE_ROUTING_HEADER],
+          undefined,
+        );
+      });
+
+      it('should safely initialize when session lacks parent hierarchy', () => {
+        const mockSession = {
+          request: sandbox.stub(),
+          requestStream: sandbox.stub(),
+          parent: {formattedName_: 'database-name'},
+          commonHeaders_: {},
+        };
+        const partitionedDml = new PartitionedDml(
+          mockSession as unknown as Session,
+        );
+        assert.strictEqual(
+          partitionedDml.commonHeaders_[LEADER_AWARE_ROUTING_HEADER],
+          undefined,
+        );
+      });
     });
 
     describe('begin', () => {
@@ -4537,6 +5030,17 @@ describe('Transaction', () => {
             pdml.commonHeaders_,
           ),
         );
+      });
+
+      it('should not include leader-aware routing header when routeToLeaderEnabled is false', () => {
+        const partitionedDml = new PartitionedDml(
+          createSession({routeToLeaderEnabled: false}),
+        );
+        const stub = sandbox.stub(partitionedDml, 'request');
+        partitionedDml.begin();
+
+        const {headers} = stub.lastCall.args[0];
+        assert.strictEqual(headers[LEADER_AWARE_ROUTING_HEADER], undefined);
       });
     });
 

@@ -209,6 +209,9 @@ export class SipTrunksClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
+      companionAgentPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/companionAgents/{companion_agent}',
+      ),
       conversationDatasetPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/conversationDatasets/{conversation_dataset}',
       ),
@@ -646,7 +649,7 @@ export class SipTrunksClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createSipTrunk request %j', request);
+    this._log.debug('createSipTrunk request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.dialogflow.v2.ISipTrunk,
@@ -657,7 +660,7 @@ export class SipTrunksClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createSipTrunk response %j', response);
+          this._log.debug('createSipTrunk response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -669,7 +672,7 @@ export class SipTrunksClient {
           protos.google.cloud.dialogflow.v2.ICreateSipTrunkRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createSipTrunk response %j', response);
+          this._log.debug('createSipTrunk response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -782,7 +785,7 @@ export class SipTrunksClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('deleteSipTrunk request %j', request);
+    this._log.debug('deleteSipTrunk request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.protobuf.IEmpty,
@@ -793,7 +796,7 @@ export class SipTrunksClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('deleteSipTrunk response %j', response);
+          this._log.debug('deleteSipTrunk response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -805,7 +808,7 @@ export class SipTrunksClient {
           protos.google.cloud.dialogflow.v2.IDeleteSipTrunkRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteSipTrunk response %j', response);
+          this._log.debug('deleteSipTrunk response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -912,7 +915,7 @@ export class SipTrunksClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getSipTrunk request %j', request);
+    this._log.debug('getSipTrunk request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.dialogflow.v2.ISipTrunk,
@@ -923,7 +926,7 @@ export class SipTrunksClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getSipTrunk response %j', response);
+          this._log.debug('getSipTrunk response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -935,7 +938,7 @@ export class SipTrunksClient {
           protos.google.cloud.dialogflow.v2.IGetSipTrunkRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getSipTrunk response %j', response);
+          this._log.debug('getSipTrunk response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1049,7 +1052,7 @@ export class SipTrunksClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updateSipTrunk request %j', request);
+    this._log.debug('updateSipTrunk request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.dialogflow.v2.ISipTrunk,
@@ -1060,7 +1063,7 @@ export class SipTrunksClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updateSipTrunk response %j', response);
+          this._log.debug('updateSipTrunk response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1072,7 +1075,7 @@ export class SipTrunksClient {
           protos.google.cloud.dialogflow.v2.IUpdateSipTrunkRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateSipTrunk response %j', response);
+          this._log.debug('updateSipTrunk response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1203,11 +1206,11 @@ export class SipTrunksClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listSipTrunks values %j', values);
+          this._log.debug('listSipTrunks values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listSipTrunks request %j', request);
+    this._log.debug('listSipTrunks request %j', request);
     return this.innerApiCalls
       .listSipTrunks(request, options, wrappedCallback)
       ?.then(
@@ -1216,7 +1219,7 @@ export class SipTrunksClient {
           protos.google.cloud.dialogflow.v2.IListSipTrunksRequest | null,
           protos.google.cloud.dialogflow.v2.IListSipTrunksResponse,
         ]) => {
-          this._log.info('listSipTrunks values %j', response);
+          this._log.debug('listSipTrunks values %j', response);
           return [response, input, output];
         },
       );
@@ -1262,7 +1265,7 @@ export class SipTrunksClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listSipTrunks stream %j', request);
+    this._log.debug('listSipTrunks stream %j', request);
     return this.descriptors.page.listSipTrunks.createStream(
       this.innerApiCalls.listSipTrunks as GaxCall,
       request,
@@ -1313,7 +1316,7 @@ export class SipTrunksClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listSipTrunks iterate %j', request);
+    this._log.debug('listSipTrunks iterate %j', request);
     return this.descriptors.page.listSipTrunks.asyncIterate(
       this.innerApiCalls['listSipTrunks'] as GaxCall,
       request as {},
@@ -1401,6 +1404,65 @@ export class SipTrunksClient {
   // --------------------
   // -- Path templates --
   // --------------------
+
+  /**
+   * Return a fully-qualified companionAgent resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} companion_agent
+   * @returns {string} Resource name string.
+   */
+  companionAgentPath(
+    project: string,
+    location: string,
+    companionAgent: string,
+  ) {
+    return this.pathTemplates.companionAgentPathTemplate.render({
+      project: project,
+      location: location,
+      companion_agent: companionAgent,
+    });
+  }
+
+  /**
+   * Parse the project from CompanionAgent resource.
+   *
+   * @param {string} companionAgentName
+   *   A fully-qualified path representing CompanionAgent resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromCompanionAgentName(companionAgentName: string) {
+    return this.pathTemplates.companionAgentPathTemplate.match(
+      companionAgentName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from CompanionAgent resource.
+   *
+   * @param {string} companionAgentName
+   *   A fully-qualified path representing CompanionAgent resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromCompanionAgentName(companionAgentName: string) {
+    return this.pathTemplates.companionAgentPathTemplate.match(
+      companionAgentName,
+    ).location;
+  }
+
+  /**
+   * Parse the companion_agent from CompanionAgent resource.
+   *
+   * @param {string} companionAgentName
+   *   A fully-qualified path representing CompanionAgent resource.
+   * @returns {string} A string representing the companion_agent.
+   */
+  matchCompanionAgentFromCompanionAgentName(companionAgentName: string) {
+    return this.pathTemplates.companionAgentPathTemplate.match(
+      companionAgentName,
+    ).companion_agent;
+  }
 
   /**
    * Return a fully-qualified conversationDataset resource name string.

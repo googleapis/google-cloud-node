@@ -224,6 +224,14 @@ export class NodeGroupControllerClient {
         new this._gaxModule.PathTemplate(
           'projects/{project}/locations/{location}/autoscalingPolicies/{autoscaling_policy}',
         ),
+      projectLocationBatchSparkApplicationsPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/batches/{batch}/sparkApplications/{application}',
+        ),
+      projectLocationSessionSparkApplicationsPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/sessions/{session}/sparkApplications/{application}',
+        ),
       projectLocationWorkflowTemplatePathTemplate:
         new this._gaxModule.PathTemplate(
           'projects/{project}/locations/{location}/workflowTemplates/{workflow_template}',
@@ -664,7 +672,7 @@ export class NodeGroupControllerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getNodeGroup request %j', request);
+    this._log.debug('getNodeGroup request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.dataproc.v1.INodeGroup,
@@ -675,7 +683,7 @@ export class NodeGroupControllerClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getNodeGroup response %j', response);
+          this._log.debug('getNodeGroup response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -687,7 +695,7 @@ export class NodeGroupControllerClient {
           protos.google.cloud.dataproc.v1.IGetNodeGroupRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getNodeGroup response %j', response);
+          this._log.debug('getNodeGroup response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -846,11 +854,11 @@ export class NodeGroupControllerClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createNodeGroup response %j', rawResponse);
+          this._log.debug('createNodeGroup response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createNodeGroup request %j', request);
+    this._log.debug('createNodeGroup request %j', request);
     return this.innerApiCalls
       .createNodeGroup(request, options, wrappedCallback)
       ?.then(
@@ -862,7 +870,7 @@ export class NodeGroupControllerClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createNodeGroup response %j', rawResponse);
+          this._log.debug('createNodeGroup response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1049,11 +1057,11 @@ export class NodeGroupControllerClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('resizeNodeGroup response %j', rawResponse);
+          this._log.debug('resizeNodeGroup response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('resizeNodeGroup request %j', request);
+    this._log.debug('resizeNodeGroup request %j', request);
     return this.innerApiCalls
       .resizeNodeGroup(request, options, wrappedCallback)
       ?.then(
@@ -1065,7 +1073,7 @@ export class NodeGroupControllerClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('resizeNodeGroup response %j', rawResponse);
+          this._log.debug('resizeNodeGroup response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1729,6 +1737,176 @@ export class NodeGroupControllerClient {
     return this.pathTemplates.projectLocationAutoscalingPolicyPathTemplate.match(
       projectLocationAutoscalingPolicyName,
     ).autoscaling_policy;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationBatchSparkApplications resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} batch
+   * @param {string} application
+   * @returns {string} Resource name string.
+   */
+  projectLocationBatchSparkApplicationsPath(
+    project: string,
+    location: string,
+    batch: string,
+    application: string,
+  ) {
+    return this.pathTemplates.projectLocationBatchSparkApplicationsPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        batch: batch,
+        application: application,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationBatchSparkApplications resource.
+   *
+   * @param {string} projectLocationBatchSparkApplicationsName
+   *   A fully-qualified path representing project_location_batch_sparkApplications resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationBatchSparkApplicationsName(
+    projectLocationBatchSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationBatchSparkApplicationsPathTemplate.match(
+      projectLocationBatchSparkApplicationsName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationBatchSparkApplications resource.
+   *
+   * @param {string} projectLocationBatchSparkApplicationsName
+   *   A fully-qualified path representing project_location_batch_sparkApplications resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationBatchSparkApplicationsName(
+    projectLocationBatchSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationBatchSparkApplicationsPathTemplate.match(
+      projectLocationBatchSparkApplicationsName,
+    ).location;
+  }
+
+  /**
+   * Parse the batch from ProjectLocationBatchSparkApplications resource.
+   *
+   * @param {string} projectLocationBatchSparkApplicationsName
+   *   A fully-qualified path representing project_location_batch_sparkApplications resource.
+   * @returns {string} A string representing the batch.
+   */
+  matchBatchFromProjectLocationBatchSparkApplicationsName(
+    projectLocationBatchSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationBatchSparkApplicationsPathTemplate.match(
+      projectLocationBatchSparkApplicationsName,
+    ).batch;
+  }
+
+  /**
+   * Parse the application from ProjectLocationBatchSparkApplications resource.
+   *
+   * @param {string} projectLocationBatchSparkApplicationsName
+   *   A fully-qualified path representing project_location_batch_sparkApplications resource.
+   * @returns {string} A string representing the application.
+   */
+  matchApplicationFromProjectLocationBatchSparkApplicationsName(
+    projectLocationBatchSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationBatchSparkApplicationsPathTemplate.match(
+      projectLocationBatchSparkApplicationsName,
+    ).application;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationSessionSparkApplications resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} session
+   * @param {string} application
+   * @returns {string} Resource name string.
+   */
+  projectLocationSessionSparkApplicationsPath(
+    project: string,
+    location: string,
+    session: string,
+    application: string,
+  ) {
+    return this.pathTemplates.projectLocationSessionSparkApplicationsPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        session: session,
+        application: application,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationSessionSparkApplications resource.
+   *
+   * @param {string} projectLocationSessionSparkApplicationsName
+   *   A fully-qualified path representing project_location_session_sparkApplications resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationSessionSparkApplicationsName(
+    projectLocationSessionSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationSessionSparkApplicationsPathTemplate.match(
+      projectLocationSessionSparkApplicationsName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationSessionSparkApplications resource.
+   *
+   * @param {string} projectLocationSessionSparkApplicationsName
+   *   A fully-qualified path representing project_location_session_sparkApplications resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationSessionSparkApplicationsName(
+    projectLocationSessionSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationSessionSparkApplicationsPathTemplate.match(
+      projectLocationSessionSparkApplicationsName,
+    ).location;
+  }
+
+  /**
+   * Parse the session from ProjectLocationSessionSparkApplications resource.
+   *
+   * @param {string} projectLocationSessionSparkApplicationsName
+   *   A fully-qualified path representing project_location_session_sparkApplications resource.
+   * @returns {string} A string representing the session.
+   */
+  matchSessionFromProjectLocationSessionSparkApplicationsName(
+    projectLocationSessionSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationSessionSparkApplicationsPathTemplate.match(
+      projectLocationSessionSparkApplicationsName,
+    ).session;
+  }
+
+  /**
+   * Parse the application from ProjectLocationSessionSparkApplications resource.
+   *
+   * @param {string} projectLocationSessionSparkApplicationsName
+   *   A fully-qualified path representing project_location_session_sparkApplications resource.
+   * @returns {string} A string representing the application.
+   */
+  matchApplicationFromProjectLocationSessionSparkApplicationsName(
+    projectLocationSessionSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationSessionSparkApplicationsPathTemplate.match(
+      projectLocationSessionSparkApplicationsName,
+    ).application;
   }
 
   /**

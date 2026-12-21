@@ -298,9 +298,6 @@ export class DatasetServiceClient {
       locationPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}',
       ),
-      memoryPathTemplate: new this._gaxModule.PathTemplate(
-        'projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/memories/{memory}',
-      ),
       metadataSchemaPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/metadataStores/{metadata_store}/metadataSchemas/{metadata_schema}',
       ),
@@ -361,9 +358,25 @@ export class DatasetServiceClient {
         new this._gaxModule.PathTemplate(
           'projects/{project}/locations/{location}/featurestores/{featurestore}/entityTypes/{entity_type}/features/{feature}',
         ),
+      projectLocationMemoryBankMemoriesPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/memoryBanks/{memory_bank}/memories/{memory}',
+        ),
+      projectLocationMemoryBankMemoryMemoryRevisionPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/memoryBanks/{memory_bank}/memories/{memory}/revisions/{memory_revision}',
+        ),
       projectLocationPublisherModelPathTemplate:
         new this._gaxModule.PathTemplate(
           'projects/{project}/locations/{location}/publishers/{publisher}/models/{model}',
+        ),
+      projectLocationReasoningEngineMemoriesPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/memories/{memory}',
+        ),
+      projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/memories/{memory}/revisions/{memory_revision}',
         ),
       publisherModelPathTemplate: new this._gaxModule.PathTemplate(
         'publishers/{publisher}/models/{model}',
@@ -2759,7 +2772,7 @@ export class DatasetServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getDataset request %j', request);
+    this._log.debug('getDataset request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IDataset,
@@ -2770,7 +2783,7 @@ export class DatasetServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getDataset response %j', response);
+          this._log.debug('getDataset response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2782,7 +2795,7 @@ export class DatasetServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IGetDatasetRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getDataset response %j', response);
+          this._log.debug('getDataset response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2901,7 +2914,7 @@ export class DatasetServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updateDataset request %j', request);
+    this._log.debug('updateDataset request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IDataset,
@@ -2912,7 +2925,7 @@ export class DatasetServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updateDataset response %j', response);
+          this._log.debug('updateDataset response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2927,7 +2940,7 @@ export class DatasetServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('updateDataset response %j', response);
+          this._log.debug('updateDataset response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3050,7 +3063,7 @@ export class DatasetServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updateDatasetVersion request %j', request);
+    this._log.debug('updateDatasetVersion request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IDatasetVersion,
@@ -3061,7 +3074,7 @@ export class DatasetServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updateDatasetVersion response %j', response);
+          this._log.debug('updateDatasetVersion response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3076,7 +3089,7 @@ export class DatasetServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('updateDatasetVersion response %j', response);
+          this._log.debug('updateDatasetVersion response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3197,7 +3210,7 @@ export class DatasetServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getDatasetVersion request %j', request);
+    this._log.debug('getDatasetVersion request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IDatasetVersion,
@@ -3208,7 +3221,7 @@ export class DatasetServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getDatasetVersion response %j', response);
+          this._log.debug('getDatasetVersion response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3223,7 +3236,7 @@ export class DatasetServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getDatasetVersion response %j', response);
+          this._log.debug('getDatasetVersion response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3344,7 +3357,7 @@ export class DatasetServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getAnnotationSpec request %j', request);
+    this._log.debug('getAnnotationSpec request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IAnnotationSpec,
@@ -3355,7 +3368,7 @@ export class DatasetServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getAnnotationSpec response %j', response);
+          this._log.debug('getAnnotationSpec response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3370,7 +3383,7 @@ export class DatasetServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getAnnotationSpec response %j', response);
+          this._log.debug('getAnnotationSpec response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3508,11 +3521,11 @@ export class DatasetServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createDataset response %j', rawResponse);
+          this._log.debug('createDataset response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createDataset request %j', request);
+    this._log.debug('createDataset request %j', request);
     return this.innerApiCalls
       .createDataset(request, options, wrappedCallback)
       ?.then(
@@ -3524,7 +3537,7 @@ export class DatasetServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createDataset response %j', rawResponse);
+          this._log.debug('createDataset response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3679,11 +3692,11 @@ export class DatasetServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteDataset response %j', rawResponse);
+          this._log.debug('deleteDataset response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteDataset request %j', request);
+    this._log.debug('deleteDataset request %j', request);
     return this.innerApiCalls
       .deleteDataset(request, options, wrappedCallback)
       ?.then(
@@ -3695,7 +3708,7 @@ export class DatasetServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteDataset response %j', rawResponse);
+          this._log.debug('deleteDataset response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3853,11 +3866,11 @@ export class DatasetServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('importData response %j', rawResponse);
+          this._log.debug('importData response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('importData request %j', request);
+    this._log.debug('importData request %j', request);
     return this.innerApiCalls
       .importData(request, options, wrappedCallback)
       ?.then(
@@ -3869,7 +3882,7 @@ export class DatasetServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('importData response %j', rawResponse);
+          this._log.debug('importData response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4026,11 +4039,11 @@ export class DatasetServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('exportData response %j', rawResponse);
+          this._log.debug('exportData response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('exportData request %j', request);
+    this._log.debug('exportData request %j', request);
     return this.innerApiCalls
       .exportData(request, options, wrappedCallback)
       ?.then(
@@ -4042,7 +4055,7 @@ export class DatasetServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('exportData response %j', rawResponse);
+          this._log.debug('exportData response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4201,11 +4214,11 @@ export class DatasetServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createDatasetVersion response %j', rawResponse);
+          this._log.debug('createDatasetVersion response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createDatasetVersion request %j', request);
+    this._log.debug('createDatasetVersion request %j', request);
     return this.innerApiCalls
       .createDatasetVersion(request, options, wrappedCallback)
       ?.then(
@@ -4217,7 +4230,7 @@ export class DatasetServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createDatasetVersion response %j', rawResponse);
+          this._log.debug('createDatasetVersion response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4372,11 +4385,11 @@ export class DatasetServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteDatasetVersion response %j', rawResponse);
+          this._log.debug('deleteDatasetVersion response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteDatasetVersion request %j', request);
+    this._log.debug('deleteDatasetVersion request %j', request);
     return this.innerApiCalls
       .deleteDatasetVersion(request, options, wrappedCallback)
       ?.then(
@@ -4388,7 +4401,7 @@ export class DatasetServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteDatasetVersion response %j', rawResponse);
+          this._log.debug('deleteDatasetVersion response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4543,11 +4556,11 @@ export class DatasetServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('restoreDatasetVersion response %j', rawResponse);
+          this._log.debug('restoreDatasetVersion response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('restoreDatasetVersion request %j', request);
+    this._log.debug('restoreDatasetVersion request %j', request);
     return this.innerApiCalls
       .restoreDatasetVersion(request, options, wrappedCallback)
       ?.then(
@@ -4559,7 +4572,7 @@ export class DatasetServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('restoreDatasetVersion response %j', rawResponse);
+          this._log.debug('restoreDatasetVersion response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4714,11 +4727,11 @@ export class DatasetServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteSavedQuery response %j', rawResponse);
+          this._log.debug('deleteSavedQuery response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteSavedQuery request %j', request);
+    this._log.debug('deleteSavedQuery request %j', request);
     return this.innerApiCalls
       .deleteSavedQuery(request, options, wrappedCallback)
       ?.then(
@@ -4730,7 +4743,7 @@ export class DatasetServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteSavedQuery response %j', rawResponse);
+          this._log.debug('deleteSavedQuery response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4897,11 +4910,11 @@ export class DatasetServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('assessData response %j', rawResponse);
+          this._log.debug('assessData response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('assessData request %j', request);
+    this._log.debug('assessData request %j', request);
     return this.innerApiCalls
       .assessData(request, options, wrappedCallback)
       ?.then(
@@ -4913,7 +4926,7 @@ export class DatasetServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('assessData response %j', rawResponse);
+          this._log.debug('assessData response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -5071,11 +5084,11 @@ export class DatasetServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('assembleData response %j', rawResponse);
+          this._log.debug('assembleData response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('assembleData request %j', request);
+    this._log.debug('assembleData request %j', request);
     return this.innerApiCalls
       .assembleData(request, options, wrappedCallback)
       ?.then(
@@ -5087,7 +5100,7 @@ export class DatasetServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('assembleData response %j', rawResponse);
+          this._log.debug('assembleData response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -5260,11 +5273,11 @@ export class DatasetServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listDatasets values %j', values);
+          this._log.debug('listDatasets values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listDatasets request %j', request);
+    this._log.debug('listDatasets request %j', request);
     return this.innerApiCalls
       .listDatasets(request, options, wrappedCallback)
       ?.then(
@@ -5273,7 +5286,7 @@ export class DatasetServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IListDatasetsRequest | null,
           protos.google.cloud.aiplatform.v1beta1.IListDatasetsResponse,
         ]) => {
-          this._log.info('listDatasets values %j', response);
+          this._log.debug('listDatasets values %j', response);
           return [response, input, output];
         },
       );
@@ -5343,7 +5356,7 @@ export class DatasetServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDatasets stream %j', request);
+    this._log.debug('listDatasets stream %j', request);
     return this.descriptors.page.listDatasets.createStream(
       this.innerApiCalls.listDatasets as GaxCall,
       request,
@@ -5418,7 +5431,7 @@ export class DatasetServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDatasets iterate %j', request);
+    this._log.debug('listDatasets iterate %j', request);
     return this.descriptors.page.listDatasets.asyncIterate(
       this.innerApiCalls['listDatasets'] as GaxCall,
       request as {},
@@ -5541,11 +5554,11 @@ export class DatasetServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listDatasetVersions values %j', values);
+          this._log.debug('listDatasetVersions values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listDatasetVersions request %j', request);
+    this._log.debug('listDatasetVersions request %j', request);
     return this.innerApiCalls
       .listDatasetVersions(request, options, wrappedCallback)
       ?.then(
@@ -5554,7 +5567,7 @@ export class DatasetServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IListDatasetVersionsRequest | null,
           protos.google.cloud.aiplatform.v1beta1.IListDatasetVersionsResponse,
         ]) => {
-          this._log.info('listDatasetVersions values %j', response);
+          this._log.debug('listDatasetVersions values %j', response);
           return [response, input, output];
         },
       );
@@ -5607,7 +5620,7 @@ export class DatasetServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDatasetVersions stream %j', request);
+    this._log.debug('listDatasetVersions stream %j', request);
     return this.descriptors.page.listDatasetVersions.createStream(
       this.innerApiCalls.listDatasetVersions as GaxCall,
       request,
@@ -5665,7 +5678,7 @@ export class DatasetServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDatasetVersions iterate %j', request);
+    this._log.debug('listDatasetVersions iterate %j', request);
     return this.descriptors.page.listDatasetVersions.asyncIterate(
       this.innerApiCalls['listDatasetVersions'] as GaxCall,
       request as {},
@@ -5788,11 +5801,11 @@ export class DatasetServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listDataItems values %j', values);
+          this._log.debug('listDataItems values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listDataItems request %j', request);
+    this._log.debug('listDataItems request %j', request);
     return this.innerApiCalls
       .listDataItems(request, options, wrappedCallback)
       ?.then(
@@ -5801,7 +5814,7 @@ export class DatasetServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IListDataItemsRequest | null,
           protos.google.cloud.aiplatform.v1beta1.IListDataItemsResponse,
         ]) => {
-          this._log.info('listDataItems values %j', response);
+          this._log.debug('listDataItems values %j', response);
           return [response, input, output];
         },
       );
@@ -5854,7 +5867,7 @@ export class DatasetServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDataItems stream %j', request);
+    this._log.debug('listDataItems stream %j', request);
     return this.descriptors.page.listDataItems.createStream(
       this.innerApiCalls.listDataItems as GaxCall,
       request,
@@ -5912,7 +5925,7 @@ export class DatasetServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDataItems iterate %j', request);
+    this._log.debug('listDataItems iterate %j', request);
     return this.descriptors.page.listDataItems.asyncIterate(
       this.innerApiCalls['listDataItems'] as GaxCall,
       request as {},
@@ -6083,11 +6096,11 @@ export class DatasetServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('searchDataItems values %j', values);
+          this._log.debug('searchDataItems values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('searchDataItems request %j', request);
+    this._log.debug('searchDataItems request %j', request);
     return this.innerApiCalls
       .searchDataItems(request, options, wrappedCallback)
       ?.then(
@@ -6096,7 +6109,7 @@ export class DatasetServiceClient {
           protos.google.cloud.aiplatform.v1beta1.ISearchDataItemsRequest | null,
           protos.google.cloud.aiplatform.v1beta1.ISearchDataItemsResponse,
         ]) => {
-          this._log.info('searchDataItems values %j', response);
+          this._log.debug('searchDataItems values %j', response);
           return [response, input, output];
         },
       );
@@ -6197,7 +6210,7 @@ export class DatasetServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('searchDataItems stream %j', request);
+    this._log.debug('searchDataItems stream %j', request);
     return this.descriptors.page.searchDataItems.createStream(
       this.innerApiCalls.searchDataItems as GaxCall,
       request,
@@ -6303,7 +6316,7 @@ export class DatasetServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('searchDataItems iterate %j', request);
+    this._log.debug('searchDataItems iterate %j', request);
     return this.descriptors.page.searchDataItems.asyncIterate(
       this.innerApiCalls['searchDataItems'] as GaxCall,
       request as {},
@@ -6426,11 +6439,11 @@ export class DatasetServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listSavedQueries values %j', values);
+          this._log.debug('listSavedQueries values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listSavedQueries request %j', request);
+    this._log.debug('listSavedQueries request %j', request);
     return this.innerApiCalls
       .listSavedQueries(request, options, wrappedCallback)
       ?.then(
@@ -6439,7 +6452,7 @@ export class DatasetServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IListSavedQueriesRequest | null,
           protos.google.cloud.aiplatform.v1beta1.IListSavedQueriesResponse,
         ]) => {
-          this._log.info('listSavedQueries values %j', response);
+          this._log.debug('listSavedQueries values %j', response);
           return [response, input, output];
         },
       );
@@ -6492,7 +6505,7 @@ export class DatasetServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listSavedQueries stream %j', request);
+    this._log.debug('listSavedQueries stream %j', request);
     return this.descriptors.page.listSavedQueries.createStream(
       this.innerApiCalls.listSavedQueries as GaxCall,
       request,
@@ -6550,7 +6563,7 @@ export class DatasetServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listSavedQueries iterate %j', request);
+    this._log.debug('listSavedQueries iterate %j', request);
     return this.descriptors.page.listSavedQueries.asyncIterate(
       this.innerApiCalls['listSavedQueries'] as GaxCall,
       request as {},
@@ -6673,11 +6686,11 @@ export class DatasetServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listAnnotations values %j', values);
+          this._log.debug('listAnnotations values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listAnnotations request %j', request);
+    this._log.debug('listAnnotations request %j', request);
     return this.innerApiCalls
       .listAnnotations(request, options, wrappedCallback)
       ?.then(
@@ -6686,7 +6699,7 @@ export class DatasetServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IListAnnotationsRequest | null,
           protos.google.cloud.aiplatform.v1beta1.IListAnnotationsResponse,
         ]) => {
-          this._log.info('listAnnotations values %j', response);
+          this._log.debug('listAnnotations values %j', response);
           return [response, input, output];
         },
       );
@@ -6739,7 +6752,7 @@ export class DatasetServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listAnnotations stream %j', request);
+    this._log.debug('listAnnotations stream %j', request);
     return this.descriptors.page.listAnnotations.createStream(
       this.innerApiCalls.listAnnotations as GaxCall,
       request,
@@ -6797,7 +6810,7 @@ export class DatasetServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listAnnotations iterate %j', request);
+    this._log.debug('listAnnotations iterate %j', request);
     return this.descriptors.page.listAnnotations.asyncIterate(
       this.innerApiCalls['listAnnotations'] as GaxCall,
       request as {},
@@ -8952,74 +8965,6 @@ export class DatasetServiceClient {
   }
 
   /**
-   * Return a fully-qualified memory resource name string.
-   *
-   * @param {string} project
-   * @param {string} location
-   * @param {string} reasoning_engine
-   * @param {string} memory
-   * @returns {string} Resource name string.
-   */
-  memoryPath(
-    project: string,
-    location: string,
-    reasoningEngine: string,
-    memory: string,
-  ) {
-    return this.pathTemplates.memoryPathTemplate.render({
-      project: project,
-      location: location,
-      reasoning_engine: reasoningEngine,
-      memory: memory,
-    });
-  }
-
-  /**
-   * Parse the project from Memory resource.
-   *
-   * @param {string} memoryName
-   *   A fully-qualified path representing Memory resource.
-   * @returns {string} A string representing the project.
-   */
-  matchProjectFromMemoryName(memoryName: string) {
-    return this.pathTemplates.memoryPathTemplate.match(memoryName).project;
-  }
-
-  /**
-   * Parse the location from Memory resource.
-   *
-   * @param {string} memoryName
-   *   A fully-qualified path representing Memory resource.
-   * @returns {string} A string representing the location.
-   */
-  matchLocationFromMemoryName(memoryName: string) {
-    return this.pathTemplates.memoryPathTemplate.match(memoryName).location;
-  }
-
-  /**
-   * Parse the reasoning_engine from Memory resource.
-   *
-   * @param {string} memoryName
-   *   A fully-qualified path representing Memory resource.
-   * @returns {string} A string representing the reasoning_engine.
-   */
-  matchReasoningEngineFromMemoryName(memoryName: string) {
-    return this.pathTemplates.memoryPathTemplate.match(memoryName)
-      .reasoning_engine;
-  }
-
-  /**
-   * Parse the memory from Memory resource.
-   *
-   * @param {string} memoryName
-   *   A fully-qualified path representing Memory resource.
-   * @returns {string} A string representing the memory.
-   */
-  matchMemoryFromMemoryName(memoryName: string) {
-    return this.pathTemplates.memoryPathTemplate.match(memoryName).memory;
-  }
-
-  /**
    * Return a fully-qualified metadataSchema resource name string.
    *
    * @param {string} project
@@ -10292,6 +10237,194 @@ export class DatasetServiceClient {
   }
 
   /**
+   * Return a fully-qualified projectLocationMemoryBankMemories resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} memory_bank
+   * @param {string} memory
+   * @returns {string} Resource name string.
+   */
+  projectLocationMemoryBankMemoriesPath(
+    project: string,
+    location: string,
+    memoryBank: string,
+    memory: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        memory_bank: memoryBank,
+        memory: memory,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationMemoryBankMemories resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoriesName
+   *   A fully-qualified path representing project_location_memory_bank_memories resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationMemoryBankMemoriesName(
+    projectLocationMemoryBankMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.match(
+      projectLocationMemoryBankMemoriesName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationMemoryBankMemories resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoriesName
+   *   A fully-qualified path representing project_location_memory_bank_memories resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationMemoryBankMemoriesName(
+    projectLocationMemoryBankMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.match(
+      projectLocationMemoryBankMemoriesName,
+    ).location;
+  }
+
+  /**
+   * Parse the memory_bank from ProjectLocationMemoryBankMemories resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoriesName
+   *   A fully-qualified path representing project_location_memory_bank_memories resource.
+   * @returns {string} A string representing the memory_bank.
+   */
+  matchMemoryBankFromProjectLocationMemoryBankMemoriesName(
+    projectLocationMemoryBankMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.match(
+      projectLocationMemoryBankMemoriesName,
+    ).memory_bank;
+  }
+
+  /**
+   * Parse the memory from ProjectLocationMemoryBankMemories resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoriesName
+   *   A fully-qualified path representing project_location_memory_bank_memories resource.
+   * @returns {string} A string representing the memory.
+   */
+  matchMemoryFromProjectLocationMemoryBankMemoriesName(
+    projectLocationMemoryBankMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.match(
+      projectLocationMemoryBankMemoriesName,
+    ).memory;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationMemoryBankMemoryMemoryRevision resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} memory_bank
+   * @param {string} memory
+   * @param {string} memory_revision
+   * @returns {string} Resource name string.
+   */
+  projectLocationMemoryBankMemoryMemoryRevisionPath(
+    project: string,
+    location: string,
+    memoryBank: string,
+    memory: string,
+    memoryRevision: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        memory_bank: memoryBank,
+        memory: memory,
+        memory_revision: memoryRevision,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).location;
+  }
+
+  /**
+   * Parse the memory_bank from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the memory_bank.
+   */
+  matchMemoryBankFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).memory_bank;
+  }
+
+  /**
+   * Parse the memory from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the memory.
+   */
+  matchMemoryFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).memory;
+  }
+
+  /**
+   * Parse the memory_revision from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the memory_revision.
+   */
+  matchMemoryRevisionFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).memory_revision;
+  }
+
+  /**
    * Return a fully-qualified projectLocationPublisherModel resource name string.
    *
    * @param {string} project
@@ -10372,6 +10505,194 @@ export class DatasetServiceClient {
     return this.pathTemplates.projectLocationPublisherModelPathTemplate.match(
       projectLocationPublisherModelName,
     ).model;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationReasoningEngineMemories resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} reasoning_engine
+   * @param {string} memory
+   * @returns {string} Resource name string.
+   */
+  projectLocationReasoningEngineMemoriesPath(
+    project: string,
+    location: string,
+    reasoningEngine: string,
+    memory: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        reasoning_engine: reasoningEngine,
+        memory: memory,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationReasoningEngineMemories resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoriesName
+   *   A fully-qualified path representing project_location_reasoning_engine_memories resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationReasoningEngineMemoriesName(
+    projectLocationReasoningEngineMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.match(
+      projectLocationReasoningEngineMemoriesName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationReasoningEngineMemories resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoriesName
+   *   A fully-qualified path representing project_location_reasoning_engine_memories resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationReasoningEngineMemoriesName(
+    projectLocationReasoningEngineMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.match(
+      projectLocationReasoningEngineMemoriesName,
+    ).location;
+  }
+
+  /**
+   * Parse the reasoning_engine from ProjectLocationReasoningEngineMemories resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoriesName
+   *   A fully-qualified path representing project_location_reasoning_engine_memories resource.
+   * @returns {string} A string representing the reasoning_engine.
+   */
+  matchReasoningEngineFromProjectLocationReasoningEngineMemoriesName(
+    projectLocationReasoningEngineMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.match(
+      projectLocationReasoningEngineMemoriesName,
+    ).reasoning_engine;
+  }
+
+  /**
+   * Parse the memory from ProjectLocationReasoningEngineMemories resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoriesName
+   *   A fully-qualified path representing project_location_reasoning_engine_memories resource.
+   * @returns {string} A string representing the memory.
+   */
+  matchMemoryFromProjectLocationReasoningEngineMemoriesName(
+    projectLocationReasoningEngineMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.match(
+      projectLocationReasoningEngineMemoriesName,
+    ).memory;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationReasoningEngineMemoryMemoryRevision resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} reasoning_engine
+   * @param {string} memory
+   * @param {string} memory_revision
+   * @returns {string} Resource name string.
+   */
+  projectLocationReasoningEngineMemoryMemoryRevisionPath(
+    project: string,
+    location: string,
+    reasoningEngine: string,
+    memory: string,
+    memoryRevision: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        reasoning_engine: reasoningEngine,
+        memory: memory,
+        memory_revision: memoryRevision,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).location;
+  }
+
+  /**
+   * Parse the reasoning_engine from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the reasoning_engine.
+   */
+  matchReasoningEngineFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).reasoning_engine;
+  }
+
+  /**
+   * Parse the memory from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the memory.
+   */
+  matchMemoryFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).memory;
+  }
+
+  /**
+   * Parse the memory_revision from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the memory_revision.
+   */
+  matchMemoryRevisionFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).memory_revision;
   }
 
   /**

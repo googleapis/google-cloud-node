@@ -1,5 +1,19 @@
 # Changelog
 
+## [4.2.0](https://github.com/googleapis/google-cloud-node/compare/typeless-sample-bot-v4.1.0...typeless-sample-bot-v4.2.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
+## [4.1.0](https://github.com/googleapis/google-cloud-node/compare/typeless-sample-bot-v4.0.0...typeless-sample-bot-v4.1.0) (2026-10-08)
+
+
+### Features
+
+* Update API sources and regenerate ([#9554](https://github.com/googleapis/google-cloud-node/issues/9554)) ([8b6837a](https://github.com/googleapis/google-cloud-node/commit/8b6837a9757cc8bb281e0611b173cb19b58d4ac5))
+
 ## [4.0.0](https://github.com/googleapis/google-cloud-node/compare/typeless-sample-bot-v3.1.3...typeless-sample-bot-v4.0.0) (2026-07-29)
 
 

@@ -21,8 +21,9 @@ import * as pfy from '@google-cloud/promisify';
 import * as assert from 'assert';
 import {after, afterEach, before, beforeEach, describe, it} from 'mocha';
 import * as extend from 'extend';
-import * as proxyquire from 'proxyquire';
+import {Module} from 'module';
 import * as r from 'request';
+import * as sinon from 'sinon';
 
 import * as orig from '../src';
 
@@ -44,7 +45,7 @@ const fakeUtil = extend({}, util, {
   makeRequest(
     opts: DecorateRequestOptions,
     cfg: MakeRequestConfig,
-    cb: BodyResponseCallback
+    cb: BodyResponseCallback,
   ) {
     if (makeRequestOverride) {
       return makeRequestOverride(opts, cfg, cb);
@@ -74,13 +75,33 @@ describe('Translate v2', () => {
   let translate: any;
 
   before(() => {
-    Translate = proxyquire('../src/v2', {
+    const stubs: Record<string, unknown> = {
       '@google-cloud/common': {
         util: fakeUtil,
         Service: FakeService,
       },
       '@google-cloud/promisify': fakePromisify,
-    }).Translate;
+    };
+    const origRequire = Module.prototype.require;
+    const v2Path = require.resolve('../src/v2');
+    const cached = require.cache[v2Path];
+    delete require.cache[v2Path];
+    Module.prototype.require = Object.assign(function (
+      this: NodeModule,
+      id: string,
+    ) {
+      return id in stubs ? stubs[id] : origRequire.call(this, id);
+    }, origRequire);
+    try {
+      Translate = require('../src/v2').Translate;
+    } finally {
+      Module.prototype.require = origRequire;
+      if (cached) {
+        require.cache[v2Path] = cached;
+      } else {
+        delete require.cache[v2Path];
+      }
+    }
   });
 
   beforeEach(() => {
@@ -172,6 +193,177 @@ describe('Translate v2', () => {
         const baseUrl = translate.calledWith_[0].baseUrl;
 
         assert.strictEqual(baseUrl, expectedBaseUrl);
+      });
+    });
+
+    describe('universeDomain', () => {
+      let originalUniverseEnv: string | undefined;
+      let originalEndpointEnv: string | undefined;
+
+      beforeEach(() => {
+        originalUniverseEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+        originalEndpointEnv = process.env.GOOGLE_CLOUD_TRANSLATE_ENDPOINT;
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+        delete process.env.GOOGLE_CLOUD_TRANSLATE_ENDPOINT;
+      });
+
+      afterEach(() => {
+        if (originalUniverseEnv === undefined) {
+          delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+        } else {
+          process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = originalUniverseEnv;
+        }
+        if (originalEndpointEnv === undefined) {
+          delete process.env.GOOGLE_CLOUD_TRANSLATE_ENDPOINT;
+        } else {
+          process.env.GOOGLE_CLOUD_TRANSLATE_ENDPOINT = originalEndpointEnv;
+        }
+      });
+
+      it('should default universeDomain to googleapis.com', () => {
+        translate = new Translate({projectId: 'test-project'});
+        const [calledConfig, calledOptions] = translate.calledWith_;
+        assert.strictEqual(
+          calledConfig.apiEndpoint,
+          'translation.googleapis.com',
+        );
+        assert.strictEqual(
+          calledConfig.baseUrl,
+          'https://translation.googleapis.com/language/translate/v2',
+        );
+        assert.strictEqual(calledOptions.universeDomain, 'googleapis.com');
+        assert.strictEqual(
+          calledOptions.apiEndpoint,
+          'translation.googleapis.com',
+        );
+      });
+
+      it('should derive apiEndpoint and baseUrl from universeDomain option without mutating input', () => {
+        const inputOptions = {
+          projectId: 'test-project',
+          universeDomain: 'my-universe.com',
+        };
+        translate = new Translate(inputOptions);
+        const [calledConfig, calledOptions] = translate.calledWith_;
+        assert.strictEqual(
+          calledConfig.apiEndpoint,
+          'translation.my-universe.com',
+        );
+        assert.strictEqual(
+          calledConfig.baseUrl,
+          'https://translation.my-universe.com/language/translate/v2',
+        );
+        assert.strictEqual(calledOptions.universeDomain, 'my-universe.com');
+        assert.strictEqual(
+          (inputOptions as {apiEndpoint?: string}).apiEndpoint,
+          undefined,
+        );
+      });
+
+      it('should read universeDomain from GOOGLE_CLOUD_UNIVERSE_DOMAIN env var', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-tpc.example.com';
+        translate = new Translate({projectId: 'test-project'});
+        const [calledConfig, calledOptions] = translate.calledWith_;
+        assert.strictEqual(
+          calledConfig.apiEndpoint,
+          'translation.env-tpc.example.com',
+        );
+        assert.strictEqual(
+          calledConfig.baseUrl,
+          'https://translation.env-tpc.example.com/language/translate/v2',
+        );
+        assert.strictEqual(calledOptions.universeDomain, 'env-tpc.example.com');
+      });
+
+      it('should prioritize explicit universeDomain option over GOOGLE_CLOUD_UNIVERSE_DOMAIN', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-tpc.example.com';
+        translate = new Translate({
+          projectId: 'test-project',
+          universeDomain: 'opt-tpc.example.com',
+        });
+        const [calledConfig, calledOptions] = translate.calledWith_;
+        assert.strictEqual(
+          calledConfig.apiEndpoint,
+          'translation.opt-tpc.example.com',
+        );
+        assert.strictEqual(
+          calledConfig.baseUrl,
+          'https://translation.opt-tpc.example.com/language/translate/v2',
+        );
+        assert.strictEqual(calledOptions.universeDomain, 'opt-tpc.example.com');
+      });
+
+      it('should allow explicit googleapis.com to override GOOGLE_CLOUD_UNIVERSE_DOMAIN', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-tpc.example.com';
+        translate = new Translate({
+          projectId: 'test-project',
+          universeDomain: 'googleapis.com',
+        });
+        const [calledConfig, calledOptions] = translate.calledWith_;
+        assert.strictEqual(
+          calledConfig.apiEndpoint,
+          'translation.googleapis.com',
+        );
+        assert.strictEqual(
+          calledConfig.baseUrl,
+          'https://translation.googleapis.com/language/translate/v2',
+        );
+        assert.strictEqual(calledOptions.universeDomain, 'googleapis.com');
+      });
+
+      it('should fall back to GOOGLE_CLOUD_UNIVERSE_DOMAIN when options.universeDomain is undefined', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-tpc.example.com';
+        translate = new Translate({
+          projectId: 'test-project',
+          universeDomain: undefined,
+        });
+        const [calledConfig, calledOptions] = translate.calledWith_;
+        assert.strictEqual(
+          calledConfig.apiEndpoint,
+          'translation.env-tpc.example.com',
+        );
+        assert.strictEqual(calledOptions.universeDomain, 'env-tpc.example.com');
+      });
+
+      it('should keep apiEndpoint override while resolving universeDomain', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-tpc.example.com';
+        translate = new Translate({
+          projectId: 'test-project',
+          apiEndpoint: 'custom.endpoint',
+        });
+        let [calledConfig, calledOptions] = translate.calledWith_;
+        assert.strictEqual(calledConfig.apiEndpoint, 'custom.endpoint');
+        assert.strictEqual(
+          calledConfig.baseUrl,
+          'https://custom.endpoint/language/translate/v2',
+        );
+        assert.strictEqual(calledOptions.universeDomain, 'env-tpc.example.com');
+
+        translate = new Translate({
+          projectId: 'test-project',
+          apiEndpoint: 'custom.endpoint',
+          universeDomain: 'opt-tpc.example.com',
+        });
+        [calledConfig, calledOptions] = translate.calledWith_;
+        assert.strictEqual(calledConfig.apiEndpoint, 'custom.endpoint');
+        assert.strictEqual(
+          calledConfig.baseUrl,
+          'https://custom.endpoint/language/translate/v2',
+        );
+        assert.strictEqual(calledOptions.universeDomain, 'opt-tpc.example.com');
+      });
+
+      it('should keep GOOGLE_CLOUD_TRANSLATE_ENDPOINT while resolving universeDomain', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-tpc.example.com';
+        process.env.GOOGLE_CLOUD_TRANSLATE_ENDPOINT = 'http://localhost:8080/';
+        translate = new Translate({projectId: 'test-project'});
+        const [calledConfig, calledOptions] = translate.calledWith_;
+        assert.strictEqual(calledConfig.baseUrl, 'http://localhost:8080');
+        assert.strictEqual(
+          calledConfig.apiEndpoint,
+          'translation.env-tpc.example.com',
+        );
+        assert.strictEqual(calledOptions.universeDomain, 'env-tpc.example.com');
       });
     });
   });
@@ -266,7 +458,7 @@ describe('Translate v2', () => {
             assert.strictEqual(apiResponse_, apiResponse);
             assert.deepStrictEqual(apiResponse_, originalApiResponse);
             done();
-          }
+          },
         );
       });
     });
@@ -314,7 +506,7 @@ describe('Translate v2', () => {
             assert.strictEqual(languages, null);
             assert.strictEqual(apiResponse_, apiResponse);
             done();
-          }
+          },
         );
       });
     });
@@ -359,7 +551,7 @@ describe('Translate v2', () => {
             assert.deepStrictEqual(languages, expectedResults);
             assert.strictEqual(apiResponse_, apiResponse);
             done();
-          }
+          },
         );
       });
     });
@@ -407,7 +599,7 @@ describe('Translate v2', () => {
             from: SOURCE_LANG_CODE,
             to: TARGET_LANG_CODE,
           },
-          assert.ifError
+          assert.ifError,
         );
       });
     });
@@ -496,7 +688,7 @@ describe('Translate v2', () => {
             assert.strictEqual(translations, null);
             assert.strictEqual(resp, apiResponse);
             done();
-          }
+          },
         );
       });
     });
@@ -531,7 +723,7 @@ describe('Translate v2', () => {
             assert.deepStrictEqual(translations, expectedResults);
             assert.strictEqual(resp, apiResponse);
             done();
-          }
+          },
         );
       });
 
@@ -552,7 +744,7 @@ describe('Translate v2', () => {
             assert.ifError(err);
             assert.deepStrictEqual(translations, [expectedResults]);
             done();
-          }
+          },
         );
       });
     });
@@ -584,7 +776,7 @@ describe('Translate v2', () => {
 
         FakeService.prototype.request = (
           reqOpts: r.Options,
-          callback: Function
+          callback: Function,
         ) => {
           assert.strictEqual(reqOpts, fakeOptions);
           callback();
@@ -640,7 +832,7 @@ describe('Translate v2', () => {
         makeRequestOverride = (
           reqOpts: r.Options,
           options: {},
-          callback: Function
+          callback: Function,
         ) => {
           assert.deepStrictEqual(reqOpts, expectedReqOpts);
           assert.strictEqual(options, translate.options);
@@ -649,6 +841,151 @@ describe('Translate v2', () => {
 
         translate.request(reqOpts, done);
       });
+    });
+  });
+
+  describe('universeDomain with Service', () => {
+    const TPC_UNIVERSE = 'tpc.example.com';
+    const TPC_CREDENTIALS = {
+      client_email: 'tpc-sa@test-project.iam.gserviceaccount.com',
+      private_key: 'fake-private-key',
+      universe_domain: TPC_UNIVERSE,
+    };
+    const GDU_CREDENTIALS = {
+      client_email: 'gdu-sa@test-project.iam.gserviceaccount.com',
+      private_key: 'fake-private-key',
+    };
+
+    let originalUniverseEnv: string | undefined;
+    let originalEndpointEnv: string | undefined;
+
+    beforeEach(() => {
+      originalUniverseEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      originalEndpointEnv = process.env.GOOGLE_CLOUD_TRANSLATE_ENDPOINT;
+      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      delete process.env.GOOGLE_CLOUD_TRANSLATE_ENDPOINT;
+    });
+
+    afterEach(() => {
+      sinon.restore();
+      if (originalUniverseEnv === undefined) {
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      } else {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = originalUniverseEnv;
+      }
+      if (originalEndpointEnv === undefined) {
+        delete process.env.GOOGLE_CLOUD_TRANSLATE_ENDPOINT;
+      } else {
+        process.env.GOOGLE_CLOUD_TRANSLATE_ENDPOINT = originalEndpointEnv;
+      }
+    });
+
+    it('should allow OAuth2 requests when apiEndpoint is overridden with matching GDU credentials', async () => {
+      const client = new orig.v2.Translate({
+        apiEndpoint: `translation.${TPC_UNIVERSE}`,
+        credentials: GDU_CREDENTIALS,
+      });
+      sinon
+        .stub(client.authClient, 'authorizeRequest')
+        .callsFake(async reqOpts => reqOpts ?? {});
+      let capturedReqOpts: DecorateRequestOptions | undefined;
+      sinon.stub(util, 'makeRequest').callsFake((reqOpts, _cfg, cb) => {
+        capturedReqOpts = reqOpts;
+        cb(null, {data: {translations: [{translatedText: 'Hola'}]}});
+      });
+
+      const [translation] = await client.translate('Hello', 'es');
+      assert.strictEqual(translation, 'Hola');
+      assert.strictEqual(
+        capturedReqOpts?.uri,
+        `https://translation.${TPC_UNIVERSE}/language/translate/v2/`,
+      );
+    });
+
+    it('should route OAuth2 requests to the configured TPC universeDomain when credentials match', async () => {
+      const client = new orig.v2.Translate({
+        universeDomain: TPC_UNIVERSE,
+        credentials: TPC_CREDENTIALS,
+      });
+      sinon
+        .stub(client.authClient, 'authorizeRequest')
+        .callsFake(async reqOpts => reqOpts ?? {});
+      let capturedReqOpts: DecorateRequestOptions | undefined;
+      sinon.stub(util, 'makeRequest').callsFake((reqOpts, _cfg, cb) => {
+        capturedReqOpts = reqOpts;
+        cb(null, {data: {translations: [{translatedText: 'Hola'}]}});
+      });
+
+      const [translation] = await client.translate('Hello', 'es');
+      assert.strictEqual(translation, 'Hola');
+      assert.strictEqual(
+        capturedReqOpts?.uri,
+        `https://translation.${TPC_UNIVERSE}/language/translate/v2/`,
+      );
+    });
+
+    it('should route OAuth2 requests using GOOGLE_CLOUD_UNIVERSE_DOMAIN when credentials match', async () => {
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = TPC_UNIVERSE;
+      const client = new orig.v2.Translate({credentials: TPC_CREDENTIALS});
+      sinon
+        .stub(client.authClient, 'authorizeRequest')
+        .callsFake(async reqOpts => reqOpts ?? {});
+      let capturedReqOpts: DecorateRequestOptions | undefined;
+      sinon.stub(util, 'makeRequest').callsFake((reqOpts, _cfg, cb) => {
+        capturedReqOpts = reqOpts;
+        cb(null, {data: {translations: [{translatedText: 'Hola'}]}});
+      });
+
+      const [translation] = await client.translate('Hello', 'es');
+      assert.strictEqual(translation, 'Hola');
+      assert.strictEqual(
+        capturedReqOpts?.uri,
+        `https://translation.${TPC_UNIVERSE}/language/translate/v2/`,
+      );
+    });
+
+    it('should route API key requests to the configured TPC universeDomain without invoking OAuth2', async () => {
+      const client = new orig.v2.Translate({
+        key: 'test-api-key',
+        universeDomain: TPC_UNIVERSE,
+      });
+      const getClientStub = sinon.stub(client.authClient, 'getClient');
+      const authorizeStub = sinon.stub(client.authClient, 'authorizeRequest');
+      let capturedReqOpts: DecorateRequestOptions | undefined;
+      sinon.stub(util, 'makeRequest').callsFake((reqOpts, _cfg, cb) => {
+        capturedReqOpts = reqOpts;
+        cb(null, {data: {translations: [{translatedText: 'Hola'}]}});
+      });
+
+      const [translation] = await client.translate('Hello', 'es');
+      assert.strictEqual(translation, 'Hola');
+      assert.strictEqual(
+        capturedReqOpts?.uri,
+        `https://translation.${TPC_UNIVERSE}/language/translate/v2`,
+      );
+      assert.strictEqual(capturedReqOpts?.qs?.key, 'test-api-key');
+      assert.strictEqual(getClientStub.called, false);
+      assert.strictEqual(authorizeStub.called, false);
+    });
+
+    it('should route API key requests using GOOGLE_CLOUD_UNIVERSE_DOMAIN', async () => {
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = TPC_UNIVERSE;
+      const client = new orig.v2.Translate({key: 'test-api-key'});
+      const getClientStub = sinon.stub(client.authClient, 'getClient');
+      let capturedReqOpts: DecorateRequestOptions | undefined;
+      sinon.stub(util, 'makeRequest').callsFake((reqOpts, _cfg, cb) => {
+        capturedReqOpts = reqOpts;
+        cb(null, {data: {detections: [[{language: 'en', confidence: 1}]]}});
+      });
+
+      const [result] = await client.detect('Hello');
+      assert.strictEqual(result.language, 'en');
+      assert.strictEqual(
+        capturedReqOpts?.uri,
+        `https://translation.${TPC_UNIVERSE}/language/translate/v2/detect`,
+      );
+      assert.strictEqual(capturedReqOpts?.qs?.key, 'test-api-key');
+      assert.strictEqual(getClientStub.called, false);
     });
   });
 });

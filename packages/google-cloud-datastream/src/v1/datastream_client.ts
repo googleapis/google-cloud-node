@@ -751,7 +751,7 @@ export class DatastreamClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getConnectionProfile request %j', request);
+    this._log.debug('getConnectionProfile request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.datastream.v1.IConnectionProfile,
@@ -762,7 +762,7 @@ export class DatastreamClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getConnectionProfile response %j', response);
+          this._log.debug('getConnectionProfile response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -777,7 +777,7 @@ export class DatastreamClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getConnectionProfile response %j', response);
+          this._log.debug('getConnectionProfile response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -809,27 +809,36 @@ export class DatastreamClient {
    * @param {string} request.parent
    *   Required. The parent resource of the connection profile type. Must be in
    *   the format `projects/* /locations/*`.
-   * @param {google.cloud.datastream.v1.ConnectionProfile} request.connectionProfile
-   *   An ad-hoc connection profile configuration.
-   * @param {string} request.connectionProfileName
-   *   A reference to an existing connection profile.
-   * @param {boolean} request.fullHierarchy
-   *   Whether to retrieve the full hierarchy of data objects (TRUE) or only the
-   *   current level (FALSE).
-   * @param {number} request.hierarchyDepth
-   *   The number of hierarchy levels below the current level to be retrieved.
-   * @param {google.cloud.datastream.v1.OracleRdbms} request.oracleRdbms
-   *   Oracle RDBMS to enrich with child data objects and metadata.
-   * @param {google.cloud.datastream.v1.MysqlRdbms} request.mysqlRdbms
-   *   MySQL RDBMS to enrich with child data objects and metadata.
-   * @param {google.cloud.datastream.v1.PostgresqlRdbms} request.postgresqlRdbms
-   *   PostgreSQL RDBMS to enrich with child data objects and metadata.
-   * @param {google.cloud.datastream.v1.SqlServerRdbms} request.sqlServerRdbms
-   *   SQLServer RDBMS to enrich with child data objects and metadata.
-   * @param {google.cloud.datastream.v1.SalesforceOrg} request.salesforceOrg
-   *   Salesforce organization to enrich with child data objects and metadata.
-   * @param {google.cloud.datastream.v1.MongodbCluster} request.mongodbCluster
-   *   MongoDB cluster to enrich with child data objects and metadata.
+   * @param {google.cloud.datastream.v1.ConnectionProfile} [request.connectionProfile]
+   *   Optional. An ad-hoc connection profile configuration.
+   * @param {string} [request.connectionProfileName]
+   *   Optional. A reference to an existing connection profile.
+   * @param {boolean} [request.fullHierarchy]
+   *   Optional. Whether to retrieve the full hierarchy of data objects (TRUE)
+   *   or only the current level (FALSE).
+   * @param {number} [request.hierarchyDepth]
+   *   Optional. The number of hierarchy levels below the current level to be
+   *   retrieved.
+   * @param {google.cloud.datastream.v1.OracleRdbms} [request.oracleRdbms]
+   *   Optional. Oracle RDBMS to enrich with child data objects and metadata.
+   * @param {google.cloud.datastream.v1.MysqlRdbms} [request.mysqlRdbms]
+   *   Optional. MySQL RDBMS to enrich with child data objects and metadata.
+   * @param {google.cloud.datastream.v1.PostgresqlRdbms} [request.postgresqlRdbms]
+   *   Optional. PostgreSQL RDBMS to enrich with child data objects and
+   *   metadata.
+   * @param {google.cloud.datastream.v1.SqlServerRdbms} [request.sqlServerRdbms]
+   *   Optional. SQLServer RDBMS to enrich with child data objects and metadata.
+   * @param {google.cloud.datastream.v1.SalesforceOrg} [request.salesforceOrg]
+   *   Optional. Salesforce organization to enrich with child data objects and
+   *   metadata.
+   * @param {google.cloud.datastream.v1.MongodbCluster} [request.mongodbCluster]
+   *   Optional. MongoDB cluster to enrich with child data objects and metadata.
+   * @param {google.cloud.datastream.v1.SpannerDatabase} [request.spannerDatabase]
+   *   Optional. Spanner database to enrich with child data objects and
+   *   metadata.
+   * @param {google.cloud.datastream.v1.SourceCatalog} [request.sourceCatalog]
+   *   Optional. Source catalog to enrich with child data objects and metadata.
+   *   This is mainly used to represent SaaS sources databases.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
@@ -919,7 +928,7 @@ export class DatastreamClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('discoverConnectionProfile request %j', request);
+    this._log.debug('discoverConnectionProfile request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.datastream.v1.IDiscoverConnectionProfileResponse,
@@ -930,7 +939,7 @@ export class DatastreamClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('discoverConnectionProfile response %j', response);
+          this._log.debug('discoverConnectionProfile response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -945,7 +954,7 @@ export class DatastreamClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('discoverConnectionProfile response %j', response);
+          this._log.debug('discoverConnectionProfile response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1050,7 +1059,7 @@ export class DatastreamClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getStream request %j', request);
+    this._log.debug('getStream request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.datastream.v1.IStream,
@@ -1061,7 +1070,7 @@ export class DatastreamClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getStream response %j', response);
+          this._log.debug('getStream response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1073,7 +1082,7 @@ export class DatastreamClient {
           protos.google.cloud.datastream.v1.IGetStreamRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getStream response %j', response);
+          this._log.debug('getStream response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1184,7 +1193,7 @@ export class DatastreamClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getStreamObject request %j', request);
+    this._log.debug('getStreamObject request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.datastream.v1.IStreamObject,
@@ -1195,7 +1204,7 @@ export class DatastreamClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getStreamObject response %j', response);
+          this._log.debug('getStreamObject response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1207,7 +1216,7 @@ export class DatastreamClient {
           protos.google.cloud.datastream.v1.IGetStreamObjectRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getStreamObject response %j', response);
+          this._log.debug('getStreamObject response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1320,7 +1329,7 @@ export class DatastreamClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('lookupStreamObject request %j', request);
+    this._log.debug('lookupStreamObject request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.datastream.v1.IStreamObject,
@@ -1331,7 +1340,7 @@ export class DatastreamClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('lookupStreamObject response %j', response);
+          this._log.debug('lookupStreamObject response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1346,7 +1355,7 @@ export class DatastreamClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('lookupStreamObject response %j', response);
+          this._log.debug('lookupStreamObject response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1375,6 +1384,10 @@ export class DatastreamClient {
    * @param {string} request.object
    *   Required. The name of the stream object resource to start a backfill job
    *   for.
+   * @param {google.cloud.datastream.v1.EventFilter} [request.eventFilter]
+   *   Optional. Optional event filter. If not set, or empty, the backfill will be
+   *   performed on the entire object. This is currently used for partial backfill
+   *   and only supported for SQL sources.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
@@ -1458,7 +1471,7 @@ export class DatastreamClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('startBackfillJob request %j', request);
+    this._log.debug('startBackfillJob request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.datastream.v1.IStartBackfillJobResponse,
@@ -1469,7 +1482,7 @@ export class DatastreamClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('startBackfillJob response %j', response);
+          this._log.debug('startBackfillJob response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1484,7 +1497,7 @@ export class DatastreamClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('startBackfillJob response %j', response);
+          this._log.debug('startBackfillJob response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1596,7 +1609,7 @@ export class DatastreamClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('stopBackfillJob request %j', request);
+    this._log.debug('stopBackfillJob request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.datastream.v1.IStopBackfillJobResponse,
@@ -1607,7 +1620,7 @@ export class DatastreamClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('stopBackfillJob response %j', response);
+          this._log.debug('stopBackfillJob response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1619,7 +1632,7 @@ export class DatastreamClient {
           protos.google.cloud.datastream.v1.IStopBackfillJobRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('stopBackfillJob response %j', response);
+          this._log.debug('stopBackfillJob response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1736,7 +1749,7 @@ export class DatastreamClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getPrivateConnection request %j', request);
+    this._log.debug('getPrivateConnection request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.datastream.v1.IPrivateConnection,
@@ -1747,7 +1760,7 @@ export class DatastreamClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getPrivateConnection response %j', response);
+          this._log.debug('getPrivateConnection response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1762,7 +1775,7 @@ export class DatastreamClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getPrivateConnection response %j', response);
+          this._log.debug('getPrivateConnection response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1865,7 +1878,7 @@ export class DatastreamClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getRoute request %j', request);
+    this._log.debug('getRoute request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.datastream.v1.IRoute,
@@ -1874,7 +1887,7 @@ export class DatastreamClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getRoute response %j', response);
+          this._log.debug('getRoute response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1886,7 +1899,7 @@ export class DatastreamClient {
           protos.google.cloud.datastream.v1.IGetRouteRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getRoute response %j', response);
+          this._log.debug('getRoute response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2044,11 +2057,11 @@ export class DatastreamClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createConnectionProfile response %j', rawResponse);
+          this._log.debug('createConnectionProfile response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createConnectionProfile request %j', request);
+    this._log.debug('createConnectionProfile request %j', request);
     return this.innerApiCalls
       .createConnectionProfile(request, options, wrappedCallback)
       ?.then(
@@ -2060,7 +2073,7 @@ export class DatastreamClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createConnectionProfile response %j', rawResponse);
+          this._log.debug('createConnectionProfile response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2238,11 +2251,11 @@ export class DatastreamClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateConnectionProfile response %j', rawResponse);
+          this._log.debug('updateConnectionProfile response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateConnectionProfile request %j', request);
+    this._log.debug('updateConnectionProfile request %j', request);
     return this.innerApiCalls
       .updateConnectionProfile(request, options, wrappedCallback)
       ?.then(
@@ -2254,7 +2267,7 @@ export class DatastreamClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateConnectionProfile response %j', rawResponse);
+          this._log.debug('updateConnectionProfile response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2421,11 +2434,11 @@ export class DatastreamClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteConnectionProfile response %j', rawResponse);
+          this._log.debug('deleteConnectionProfile response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteConnectionProfile request %j', request);
+    this._log.debug('deleteConnectionProfile request %j', request);
     return this.innerApiCalls
       .deleteConnectionProfile(request, options, wrappedCallback)
       ?.then(
@@ -2437,7 +2450,7 @@ export class DatastreamClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteConnectionProfile response %j', rawResponse);
+          this._log.debug('deleteConnectionProfile response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2613,11 +2626,11 @@ export class DatastreamClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createStream response %j', rawResponse);
+          this._log.debug('createStream response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createStream request %j', request);
+    this._log.debug('createStream request %j', request);
     return this.innerApiCalls
       .createStream(request, options, wrappedCallback)
       ?.then(
@@ -2629,7 +2642,7 @@ export class DatastreamClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createStream response %j', rawResponse);
+          this._log.debug('createStream response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2807,11 +2820,11 @@ export class DatastreamClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateStream response %j', rawResponse);
+          this._log.debug('updateStream response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateStream request %j', request);
+    this._log.debug('updateStream request %j', request);
     return this.innerApiCalls
       .updateStream(request, options, wrappedCallback)
       ?.then(
@@ -2823,7 +2836,7 @@ export class DatastreamClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateStream response %j', rawResponse);
+          this._log.debug('updateStream response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2990,11 +3003,11 @@ export class DatastreamClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteStream response %j', rawResponse);
+          this._log.debug('deleteStream response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteStream request %j', request);
+    this._log.debug('deleteStream request %j', request);
     return this.innerApiCalls
       .deleteStream(request, options, wrappedCallback)
       ?.then(
@@ -3006,7 +3019,7 @@ export class DatastreamClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteStream response %j', rawResponse);
+          this._log.debug('deleteStream response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3166,11 +3179,11 @@ export class DatastreamClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('runStream response %j', rawResponse);
+          this._log.debug('runStream response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('runStream request %j', request);
+    this._log.debug('runStream request %j', request);
     return this.innerApiCalls
       .runStream(request, options, wrappedCallback)
       ?.then(
@@ -3182,7 +3195,7 @@ export class DatastreamClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('runStream response %j', rawResponse);
+          this._log.debug('runStream response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3359,11 +3372,11 @@ export class DatastreamClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createPrivateConnection response %j', rawResponse);
+          this._log.debug('createPrivateConnection response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createPrivateConnection request %j', request);
+    this._log.debug('createPrivateConnection request %j', request);
     return this.innerApiCalls
       .createPrivateConnection(request, options, wrappedCallback)
       ?.then(
@@ -3375,7 +3388,7 @@ export class DatastreamClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createPrivateConnection response %j', rawResponse);
+          this._log.debug('createPrivateConnection response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3545,11 +3558,11 @@ export class DatastreamClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deletePrivateConnection response %j', rawResponse);
+          this._log.debug('deletePrivateConnection response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deletePrivateConnection request %j', request);
+    this._log.debug('deletePrivateConnection request %j', request);
     return this.innerApiCalls
       .deletePrivateConnection(request, options, wrappedCallback)
       ?.then(
@@ -3561,7 +3574,7 @@ export class DatastreamClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deletePrivateConnection response %j', rawResponse);
+          this._log.debug('deletePrivateConnection response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3733,11 +3746,11 @@ export class DatastreamClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createRoute response %j', rawResponse);
+          this._log.debug('createRoute response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createRoute request %j', request);
+    this._log.debug('createRoute request %j', request);
     return this.innerApiCalls
       .createRoute(request, options, wrappedCallback)
       ?.then(
@@ -3749,7 +3762,7 @@ export class DatastreamClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createRoute response %j', rawResponse);
+          this._log.debug('createRoute response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3916,11 +3929,11 @@ export class DatastreamClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteRoute response %j', rawResponse);
+          this._log.debug('deleteRoute response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteRoute request %j', request);
+    this._log.debug('deleteRoute request %j', request);
     return this.innerApiCalls
       .deleteRoute(request, options, wrappedCallback)
       ?.then(
@@ -3932,7 +3945,7 @@ export class DatastreamClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteRoute response %j', rawResponse);
+          this._log.debug('deleteRoute response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3980,20 +3993,20 @@ export class DatastreamClient {
    *   The request object that will be sent.
    * @param {string} request.parent
    *   Required. The parent that owns the collection of connection profiles.
-   * @param {number} request.pageSize
-   *   Maximum number of connection profiles to return.
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of connection profiles to return.
    *   If unspecified, at most 50 connection profiles will be returned.
    *   The maximum value is 1000; values above 1000 will be coerced to 1000.
-   * @param {string} request.pageToken
-   *   Page token received from a previous `ListConnectionProfiles` call.
-   *   Provide this to retrieve the subsequent page.
+   * @param {string} [request.pageToken]
+   *   Optional. Page token received from a previous `ListConnectionProfiles`
+   *   call. Provide this to retrieve the subsequent page.
    *
    *   When paginating, all other parameters provided to `ListConnectionProfiles`
    *   must match the call that provided the page token.
-   * @param {string} request.filter
-   *   Filter request.
-   * @param {string} request.orderBy
-   *   Order by fields for the result.
+   * @param {string} [request.filter]
+   *   Optional. Filter request.
+   * @param {string} [request.orderBy]
+   *   Optional. Order by fields for the result.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
@@ -4090,11 +4103,11 @@ export class DatastreamClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listConnectionProfiles values %j', values);
+          this._log.debug('listConnectionProfiles values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listConnectionProfiles request %j', request);
+    this._log.debug('listConnectionProfiles request %j', request);
     return this.innerApiCalls
       .listConnectionProfiles(request, options, wrappedCallback)
       ?.then(
@@ -4103,7 +4116,7 @@ export class DatastreamClient {
           protos.google.cloud.datastream.v1.IListConnectionProfilesRequest | null,
           protos.google.cloud.datastream.v1.IListConnectionProfilesResponse,
         ]) => {
-          this._log.info('listConnectionProfiles values %j', response);
+          this._log.debug('listConnectionProfiles values %j', response);
           return [response, input, output];
         },
       );
@@ -4115,20 +4128,20 @@ export class DatastreamClient {
    *   The request object that will be sent.
    * @param {string} request.parent
    *   Required. The parent that owns the collection of connection profiles.
-   * @param {number} request.pageSize
-   *   Maximum number of connection profiles to return.
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of connection profiles to return.
    *   If unspecified, at most 50 connection profiles will be returned.
    *   The maximum value is 1000; values above 1000 will be coerced to 1000.
-   * @param {string} request.pageToken
-   *   Page token received from a previous `ListConnectionProfiles` call.
-   *   Provide this to retrieve the subsequent page.
+   * @param {string} [request.pageToken]
+   *   Optional. Page token received from a previous `ListConnectionProfiles`
+   *   call. Provide this to retrieve the subsequent page.
    *
    *   When paginating, all other parameters provided to `ListConnectionProfiles`
    *   must match the call that provided the page token.
-   * @param {string} request.filter
-   *   Filter request.
-   * @param {string} request.orderBy
-   *   Order by fields for the result.
+   * @param {string} [request.filter]
+   *   Optional. Filter request.
+   * @param {string} [request.orderBy]
+   *   Optional. Order by fields for the result.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Stream}
@@ -4157,7 +4170,7 @@ export class DatastreamClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listConnectionProfiles stream %j', request);
+    this._log.debug('listConnectionProfiles stream %j', request);
     return this.descriptors.page.listConnectionProfiles.createStream(
       this.innerApiCalls.listConnectionProfiles as GaxCall,
       request,
@@ -4173,20 +4186,20 @@ export class DatastreamClient {
    *   The request object that will be sent.
    * @param {string} request.parent
    *   Required. The parent that owns the collection of connection profiles.
-   * @param {number} request.pageSize
-   *   Maximum number of connection profiles to return.
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of connection profiles to return.
    *   If unspecified, at most 50 connection profiles will be returned.
    *   The maximum value is 1000; values above 1000 will be coerced to 1000.
-   * @param {string} request.pageToken
-   *   Page token received from a previous `ListConnectionProfiles` call.
-   *   Provide this to retrieve the subsequent page.
+   * @param {string} [request.pageToken]
+   *   Optional. Page token received from a previous `ListConnectionProfiles`
+   *   call. Provide this to retrieve the subsequent page.
    *
    *   When paginating, all other parameters provided to `ListConnectionProfiles`
    *   must match the call that provided the page token.
-   * @param {string} request.filter
-   *   Filter request.
-   * @param {string} request.orderBy
-   *   Order by fields for the result.
+   * @param {string} [request.filter]
+   *   Optional. Filter request.
+   * @param {string} [request.orderBy]
+   *   Optional. Order by fields for the result.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Object}
@@ -4216,7 +4229,7 @@ export class DatastreamClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listConnectionProfiles iterate %j', request);
+    this._log.debug('listConnectionProfiles iterate %j', request);
     return this.descriptors.page.listConnectionProfiles.asyncIterate(
       this.innerApiCalls['listConnectionProfiles'] as GaxCall,
       request as {},
@@ -4230,20 +4243,20 @@ export class DatastreamClient {
    *   The request object that will be sent.
    * @param {string} request.parent
    *   Required. The parent that owns the collection of streams.
-   * @param {number} request.pageSize
-   *   Maximum number of streams to return.
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of streams to return.
    *   If unspecified, at most 50 streams will  be returned. The maximum
    *   value is 1000; values above 1000 will be coerced to 1000.
-   * @param {string} request.pageToken
-   *   Page token received from a previous `ListStreams` call.
+   * @param {string} [request.pageToken]
+   *   Optional. Page token received from a previous `ListStreams` call.
    *   Provide this to retrieve the subsequent page.
    *
    *   When paginating, all other parameters provided to `ListStreams`
    *   must match the call that provided the page token.
-   * @param {string} request.filter
-   *   Filter request.
-   * @param {string} request.orderBy
-   *   Order by fields for the result.
+   * @param {string} [request.filter]
+   *   Optional. Filter request.
+   * @param {string} [request.orderBy]
+   *   Optional. Order by fields for the result.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
@@ -4334,11 +4347,11 @@ export class DatastreamClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listStreams values %j', values);
+          this._log.debug('listStreams values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listStreams request %j', request);
+    this._log.debug('listStreams request %j', request);
     return this.innerApiCalls
       .listStreams(request, options, wrappedCallback)
       ?.then(
@@ -4347,7 +4360,7 @@ export class DatastreamClient {
           protos.google.cloud.datastream.v1.IListStreamsRequest | null,
           protos.google.cloud.datastream.v1.IListStreamsResponse,
         ]) => {
-          this._log.info('listStreams values %j', response);
+          this._log.debug('listStreams values %j', response);
           return [response, input, output];
         },
       );
@@ -4359,20 +4372,20 @@ export class DatastreamClient {
    *   The request object that will be sent.
    * @param {string} request.parent
    *   Required. The parent that owns the collection of streams.
-   * @param {number} request.pageSize
-   *   Maximum number of streams to return.
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of streams to return.
    *   If unspecified, at most 50 streams will  be returned. The maximum
    *   value is 1000; values above 1000 will be coerced to 1000.
-   * @param {string} request.pageToken
-   *   Page token received from a previous `ListStreams` call.
+   * @param {string} [request.pageToken]
+   *   Optional. Page token received from a previous `ListStreams` call.
    *   Provide this to retrieve the subsequent page.
    *
    *   When paginating, all other parameters provided to `ListStreams`
    *   must match the call that provided the page token.
-   * @param {string} request.filter
-   *   Filter request.
-   * @param {string} request.orderBy
-   *   Order by fields for the result.
+   * @param {string} [request.filter]
+   *   Optional. Filter request.
+   * @param {string} [request.orderBy]
+   *   Optional. Order by fields for the result.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Stream}
@@ -4401,7 +4414,7 @@ export class DatastreamClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listStreams stream %j', request);
+    this._log.debug('listStreams stream %j', request);
     return this.descriptors.page.listStreams.createStream(
       this.innerApiCalls.listStreams as GaxCall,
       request,
@@ -4417,20 +4430,20 @@ export class DatastreamClient {
    *   The request object that will be sent.
    * @param {string} request.parent
    *   Required. The parent that owns the collection of streams.
-   * @param {number} request.pageSize
-   *   Maximum number of streams to return.
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of streams to return.
    *   If unspecified, at most 50 streams will  be returned. The maximum
    *   value is 1000; values above 1000 will be coerced to 1000.
-   * @param {string} request.pageToken
-   *   Page token received from a previous `ListStreams` call.
+   * @param {string} [request.pageToken]
+   *   Optional. Page token received from a previous `ListStreams` call.
    *   Provide this to retrieve the subsequent page.
    *
    *   When paginating, all other parameters provided to `ListStreams`
    *   must match the call that provided the page token.
-   * @param {string} request.filter
-   *   Filter request.
-   * @param {string} request.orderBy
-   *   Order by fields for the result.
+   * @param {string} [request.filter]
+   *   Optional. Filter request.
+   * @param {string} [request.orderBy]
+   *   Optional. Order by fields for the result.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Object}
@@ -4460,7 +4473,7 @@ export class DatastreamClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listStreams iterate %j', request);
+    this._log.debug('listStreams iterate %j', request);
     return this.descriptors.page.listStreams.asyncIterate(
       this.innerApiCalls['listStreams'] as GaxCall,
       request as {},
@@ -4474,12 +4487,12 @@ export class DatastreamClient {
    *   The request object that will be sent.
    * @param {string} request.parent
    *   Required. The parent stream that owns the collection of objects.
-   * @param {number} request.pageSize
-   *   Maximum number of objects to return. Default is 50.
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of objects to return. Default is 50.
    *   The maximum value is 1000; values above 1000 will be coerced to 1000.
-   * @param {string} request.pageToken
-   *   Page token received from a previous `ListStreamObjectsRequest` call.
-   *   Provide this to retrieve the subsequent page.
+   * @param {string} [request.pageToken]
+   *   Optional. Page token received from a previous `ListStreamObjectsRequest`
+   *   call. Provide this to retrieve the subsequent page.
    *
    *   When paginating, all other parameters provided to
    *   `ListStreamObjectsRequest` must match the call that provided the page
@@ -4580,11 +4593,11 @@ export class DatastreamClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listStreamObjects values %j', values);
+          this._log.debug('listStreamObjects values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listStreamObjects request %j', request);
+    this._log.debug('listStreamObjects request %j', request);
     return this.innerApiCalls
       .listStreamObjects(request, options, wrappedCallback)
       ?.then(
@@ -4593,7 +4606,7 @@ export class DatastreamClient {
           protos.google.cloud.datastream.v1.IListStreamObjectsRequest | null,
           protos.google.cloud.datastream.v1.IListStreamObjectsResponse,
         ]) => {
-          this._log.info('listStreamObjects values %j', response);
+          this._log.debug('listStreamObjects values %j', response);
           return [response, input, output];
         },
       );
@@ -4605,12 +4618,12 @@ export class DatastreamClient {
    *   The request object that will be sent.
    * @param {string} request.parent
    *   Required. The parent stream that owns the collection of objects.
-   * @param {number} request.pageSize
-   *   Maximum number of objects to return. Default is 50.
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of objects to return. Default is 50.
    *   The maximum value is 1000; values above 1000 will be coerced to 1000.
-   * @param {string} request.pageToken
-   *   Page token received from a previous `ListStreamObjectsRequest` call.
-   *   Provide this to retrieve the subsequent page.
+   * @param {string} [request.pageToken]
+   *   Optional. Page token received from a previous `ListStreamObjectsRequest`
+   *   call. Provide this to retrieve the subsequent page.
    *
    *   When paginating, all other parameters provided to
    *   `ListStreamObjectsRequest` must match the call that provided the page
@@ -4643,7 +4656,7 @@ export class DatastreamClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listStreamObjects stream %j', request);
+    this._log.debug('listStreamObjects stream %j', request);
     return this.descriptors.page.listStreamObjects.createStream(
       this.innerApiCalls.listStreamObjects as GaxCall,
       request,
@@ -4659,12 +4672,12 @@ export class DatastreamClient {
    *   The request object that will be sent.
    * @param {string} request.parent
    *   Required. The parent stream that owns the collection of objects.
-   * @param {number} request.pageSize
-   *   Maximum number of objects to return. Default is 50.
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of objects to return. Default is 50.
    *   The maximum value is 1000; values above 1000 will be coerced to 1000.
-   * @param {string} request.pageToken
-   *   Page token received from a previous `ListStreamObjectsRequest` call.
-   *   Provide this to retrieve the subsequent page.
+   * @param {string} [request.pageToken]
+   *   Optional. Page token received from a previous `ListStreamObjectsRequest`
+   *   call. Provide this to retrieve the subsequent page.
    *
    *   When paginating, all other parameters provided to
    *   `ListStreamObjectsRequest` must match the call that provided the page
@@ -4698,7 +4711,7 @@ export class DatastreamClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listStreamObjects iterate %j', request);
+    this._log.debug('listStreamObjects iterate %j', request);
     return this.descriptors.page.listStreamObjects.asyncIterate(
       this.innerApiCalls['listStreamObjects'] as GaxCall,
       request as {},
@@ -4714,10 +4727,10 @@ export class DatastreamClient {
    * @param {string} request.name
    *   Required. The resource name for the location for which static IPs should be
    *   returned. Must be in the format `projects/* /locations/*`.
-   * @param {number} request.pageSize
-   *   Maximum number of Ips to return, will likely not be specified.
-   * @param {string} request.pageToken
-   *   A page token, received from a previous `ListStaticIps` call.
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of Ips to return, will likely not be specified.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token, received from a previous `ListStaticIps` call.
    *   will likely not be specified.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
@@ -4815,11 +4828,11 @@ export class DatastreamClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('fetchStaticIps values %j', values);
+          this._log.debug('fetchStaticIps values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('fetchStaticIps request %j', request);
+    this._log.debug('fetchStaticIps request %j', request);
     return this.innerApiCalls
       .fetchStaticIps(request, options, wrappedCallback)
       ?.then(
@@ -4828,7 +4841,7 @@ export class DatastreamClient {
           protos.google.cloud.datastream.v1.IFetchStaticIpsRequest | null,
           protos.google.cloud.datastream.v1.IFetchStaticIpsResponse,
         ]) => {
-          this._log.info('fetchStaticIps values %j', response);
+          this._log.debug('fetchStaticIps values %j', response);
           return [response, input, output];
         },
       );
@@ -4841,10 +4854,10 @@ export class DatastreamClient {
    * @param {string} request.name
    *   Required. The resource name for the location for which static IPs should be
    *   returned. Must be in the format `projects/* /locations/*`.
-   * @param {number} request.pageSize
-   *   Maximum number of Ips to return, will likely not be specified.
-   * @param {string} request.pageToken
-   *   A page token, received from a previous `ListStaticIps` call.
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of Ips to return, will likely not be specified.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token, received from a previous `ListStaticIps` call.
    *   will likely not be specified.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
@@ -4874,7 +4887,7 @@ export class DatastreamClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('fetchStaticIps stream %j', request);
+    this._log.debug('fetchStaticIps stream %j', request);
     return this.descriptors.page.fetchStaticIps.createStream(
       this.innerApiCalls.fetchStaticIps as GaxCall,
       request,
@@ -4891,10 +4904,10 @@ export class DatastreamClient {
    * @param {string} request.name
    *   Required. The resource name for the location for which static IPs should be
    *   returned. Must be in the format `projects/* /locations/*`.
-   * @param {number} request.pageSize
-   *   Maximum number of Ips to return, will likely not be specified.
-   * @param {string} request.pageToken
-   *   A page token, received from a previous `ListStaticIps` call.
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of Ips to return, will likely not be specified.
+   * @param {string} [request.pageToken]
+   *   Optional. A page token, received from a previous `ListStaticIps` call.
    *   will likely not be specified.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
@@ -4925,7 +4938,7 @@ export class DatastreamClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('fetchStaticIps iterate %j', request);
+    this._log.debug('fetchStaticIps iterate %j', request);
     return this.descriptors.page.fetchStaticIps.asyncIterate(
       this.innerApiCalls['fetchStaticIps'] as GaxCall,
       request as {},
@@ -4946,17 +4959,17 @@ export class DatastreamClient {
    *   If unspecified, at most 50 private connectivity configurations that will be
    *   returned. The maximum value is 1000; values above 1000 will be coerced to
    *   1000.
-   * @param {string} request.pageToken
-   *   Page token received from a previous `ListPrivateConnections` call.
-   *   Provide this to retrieve the subsequent page.
+   * @param {string} [request.pageToken]
+   *   Optional. Page token received from a previous `ListPrivateConnections`
+   *   call. Provide this to retrieve the subsequent page.
    *
    *   When paginating, all other parameters provided to
    *   `ListPrivateConnections` must match the call that provided the page
    *   token.
-   * @param {string} request.filter
-   *   Filter request.
-   * @param {string} request.orderBy
-   *   Order by fields for the result.
+   * @param {string} [request.filter]
+   *   Optional. Filter request.
+   * @param {string} [request.orderBy]
+   *   Optional. Order by fields for the result.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
@@ -5053,11 +5066,11 @@ export class DatastreamClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listPrivateConnections values %j', values);
+          this._log.debug('listPrivateConnections values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listPrivateConnections request %j', request);
+    this._log.debug('listPrivateConnections request %j', request);
     return this.innerApiCalls
       .listPrivateConnections(request, options, wrappedCallback)
       ?.then(
@@ -5066,7 +5079,7 @@ export class DatastreamClient {
           protos.google.cloud.datastream.v1.IListPrivateConnectionsRequest | null,
           protos.google.cloud.datastream.v1.IListPrivateConnectionsResponse,
         ]) => {
-          this._log.info('listPrivateConnections values %j', response);
+          this._log.debug('listPrivateConnections values %j', response);
           return [response, input, output];
         },
       );
@@ -5084,17 +5097,17 @@ export class DatastreamClient {
    *   If unspecified, at most 50 private connectivity configurations that will be
    *   returned. The maximum value is 1000; values above 1000 will be coerced to
    *   1000.
-   * @param {string} request.pageToken
-   *   Page token received from a previous `ListPrivateConnections` call.
-   *   Provide this to retrieve the subsequent page.
+   * @param {string} [request.pageToken]
+   *   Optional. Page token received from a previous `ListPrivateConnections`
+   *   call. Provide this to retrieve the subsequent page.
    *
    *   When paginating, all other parameters provided to
    *   `ListPrivateConnections` must match the call that provided the page
    *   token.
-   * @param {string} request.filter
-   *   Filter request.
-   * @param {string} request.orderBy
-   *   Order by fields for the result.
+   * @param {string} [request.filter]
+   *   Optional. Filter request.
+   * @param {string} [request.orderBy]
+   *   Optional. Order by fields for the result.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Stream}
@@ -5123,7 +5136,7 @@ export class DatastreamClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listPrivateConnections stream %j', request);
+    this._log.debug('listPrivateConnections stream %j', request);
     return this.descriptors.page.listPrivateConnections.createStream(
       this.innerApiCalls.listPrivateConnections as GaxCall,
       request,
@@ -5145,17 +5158,17 @@ export class DatastreamClient {
    *   If unspecified, at most 50 private connectivity configurations that will be
    *   returned. The maximum value is 1000; values above 1000 will be coerced to
    *   1000.
-   * @param {string} request.pageToken
-   *   Page token received from a previous `ListPrivateConnections` call.
-   *   Provide this to retrieve the subsequent page.
+   * @param {string} [request.pageToken]
+   *   Optional. Page token received from a previous `ListPrivateConnections`
+   *   call. Provide this to retrieve the subsequent page.
    *
    *   When paginating, all other parameters provided to
    *   `ListPrivateConnections` must match the call that provided the page
    *   token.
-   * @param {string} request.filter
-   *   Filter request.
-   * @param {string} request.orderBy
-   *   Order by fields for the result.
+   * @param {string} [request.filter]
+   *   Optional. Filter request.
+   * @param {string} [request.orderBy]
+   *   Optional. Order by fields for the result.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Object}
@@ -5185,7 +5198,7 @@ export class DatastreamClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listPrivateConnections iterate %j', request);
+    this._log.debug('listPrivateConnections iterate %j', request);
     return this.descriptors.page.listPrivateConnections.asyncIterate(
       this.innerApiCalls['listPrivateConnections'] as GaxCall,
       request as {},
@@ -5200,22 +5213,22 @@ export class DatastreamClient {
    *   The request object that will be sent.
    * @param {string} request.parent
    *   Required. The parent that owns the collection of Routess.
-   * @param {number} request.pageSize
-   *   Maximum number of Routes to return. The service may return
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of Routes to return. The service may return
    *   fewer than this value. If unspecified, at most 50 Routes
    *   will be returned. The maximum value is 1000; values above 1000 will be
    *   coerced to 1000.
-   * @param {string} request.pageToken
-   *   Page token received from a previous `ListRoutes` call.
+   * @param {string} [request.pageToken]
+   *   Optional. Page token received from a previous `ListRoutes` call.
    *   Provide this to retrieve the subsequent page.
    *
    *   When paginating, all other parameters provided to
    *   `ListRoutes` must match the call that provided the page
    *   token.
-   * @param {string} request.filter
-   *   Filter request.
-   * @param {string} request.orderBy
-   *   Order by fields for the result.
+   * @param {string} [request.filter]
+   *   Optional. Filter request.
+   * @param {string} [request.orderBy]
+   *   Optional. Order by fields for the result.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
@@ -5306,11 +5319,11 @@ export class DatastreamClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listRoutes values %j', values);
+          this._log.debug('listRoutes values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listRoutes request %j', request);
+    this._log.debug('listRoutes request %j', request);
     return this.innerApiCalls
       .listRoutes(request, options, wrappedCallback)
       ?.then(
@@ -5319,7 +5332,7 @@ export class DatastreamClient {
           protos.google.cloud.datastream.v1.IListRoutesRequest | null,
           protos.google.cloud.datastream.v1.IListRoutesResponse,
         ]) => {
-          this._log.info('listRoutes values %j', response);
+          this._log.debug('listRoutes values %j', response);
           return [response, input, output];
         },
       );
@@ -5331,22 +5344,22 @@ export class DatastreamClient {
    *   The request object that will be sent.
    * @param {string} request.parent
    *   Required. The parent that owns the collection of Routess.
-   * @param {number} request.pageSize
-   *   Maximum number of Routes to return. The service may return
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of Routes to return. The service may return
    *   fewer than this value. If unspecified, at most 50 Routes
    *   will be returned. The maximum value is 1000; values above 1000 will be
    *   coerced to 1000.
-   * @param {string} request.pageToken
-   *   Page token received from a previous `ListRoutes` call.
+   * @param {string} [request.pageToken]
+   *   Optional. Page token received from a previous `ListRoutes` call.
    *   Provide this to retrieve the subsequent page.
    *
    *   When paginating, all other parameters provided to
    *   `ListRoutes` must match the call that provided the page
    *   token.
-   * @param {string} request.filter
-   *   Filter request.
-   * @param {string} request.orderBy
-   *   Order by fields for the result.
+   * @param {string} [request.filter]
+   *   Optional. Filter request.
+   * @param {string} [request.orderBy]
+   *   Optional. Order by fields for the result.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Stream}
@@ -5375,7 +5388,7 @@ export class DatastreamClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listRoutes stream %j', request);
+    this._log.debug('listRoutes stream %j', request);
     return this.descriptors.page.listRoutes.createStream(
       this.innerApiCalls.listRoutes as GaxCall,
       request,
@@ -5391,22 +5404,22 @@ export class DatastreamClient {
    *   The request object that will be sent.
    * @param {string} request.parent
    *   Required. The parent that owns the collection of Routess.
-   * @param {number} request.pageSize
-   *   Maximum number of Routes to return. The service may return
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of Routes to return. The service may return
    *   fewer than this value. If unspecified, at most 50 Routes
    *   will be returned. The maximum value is 1000; values above 1000 will be
    *   coerced to 1000.
-   * @param {string} request.pageToken
-   *   Page token received from a previous `ListRoutes` call.
+   * @param {string} [request.pageToken]
+   *   Optional. Page token received from a previous `ListRoutes` call.
    *   Provide this to retrieve the subsequent page.
    *
    *   When paginating, all other parameters provided to
    *   `ListRoutes` must match the call that provided the page
    *   token.
-   * @param {string} request.filter
-   *   Filter request.
-   * @param {string} request.orderBy
-   *   Order by fields for the result.
+   * @param {string} [request.filter]
+   *   Optional. Filter request.
+   * @param {string} [request.orderBy]
+   *   Optional. Order by fields for the result.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Object}
@@ -5436,7 +5449,7 @@ export class DatastreamClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listRoutes iterate %j', request);
+    this._log.debug('listRoutes iterate %j', request);
     return this.descriptors.page.listRoutes.asyncIterate(
       this.innerApiCalls['listRoutes'] as GaxCall,
       request as {},

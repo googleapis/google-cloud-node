@@ -25,6 +25,7 @@ import * as sinon from 'sinon';
 import {
   CodeChallengeMethod,
   Credentials,
+  JWT,
   OAuth2Client,
   ClientAuthentication,
 } from '../src';
@@ -47,6 +48,8 @@ describe('oauth2', () => {
     __dirname,
     '../../test/fixtures/oauthcertspem.json',
   );
+  // Encoded with the standard RFC 5480 prime256v1 named-curve OID so both
+  // OpenSSL (Node.js) and BoringSSL (Bun) parse the keypair natively.
   const publicKeyEcdsa = fs.readFileSync(
     './test/fixtures/fake-ecdsa-public.pem',
     'utf-8',
@@ -178,6 +181,51 @@ describe('oauth2', () => {
         assert.strictEqual(result.getEnvelope(), 'c');
         assert.strictEqual(result.getPayload(), payload);
       }
+    });
+
+    it('should fall back to clientId when verifyIdToken audience is omitted', async () => {
+      const signToken = (aud: string) => {
+        const now = Math.floor(Date.now() / 1000);
+        const envelope = JSON.stringify({kid: 'keyid', alg: 'RS256'});
+        const payload = JSON.stringify({
+          iss: 'https://accounts.google.com',
+          aud,
+          sub: '123456789',
+          iat: now,
+          exp: now + 3600,
+        });
+        const data = `${Buffer.from(envelope).toString('base64')}.${Buffer.from(payload).toString('base64')}`;
+        const signer = crypto.createSign('sha256');
+        signer.update(data);
+        return `${data}.${signer.sign(privateKey, 'base64')}`;
+      };
+
+      const certs = {keyid: publicKey};
+      const matchingToken = signToken(CLIENT_ID);
+      const foreignToken = signToken('other-client-id');
+
+      const scope = nock('https://www.googleapis.com')
+        .get('/oauth2/v1/certs')
+        .times(3)
+        .reply(200, certs);
+
+      // Matching audience passes via configured clientId fallback.
+      const ticket = await client.verifyIdToken({idToken: matchingToken});
+      assert.strictEqual(ticket.getPayload()?.aud, CLIENT_ID);
+
+      // Foreign audience is rejected against configured clientId.
+      await assert.rejects(
+        client.verifyIdToken({idToken: foreignToken}),
+        /Wrong recipient, payload audience != requiredAudience/,
+      );
+
+      // Explicit empty-string audience does not fall back to clientId.
+      await assert.rejects(
+        client.verifyIdToken({idToken: matchingToken, audience: ''}),
+        /Wrong recipient, payload audience != requiredAudience/,
+      );
+
+      scope.done();
     });
 
     it('should provide a reasonable error in verifyIdToken with wrong parameters', async () => {
@@ -792,22 +840,21 @@ describe('oauth2', () => {
       const maxLifetimeSecs = 86400;
       const now = new Date().getTime() / 1000;
       const expiry = now + maxLifetimeSecs / 2;
-      const idToken =
-        '{' +
-        '"iss":"testissuer",' +
-        '"aud":"testaudience",' +
-        '"azp":"testauthorisedparty",' +
-        '"email_verified":"true",' +
-        '"id":"123456789",' +
-        '"sub":"123456789",' +
-        '"email":"test@test.com",' +
-        '"iat":' +
-        now +
-        ',' +
-        '"exp":' +
-        expiry +
-        '}';
-      const envelope = '{' + '"kid":"keyid",' + '"alg":"ES256"' + '}';
+      // Construct the payload with JSON.stringify instead of manual string
+      // concatenation, and floor `iat`/`exp` so RFC 7519 NumericDate claims
+      // are serialized as integers rather than floating-point seconds.
+      const idToken = JSON.stringify({
+        iss: 'testissuer',
+        aud: 'testaudience',
+        azp: 'testauthorisedparty',
+        email_verified: 'true',
+        id: '123456789',
+        sub: '123456789',
+        email: 'test@test.com',
+        iat: Math.floor(now),
+        exp: Math.floor(expiry),
+      });
+      const envelope = JSON.stringify({kid: 'keyid', alg: 'ES256'});
       let data =
         Buffer.from(envelope).toString('base64') +
         '.' +
@@ -819,12 +866,13 @@ describe('oauth2', () => {
         'ES256',
       );
       data += '.' + signature;
-      await client.verifySignedJwtWithCertsAsync(
+      const login = await client.verifySignedJwtWithCertsAsync(
         data,
         {keyid: publicKeyEcdsa},
         'testaudience',
         ['testissuer'],
       );
+      assert.strictEqual(login.getUserId(), '123456789');
     });
 
     it('should be able to retrieve a list of Google certificates', done => {
@@ -1786,6 +1834,109 @@ describe('oauth2', () => {
       assert.strict.deepEqual(await client.getAccessToken(), {
         token: credentials.access_token,
       });
+    });
+  });
+
+  describe('non-default universeDomain endpoints', () => {
+    const customUniverse = 'example.com';
+
+    it('should allow pre-fetched access_token usage in non-default universe without custom endpoints', async () => {
+      const client = new OAuth2Client({universeDomain: customUniverse});
+      client.setCredentials({
+        access_token: 'my-universe-token',
+        expiry_date: Date.now() + 3600 * 1000,
+      });
+      const headers = await client.getRequestHeaders();
+      assert.strictEqual(
+        headers.get('authorization'),
+        'Bearer my-universe-token',
+      );
+    });
+
+    it('should fail closed on unoverridden default credential endpoints in non-default universe', async () => {
+      const client = new OAuth2Client({
+        clientId: CLIENT_ID,
+        clientSecret: CLIENT_SECRET,
+        redirectUri: REDIRECT_URI,
+        universeDomain: customUniverse,
+      });
+      client.setCredentials({refresh_token: 'refresh-tok'});
+
+      assert.throws(() => client.generateAuthUrl(), RangeError);
+      assert.throws(() => client.getRevokeTokenURL('tok'), RangeError);
+      await assert.rejects(client.getToken('code'), RangeError);
+      await assert.rejects(client.refreshAccessToken(), RangeError);
+      await assert.rejects(client.revokeToken('tok'), RangeError);
+      await new Promise<void>(resolve => {
+        client.revokeToken('tok', err => {
+          assert(err instanceof RangeError);
+          resolve();
+        });
+      });
+      await assert.rejects(client.getTokenInfo('tok'), RangeError);
+    });
+
+    it('should continue allowing public cert fetches in non-default universe', async () => {
+      const scopes = [
+        nock('https://www.googleapis.com')
+          .get('/oauth2/v1/certs')
+          .reply(200, {kid1: 'cert'}),
+        nock('https://www.gstatic.com')
+          .get('/iap/verify/public_key')
+          .reply(200, {kid1: 'pubkey1'}),
+      ];
+      const client = new OAuth2Client({
+        clientId: CLIENT_ID,
+        universeDomain: customUniverse,
+      });
+
+      const certs = await client.getFederatedSignonCertsAsync();
+      assert.deepStrictEqual(certs.certs, {kid1: 'cert'});
+      const iapKeys = await client.getIapPublicKeysAsync();
+      assert.deepStrictEqual(iapKeys.pubkeys, {kid1: 'pubkey1'});
+      scopes.forEach(s => s.done());
+    });
+
+    it('should allow explicitly overridden credential endpoints in non-default universe while blocking others', async () => {
+      const customTokenUrl = 'https://oauth.example.com/token';
+      const scope = nock('https://oauth.example.com')
+        .post('/token')
+        .reply(200, {access_token: 'custom-tok', expires_in: 3600});
+
+      const client = new OAuth2Client({
+        clientId: CLIENT_ID,
+        clientSecret: CLIENT_SECRET,
+        universeDomain: customUniverse,
+        endpoints: {
+          oauth2TokenUrl: customTokenUrl,
+        },
+      });
+      client.setCredentials({refresh_token: 'refresh-tok'});
+
+      const refreshed = await client.refreshAccessToken();
+      assert.strictEqual(refreshed.credentials.access_token, 'custom-tok');
+
+      // Unoverridden credential endpoints still fail closed
+      await assert.rejects(client.getTokenInfo('tok'), RangeError);
+      await assert.rejects(client.revokeToken('tok'), RangeError);
+      scope.done();
+    });
+
+    it('should still enforce default endpoint blocking after JWT.createScoped', async () => {
+      const scopedJwt = new JWT({
+        email: 'foo@serviceaccount.com',
+        key: privateKey,
+        universeDomain: customUniverse,
+        endpoints: {
+          oauth2TokenUrl: 'https://oauth.example.com/token',
+        },
+      }).createScoped(['scope1']);
+      await assert.rejects(scopedJwt.getTokenInfo('tok'), RangeError);
+      await assert.rejects(scopedJwt.revokeToken('tok'), RangeError);
+      assert.strictEqual(
+        scopedJwt.endpoints.oauth2TokenUrl,
+        'https://oauth.example.com/token',
+      );
     });
   });
 });

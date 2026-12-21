@@ -1,6 +1,6 @@
 {
   "name": "@google-cloud/precise-date",
-  "version": "6.1.0",
+  "version": "6.3.0",
   "description": "A simple utility for precise-dateing functions and classes.",
   "main": "build/src/index.js",
   "types": "build/src/index.d.ts",
@@ -10,7 +10,7 @@
     "url": "https://github.com/googleapis/google-cloud-node.git"
   },
   "scripts": {
-    "test": "c8 mocha build/test",
+    "test": "node ../../bin/run-test.cjs build/test",
     "lint": "gts check",
     "clean": "gts clean",
     "compile": "tsc -p .",
@@ -18,10 +18,8 @@
     "prepare": "npm run compile",
     "pretest": "npm run compile",
     "docs": "mkdir docs && touch docs/noop.html",
-    "presystem-test": "npm run compile",
-    "samples-test": "cd samples/ && npm link ../ && npm test && cd ../",
-    "system-test": "mocha build/system-test",
-    "prelint": "cd samples; npm link ../; npm install",
+    "samples-test": "echo 'no samples tests'",
+    "system-test": "echo 'no system tests'",
     "precompile": "gts clean"
   },
   "keywords": [

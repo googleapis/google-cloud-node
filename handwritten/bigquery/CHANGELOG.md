@@ -5,6 +5,83 @@
 
 [1]: https://www.npmjs.com/package/@google-cloud/bigquery?activeTab=versions
 
+## [9.7.2](https://github.com/googleapis/google-cloud-node/compare/bigquery-v9.7.1...bigquery-v9.7.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* **bigquery:** Skip authentication for BIGQUERY_EMULATOR_HOST ([#10116](https://github.com/googleapis/google-cloud-node/issues/10116)) ([a92014d](https://github.com/googleapis/google-cloud-node/commit/a92014df1bb400e821347448bfe0015cda6a7d2f))
+
+## [9.7.1](https://github.com/googleapis/google-cloud-node/compare/bigquery-v9.7.0...bigquery-v9.7.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **bigquery:** Require default endpoint for Arrow Storage Read client ([#10065](https://github.com/googleapis/google-cloud-node/issues/10065)) ([9aa1e29](https://github.com/googleapis/google-cloud-node/commit/9aa1e299f15278d34ccce798e1e14b9dead24ec7))
+* **bigquery:** Resolve and forward universeDomain from options and env ([#10054](https://github.com/googleapis/google-cloud-node/issues/10054)) ([c06e79d](https://github.com/googleapis/google-cloud-node/commit/c06e79d4c935f1daae55d0f7ac3735817de76b35))
+
+## [9.7.0](https://github.com/googleapis/google-cloud-node/compare/bigquery-v9.6.1...bigquery-v9.7.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
+## [9.6.1](https://github.com/googleapis/google-cloud-node/compare/bigquery-v9.6.0...bigquery-v9.6.1) (2026-11-09)
+
+
+### Bug Fixes
+
+* **bigquery:** Check getPicoseconds in BigQueryTimestamp ([#9830](https://github.com/googleapis/google-cloud-node/issues/9830)) ([788b83a](https://github.com/googleapis/google-cloud-node/commit/788b83a651df30075f812650ed4b3719ce3005e7))
+
+## [9.6.0](https://github.com/googleapis/google-cloud-node/compare/bigquery-v9.5.0...bigquery-v9.6.0) (2026-11-02)
+
+
+### Features
+
+* **bigquery:** Enable picosecond support feature flag by default ([#9789](https://github.com/googleapis/google-cloud-node/issues/9789)) ([7dfae1d](https://github.com/googleapis/google-cloud-node/commit/7dfae1d22e48b3b7d525c765f22d99b6fad0a4e8))
+
+## [9.5.0](https://github.com/googleapis/google-cloud-node/compare/bigquery-v9.4.0...bigquery-v9.5.0) (2026-10-23)
+
+
+### Features
+
+* **bigquery:** Allow WRITE_APPEND in createQueryArrowStream ([#9648](https://github.com/googleapis/google-cloud-node/issues/9648)) ([2062403](https://github.com/googleapis/google-cloud-node/commit/2062403305eb8a63171c2e9fafb9103fe9bd1938))
+* **bigquery:** Resume interrupted Arrow ReadRows streams ([#9602](https://github.com/googleapis/google-cloud-node/issues/9602)) ([8372c9e](https://github.com/googleapis/google-cloud-node/commit/8372c9e9c856e260dac8bccf0669a43d9a7bba1c))
+* **bigquery:** Stream multi-page Arrow results from default job stream ([#9598](https://github.com/googleapis/google-cloud-node/issues/9598)) ([1aa6eb4](https://github.com/googleapis/google-cloud-node/commit/1aa6eb40c0a51acfd8e37988e900d3beac6ed148))
+* **bigquery:** Support arrowSerializationOptions in createQueryArrowStream ([#9603](https://github.com/googleapis/google-cloud-node/issues/9603)) ([2449fe4](https://github.com/googleapis/google-cloud-node/commit/2449fe498e49ef4405a6f985778223473753c261))
+* **bigquery:** Support explicit destination tables in createQueryArrowStream ([#9601](https://github.com/googleapis/google-cloud-node/issues/9601)) ([f22e2dd](https://github.com/googleapis/google-cloud-node/commit/f22e2ddb0fcc2ead9ab1d9fe613d170ea7a41a57))
+* **bigquery:** Support jobs.insert in createQueryArrowStream ([#9600](https://github.com/googleapis/google-cloud-node/issues/9600)) ([4c414c6](https://github.com/googleapis/google-cloud-node/commit/4c414c628c3a547b1ce9224b2023fd2a6ca21177))
+* **bigquery:** Support maxResults in createQueryArrowStream ([#9605](https://github.com/googleapis/google-cloud-node/issues/9605)) ([a7fdd05](https://github.com/googleapis/google-cloud-node/commit/a7fdd05a86ab4c6d554f4ad8364150789ceb0b78))
+* **bigquery:** Wait for unfinished jobs before streaming Arrow results ([#9599](https://github.com/googleapis/google-cloud-node/issues/9599)) ([5e465b7](https://github.com/googleapis/google-cloud-node/commit/5e465b745d91057a411432447629ed7a96f87c63))
+
+
+### Bug Fixes
+
+* **bigquery:** Preserve timestamp nanoseconds when microseconds are zero ([#9650](https://github.com/googleapis/google-cloud-node/issues/9650)) ([f6ca61d](https://github.com/googleapis/google-cloud-node/commit/f6ca61d2ca00826ae1a6e6f874c14e2b41d5a479))
+* **bigquery:** Raise when an Arrow batch arrives before its schema ([#9681](https://github.com/googleapis/google-cloud-node/issues/9681)) ([576a42e](https://github.com/googleapis/google-cloud-node/commit/576a42eb5eefa8314272c1a3fdf4e69723a9fdcc))
+
+## [9.4.0](https://github.com/googleapis/google-cloud-node/compare/bigquery-v9.3.0...bigquery-v9.4.0) (2026-10-19)
+
+
+### Features
+
+* **bigquery:** Add createQueryArrowStream for inline jobs.query results ([#9596](https://github.com/googleapis/google-cloud-node/issues/9596)) ([69157ed](https://github.com/googleapis/google-cloud-node/commit/69157ed3dc9a56239f08b4dc8bd831a96ae80226))
+
+## [9.3.0](https://github.com/googleapis/google-cloud-node/compare/bigquery-v9.2.0...bigquery-v9.3.0) (2026-10-08)
+
+
+### Features
+
+* Update API sources and regenerate ([#9554](https://github.com/googleapis/google-cloud-node/issues/9554)) ([8b6837a](https://github.com/googleapis/google-cloud-node/commit/8b6837a9757cc8bb281e0611b173cb19b58d4ac5))
+
+## [9.2.0](https://github.com/googleapis/google-cloud-node/compare/bigquery-v9.1.0...bigquery-v9.2.0) (2026-10-07)
+
+
+### Features
+
+* **tools:** Add individual CLI flags for Bun monkey patches ([#9533](https://github.com/googleapis/google-cloud-node/issues/9533)) ([a5eec89](https://github.com/googleapis/google-cloud-node/commit/a5eec894b054e0605fd8e79591a88393bb2697c6))
+
 ## [9.1.0](https://github.com/googleapis/google-cloud-node/compare/bigquery-v9.0.3...bigquery-v9.1.0) (2026-09-15)
 
 

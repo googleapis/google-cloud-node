@@ -102,9 +102,21 @@ export async function getRetryConfig(err: GaxiosError) {
 function shouldRetryRequest(err: GaxiosError) {
   const config = getConfig(err);
 
+  // Classify the error as a timeout if `err.code` is already `'TimeoutError'`
+  // (e.g., extracted from a `DOMException` cause or normalized in `_request`)
+  // or if the request's `AbortSignal` aborted with a `'TimeoutError'` reason
+  // from `AbortSignal.timeout()` (which can happen when `node-fetch` or a
+  // custom/shimmed fetch adapter in Node.js or Bun rejects with a generic
+  // `AbortError` instead of propagating `signal.reason`).
+  const isTimeoutError =
+    err.code === 'TimeoutError' ||
+    err.config?.signal?.reason?.name === 'TimeoutError';
+
+  // User-initiated aborts (`signal.aborted` or `AbortError`) should not be
+  // retried, except when the abort was triggered by a request timeout.
   if (
-    (err.config.signal?.aborted && err.code !== 'TimeoutError') ||
-    err.code === 'AbortError'
+    (err.config?.signal?.aborted && !isTimeoutError) ||
+    (err.code === 'AbortError' && !isTimeoutError)
   ) {
     return false;
   }
@@ -134,7 +146,7 @@ function shouldRetryRequest(err: GaxiosError) {
 
   // If this wasn't in the list of status codes where we want
   // to automatically retry, return.
-  if (err.response && err.response.status) {
+  if (err.response && typeof err.response.status === 'number') {
     let isInRange = false;
     for (const [min, max] of config.statusCodesToRetry!) {
       const status = err.response.status;

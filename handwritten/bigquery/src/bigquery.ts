@@ -56,9 +56,15 @@ import {
 } from '@google-cloud/common/build/src/util';
 import bigquery from './types';
 import {logger, setLogFunction} from './logger';
+import {
+  ArrowQuery,
+  ArrowRecordBatchStream,
+  ArrowSerializationOptions,
+  createQueryArrowStream_,
+} from './arrow';
 
 // Third-Party Re-exports
-export {common};
+export {common, ArrowQuery, ArrowRecordBatchStream, ArrowSerializationOptions};
 
 export interface RequestCallback<T> {
   (err: Error | null, response?: T | null): void;
@@ -92,8 +98,7 @@ export type PagedRequest<P> = P & {
 };
 
 export type QueryResultsResponse =
-  | bigquery.IGetQueryResultsResponse
-  | bigquery.IQueryResponse;
+  bigquery.IGetQueryResultsResponse | bigquery.IQueryResponse;
 
 export type QueryRowsResponse = PagedResponse<
   RowMetadata,
@@ -135,16 +140,10 @@ export type Query = JobRequest<bigquery.IJobConfigurationQuery> & {
 
 export type QueryParamTypeStruct = {
   [type: string]:
-    | string
-    | string[]
-    | QueryParamTypeStruct
-    | QueryParamTypeStruct[];
+    string | string[] | QueryParamTypeStruct | QueryParamTypeStruct[];
 };
 export type QueryParamTypes =
-  | string[]
-  | string[][]
-  | QueryParamTypeStruct
-  | QueryParamTypeStruct[];
+  string[] | string[][] | QueryParamTypeStruct | QueryParamTypeStruct[];
 
 export type QueryOptions = QueryResultsOptions;
 export type QueryStreamOptions = {
@@ -274,13 +273,13 @@ export interface BigQueryOptions extends GoogleAuthOptions {
   userAgent?: string;
   /**
    * The API endpoint of the service used to make requests.
-   * Defaults to `bigquery.googleapis.com`.
+   * Defaults to `bigquery.<universeDomain>`.
    */
   apiEndpoint?: string;
 
   /**
    * The Trusted Cloud Domain (TPC) DNS of the service used to make requests.
-   * Defaults to `googleapis.com`.
+   * Defaults to `GOOGLE_CLOUD_UNIVERSE_DOMAIN` or `googleapis.com`.
    */
   universeDomain?: string;
 
@@ -368,9 +367,6 @@ export const PROTOCOL_REGEX = /^(\w*):\/\//;
  * });
  *
  * ```
- * @example <caption>include:samples/quickstart.js</caption>
- * region_tag:bigquery_quickstart
- * Full quickstart example:
  */
 export class BigQuery extends Service {
   location?: string;
@@ -380,6 +376,79 @@ export class BigQuery extends Service {
   createQueryStream(options?: Query | string): ResourceStream<RowMetadata> {
     // placeholder body, overwritten in constructor
     return new ResourceStream<RowMetadata>({}, () => {});
+  }
+
+  /**
+   * [Beta] Run a query scoped to your project and stream results as Apache
+   * Arrow `RecordBatch` objects.
+   *
+   * This method uses the `ARROW` query results format of the BigQuery API,
+   * which isn't generally available yet, so it may change in ways that aren't
+   * backward compatible.
+   *
+   * Requires the optional `@google-cloud/bigquery-storage` (>= 6.3.0) package
+   * to be installed.
+   *
+   * Rows that don't fit in the first `jobs.query` response, and every row of a
+   * query that runs with `jobs.insert` (for example, one that sets `jobId` or
+   * `jobTimeoutMs`), are read with the BigQuery Storage Read API, which must be
+   * enabled in the project and is billed separately. The stream reads more
+   * rows only as the caller consumes batches, so iterate over batches to keep
+   * memory bounded; collecting every batch (for example with `toArray()`)
+   * holds the whole result in memory. If you stop reading before the stream
+   * ends, call `stream.destroy()` to cancel the read; breaking out of
+   * `for await` does this for you.
+   *
+   * With an explicit `destination` table, the stream reads that whole table
+   * through a Storage Read API session once the query finishes. With
+   * `writeDisposition: 'WRITE_APPEND'`, that includes rows the table already
+   * had, as with {@link BigQuery#query}.
+   *
+   * @param {string|ArrowQuery} [options] A string SQL query or configuration
+   *     object. See {@link BigQuery#query} for a complete list of options.
+   * @param {number} [options.timeoutMs] How long to wait for the query to
+   *     complete, in milliseconds. If it doesn't complete in time, the stream
+   *     fails. If unset or 0, the stream waits until the job completes.
+   * @param {object} [options.arrowSerializationOptions] Format options for
+   *     Apache Arrow serialization, such as `picosTimestampPrecision`
+   *     (`'TIMESTAMP_PRECISION_MICROS'`, `'TIMESTAMP_PRECISION_NANOS'`, or
+   *     `'TIMESTAMP_PRECISION_PICOS'`). Defaults to
+   *     `'TIMESTAMP_PRECISION_MICROS'`. `bufferCompression` isn't supported.
+   * @param {number} [options.maxResults] Maximum number of rows to read. With
+   *     `0`, the stream emits only the schema, as one 0-row `RecordBatch`.
+   * @returns {ArrowRecordBatchStream} A stream of `RecordBatch` objects. The
+   *     stream emits a `job` event with the {@link Job} when BigQuery creates
+   *     a job, and sets `stream.queryId` and `stream.jobReference` (when
+   *     available) before the first batch.
+   *
+   * @example
+   * ```
+   * const {BigQuery} = require('@google-cloud/bigquery');
+   * const bigquery = new BigQuery();
+   *
+   * const query = 'SELECT url FROM `publicdata.samples.github_nested` LIMIT 100';
+   *
+   * bigquery.createQueryArrowStream(query)
+   *   .on('error', console.error)
+   *   .on('data', function(batch) {
+   *     // batch is an apache-arrow RecordBatch from your query.
+   *   })
+   *   .on('end', function() {
+   *     // All batches retrieved.
+   *   });
+   *
+   * //-
+   * // You can also consume the stream using `for await...of` or `toArray()`.
+   * //-
+   * const batches = await bigquery.createQueryArrowStream(query).toArray();
+   * ```
+   *
+   * @beta
+   */
+  createQueryArrowStream(
+    options?: ArrowQuery | string,
+  ): ArrowRecordBatchStream {
+    return createQueryArrowStream_(this, options);
   }
 
   getDatasetsStream(options?: GetDatasetsOptions): ResourceStream<Dataset> {
@@ -393,27 +462,36 @@ export class BigQuery extends Service {
   }
 
   constructor(options: BigQueryOptions = {}) {
-    let universeDomain = 'googleapis.com';
+    const universeDomain = BigQuery.sanitizeDomain(
+      options.universeDomain ??
+        (process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN?.trim() || 'googleapis.com'),
+    );
     const servicePath = 'bigquery';
 
-    if (options.universeDomain) {
-      universeDomain = BigQuery.sanitizeDomain(options.universeDomain);
+    if (!universeDomain) {
+      throw new Error('The universe domain cannot be an empty string.');
     }
 
     const EMULATOR_HOST = process.env.BIGQUERY_EMULATOR_HOST;
 
     let apiEndpoint = `https://${servicePath}.${universeDomain}`;
+    let customEndpoint = false;
 
     if (typeof EMULATOR_HOST === 'string') {
       apiEndpoint = BigQuery.sanitizeEndpoint(EMULATOR_HOST);
+      customEndpoint = true;
     }
 
     if (options.apiEndpoint) {
       apiEndpoint = BigQuery.sanitizeEndpoint(options.apiEndpoint);
+      if (!EMULATOR_HOST) {
+        customEndpoint = false;
+      }
     }
 
     options = Object.assign({}, options, {
       apiEndpoint,
+      universeDomain,
     });
 
     const baseUrl = EMULATOR_HOST || `${options.apiEndpoint}/bigquery/v2`;
@@ -421,6 +499,7 @@ export class BigQuery extends Service {
     const config = {
       apiEndpoint: options.apiEndpoint!,
       baseUrl,
+      customEndpoint,
       scopes: ['https://www.googleapis.com/auth/bigquery'],
       packageJson: require('../../package.json'),
       autoRetry: options.autoRetry,
@@ -568,7 +647,7 @@ export class BigQuery extends Service {
   }
 
   private static sanitizeDomain(url: string) {
-    return url.replace(/\/+$/, ''); // Remove trailing slashes
+    return url.trim().replace(/\/+$/, ''); // Remove surrounding whitespace and trailing slashes
   }
 
   /**
@@ -598,8 +677,7 @@ export class BigQuery extends Service {
       selectedFields?: string[];
       parseJSON?: boolean;
       listParams?:
-        | bigquery.tabledata.IListParams
-        | bigquery.jobs.IGetQueryResultsParams;
+        bigquery.tabledata.IListParams | bigquery.jobs.IGetQueryResultsParams;
     },
   ) {
     // deep copy schema fields to avoid mutation
@@ -879,7 +957,8 @@ export class BigQuery extends Service {
    * When passing a `number` input, it should be epoch seconds in float representation.
    *
    * @method BigQuery.timestamp
-   * @param {Date|string} value The time.
+   * @param {Date|PreciseDate|string|number} value The time.
+   * @returns {BigQueryTimestamp}
    *
    * @example
    * ```
@@ -887,7 +966,9 @@ export class BigQuery extends Service {
    * const timestamp = BigQuery.timestamp(new Date());
    * ```
    */
-  static timestamp(value: Date | PreciseDate | string | number) {
+  static timestamp(
+    value: Date | PreciseDate | string | number,
+  ): BigQueryTimestamp {
     return new BigQueryTimestamp(value);
   }
 
@@ -899,7 +980,8 @@ export class BigQuery extends Service {
    * If passing as a `string`, it should be Timestamp literals: https://cloud.google.com/bigquery/docs/reference/standard-sql/lexical#timestamp_literals.
    * When passing a `number` input, it should be epoch seconds in float representation.
    *
-   * @param {Date|string|string|number} value The time.
+   * @param {Date|PreciseDate|string|number} value The time.
+   * @returns {BigQueryTimestamp}
    *
    * @example
    * ```
@@ -908,7 +990,7 @@ export class BigQuery extends Service {
    * const timestamp = bigquery.timestamp(new Date());
    * ```
    */
-  timestamp(value: Date | PreciseDate | string | number) {
+  timestamp(value: Date | PreciseDate | string | number): BigQueryTimestamp {
     return BigQuery.timestamp(value);
   }
 
@@ -1101,7 +1183,7 @@ export class BigQuery extends Service {
         }),
       };
     } else if ((providedType as string).toUpperCase() === 'TIMESTAMP(12)') {
-      if (process.env.BIGQUERY_PICOSECOND_SUPPORT === 'true') {
+      if (process.env.BIGQUERY_PICOSECOND_SUPPORT?.toLowerCase() !== 'false') {
         return {
           type: 'TIMESTAMP',
           timestampPrecision: '12',
@@ -2208,9 +2290,7 @@ export class BigQuery extends Service {
   query(
     query: string | Query,
     optionsOrCallback?:
-      | QueryOptions
-      | SimpleQueryRowsCallback
-      | QueryRowsCallback,
+      QueryOptions | SimpleQueryRowsCallback | QueryRowsCallback,
     cb?: SimpleQueryRowsCallback | QueryRowsCallback,
   ): void | Promise<SimpleQueryRowsResponse> | Promise<QueryRowsResponse> {
     let options =
@@ -2320,8 +2400,10 @@ export class BigQuery extends Service {
    * @param query string | Query
    * @param options QueryOptions
    * @returns bigquery.IQueryRequest | undefined
+   *
+   * @private
    */
-  private buildQueryRequest_(
+  buildQueryRequest_(
     query: string | Query,
     options: QueryOptions,
   ): bigquery.IQueryRequest | undefined {
@@ -2373,7 +2455,7 @@ export class BigQuery extends Service {
       : {
           useInt64Timestamp: true,
         };
-    if (process.env.BIGQUERY_PICOSECOND_SUPPORT === 'true') {
+    if (process.env.BIGQUERY_PICOSECOND_SUPPORT?.toLowerCase() !== 'false') {
       defaultOpts = hasAnyFormatOpts
         ? {}
         : {
@@ -2423,7 +2505,12 @@ export class BigQuery extends Service {
     return req;
   }
 
-  private runJobsQuery(
+  /**
+   * Runs a `jobs.query` request.
+   *
+   * @private
+   */
+  runJobsQuery(
     req: bigquery.IQueryRequest,
     callback?: JobsQueryCallback,
   ): void | Promise<JobsQueryResponse> {
@@ -2523,8 +2610,7 @@ function convertSchemaFieldValue(
     selectedFields?: string[];
     parseJSON?: boolean;
     listParams?:
-      | bigquery.tabledata.IListParams
-      | bigquery.jobs.IGetQueryResultsParams;
+      bigquery.tabledata.IListParams | bigquery.jobs.IGetQueryResultsParams;
   },
 ) {
   if (value === null) {
@@ -2753,8 +2839,7 @@ export class BigQueryRange {
     value: string,
     elementType: string,
     listParams?:
-      | bigquery.tabledata.IListParams
-      | bigquery.jobs.IGetQueryResultsParams,
+      bigquery.tabledata.IListParams | bigquery.jobs.IGetQueryResultsParams,
   ): BigQueryRange {
     const [start, end] = BigQueryRange.fromStringValue_(value);
     const convertRangeSchemaValue = (value: string) => {
@@ -2839,16 +2924,6 @@ export class BigQueryTimestamp {
     } else if (typeof value === 'string') {
       if (/^\d{4}-\d{1,2}-\d{1,2}/.test(value)) {
         pd = new PreciseDate(value);
-        if (value.match(/\.\d{10,}/) && !Number.isNaN(pd.getTime())) {
-          /*
-          TODO:
-          When https://github.com/googleapis/nodejs-precise-date/pull/302
-          is released and we have full support for picoseconds in PreciseData
-          then we can remove this if block.
-           */
-          this.value = value;
-          return;
-        }
       } else {
         const floatValue = Number.parseFloat(value);
         if (!Number.isNaN(floatValue)) {
@@ -2860,9 +2935,13 @@ export class BigQueryTimestamp {
     } else {
       pd = this.fromFloatValue_(value);
     }
-    // to keep backward compatibility, only converts with microsecond
-    // precision if needed.
-    if (pd.getMicroseconds() > 0) {
+    // to keep backward compatibility, only converts with microsecond,
+    // nanosecond, or picosecond precision if needed.
+    if (
+      pd.getMicroseconds() > 0 ||
+      pd.getNanoseconds() > 0 ||
+      (typeof pd.getPicoseconds === 'function' && pd.getPicoseconds() > 0)
+    ) {
       this.value = pd.toISOString();
     } else {
       this.value = new Date(pd.getTime()).toJSON();

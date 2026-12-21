@@ -1369,6 +1369,7 @@ class Table extends ServiceObject {
     const callback =
       typeof metadataOrCallback === 'function' ? metadataOrCallback : cb;
 
+    // eslint-disable-next-line promise/catch-or-return
     this._createLoadJob(source, metadata).then(
       ([resp]) => callback!(null, resp, resp.metadata),
       err => callback!(err),
@@ -1569,6 +1570,10 @@ class Table extends ServiceObject {
           metadata: jobMetadata as {},
           request: {
             uri: `${this.bigQuery.apiEndpoint}/upload/bigquery/v2/projects/${this.dataset.projectId}/jobs`,
+            // Initialize headers so teeny-request does not throw on multipart
+            // uploads when unauthenticated emulator mode skips auth header
+            // injection.
+            headers: {},
           },
         },
         (data: bigquery.IJob) => {
@@ -1902,7 +1907,7 @@ class Table extends ServiceObject {
       : {
           'formatOptions.useInt64Timestamp': true,
         };
-    if (process.env.BIGQUERY_PICOSECOND_SUPPORT === 'true') {
+    if (process.env.BIGQUERY_PICOSECOND_SUPPORT?.toLowerCase() !== 'false') {
       defaultOpts = hasAnyFormatOpts
         ? {}
         : {
@@ -2121,6 +2126,7 @@ class Table extends ServiceObject {
 
     const promise = this._insertAndCreateTable(rows, options);
     if (callback) {
+      // eslint-disable-next-line promise/catch-or-return
       promise.then(
         resp => callback(null, resp),
         err => callback(err, null),

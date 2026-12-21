@@ -42,6 +42,8 @@ const version = require('../../../package.json').version;
 
 /**
  *  The OrganizationSecurityPolicies API.
+ *
+ *  This client uses OrganizationSecurityPolicies version 2026-11-01.
  * @class
  * @memberof v1
  */
@@ -215,7 +217,10 @@ export class OrganizationSecurityPoliciesClient {
       'google.cloud.compute.v1.OrganizationSecurityPolicies',
       gapicConfig as gax.ClientConfig,
       opts.clientConfig || {},
-      {'x-goog-api-client': clientHeader.join(' ')},
+      {
+        'x-goog-api-client': clientHeader.join(' '),
+        'x-goog-api-version': '2026-11-01',
+      },
     );
 
     // Set up a dictionary of "inner API calls"; the core implementation
@@ -518,7 +523,7 @@ export class OrganizationSecurityPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('addAssociation request %j', request);
+    this._log.debug('addAssociation request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -529,7 +534,7 @@ export class OrganizationSecurityPoliciesClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('addAssociation response %j', rawResponse);
+          this._log.debug('addAssociation response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -686,7 +691,7 @@ export class OrganizationSecurityPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('addRule request %j', request);
+    this._log.debug('addRule request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -697,7 +702,7 @@ export class OrganizationSecurityPoliciesClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('addRule response %j', rawResponse);
+          this._log.debug('addRule response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -855,7 +860,7 @@ export class OrganizationSecurityPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('copyRules request %j', request);
+    this._log.debug('copyRules request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -866,7 +871,7 @@ export class OrganizationSecurityPoliciesClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('copyRules response %j', rawResponse);
+          this._log.debug('copyRules response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -1021,7 +1026,7 @@ export class OrganizationSecurityPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('delete request %j', request);
+    this._log.debug('delete request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -1032,7 +1037,7 @@ export class OrganizationSecurityPoliciesClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('delete response %j', rawResponse);
+          this._log.debug('delete response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -1174,7 +1179,7 @@ export class OrganizationSecurityPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('get request %j', request);
+    this._log.debug('get request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.ISecurityPolicy,
@@ -1185,7 +1190,7 @@ export class OrganizationSecurityPoliciesClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('get response %j', response);
+          this._log.debug('get response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1200,7 +1205,7 @@ export class OrganizationSecurityPoliciesClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('get response %j', response);
+          this._log.debug('get response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1324,7 +1329,7 @@ export class OrganizationSecurityPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getAssociation request %j', request);
+    this._log.debug('getAssociation request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.ISecurityPolicyAssociation,
@@ -1335,7 +1340,7 @@ export class OrganizationSecurityPoliciesClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getAssociation response %j', response);
+          this._log.debug('getAssociation response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1350,7 +1355,7 @@ export class OrganizationSecurityPoliciesClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getAssociation response %j', response);
+          this._log.debug('getAssociation response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1473,7 +1478,7 @@ export class OrganizationSecurityPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getRule request %j', request);
+    this._log.debug('getRule request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.ISecurityPolicyRule,
@@ -1484,7 +1489,7 @@ export class OrganizationSecurityPoliciesClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getRule response %j', response);
+          this._log.debug('getRule response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1499,7 +1504,7 @@ export class OrganizationSecurityPoliciesClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getRule response %j', response);
+          this._log.debug('getRule response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1634,7 +1639,7 @@ export class OrganizationSecurityPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('insert request %j', request);
+    this._log.debug('insert request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -1645,7 +1650,7 @@ export class OrganizationSecurityPoliciesClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('insert response %j', rawResponse);
+          this._log.debug('insert response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -1785,7 +1790,7 @@ export class OrganizationSecurityPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listAssociations request %j', request);
+    this._log.debug('listAssociations request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOrganizationSecurityPoliciesListAssociationsResponse,
@@ -1796,7 +1801,7 @@ export class OrganizationSecurityPoliciesClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('listAssociations response %j', response);
+          this._log.debug('listAssociations response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1811,7 +1816,7 @@ export class OrganizationSecurityPoliciesClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('listAssociations response %j', response);
+          this._log.debug('listAssociations response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1921,13 +1926,6 @@ export class OrganizationSecurityPoliciesClient {
    *   the next page of results.
    * @param {string} request.parentId
    *   Parent ID for this request.
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
@@ -2013,7 +2011,7 @@ export class OrganizationSecurityPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listPreconfiguredExpressionSets request %j', request);
+    this._log.debug('listPreconfiguredExpressionSets request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.ISecurityPoliciesListPreconfiguredExpressionSetsResponse,
@@ -2024,7 +2022,7 @@ export class OrganizationSecurityPoliciesClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info(
+          this._log.debug(
             'listPreconfiguredExpressionSets response %j',
             response,
           );
@@ -2042,7 +2040,7 @@ export class OrganizationSecurityPoliciesClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'listPreconfiguredExpressionSets response %j',
             response,
           );
@@ -2181,7 +2179,7 @@ export class OrganizationSecurityPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('move request %j', request);
+    this._log.debug('move request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -2192,7 +2190,7 @@ export class OrganizationSecurityPoliciesClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('move response %j', rawResponse);
+          this._log.debug('move response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -2349,7 +2347,7 @@ export class OrganizationSecurityPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('patch request %j', request);
+    this._log.debug('patch request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -2360,7 +2358,7 @@ export class OrganizationSecurityPoliciesClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('patch response %j', rawResponse);
+          this._log.debug('patch response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -2520,7 +2518,7 @@ export class OrganizationSecurityPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('patchRule request %j', request);
+    this._log.debug('patchRule request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -2531,7 +2529,7 @@ export class OrganizationSecurityPoliciesClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('patchRule response %j', rawResponse);
+          this._log.debug('patchRule response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -2689,7 +2687,7 @@ export class OrganizationSecurityPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('removeAssociation request %j', request);
+    this._log.debug('removeAssociation request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -2700,7 +2698,7 @@ export class OrganizationSecurityPoliciesClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('removeAssociation response %j', rawResponse);
+          this._log.debug('removeAssociation response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -2858,7 +2856,7 @@ export class OrganizationSecurityPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('removeRule request %j', request);
+    this._log.debug('removeRule request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -2869,7 +2867,7 @@ export class OrganizationSecurityPoliciesClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('removeRule response %j', rawResponse);
+          this._log.debug('removeRule response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -3005,13 +3003,6 @@ export class OrganizationSecurityPoliciesClient {
    *   the next page of results.
    * @param {string} request.parentId
    *   Parent ID for this request.
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
@@ -3094,11 +3085,11 @@ export class OrganizationSecurityPoliciesClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('list values %j', values);
+          this._log.debug('list values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('list request %j', request);
+    this._log.debug('list request %j', request);
     return this.innerApiCalls
       .list(request, options, wrappedCallback)
       ?.then(
@@ -3107,7 +3098,7 @@ export class OrganizationSecurityPoliciesClient {
           protos.google.cloud.compute.v1.IListOrganizationSecurityPoliciesRequest | null,
           protos.google.cloud.compute.v1.ISecurityPolicyList,
         ]) => {
-          this._log.info('list values %j', response);
+          this._log.debug('list values %j', response);
           return [response, input, output];
         },
       );
@@ -3200,13 +3191,6 @@ export class OrganizationSecurityPoliciesClient {
    *   the next page of results.
    * @param {string} request.parentId
    *   Parent ID for this request.
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Stream}
@@ -3231,7 +3215,7 @@ export class OrganizationSecurityPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('list stream %j', request);
+    this._log.debug('list stream %j', request);
     return this.descriptors.page.list.createStream(
       this.innerApiCalls.list as GaxCall,
       request,
@@ -3328,13 +3312,6 @@ export class OrganizationSecurityPoliciesClient {
    *   the next page of results.
    * @param {string} request.parentId
    *   Parent ID for this request.
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Object}
@@ -3360,7 +3337,7 @@ export class OrganizationSecurityPoliciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('list iterate %j', request);
+    this._log.debug('list iterate %j', request);
     return this.descriptors.page.list.asyncIterate(
       this.innerApiCalls['list'] as GaxCall,
       request as {},

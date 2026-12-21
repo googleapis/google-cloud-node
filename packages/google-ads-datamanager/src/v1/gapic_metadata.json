@@ -30,6 +30,16 @@
                 "ingestEvents"
               ]
             },
+            "IngestUsers": {
+              "methods": [
+                "ingestUsers"
+              ]
+            },
+            "RemoveUsers": {
+              "methods": [
+                "removeUsers"
+              ]
+            },
             "IngestAdEvents": {
               "methods": [
                 "ingestAdEvents"
@@ -63,6 +73,16 @@
             "IngestEvents": {
               "methods": [
                 "ingestEvents"
+              ]
+            },
+            "IngestUsers": {
+              "methods": [
+                "ingestUsers"
+              ]
+            },
+            "RemoveUsers": {
+              "methods": [
+                "removeUsers"
               ]
             },
             "IngestAdEvents": {
@@ -145,6 +165,34 @@
                 "searchPartnerLinks",
                 "searchPartnerLinksStream",
                 "searchPartnerLinksAsync"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "ReportingService": {
+      "clients": {
+        "grpc": {
+          "libraryClient": "ReportingServiceClient",
+          "rpcs": {
+            "RetrievePartnerMatchReport": {
+              "methods": [
+                "retrievePartnerMatchReport",
+                "retrievePartnerMatchReportStream",
+                "retrievePartnerMatchReportAsync"
+              ]
+            }
+          }
+        },
+        "grpc-fallback": {
+          "libraryClient": "ReportingServiceClient",
+          "rpcs": {
+            "RetrievePartnerMatchReport": {
+              "methods": [
+                "retrievePartnerMatchReport",
+                "retrievePartnerMatchReportStream",
+                "retrievePartnerMatchReportAsync"
               ]
             }
           }

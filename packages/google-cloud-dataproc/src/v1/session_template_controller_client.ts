@@ -223,6 +223,14 @@ export class SessionTemplateControllerClient {
         new this._gaxModule.PathTemplate(
           'projects/{project}/locations/{location}/autoscalingPolicies/{autoscaling_policy}',
         ),
+      projectLocationBatchSparkApplicationsPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/batches/{batch}/sparkApplications/{application}',
+        ),
+      projectLocationSessionSparkApplicationsPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/sessions/{session}/sparkApplications/{application}',
+        ),
       projectLocationWorkflowTemplatePathTemplate:
         new this._gaxModule.PathTemplate(
           'projects/{project}/locations/{location}/workflowTemplates/{workflow_template}',
@@ -520,7 +528,7 @@ export class SessionTemplateControllerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createSessionTemplate request %j', request);
+    this._log.debug('createSessionTemplate request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.dataproc.v1.ISessionTemplate,
@@ -531,7 +539,7 @@ export class SessionTemplateControllerClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createSessionTemplate response %j', response);
+          this._log.debug('createSessionTemplate response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -546,7 +554,7 @@ export class SessionTemplateControllerClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('createSessionTemplate response %j', response);
+          this._log.debug('createSessionTemplate response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -657,7 +665,7 @@ export class SessionTemplateControllerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updateSessionTemplate request %j', request);
+    this._log.debug('updateSessionTemplate request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.dataproc.v1.ISessionTemplate,
@@ -668,7 +676,7 @@ export class SessionTemplateControllerClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updateSessionTemplate response %j', response);
+          this._log.debug('updateSessionTemplate response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -683,7 +691,7 @@ export class SessionTemplateControllerClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('updateSessionTemplate response %j', response);
+          this._log.debug('updateSessionTemplate response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -794,7 +802,7 @@ export class SessionTemplateControllerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getSessionTemplate request %j', request);
+    this._log.debug('getSessionTemplate request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.dataproc.v1.ISessionTemplate,
@@ -805,7 +813,7 @@ export class SessionTemplateControllerClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getSessionTemplate response %j', response);
+          this._log.debug('getSessionTemplate response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -820,7 +828,7 @@ export class SessionTemplateControllerClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getSessionTemplate response %j', response);
+          this._log.debug('getSessionTemplate response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -931,7 +939,7 @@ export class SessionTemplateControllerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('deleteSessionTemplate request %j', request);
+    this._log.debug('deleteSessionTemplate request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.protobuf.IEmpty,
@@ -942,7 +950,7 @@ export class SessionTemplateControllerClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('deleteSessionTemplate response %j', response);
+          this._log.debug('deleteSessionTemplate response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -957,7 +965,7 @@ export class SessionTemplateControllerClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('deleteSessionTemplate response %j', response);
+          this._log.debug('deleteSessionTemplate response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1093,11 +1101,11 @@ export class SessionTemplateControllerClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listSessionTemplates values %j', values);
+          this._log.debug('listSessionTemplates values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listSessionTemplates request %j', request);
+    this._log.debug('listSessionTemplates request %j', request);
     return this.innerApiCalls
       .listSessionTemplates(request, options, wrappedCallback)
       ?.then(
@@ -1106,7 +1114,7 @@ export class SessionTemplateControllerClient {
           protos.google.cloud.dataproc.v1.IListSessionTemplatesRequest | null,
           protos.google.cloud.dataproc.v1.IListSessionTemplatesResponse,
         ]) => {
-          this._log.info('listSessionTemplates values %j', response);
+          this._log.debug('listSessionTemplates values %j', response);
           return [response, input, output];
         },
       );
@@ -1157,7 +1165,7 @@ export class SessionTemplateControllerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listSessionTemplates stream %j', request);
+    this._log.debug('listSessionTemplates stream %j', request);
     return this.descriptors.page.listSessionTemplates.createStream(
       this.innerApiCalls.listSessionTemplates as GaxCall,
       request,
@@ -1213,7 +1221,7 @@ export class SessionTemplateControllerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listSessionTemplates iterate %j', request);
+    this._log.debug('listSessionTemplates iterate %j', request);
     return this.descriptors.page.listSessionTemplates.asyncIterate(
       this.innerApiCalls['listSessionTemplates'] as GaxCall,
       request as {},
@@ -1605,6 +1613,176 @@ export class SessionTemplateControllerClient {
     return this.pathTemplates.projectLocationAutoscalingPolicyPathTemplate.match(
       projectLocationAutoscalingPolicyName,
     ).autoscaling_policy;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationBatchSparkApplications resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} batch
+   * @param {string} application
+   * @returns {string} Resource name string.
+   */
+  projectLocationBatchSparkApplicationsPath(
+    project: string,
+    location: string,
+    batch: string,
+    application: string,
+  ) {
+    return this.pathTemplates.projectLocationBatchSparkApplicationsPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        batch: batch,
+        application: application,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationBatchSparkApplications resource.
+   *
+   * @param {string} projectLocationBatchSparkApplicationsName
+   *   A fully-qualified path representing project_location_batch_sparkApplications resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationBatchSparkApplicationsName(
+    projectLocationBatchSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationBatchSparkApplicationsPathTemplate.match(
+      projectLocationBatchSparkApplicationsName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationBatchSparkApplications resource.
+   *
+   * @param {string} projectLocationBatchSparkApplicationsName
+   *   A fully-qualified path representing project_location_batch_sparkApplications resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationBatchSparkApplicationsName(
+    projectLocationBatchSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationBatchSparkApplicationsPathTemplate.match(
+      projectLocationBatchSparkApplicationsName,
+    ).location;
+  }
+
+  /**
+   * Parse the batch from ProjectLocationBatchSparkApplications resource.
+   *
+   * @param {string} projectLocationBatchSparkApplicationsName
+   *   A fully-qualified path representing project_location_batch_sparkApplications resource.
+   * @returns {string} A string representing the batch.
+   */
+  matchBatchFromProjectLocationBatchSparkApplicationsName(
+    projectLocationBatchSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationBatchSparkApplicationsPathTemplate.match(
+      projectLocationBatchSparkApplicationsName,
+    ).batch;
+  }
+
+  /**
+   * Parse the application from ProjectLocationBatchSparkApplications resource.
+   *
+   * @param {string} projectLocationBatchSparkApplicationsName
+   *   A fully-qualified path representing project_location_batch_sparkApplications resource.
+   * @returns {string} A string representing the application.
+   */
+  matchApplicationFromProjectLocationBatchSparkApplicationsName(
+    projectLocationBatchSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationBatchSparkApplicationsPathTemplate.match(
+      projectLocationBatchSparkApplicationsName,
+    ).application;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationSessionSparkApplications resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} session
+   * @param {string} application
+   * @returns {string} Resource name string.
+   */
+  projectLocationSessionSparkApplicationsPath(
+    project: string,
+    location: string,
+    session: string,
+    application: string,
+  ) {
+    return this.pathTemplates.projectLocationSessionSparkApplicationsPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        session: session,
+        application: application,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationSessionSparkApplications resource.
+   *
+   * @param {string} projectLocationSessionSparkApplicationsName
+   *   A fully-qualified path representing project_location_session_sparkApplications resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationSessionSparkApplicationsName(
+    projectLocationSessionSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationSessionSparkApplicationsPathTemplate.match(
+      projectLocationSessionSparkApplicationsName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationSessionSparkApplications resource.
+   *
+   * @param {string} projectLocationSessionSparkApplicationsName
+   *   A fully-qualified path representing project_location_session_sparkApplications resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationSessionSparkApplicationsName(
+    projectLocationSessionSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationSessionSparkApplicationsPathTemplate.match(
+      projectLocationSessionSparkApplicationsName,
+    ).location;
+  }
+
+  /**
+   * Parse the session from ProjectLocationSessionSparkApplications resource.
+   *
+   * @param {string} projectLocationSessionSparkApplicationsName
+   *   A fully-qualified path representing project_location_session_sparkApplications resource.
+   * @returns {string} A string representing the session.
+   */
+  matchSessionFromProjectLocationSessionSparkApplicationsName(
+    projectLocationSessionSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationSessionSparkApplicationsPathTemplate.match(
+      projectLocationSessionSparkApplicationsName,
+    ).session;
+  }
+
+  /**
+   * Parse the application from ProjectLocationSessionSparkApplications resource.
+   *
+   * @param {string} projectLocationSessionSparkApplicationsName
+   *   A fully-qualified path representing project_location_session_sparkApplications resource.
+   * @returns {string} A string representing the application.
+   */
+  matchApplicationFromProjectLocationSessionSparkApplicationsName(
+    projectLocationSessionSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationSessionSparkApplicationsPathTemplate.match(
+      projectLocationSessionSparkApplicationsName,
+    ).application;
   }
 
   /**

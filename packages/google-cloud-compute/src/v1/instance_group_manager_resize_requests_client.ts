@@ -42,6 +42,8 @@ const version = require('../../../package.json').version;
 
 /**
  *  The InstanceGroupManagerResizeRequests API.
+ *
+ *  This client uses InstanceGroupManagerResizeRequests version 2026-11-01.
  * @class
  * @memberof v1
  */
@@ -215,7 +217,10 @@ export class InstanceGroupManagerResizeRequestsClient {
       'google.cloud.compute.v1.InstanceGroupManagerResizeRequests',
       gapicConfig as gax.ClientConfig,
       opts.clientConfig || {},
-      {'x-goog-api-client': clientHeader.join(' ')},
+      {
+        'x-goog-api-client': clientHeader.join(' '),
+        'x-goog-api-version': '2026-11-01',
+      },
     );
 
     // Set up a dictionary of "inner API calls"; the core implementation
@@ -507,7 +512,7 @@ export class InstanceGroupManagerResizeRequestsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('cancel request %j', request);
+    this._log.debug('cancel request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -518,7 +523,7 @@ export class InstanceGroupManagerResizeRequestsClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('cancel response %j', rawResponse);
+          this._log.debug('cancel response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -683,7 +688,7 @@ export class InstanceGroupManagerResizeRequestsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('delete request %j', request);
+    this._log.debug('delete request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -694,7 +699,7 @@ export class InstanceGroupManagerResizeRequestsClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('delete response %j', rawResponse);
+          this._log.debug('delete response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -844,7 +849,7 @@ export class InstanceGroupManagerResizeRequestsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('get request %j', request);
+    this._log.debug('get request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IInstanceGroupManagerResizeRequest,
@@ -855,7 +860,7 @@ export class InstanceGroupManagerResizeRequestsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('get response %j', response);
+          this._log.debug('get response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -870,7 +875,7 @@ export class InstanceGroupManagerResizeRequestsClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('get response %j', response);
+          this._log.debug('get response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1013,7 +1018,7 @@ export class InstanceGroupManagerResizeRequestsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('insert request %j', request);
+    this._log.debug('insert request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -1024,7 +1029,7 @@ export class InstanceGroupManagerResizeRequestsClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('insert response %j', rawResponse);
+          this._log.debug('insert response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -1158,13 +1163,6 @@ export class InstanceGroupManagerResizeRequestsClient {
    *   the next page of results.
    * @param {string} request.project
    *   Project ID for this request.
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {string} request.zone
    *   The name of thezone where the managed
    *   instance group is located. The name should conform to RFC1035.
@@ -1266,11 +1264,11 @@ export class InstanceGroupManagerResizeRequestsClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('list values %j', values);
+          this._log.debug('list values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('list request %j', request);
+    this._log.debug('list request %j', request);
     return this.innerApiCalls
       .list(request, options, wrappedCallback)
       ?.then(
@@ -1279,7 +1277,7 @@ export class InstanceGroupManagerResizeRequestsClient {
           protos.google.cloud.compute.v1.IListInstanceGroupManagerResizeRequestsRequest | null,
           protos.google.cloud.compute.v1.IInstanceGroupManagerResizeRequestsListResponse,
         ]) => {
-          this._log.info('list values %j', response);
+          this._log.debug('list values %j', response);
           return [response, input, output];
         },
       );
@@ -1374,13 +1372,6 @@ export class InstanceGroupManagerResizeRequestsClient {
    *   the next page of results.
    * @param {string} request.project
    *   Project ID for this request.
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {string} request.zone
    *   The name of thezone where the managed
    *   instance group is located. The name should conform to RFC1035.
@@ -1414,7 +1405,7 @@ export class InstanceGroupManagerResizeRequestsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('list stream %j', request);
+    this._log.debug('list stream %j', request);
     return this.descriptors.page.list.createStream(
       this.innerApiCalls.list as GaxCall,
       request,
@@ -1513,13 +1504,6 @@ export class InstanceGroupManagerResizeRequestsClient {
    *   the next page of results.
    * @param {string} request.project
    *   Project ID for this request.
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {string} request.zone
    *   The name of thezone where the managed
    *   instance group is located. The name should conform to RFC1035.
@@ -1554,7 +1538,7 @@ export class InstanceGroupManagerResizeRequestsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('list iterate %j', request);
+    this._log.debug('list iterate %j', request);
     return this.descriptors.page.list.asyncIterate(
       this.innerApiCalls['list'] as GaxCall,
       request as {},

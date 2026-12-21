@@ -210,6 +210,9 @@ export class KnowledgeBasesClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
+      companionAgentPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/companionAgents/{companion_agent}',
+      ),
       encryptionSpecPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/encryptionSpec',
       ),
@@ -640,7 +643,7 @@ export class KnowledgeBasesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getKnowledgeBase request %j', request);
+    this._log.debug('getKnowledgeBase request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.dialogflow.v2beta1.IKnowledgeBase,
@@ -651,7 +654,7 @@ export class KnowledgeBasesClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getKnowledgeBase response %j', response);
+          this._log.debug('getKnowledgeBase response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -666,7 +669,7 @@ export class KnowledgeBasesClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getKnowledgeBase response %j', response);
+          this._log.debug('getKnowledgeBase response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -789,7 +792,7 @@ export class KnowledgeBasesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createKnowledgeBase request %j', request);
+    this._log.debug('createKnowledgeBase request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.dialogflow.v2beta1.IKnowledgeBase,
@@ -800,7 +803,7 @@ export class KnowledgeBasesClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createKnowledgeBase response %j', response);
+          this._log.debug('createKnowledgeBase response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -815,7 +818,7 @@ export class KnowledgeBasesClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('createKnowledgeBase response %j', response);
+          this._log.debug('createKnowledgeBase response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -940,7 +943,7 @@ export class KnowledgeBasesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('deleteKnowledgeBase request %j', request);
+    this._log.debug('deleteKnowledgeBase request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.protobuf.IEmpty,
@@ -951,7 +954,7 @@ export class KnowledgeBasesClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('deleteKnowledgeBase response %j', response);
+          this._log.debug('deleteKnowledgeBase response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -966,7 +969,7 @@ export class KnowledgeBasesClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('deleteKnowledgeBase response %j', response);
+          this._log.debug('deleteKnowledgeBase response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1090,7 +1093,7 @@ export class KnowledgeBasesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updateKnowledgeBase request %j', request);
+    this._log.debug('updateKnowledgeBase request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.dialogflow.v2beta1.IKnowledgeBase,
@@ -1101,7 +1104,7 @@ export class KnowledgeBasesClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updateKnowledgeBase response %j', response);
+          this._log.debug('updateKnowledgeBase response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1116,7 +1119,7 @@ export class KnowledgeBasesClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('updateKnowledgeBase response %j', response);
+          this._log.debug('updateKnowledgeBase response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1277,11 +1280,11 @@ export class KnowledgeBasesClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listKnowledgeBases values %j', values);
+          this._log.debug('listKnowledgeBases values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listKnowledgeBases request %j', request);
+    this._log.debug('listKnowledgeBases request %j', request);
     return this.innerApiCalls
       .listKnowledgeBases(request, options, wrappedCallback)
       ?.then(
@@ -1290,7 +1293,7 @@ export class KnowledgeBasesClient {
           protos.google.cloud.dialogflow.v2beta1.IListKnowledgeBasesRequest | null,
           protos.google.cloud.dialogflow.v2beta1.IListKnowledgeBasesResponse,
         ]) => {
-          this._log.info('listKnowledgeBases values %j', response);
+          this._log.debug('listKnowledgeBases values %j', response);
           return [response, input, output];
         },
       );
@@ -1363,7 +1366,7 @@ export class KnowledgeBasesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listKnowledgeBases stream %j', request);
+    this._log.debug('listKnowledgeBases stream %j', request);
     return this.descriptors.page.listKnowledgeBases.createStream(
       this.innerApiCalls.listKnowledgeBases as GaxCall,
       request,
@@ -1441,7 +1444,7 @@ export class KnowledgeBasesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listKnowledgeBases iterate %j', request);
+    this._log.debug('listKnowledgeBases iterate %j', request);
     return this.descriptors.page.listKnowledgeBases.asyncIterate(
       this.innerApiCalls['listKnowledgeBases'] as GaxCall,
       request as {},
@@ -1529,6 +1532,65 @@ export class KnowledgeBasesClient {
   // --------------------
   // -- Path templates --
   // --------------------
+
+  /**
+   * Return a fully-qualified companionAgent resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} companion_agent
+   * @returns {string} Resource name string.
+   */
+  companionAgentPath(
+    project: string,
+    location: string,
+    companionAgent: string,
+  ) {
+    return this.pathTemplates.companionAgentPathTemplate.render({
+      project: project,
+      location: location,
+      companion_agent: companionAgent,
+    });
+  }
+
+  /**
+   * Parse the project from CompanionAgent resource.
+   *
+   * @param {string} companionAgentName
+   *   A fully-qualified path representing CompanionAgent resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromCompanionAgentName(companionAgentName: string) {
+    return this.pathTemplates.companionAgentPathTemplate.match(
+      companionAgentName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from CompanionAgent resource.
+   *
+   * @param {string} companionAgentName
+   *   A fully-qualified path representing CompanionAgent resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromCompanionAgentName(companionAgentName: string) {
+    return this.pathTemplates.companionAgentPathTemplate.match(
+      companionAgentName,
+    ).location;
+  }
+
+  /**
+   * Parse the companion_agent from CompanionAgent resource.
+   *
+   * @param {string} companionAgentName
+   *   A fully-qualified path representing CompanionAgent resource.
+   * @returns {string} A string representing the companion_agent.
+   */
+  matchCompanionAgentFromCompanionAgentName(companionAgentName: string) {
+    return this.pathTemplates.companionAgentPathTemplate.match(
+      companionAgentName,
+    ).companion_agent;
+  }
 
   /**
    * Return a fully-qualified encryptionSpec resource name string.

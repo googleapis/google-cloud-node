@@ -2191,6 +2191,9 @@ export namespace google {
 
                         /** ScanConfig secretScanConfig */
                         secretScanConfig?: (google.cloud.securesourcemanager.v1.Repository.ScanConfig.ISecretScanConfig|null);
+
+                        /** ScanConfig vulnerabilityScanConfig */
+                        vulnerabilityScanConfig?: (google.cloud.securesourcemanager.v1.Repository.ScanConfig.IVulnerabilityScanConfig|null);
                     }
 
                     /** Represents a ScanConfig. */
@@ -2204,6 +2207,9 @@ export namespace google {
 
                         /** ScanConfig secretScanConfig. */
                         public secretScanConfig?: (google.cloud.securesourcemanager.v1.Repository.ScanConfig.ISecretScanConfig|null);
+
+                        /** ScanConfig vulnerabilityScanConfig. */
+                        public vulnerabilityScanConfig?: (google.cloud.securesourcemanager.v1.Repository.ScanConfig.IVulnerabilityScanConfig|null);
 
                         /**
                          * Creates a new ScanConfig instance using the specified properties.
@@ -2387,6 +2393,103 @@ export namespace google {
                              */
                             public static getTypeUrl(typeUrlPrefix?: string): string;
                         }
+
+                        /** Properties of a VulnerabilityScanConfig. */
+                        interface IVulnerabilityScanConfig {
+
+                            /** VulnerabilityScanConfig enabled */
+                            enabled?: (boolean|null);
+                        }
+
+                        /** Represents a VulnerabilityScanConfig. */
+                        class VulnerabilityScanConfig implements IVulnerabilityScanConfig {
+
+                            /**
+                             * Constructs a new VulnerabilityScanConfig.
+                             * @param [properties] Properties to set
+                             */
+                            constructor(properties?: google.cloud.securesourcemanager.v1.Repository.ScanConfig.IVulnerabilityScanConfig);
+
+                            /** VulnerabilityScanConfig enabled. */
+                            public enabled: boolean;
+
+                            /**
+                             * Creates a new VulnerabilityScanConfig instance using the specified properties.
+                             * @param [properties] Properties to set
+                             * @returns VulnerabilityScanConfig instance
+                             */
+                            public static create(properties?: google.cloud.securesourcemanager.v1.Repository.ScanConfig.IVulnerabilityScanConfig): google.cloud.securesourcemanager.v1.Repository.ScanConfig.VulnerabilityScanConfig;
+
+                            /**
+                             * Encodes the specified VulnerabilityScanConfig message. Does not implicitly {@link google.cloud.securesourcemanager.v1.Repository.ScanConfig.VulnerabilityScanConfig.verify|verify} messages.
+                             * @param message VulnerabilityScanConfig message or plain object to encode
+                             * @param [writer] Writer to encode to
+                             * @returns Writer
+                             */
+                            public static encode(message: google.cloud.securesourcemanager.v1.Repository.ScanConfig.IVulnerabilityScanConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                            /**
+                             * Encodes the specified VulnerabilityScanConfig message, length delimited. Does not implicitly {@link google.cloud.securesourcemanager.v1.Repository.ScanConfig.VulnerabilityScanConfig.verify|verify} messages.
+                             * @param message VulnerabilityScanConfig message or plain object to encode
+                             * @param [writer] Writer to encode to
+                             * @returns Writer
+                             */
+                            public static encodeDelimited(message: google.cloud.securesourcemanager.v1.Repository.ScanConfig.IVulnerabilityScanConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                            /**
+                             * Decodes a VulnerabilityScanConfig message from the specified reader or buffer.
+                             * @param reader Reader or buffer to decode from
+                             * @param [length] Message length if known beforehand
+                             * @returns VulnerabilityScanConfig
+                             * @throws {Error} If the payload is not a reader or valid buffer
+                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                             */
+                            public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.securesourcemanager.v1.Repository.ScanConfig.VulnerabilityScanConfig;
+
+                            /**
+                             * Decodes a VulnerabilityScanConfig message from the specified reader or buffer, length delimited.
+                             * @param reader Reader or buffer to decode from
+                             * @returns VulnerabilityScanConfig
+                             * @throws {Error} If the payload is not a reader or valid buffer
+                             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                             */
+                            public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.securesourcemanager.v1.Repository.ScanConfig.VulnerabilityScanConfig;
+
+                            /**
+                             * Verifies a VulnerabilityScanConfig message.
+                             * @param message Plain object to verify
+                             * @returns `null` if valid, otherwise the reason why it is not
+                             */
+                            public static verify(message: { [k: string]: any }): (string|null);
+
+                            /**
+                             * Creates a VulnerabilityScanConfig message from a plain object. Also converts values to their respective internal types.
+                             * @param object Plain object
+                             * @returns VulnerabilityScanConfig
+                             */
+                            public static fromObject(object: { [k: string]: any }): google.cloud.securesourcemanager.v1.Repository.ScanConfig.VulnerabilityScanConfig;
+
+                            /**
+                             * Creates a plain object from a VulnerabilityScanConfig message. Also converts values to other types if specified.
+                             * @param message VulnerabilityScanConfig
+                             * @param [options] Conversion options
+                             * @returns Plain object
+                             */
+                            public static toObject(message: google.cloud.securesourcemanager.v1.Repository.ScanConfig.VulnerabilityScanConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                            /**
+                             * Converts this VulnerabilityScanConfig to JSON.
+                             * @returns JSON object
+                             */
+                            public toJSON(): { [k: string]: any };
+
+                            /**
+                             * Gets the default type url for VulnerabilityScanConfig
+                             * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                             * @returns The default type url
+                             */
+                            public static getTypeUrl(typeUrlPrefix?: string): string;
+                        }
                     }
                 }
 
@@ -2419,6 +2522,9 @@ export namespace google {
 
                     /** Hook sensitiveQueryString */
                     sensitiveQueryString?: (string|null);
+
+                    /** Hook serviceAccountAuth */
+                    serviceAccountAuth?: (boolean|null);
                 }
 
                 /** Represents a Hook. */
@@ -2456,6 +2562,9 @@ export namespace google {
 
                     /** Hook sensitiveQueryString. */
                     public sensitiveQueryString: string;
+
+                    /** Hook serviceAccountAuth. */
+                    public serviceAccountAuth: boolean;
 
                     /**
                      * Creates a new Hook instance using the specified properties.

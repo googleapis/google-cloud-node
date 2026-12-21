@@ -298,9 +298,6 @@ export class NotebookServiceClient {
       locationPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}',
       ),
-      memoryPathTemplate: new this._gaxModule.PathTemplate(
-        'projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/memories/{memory}',
-      ),
       metadataSchemaPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/metadataStores/{metadata_store}/metadataSchemas/{metadata_schema}',
       ),
@@ -361,9 +358,25 @@ export class NotebookServiceClient {
         new this._gaxModule.PathTemplate(
           'projects/{project}/locations/{location}/featurestores/{featurestore}/entityTypes/{entity_type}/features/{feature}',
         ),
+      projectLocationMemoryBankMemoriesPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/memoryBanks/{memory_bank}/memories/{memory}',
+        ),
+      projectLocationMemoryBankMemoryMemoryRevisionPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/memoryBanks/{memory_bank}/memories/{memory}/revisions/{memory_revision}',
+        ),
       projectLocationPublisherModelPathTemplate:
         new this._gaxModule.PathTemplate(
           'projects/{project}/locations/{location}/publishers/{publisher}/models/{model}',
+        ),
+      projectLocationReasoningEngineMemoriesPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/memories/{memory}',
+        ),
+      projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/memories/{memory}/revisions/{memory_revision}',
         ),
       publisherModelPathTemplate: new this._gaxModule.PathTemplate(
         'publishers/{publisher}/models/{model}',
@@ -2758,7 +2771,7 @@ export class NotebookServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getNotebookRuntimeTemplate request %j', request);
+    this._log.debug('getNotebookRuntimeTemplate request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.INotebookRuntimeTemplate,
@@ -2769,7 +2782,7 @@ export class NotebookServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getNotebookRuntimeTemplate response %j', response);
+          this._log.debug('getNotebookRuntimeTemplate response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2784,7 +2797,7 @@ export class NotebookServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getNotebookRuntimeTemplate response %j', response);
+          this._log.debug('getNotebookRuntimeTemplate response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2909,7 +2922,7 @@ export class NotebookServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updateNotebookRuntimeTemplate request %j', request);
+    this._log.debug('updateNotebookRuntimeTemplate request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.INotebookRuntimeTemplate,
@@ -2920,7 +2933,10 @@ export class NotebookServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updateNotebookRuntimeTemplate response %j', response);
+          this._log.debug(
+            'updateNotebookRuntimeTemplate response %j',
+            response,
+          );
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2935,7 +2951,10 @@ export class NotebookServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('updateNotebookRuntimeTemplate response %j', response);
+          this._log.debug(
+            'updateNotebookRuntimeTemplate response %j',
+            response,
+          );
           return [response, options, rawResponse];
         },
       )
@@ -3055,7 +3074,7 @@ export class NotebookServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getNotebookRuntime request %j', request);
+    this._log.debug('getNotebookRuntime request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.INotebookRuntime,
@@ -3066,7 +3085,7 @@ export class NotebookServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getNotebookRuntime response %j', response);
+          this._log.debug('getNotebookRuntime response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3081,7 +3100,7 @@ export class NotebookServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getNotebookRuntime response %j', response);
+          this._log.debug('getNotebookRuntime response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3200,7 +3219,7 @@ export class NotebookServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getNotebookExecutionJob request %j', request);
+    this._log.debug('getNotebookExecutionJob request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.INotebookExecutionJob,
@@ -3211,7 +3230,7 @@ export class NotebookServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getNotebookExecutionJob response %j', response);
+          this._log.debug('getNotebookExecutionJob response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3226,7 +3245,7 @@ export class NotebookServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getNotebookExecutionJob response %j', response);
+          this._log.debug('getNotebookExecutionJob response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3366,14 +3385,14 @@ export class NotebookServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info(
+          this._log.debug(
             'createNotebookRuntimeTemplate response %j',
             rawResponse,
           );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createNotebookRuntimeTemplate request %j', request);
+    this._log.debug('createNotebookRuntimeTemplate request %j', request);
     return this.innerApiCalls
       .createNotebookRuntimeTemplate(request, options, wrappedCallback)
       ?.then(
@@ -3385,7 +3404,7 @@ export class NotebookServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'createNotebookRuntimeTemplate response %j',
             rawResponse,
           );
@@ -3543,14 +3562,14 @@ export class NotebookServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info(
+          this._log.debug(
             'deleteNotebookRuntimeTemplate response %j',
             rawResponse,
           );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteNotebookRuntimeTemplate request %j', request);
+    this._log.debug('deleteNotebookRuntimeTemplate request %j', request);
     return this.innerApiCalls
       .deleteNotebookRuntimeTemplate(request, options, wrappedCallback)
       ?.then(
@@ -3562,7 +3581,7 @@ export class NotebookServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'deleteNotebookRuntimeTemplate response %j',
             rawResponse,
           );
@@ -3728,11 +3747,11 @@ export class NotebookServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('assignNotebookRuntime response %j', rawResponse);
+          this._log.debug('assignNotebookRuntime response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('assignNotebookRuntime request %j', request);
+    this._log.debug('assignNotebookRuntime request %j', request);
     return this.innerApiCalls
       .assignNotebookRuntime(request, options, wrappedCallback)
       ?.then(
@@ -3744,7 +3763,7 @@ export class NotebookServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('assignNotebookRuntime response %j', rawResponse);
+          this._log.debug('assignNotebookRuntime response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3900,11 +3919,11 @@ export class NotebookServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteNotebookRuntime response %j', rawResponse);
+          this._log.debug('deleteNotebookRuntime response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteNotebookRuntime request %j', request);
+    this._log.debug('deleteNotebookRuntime request %j', request);
     return this.innerApiCalls
       .deleteNotebookRuntime(request, options, wrappedCallback)
       ?.then(
@@ -3916,7 +3935,7 @@ export class NotebookServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteNotebookRuntime response %j', rawResponse);
+          this._log.debug('deleteNotebookRuntime response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4072,11 +4091,11 @@ export class NotebookServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('upgradeNotebookRuntime response %j', rawResponse);
+          this._log.debug('upgradeNotebookRuntime response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('upgradeNotebookRuntime request %j', request);
+    this._log.debug('upgradeNotebookRuntime request %j', request);
     return this.innerApiCalls
       .upgradeNotebookRuntime(request, options, wrappedCallback)
       ?.then(
@@ -4088,7 +4107,7 @@ export class NotebookServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('upgradeNotebookRuntime response %j', rawResponse);
+          this._log.debug('upgradeNotebookRuntime response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4244,11 +4263,11 @@ export class NotebookServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('startNotebookRuntime response %j', rawResponse);
+          this._log.debug('startNotebookRuntime response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('startNotebookRuntime request %j', request);
+    this._log.debug('startNotebookRuntime request %j', request);
     return this.innerApiCalls
       .startNotebookRuntime(request, options, wrappedCallback)
       ?.then(
@@ -4260,7 +4279,7 @@ export class NotebookServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('startNotebookRuntime response %j', rawResponse);
+          this._log.debug('startNotebookRuntime response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4416,11 +4435,11 @@ export class NotebookServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('stopNotebookRuntime response %j', rawResponse);
+          this._log.debug('stopNotebookRuntime response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('stopNotebookRuntime request %j', request);
+    this._log.debug('stopNotebookRuntime request %j', request);
     return this.innerApiCalls
       .stopNotebookRuntime(request, options, wrappedCallback)
       ?.then(
@@ -4432,7 +4451,7 @@ export class NotebookServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('stopNotebookRuntime response %j', rawResponse);
+          this._log.debug('stopNotebookRuntime response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4590,11 +4609,14 @@ export class NotebookServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createNotebookExecutionJob response %j', rawResponse);
+          this._log.debug(
+            'createNotebookExecutionJob response %j',
+            rawResponse,
+          );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createNotebookExecutionJob request %j', request);
+    this._log.debug('createNotebookExecutionJob request %j', request);
     return this.innerApiCalls
       .createNotebookExecutionJob(request, options, wrappedCallback)
       ?.then(
@@ -4606,7 +4628,10 @@ export class NotebookServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createNotebookExecutionJob response %j', rawResponse);
+          this._log.debug(
+            'createNotebookExecutionJob response %j',
+            rawResponse,
+          );
           return [response, rawResponse, _];
         },
       );
@@ -4759,11 +4784,14 @@ export class NotebookServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteNotebookExecutionJob response %j', rawResponse);
+          this._log.debug(
+            'deleteNotebookExecutionJob response %j',
+            rawResponse,
+          );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteNotebookExecutionJob request %j', request);
+    this._log.debug('deleteNotebookExecutionJob request %j', request);
     return this.innerApiCalls
       .deleteNotebookExecutionJob(request, options, wrappedCallback)
       ?.then(
@@ -4775,7 +4803,10 @@ export class NotebookServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteNotebookExecutionJob response %j', rawResponse);
+          this._log.debug(
+            'deleteNotebookExecutionJob response %j',
+            rawResponse,
+          );
           return [response, rawResponse, _];
         },
       );
@@ -4966,11 +4997,11 @@ export class NotebookServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listNotebookRuntimeTemplates values %j', values);
+          this._log.debug('listNotebookRuntimeTemplates values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listNotebookRuntimeTemplates request %j', request);
+    this._log.debug('listNotebookRuntimeTemplates request %j', request);
     return this.innerApiCalls
       .listNotebookRuntimeTemplates(request, options, wrappedCallback)
       ?.then(
@@ -4979,7 +5010,7 @@ export class NotebookServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IListNotebookRuntimeTemplatesRequest | null,
           protos.google.cloud.aiplatform.v1beta1.IListNotebookRuntimeTemplatesResponse,
         ]) => {
-          this._log.info('listNotebookRuntimeTemplates values %j', response);
+          this._log.debug('listNotebookRuntimeTemplates values %j', response);
           return [response, input, output];
         },
       );
@@ -5067,7 +5098,7 @@ export class NotebookServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listNotebookRuntimeTemplates stream %j', request);
+    this._log.debug('listNotebookRuntimeTemplates stream %j', request);
     return this.descriptors.page.listNotebookRuntimeTemplates.createStream(
       this.innerApiCalls.listNotebookRuntimeTemplates as GaxCall,
       request,
@@ -5160,7 +5191,7 @@ export class NotebookServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listNotebookRuntimeTemplates iterate %j', request);
+    this._log.debug('listNotebookRuntimeTemplates iterate %j', request);
     return this.descriptors.page.listNotebookRuntimeTemplates.asyncIterate(
       this.innerApiCalls['listNotebookRuntimeTemplates'] as GaxCall,
       request as {},
@@ -5332,11 +5363,11 @@ export class NotebookServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listNotebookRuntimes values %j', values);
+          this._log.debug('listNotebookRuntimes values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listNotebookRuntimes request %j', request);
+    this._log.debug('listNotebookRuntimes request %j', request);
     return this.innerApiCalls
       .listNotebookRuntimes(request, options, wrappedCallback)
       ?.then(
@@ -5345,7 +5376,7 @@ export class NotebookServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IListNotebookRuntimesRequest | null,
           protos.google.cloud.aiplatform.v1beta1.IListNotebookRuntimesResponse,
         ]) => {
-          this._log.info('listNotebookRuntimes values %j', response);
+          this._log.debug('listNotebookRuntimes values %j', response);
           return [response, input, output];
         },
       );
@@ -5447,7 +5478,7 @@ export class NotebookServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listNotebookRuntimes stream %j', request);
+    this._log.debug('listNotebookRuntimes stream %j', request);
     return this.descriptors.page.listNotebookRuntimes.createStream(
       this.innerApiCalls.listNotebookRuntimes as GaxCall,
       request,
@@ -5554,7 +5585,7 @@ export class NotebookServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listNotebookRuntimes iterate %j', request);
+    this._log.debug('listNotebookRuntimes iterate %j', request);
     return this.descriptors.page.listNotebookRuntimes.asyncIterate(
       this.innerApiCalls['listNotebookRuntimes'] as GaxCall,
       request as {},
@@ -5699,11 +5730,11 @@ export class NotebookServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listNotebookExecutionJobs values %j', values);
+          this._log.debug('listNotebookExecutionJobs values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listNotebookExecutionJobs request %j', request);
+    this._log.debug('listNotebookExecutionJobs request %j', request);
     return this.innerApiCalls
       .listNotebookExecutionJobs(request, options, wrappedCallback)
       ?.then(
@@ -5712,7 +5743,7 @@ export class NotebookServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IListNotebookExecutionJobsRequest | null,
           protos.google.cloud.aiplatform.v1beta1.IListNotebookExecutionJobsResponse,
         ]) => {
-          this._log.info('listNotebookExecutionJobs values %j', response);
+          this._log.debug('listNotebookExecutionJobs values %j', response);
           return [response, input, output];
         },
       );
@@ -5787,7 +5818,7 @@ export class NotebookServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listNotebookExecutionJobs stream %j', request);
+    this._log.debug('listNotebookExecutionJobs stream %j', request);
     return this.descriptors.page.listNotebookExecutionJobs.createStream(
       this.innerApiCalls.listNotebookExecutionJobs as GaxCall,
       request,
@@ -5867,7 +5898,7 @@ export class NotebookServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listNotebookExecutionJobs iterate %j', request);
+    this._log.debug('listNotebookExecutionJobs iterate %j', request);
     return this.descriptors.page.listNotebookExecutionJobs.asyncIterate(
       this.innerApiCalls['listNotebookExecutionJobs'] as GaxCall,
       request as {},
@@ -8022,74 +8053,6 @@ export class NotebookServiceClient {
   }
 
   /**
-   * Return a fully-qualified memory resource name string.
-   *
-   * @param {string} project
-   * @param {string} location
-   * @param {string} reasoning_engine
-   * @param {string} memory
-   * @returns {string} Resource name string.
-   */
-  memoryPath(
-    project: string,
-    location: string,
-    reasoningEngine: string,
-    memory: string,
-  ) {
-    return this.pathTemplates.memoryPathTemplate.render({
-      project: project,
-      location: location,
-      reasoning_engine: reasoningEngine,
-      memory: memory,
-    });
-  }
-
-  /**
-   * Parse the project from Memory resource.
-   *
-   * @param {string} memoryName
-   *   A fully-qualified path representing Memory resource.
-   * @returns {string} A string representing the project.
-   */
-  matchProjectFromMemoryName(memoryName: string) {
-    return this.pathTemplates.memoryPathTemplate.match(memoryName).project;
-  }
-
-  /**
-   * Parse the location from Memory resource.
-   *
-   * @param {string} memoryName
-   *   A fully-qualified path representing Memory resource.
-   * @returns {string} A string representing the location.
-   */
-  matchLocationFromMemoryName(memoryName: string) {
-    return this.pathTemplates.memoryPathTemplate.match(memoryName).location;
-  }
-
-  /**
-   * Parse the reasoning_engine from Memory resource.
-   *
-   * @param {string} memoryName
-   *   A fully-qualified path representing Memory resource.
-   * @returns {string} A string representing the reasoning_engine.
-   */
-  matchReasoningEngineFromMemoryName(memoryName: string) {
-    return this.pathTemplates.memoryPathTemplate.match(memoryName)
-      .reasoning_engine;
-  }
-
-  /**
-   * Parse the memory from Memory resource.
-   *
-   * @param {string} memoryName
-   *   A fully-qualified path representing Memory resource.
-   * @returns {string} A string representing the memory.
-   */
-  matchMemoryFromMemoryName(memoryName: string) {
-    return this.pathTemplates.memoryPathTemplate.match(memoryName).memory;
-  }
-
-  /**
    * Return a fully-qualified metadataSchema resource name string.
    *
    * @param {string} project
@@ -9362,6 +9325,194 @@ export class NotebookServiceClient {
   }
 
   /**
+   * Return a fully-qualified projectLocationMemoryBankMemories resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} memory_bank
+   * @param {string} memory
+   * @returns {string} Resource name string.
+   */
+  projectLocationMemoryBankMemoriesPath(
+    project: string,
+    location: string,
+    memoryBank: string,
+    memory: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        memory_bank: memoryBank,
+        memory: memory,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationMemoryBankMemories resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoriesName
+   *   A fully-qualified path representing project_location_memory_bank_memories resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationMemoryBankMemoriesName(
+    projectLocationMemoryBankMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.match(
+      projectLocationMemoryBankMemoriesName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationMemoryBankMemories resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoriesName
+   *   A fully-qualified path representing project_location_memory_bank_memories resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationMemoryBankMemoriesName(
+    projectLocationMemoryBankMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.match(
+      projectLocationMemoryBankMemoriesName,
+    ).location;
+  }
+
+  /**
+   * Parse the memory_bank from ProjectLocationMemoryBankMemories resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoriesName
+   *   A fully-qualified path representing project_location_memory_bank_memories resource.
+   * @returns {string} A string representing the memory_bank.
+   */
+  matchMemoryBankFromProjectLocationMemoryBankMemoriesName(
+    projectLocationMemoryBankMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.match(
+      projectLocationMemoryBankMemoriesName,
+    ).memory_bank;
+  }
+
+  /**
+   * Parse the memory from ProjectLocationMemoryBankMemories resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoriesName
+   *   A fully-qualified path representing project_location_memory_bank_memories resource.
+   * @returns {string} A string representing the memory.
+   */
+  matchMemoryFromProjectLocationMemoryBankMemoriesName(
+    projectLocationMemoryBankMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.match(
+      projectLocationMemoryBankMemoriesName,
+    ).memory;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationMemoryBankMemoryMemoryRevision resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} memory_bank
+   * @param {string} memory
+   * @param {string} memory_revision
+   * @returns {string} Resource name string.
+   */
+  projectLocationMemoryBankMemoryMemoryRevisionPath(
+    project: string,
+    location: string,
+    memoryBank: string,
+    memory: string,
+    memoryRevision: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        memory_bank: memoryBank,
+        memory: memory,
+        memory_revision: memoryRevision,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).location;
+  }
+
+  /**
+   * Parse the memory_bank from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the memory_bank.
+   */
+  matchMemoryBankFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).memory_bank;
+  }
+
+  /**
+   * Parse the memory from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the memory.
+   */
+  matchMemoryFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).memory;
+  }
+
+  /**
+   * Parse the memory_revision from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the memory_revision.
+   */
+  matchMemoryRevisionFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).memory_revision;
+  }
+
+  /**
    * Return a fully-qualified projectLocationPublisherModel resource name string.
    *
    * @param {string} project
@@ -9442,6 +9593,194 @@ export class NotebookServiceClient {
     return this.pathTemplates.projectLocationPublisherModelPathTemplate.match(
       projectLocationPublisherModelName,
     ).model;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationReasoningEngineMemories resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} reasoning_engine
+   * @param {string} memory
+   * @returns {string} Resource name string.
+   */
+  projectLocationReasoningEngineMemoriesPath(
+    project: string,
+    location: string,
+    reasoningEngine: string,
+    memory: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        reasoning_engine: reasoningEngine,
+        memory: memory,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationReasoningEngineMemories resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoriesName
+   *   A fully-qualified path representing project_location_reasoning_engine_memories resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationReasoningEngineMemoriesName(
+    projectLocationReasoningEngineMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.match(
+      projectLocationReasoningEngineMemoriesName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationReasoningEngineMemories resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoriesName
+   *   A fully-qualified path representing project_location_reasoning_engine_memories resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationReasoningEngineMemoriesName(
+    projectLocationReasoningEngineMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.match(
+      projectLocationReasoningEngineMemoriesName,
+    ).location;
+  }
+
+  /**
+   * Parse the reasoning_engine from ProjectLocationReasoningEngineMemories resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoriesName
+   *   A fully-qualified path representing project_location_reasoning_engine_memories resource.
+   * @returns {string} A string representing the reasoning_engine.
+   */
+  matchReasoningEngineFromProjectLocationReasoningEngineMemoriesName(
+    projectLocationReasoningEngineMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.match(
+      projectLocationReasoningEngineMemoriesName,
+    ).reasoning_engine;
+  }
+
+  /**
+   * Parse the memory from ProjectLocationReasoningEngineMemories resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoriesName
+   *   A fully-qualified path representing project_location_reasoning_engine_memories resource.
+   * @returns {string} A string representing the memory.
+   */
+  matchMemoryFromProjectLocationReasoningEngineMemoriesName(
+    projectLocationReasoningEngineMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.match(
+      projectLocationReasoningEngineMemoriesName,
+    ).memory;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationReasoningEngineMemoryMemoryRevision resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} reasoning_engine
+   * @param {string} memory
+   * @param {string} memory_revision
+   * @returns {string} Resource name string.
+   */
+  projectLocationReasoningEngineMemoryMemoryRevisionPath(
+    project: string,
+    location: string,
+    reasoningEngine: string,
+    memory: string,
+    memoryRevision: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        reasoning_engine: reasoningEngine,
+        memory: memory,
+        memory_revision: memoryRevision,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).location;
+  }
+
+  /**
+   * Parse the reasoning_engine from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the reasoning_engine.
+   */
+  matchReasoningEngineFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).reasoning_engine;
+  }
+
+  /**
+   * Parse the memory from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the memory.
+   */
+  matchMemoryFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).memory;
+  }
+
+  /**
+   * Parse the memory_revision from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the memory_revision.
+   */
+  matchMemoryRevisionFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).memory_revision;
   }
 
   /**

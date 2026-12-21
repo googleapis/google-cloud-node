@@ -1,9 +1,73 @@
 # Changelog
 
-
 [npm history][1]
 
 [1]: https://www.npmjs.com/package/@google-cloud/storage?activeTab=versions
+
+## [9.1.0](https://github.com/googleapis/google-cloud-node/compare/storage-v9.0.0...storage-v9.1.0) (2026-12-14)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
+
+### Bug Fixes
+
+* **storage:** Check credentials against the configured universe domain ([#9961](https://github.com/googleapis/google-cloud-node/issues/9961)) ([f0ea01d](https://github.com/googleapis/google-cloud-node/commit/f0ea01dd3c53730e36e9ae779b5fed757945198e))
+* **storage:** Check the universe domain in File.isPublic ([#10012](https://github.com/googleapis/google-cloud-node/issues/10012)) ([571d967](https://github.com/googleapis/google-cloud-node/commit/571d9673d06fcd873c940bd6b9213b3445dac415))
+* **storage:** Omit internal upload helper from emitted declarations ([#10011](https://github.com/googleapis/google-cloud-node/issues/10011)) ([63f3165](https://github.com/googleapis/google-cloud-node/commit/63f316505200a3b4a93dee7c8e70fc93fd68a011))
+* **storage:** Preserve universeDomain for API-key-only clients ([#10099](https://github.com/googleapis/google-cloud-node/issues/10099)) ([d223b52](https://github.com/googleapis/google-cloud-node/commit/d223b52de46570facf0b770d142fc8371f435523))
+* **storage:** Resolve universe domain from options and env ([#10001](https://github.com/googleapis/google-cloud-node/issues/10001)) ([7393449](https://github.com/googleapis/google-cloud-node/commit/73934495029f89f9d30b891b74d0e3612fecbf7c))
+* **storage:** Skip metadata-server lookup for default Compute credentials ([#10108](https://github.com/googleapis/google-cloud-node/issues/10108)) ([0de699b](https://github.com/googleapis/google-cloud-node/commit/0de699be63d84558ac8c255a73a1006a1fa189dd))
+
+## [9.0.0](https://github.com/googleapis/google-cloud-node/compare/storage-v8.4.0...storage-v9.0.0) (2026-11-03)
+
+
+### ⚠ BREAKING CHANGES
+
+* **storage:** Migrates response headers to standard Web Headers objects and replaces ApiError with GaxiosError.
+    - apiResponse.headers is now a WHATWG Headers instance (use
+    .get('header-name')).
+    - ApiError is no longer exported from root; callers should use
+    GaxiosError or base Error.
+    - Minimum runtime environment aligned to Node.js >= 22.
+    - Low-level request options migrate from uri/qs/json to url/params/data.
+    See MIGRATION.md for complete details.
+
+### Features
+
+* **storage:** Migrate HTTP transport layer from teeny-request to gaxios ([#9443](https://github.com/googleapis/google-cloud-node/issues/9443)) ([36caaba](https://github.com/googleapis/google-cloud-node/commit/36caaba8499e2d4493b5693c96f0d7a9c3966236))
+
+
+### Bug Fixes
+
+* **core:** Remove --fetch-shim and handle Bun fetch natively ([#9573](https://github.com/googleapis/google-cloud-node/issues/9573)) ([62559f1](https://github.com/googleapis/google-cloud-node/commit/62559f18d902330c546c787233dcaa7578774463))
+* **core:** Remove --gaxios-shim and configure Bun Gaxios fetch ([#9569](https://github.com/googleapis/google-cloud-node/issues/9569)) ([640bf51](https://github.com/googleapis/google-cloud-node/commit/640bf5136c7e9002d65cb257af976c336110d33f))
+* **storage:** Handle early stream destruction in createReadStream ([#9586](https://github.com/googleapis/google-cloud-node/issues/9586)) ([2e7c984](https://github.com/googleapis/google-cloud-node/commit/2e7c9847f4b60858daded5b62782aec537424411)), refs [#7603](https://github.com/googleapis/google-cloud-node/issues/7603)
+* **storage:** Re-throw upload error after aborting in uploadFileInChunks ([#9566](https://github.com/googleapis/google-cloud-node/issues/9566)) ([bda12da](https://github.com/googleapis/google-cloud-node/commit/bda12dab723a139faed9b326354f2a3175d192bb)), refs [#9193](https://github.com/googleapis/google-cloud-node/issues/9193)
+
+## [8.4.0](https://github.com/googleapis/google-cloud-node/compare/storage-v8.3.0...storage-v8.4.0) (2026-10-08)
+
+
+### Features
+
+* Update API sources and regenerate ([#9554](https://github.com/googleapis/google-cloud-node/issues/9554)) ([8b6837a](https://github.com/googleapis/google-cloud-node/commit/8b6837a9757cc8bb281e0611b173cb19b58d4ac5))
+
+## [8.3.0](https://github.com/googleapis/google-cloud-node/compare/storage-v8.2.1...storage-v8.3.0) (2026-10-07)
+
+
+### Features
+
+* **tools:** Add individual CLI flags for Bun monkey patches ([#9533](https://github.com/googleapis/google-cloud-node/issues/9533)) ([a5eec89](https://github.com/googleapis/google-cloud-node/commit/a5eec894b054e0605fd8e79591a88393bb2697c6))
+
+## [8.2.1](https://github.com/googleapis/google-cloud-node/compare/storage-v8.2.0...storage-v8.2.1) (2026-10-06)
+
+
+### Bug Fixes
+
+* **storage:** Re-enable docs check and update linkinator ([#9257](https://github.com/googleapis/google-cloud-node/issues/9257)) ([6f9d967](https://github.com/googleapis/google-cloud-node/commit/6f9d967049cb80ac201964258a6d3fd016ad0963))
+* **storage:** Upgrade google-auth-library to v11, gaxios to v7 and align auth client types ([#9289](https://github.com/googleapis/google-cloud-node/issues/9289)) ([c6c946d](https://github.com/googleapis/google-cloud-node/commit/c6c946d25ffd2cba6a703f7e2c910d866a5d9694))
 
 ## [8.2.0](https://github.com/googleapis/google-cloud-node/compare/storage-v8.1.0...storage-v8.2.0) (2026-09-17)
 

@@ -1308,8 +1308,8 @@
                     "retention": "RETENTION_SOURCE",
                     "targets": "TARGET_TYPE_FILE",
                     "feature_support.edition_introduced": "EDITION_2024",
-                    "edition_defaults.edition": "EDITION_2024",
-                    "edition_defaults.value": "EXPORT_TOP_LEVEL"
+                    "edition_defaults.edition": "EDITION_2026",
+                    "edition_defaults.value": "STRICT"
                   }
                 },
                 "enforceProtoLimits": {
@@ -2942,7 +2942,7 @@
                 "csharp_namespace": "Google.Apps.Chat.V1",
                 "go_package": "cloud.google.com/go/chat/apiv1/chatpb;chatpb",
                 "java_multiple_files": true,
-                "java_outer_classname": "ThreadReadStateProto",
+                "java_outer_classname": "SystemCommandMetadataProto",
                 "java_package": "com.google.chat.v1",
                 "objc_class_prefix": "DYNAPIProto",
                 "php_namespace": "Google\\Apps\\Chat\\V1",
@@ -3675,6 +3675,20 @@
                         "(google.api.field_behavior)": "OUTPUT_ONLY"
                       }
                     },
+                    "avatarUrl": {
+                      "type": "string",
+                      "id": 3,
+                      "options": {
+                        "(google.api.field_behavior)": "OUTPUT_ONLY"
+                      }
+                    },
+                    "email": {
+                      "type": "string",
+                      "id": 4,
+                      "options": {
+                        "(google.api.field_behavior)": "OUTPUT_ONLY"
+                      }
+                    },
                     "domainId": {
                       "type": "string",
                       "id": 6
@@ -4092,6 +4106,96 @@
                         },
                         {
                           "(google.api.method_signature)": "parent,filter"
+                        }
+                      ]
+                    },
+                    "CreateStreamMessage": {
+                      "requestType": "CreateStreamMessageRequest",
+                      "responseType": "StreamMessage",
+                      "options": {
+                        "(google.api.http).post": "/v1/{parent=spaces/*}/streamMessages",
+                        "(google.api.http).body": "stream_message",
+                        "(google.api.method_signature)": "parent,stream_message"
+                      },
+                      "parsedOptions": [
+                        {
+                          "(google.api.http)": {
+                            "post": "/v1/{parent=spaces/*}/streamMessages",
+                            "body": "stream_message"
+                          }
+                        },
+                        {
+                          "(google.api.method_signature)": "parent,stream_message"
+                        }
+                      ]
+                    },
+                    "AppendStreamMessageContent": {
+                      "requestType": "AppendStreamMessageContentRequest",
+                      "responseType": "StreamMessage",
+                      "options": {
+                        "(google.api.http).post": "/v1/{name=spaces/*/streamMessages/*}:appendStreamMessageContent",
+                        "(google.api.http).body": "*"
+                      },
+                      "parsedOptions": [
+                        {
+                          "(google.api.http)": {
+                            "post": "/v1/{name=spaces/*/streamMessages/*}:appendStreamMessageContent",
+                            "body": "*"
+                          }
+                        }
+                      ]
+                    },
+                    "UpdateStreamMessage": {
+                      "requestType": "UpdateStreamMessageRequest",
+                      "responseType": "StreamMessage",
+                      "options": {
+                        "(google.api.http).patch": "/v1/{stream_message.name=spaces/*/streamMessages/*}",
+                        "(google.api.http).body": "stream_message",
+                        "(google.api.method_signature)": "stream_message,update_mask"
+                      },
+                      "parsedOptions": [
+                        {
+                          "(google.api.http)": {
+                            "patch": "/v1/{stream_message.name=spaces/*/streamMessages/*}",
+                            "body": "stream_message"
+                          }
+                        },
+                        {
+                          "(google.api.method_signature)": "stream_message,update_mask"
+                        }
+                      ]
+                    },
+                    "CommitStreamMessage": {
+                      "requestType": "CommitStreamMessageRequest",
+                      "responseType": "CommitStreamMessageResponse",
+                      "options": {
+                        "(google.api.http).post": "/v1/{name=spaces/*/streamMessages/*}:commit",
+                        "(google.api.http).body": "*"
+                      },
+                      "parsedOptions": [
+                        {
+                          "(google.api.http)": {
+                            "post": "/v1/{name=spaces/*/streamMessages/*}:commit",
+                            "body": "*"
+                          }
+                        }
+                      ]
+                    },
+                    "DeleteStreamMessage": {
+                      "requestType": "DeleteStreamMessageRequest",
+                      "responseType": "google.protobuf.Empty",
+                      "options": {
+                        "(google.api.http).delete": "/v1/{name=spaces/*/streamMessages/*}",
+                        "(google.api.method_signature)": "name"
+                      },
+                      "parsedOptions": [
+                        {
+                          "(google.api.http)": {
+                            "delete": "/v1/{name=spaces/*/streamMessages/*}"
+                          }
+                        },
+                        {
+                          "(google.api.method_signature)": "name"
                         }
                       ]
                     },
@@ -4583,6 +4687,26 @@
                         }
                       ]
                     },
+                    "UpdateThreadReadState": {
+                      "requestType": "UpdateThreadReadStateRequest",
+                      "responseType": "ThreadReadState",
+                      "options": {
+                        "(google.api.http).patch": "/v1/{thread_read_state.name=users/*/spaces/*/threads/*/threadReadState}",
+                        "(google.api.http).body": "thread_read_state",
+                        "(google.api.method_signature)": "thread_read_state,update_mask"
+                      },
+                      "parsedOptions": [
+                        {
+                          "(google.api.http)": {
+                            "patch": "/v1/{thread_read_state.name=users/*/spaces/*/threads/*/threadReadState}",
+                            "body": "thread_read_state"
+                          }
+                        },
+                        {
+                          "(google.api.method_signature)": "thread_read_state,update_mask"
+                        }
+                      ]
+                    },
                     "GetThreadReadState": {
                       "requestType": "GetThreadReadStateRequest",
                       "responseType": "ThreadReadState",
@@ -4598,6 +4722,62 @@
                         },
                         {
                           "(google.api.method_signature)": "name"
+                        }
+                      ]
+                    },
+                    "GetThread": {
+                      "requestType": "GetThreadRequest",
+                      "responseType": "Thread",
+                      "options": {
+                        "(google.api.http).get": "/v1/{name=spaces/*/threads/*}",
+                        "(google.api.method_signature)": "name"
+                      },
+                      "parsedOptions": [
+                        {
+                          "(google.api.http)": {
+                            "get": "/v1/{name=spaces/*/threads/*}"
+                          }
+                        },
+                        {
+                          "(google.api.method_signature)": "name"
+                        }
+                      ]
+                    },
+                    "UpdateThread": {
+                      "requestType": "UpdateThreadRequest",
+                      "responseType": "Thread",
+                      "options": {
+                        "(google.api.http).patch": "/v1/{thread.name=spaces/*/threads/*}",
+                        "(google.api.http).body": "thread",
+                        "(google.api.method_signature)": "thread,update_mask"
+                      },
+                      "parsedOptions": [
+                        {
+                          "(google.api.http)": {
+                            "patch": "/v1/{thread.name=spaces/*/threads/*}",
+                            "body": "thread"
+                          }
+                        },
+                        {
+                          "(google.api.method_signature)": "thread,update_mask"
+                        }
+                      ]
+                    },
+                    "ListThreads": {
+                      "requestType": "ListThreadsRequest",
+                      "responseType": "ListThreadsResponse",
+                      "options": {
+                        "(google.api.http).get": "/v1/{parent=spaces/*}/threads",
+                        "(google.api.method_signature)": "parent"
+                      },
+                      "parsedOptions": [
+                        {
+                          "(google.api.http)": {
+                            "get": "/v1/{parent=spaces/*}/threads"
+                          }
+                        },
+                        {
+                          "(google.api.method_signature)": "parent"
                         }
                       ]
                     },
@@ -4888,6 +5068,22 @@
                         },
                         {
                           "(google.api.method_signature)": "name,target_section"
+                        }
+                      ]
+                    },
+                    "ReplaceMessageCards": {
+                      "requestType": "ReplaceMessageCardsRequest",
+                      "responseType": "ReplaceMessageCardsResponse",
+                      "options": {
+                        "(google.api.http).post": "/v1/{name=spaces/*/messages/*}:replaceCards",
+                        "(google.api.http).body": "*"
+                      },
+                      "parsedOptions": [
+                        {
+                          "(google.api.http)": {
+                            "post": "/v1/{name=spaces/*/messages/*}:replaceCards",
+                            "body": "*"
+                          }
                         }
                       ]
                     }
@@ -5357,6 +5553,13 @@
                         "(google.api.field_behavior)": "OPTIONAL"
                       }
                     },
+                    "elements": {
+                      "type": "Elements",
+                      "id": 45,
+                      "options": {
+                        "(google.api.field_behavior)": "OPTIONAL"
+                      }
+                    },
                     "markupSyntax": {
                       "type": "MarkupSyntax",
                       "id": 47,
@@ -5508,6 +5711,31 @@
                     "threadKey": {
                       "type": "string",
                       "id": 3,
+                      "options": {
+                        "(google.api.field_behavior)": "OPTIONAL"
+                      }
+                    },
+                    "threadMetadata": {
+                      "type": "ThreadMetadata",
+                      "id": 5,
+                      "options": {
+                        "(google.api.field_behavior)": "OPTIONAL"
+                      }
+                    }
+                  }
+                },
+                "ThreadMetadata": {
+                  "fields": {
+                    "title": {
+                      "type": "string",
+                      "id": 1,
+                      "options": {
+                        "(google.api.field_behavior)": "OPTIONAL"
+                      }
+                    },
+                    "icon": {
+                      "type": "Icon",
+                      "id": 2,
                       "options": {
                         "(google.api.field_behavior)": "OPTIONAL"
                       }
@@ -5858,8 +6086,38 @@
                     "card": {
                       "type": "google.apps.card.v1.Card",
                       "id": 2
+                    },
+                    "ownerUser": {
+                      "type": "User",
+                      "id": 3,
+                      "options": {
+                        "(google.api.field_behavior)": "OUTPUT_ONLY"
+                      }
                     }
                   }
+                },
+                "ReplaceMessageCardsRequest": {
+                  "fields": {
+                    "name": {
+                      "type": "string",
+                      "id": 1,
+                      "options": {
+                        "(google.api.field_behavior)": "REQUIRED",
+                        "(google.api.resource_reference).type": "chat.googleapis.com/Message"
+                      }
+                    },
+                    "cardsV2": {
+                      "rule": "repeated",
+                      "type": "CardWithId",
+                      "id": 2,
+                      "options": {
+                        "(google.api.field_behavior)": "OPTIONAL"
+                      }
+                    }
+                  }
+                },
+                "ReplaceMessageCardsResponse": {
+                  "fields": {}
                 },
                 "SearchMessagesRequest": {
                   "fields": {
@@ -6323,6 +6581,185 @@
                     }
                   }
                 },
+                "Elements": {
+                  "fields": {
+                    "citedSources": {
+                      "rule": "repeated",
+                      "type": "CitedSource",
+                      "id": 1,
+                      "options": {
+                        "(google.api.field_behavior)": "OPTIONAL"
+                      }
+                    },
+                    "citations": {
+                      "rule": "repeated",
+                      "type": "Citation",
+                      "id": 2,
+                      "options": {
+                        "(google.api.field_behavior)": "OPTIONAL"
+                      }
+                    },
+                    "steps": {
+                      "type": "Steps",
+                      "id": 5,
+                      "options": {
+                        "(google.api.field_behavior)": "OPTIONAL"
+                      }
+                    }
+                  }
+                },
+                "Citation": {
+                  "fields": {
+                    "id": {
+                      "type": "string",
+                      "id": 1,
+                      "options": {
+                        "(google.api.field_behavior)": "REQUIRED"
+                      }
+                    },
+                    "citedSources": {
+                      "rule": "repeated",
+                      "type": "CitedSource",
+                      "id": 3,
+                      "options": {
+                        "(google.api.field_behavior)": "OPTIONAL"
+                      }
+                    }
+                  }
+                },
+                "CitedSource": {
+                  "fields": {
+                    "title": {
+                      "type": "string",
+                      "id": 1,
+                      "options": {
+                        "(google.api.field_behavior)": "REQUIRED"
+                      }
+                    },
+                    "uri": {
+                      "type": "string",
+                      "id": 2,
+                      "options": {
+                        "(google.api.field_behavior)": "REQUIRED"
+                      }
+                    },
+                    "snippet": {
+                      "type": "Snippet",
+                      "id": 3,
+                      "options": {
+                        "(google.api.field_behavior)": "OPTIONAL"
+                      }
+                    },
+                    "footer": {
+                      "type": "Footer",
+                      "id": 5,
+                      "options": {
+                        "(google.api.field_behavior)": "OPTIONAL"
+                      }
+                    }
+                  },
+                  "nested": {
+                    "Snippet": {
+                      "fields": {
+                        "text": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "imagePreview": {
+                          "type": "ElementsImage",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "Footer": {
+                      "fields": {
+                        "text": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "ElementsImage": {
+                  "oneofs": {
+                    "image": {
+                      "oneof": [
+                        "imageUri"
+                      ]
+                    }
+                  },
+                  "fields": {
+                    "imageUri": {
+                      "type": "string",
+                      "id": 1,
+                      "options": {
+                        "(google.api.field_behavior)": "REQUIRED"
+                      }
+                    }
+                  }
+                },
+                "Steps": {
+                  "fields": {
+                    "steps": {
+                      "rule": "repeated",
+                      "type": "Step",
+                      "id": 2,
+                      "options": {
+                        "(google.api.field_behavior)": "REQUIRED"
+                      }
+                    }
+                  }
+                },
+                "Step": {
+                  "fields": {
+                    "title": {
+                      "type": "string",
+                      "id": 1,
+                      "options": {
+                        "(google.api.field_behavior)": "REQUIRED"
+                      }
+                    },
+                    "description": {
+                      "type": "string",
+                      "id": 2,
+                      "options": {
+                        "(google.api.field_behavior)": "OPTIONAL"
+                      }
+                    }
+                  }
+                },
+                "Icon": {
+                  "oneofs": {
+                    "icons": {
+                      "oneof": [
+                        "materialIcon"
+                      ]
+                    }
+                  },
+                  "fields": {
+                    "altText": {
+                      "type": "string",
+                      "id": 1,
+                      "options": {
+                        "(google.api.field_behavior)": "OPTIONAL"
+                      }
+                    },
+                    "materialIcon": {
+                      "type": "google.apps.card.v1.MaterialIcon",
+                      "id": 2
+                    }
+                  }
+                },
                 "MarkupSyntax": {
                   "values": {
                     "MARKUP_SYNTAX_UNSPECIFIED": 0,
@@ -6509,6 +6946,20 @@
                       "id": 27,
                       "options": {
                         "(google.api.field_behavior)": "OPTIONAL"
+                      }
+                    },
+                    "sessionState": {
+                      "type": "SpaceSessionState",
+                      "id": 29,
+                      "options": {
+                        "(google.api.field_behavior)": "OUTPUT_ONLY"
+                      }
+                    },
+                    "sessionEnableTime": {
+                      "type": "google.protobuf.Timestamp",
+                      "id": 30,
+                      "options": {
+                        "(google.api.field_behavior)": "OUTPUT_ONLY"
                       }
                     },
                     "importModeExpireTime": {
@@ -6826,6 +7277,13 @@
                             "(google.api.field_behavior)": "OPTIONAL"
                           }
                         }
+                      }
+                    },
+                    "SpaceSessionState": {
+                      "values": {
+                        "SPACE_SESSION_STATE_UNSPECIFIED": 0,
+                        "NOT_SUPPORTED": 1,
+                        "THREAD": 2
                       }
                     }
                   }
@@ -7987,6 +8445,311 @@
                     }
                   }
                 },
+                "StreamMessage": {
+                  "options": {
+                    "(google.api.resource).type": "chat.googleapis.com/StreamMessage",
+                    "(google.api.resource).pattern": "spaces/{space}/streamMessages/{stream_message}",
+                    "(google.api.resource).plural": "streamMessages",
+                    "(google.api.resource).singular": "streamMessage"
+                  },
+                  "oneofs": {
+                    "reference": {
+                      "oneof": [
+                        "referencedMessage"
+                      ]
+                    }
+                  },
+                  "fields": {
+                    "name": {
+                      "type": "string",
+                      "id": 1,
+                      "options": {
+                        "(google.api.field_behavior)": "IDENTIFIER"
+                      }
+                    },
+                    "referencedMessage": {
+                      "type": "string",
+                      "id": 2,
+                      "options": {
+                        "(google.api.resource_reference).type": "chat.googleapis.com/Message"
+                      }
+                    },
+                    "progressText": {
+                      "type": "string",
+                      "id": 4,
+                      "options": {
+                        "(google.api.field_behavior)": "REQUIRED"
+                      }
+                    },
+                    "streamContentChunks": {
+                      "rule": "repeated",
+                      "type": "StreamContentChunk",
+                      "id": 5,
+                      "options": {
+                        "(google.api.field_behavior)": "INPUT_ONLY"
+                      }
+                    },
+                    "markupSyntax": {
+                      "type": "MarkupSyntax",
+                      "id": 6,
+                      "options": {
+                        "(google.api.field_behavior)": "OPTIONAL"
+                      }
+                    },
+                    "nextChunkToken": {
+                      "type": "string",
+                      "id": 7,
+                      "options": {
+                        "(google.api.field_behavior)": "OPTIONAL"
+                      }
+                    }
+                  }
+                },
+                "StreamContentChunk": {
+                  "oneofs": {
+                    "chunk": {
+                      "oneof": [
+                        "text",
+                        "step",
+                        "card",
+                        "accessoryWidget",
+                        "citation",
+                        "citedSource"
+                      ]
+                    }
+                  },
+                  "fields": {
+                    "text": {
+                      "type": "string",
+                      "id": 1,
+                      "options": {
+                        "(google.api.field_behavior)": "OPTIONAL"
+                      }
+                    },
+                    "step": {
+                      "type": "Step",
+                      "id": 2,
+                      "options": {
+                        "(google.api.field_behavior)": "OPTIONAL"
+                      }
+                    },
+                    "card": {
+                      "type": "CardWithId",
+                      "id": 3,
+                      "options": {
+                        "(google.api.field_behavior)": "OPTIONAL"
+                      }
+                    },
+                    "accessoryWidget": {
+                      "type": "AccessoryWidget",
+                      "id": 4,
+                      "options": {
+                        "(google.api.field_behavior)": "OPTIONAL"
+                      }
+                    },
+                    "citation": {
+                      "type": "Citation",
+                      "id": 5,
+                      "options": {
+                        "(google.api.field_behavior)": "OPTIONAL"
+                      }
+                    },
+                    "citedSource": {
+                      "type": "CitedSource",
+                      "id": 6,
+                      "options": {
+                        "(google.api.field_behavior)": "OPTIONAL"
+                      }
+                    }
+                  }
+                },
+                "CreateStreamMessageRequest": {
+                  "fields": {
+                    "parent": {
+                      "type": "string",
+                      "id": 1,
+                      "options": {
+                        "(google.api.field_behavior)": "REQUIRED",
+                        "(google.api.resource_reference).child_type": "chat.googleapis.com/StreamMessage"
+                      }
+                    },
+                    "streamMessage": {
+                      "type": "StreamMessage",
+                      "id": 2,
+                      "options": {
+                        "(google.api.field_behavior)": "REQUIRED"
+                      }
+                    }
+                  }
+                },
+                "AppendStreamMessageContentRequest": {
+                  "fields": {
+                    "name": {
+                      "type": "string",
+                      "id": 1,
+                      "options": {
+                        "(google.api.field_behavior)": "REQUIRED",
+                        "(google.api.resource_reference).type": "chat.googleapis.com/StreamMessage"
+                      }
+                    },
+                    "chunkToken": {
+                      "type": "string",
+                      "id": 2,
+                      "options": {
+                        "(google.api.field_behavior)": "REQUIRED"
+                      }
+                    },
+                    "progressText": {
+                      "type": "string",
+                      "id": 3,
+                      "options": {
+                        "(google.api.field_behavior)": "OPTIONAL"
+                      }
+                    },
+                    "streamContentChunks": {
+                      "rule": "repeated",
+                      "type": "StreamContentChunk",
+                      "id": 4,
+                      "options": {
+                        "(google.api.field_behavior)": "REQUIRED"
+                      }
+                    }
+                  }
+                },
+                "UpdateStreamMessageRequest": {
+                  "fields": {
+                    "streamMessage": {
+                      "type": "StreamMessage",
+                      "id": 1,
+                      "options": {
+                        "(google.api.field_behavior)": "REQUIRED"
+                      }
+                    },
+                    "updateMask": {
+                      "type": "google.protobuf.FieldMask",
+                      "id": 2,
+                      "options": {
+                        "(google.api.field_behavior)": "REQUIRED"
+                      }
+                    }
+                  }
+                },
+                "CommitStreamMessageRequest": {
+                  "fields": {
+                    "name": {
+                      "type": "string",
+                      "id": 1,
+                      "options": {
+                        "(google.api.field_behavior)": "REQUIRED",
+                        "(google.api.resource_reference).type": "chat.googleapis.com/StreamMessage"
+                      }
+                    },
+                    "chunkToken": {
+                      "type": "string",
+                      "id": 3,
+                      "options": {
+                        "(google.api.field_behavior)": "REQUIRED"
+                      }
+                    },
+                    "streamContentChunks": {
+                      "rule": "repeated",
+                      "type": "StreamContentChunk",
+                      "id": 2,
+                      "options": {
+                        "(google.api.field_behavior)": "OPTIONAL"
+                      }
+                    }
+                  }
+                },
+                "CommitStreamMessageResponse": {
+                  "fields": {
+                    "message": {
+                      "type": "Message",
+                      "id": 1
+                    }
+                  }
+                },
+                "DeleteStreamMessageRequest": {
+                  "fields": {
+                    "name": {
+                      "type": "string",
+                      "id": 1,
+                      "options": {
+                        "(google.api.field_behavior)": "REQUIRED",
+                        "(google.api.resource_reference).type": "chat.googleapis.com/StreamMessage"
+                      }
+                    }
+                  }
+                },
+                "GetThreadRequest": {
+                  "fields": {
+                    "name": {
+                      "type": "string",
+                      "id": 1,
+                      "options": {
+                        "(google.api.field_behavior)": "REQUIRED",
+                        "(google.api.resource_reference).type": "chat.googleapis.com/Thread"
+                      }
+                    }
+                  }
+                },
+                "UpdateThreadRequest": {
+                  "fields": {
+                    "thread": {
+                      "type": "Thread",
+                      "id": 1,
+                      "options": {
+                        "(google.api.field_behavior)": "REQUIRED"
+                      }
+                    },
+                    "updateMask": {
+                      "type": "google.protobuf.FieldMask",
+                      "id": 2,
+                      "options": {
+                        "(google.api.field_behavior)": "REQUIRED"
+                      }
+                    }
+                  }
+                },
+                "ListThreadsRequest": {
+                  "fields": {
+                    "parent": {
+                      "type": "string",
+                      "id": 1,
+                      "options": {
+                        "(google.api.field_behavior)": "REQUIRED",
+                        "(google.api.resource_reference).type": "chat.googleapis.com/Space"
+                      }
+                    },
+                    "pageSize": {
+                      "type": "int32",
+                      "id": 2,
+                      "options": {
+                        "(google.api.field_behavior)": "OPTIONAL"
+                      }
+                    },
+                    "pageToken": {
+                      "type": "string",
+                      "id": 3,
+                      "options": {
+                        "(google.api.field_behavior)": "OPTIONAL"
+                      }
+                    }
+                  }
+                },
+                "ListThreadsResponse": {
+                  "fields": {
+                    "threads": {
+                      "rule": "repeated",
+                      "type": "Thread",
+                      "id": 1
+                    },
+                    "nextPageToken": {
+                      "type": "string",
+                      "id": 2
+                    }
+                  }
+                },
                 "ThreadReadState": {
                   "options": {
                     "(google.api.resource).type": "chat.googleapis.com/ThreadReadState",
@@ -8015,39 +8778,54 @@
                       }
                     }
                   }
+                },
+                "UpdateThreadReadStateRequest": {
+                  "fields": {
+                    "threadReadState": {
+                      "type": "ThreadReadState",
+                      "id": 1,
+                      "options": {
+                        "(google.api.field_behavior)": "REQUIRED"
+                      }
+                    },
+                    "updateMask": {
+                      "type": "google.protobuf.FieldMask",
+                      "id": 2,
+                      "options": {
+                        "(google.api.field_behavior)": "REQUIRED"
+                      }
+                    }
+                  }
+                },
+                "SystemCommandMetadata": {
+                  "oneofs": {
+                    "command": {
+                      "oneof": [
+                        "cancelStream"
+                      ]
+                    }
+                  },
+                  "fields": {
+                    "cancelStream": {
+                      "type": "CancelStream",
+                      "id": 2
+                    }
+                  },
+                  "nested": {
+                    "CancelStream": {
+                      "fields": {
+                        "streamMessage": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED",
+                            "(google.api.resource_reference).type": "chat.googleapis.com/StreamMessage"
+                          }
+                        }
+                      }
+                    }
+                  }
                 }
-              }
-            }
-          }
-        },
-        "rpc": {
-          "options": {
-            "go_package": "google.golang.org/genproto/googleapis/rpc/code;code",
-            "java_multiple_files": true,
-            "java_outer_classname": "CodeProto",
-            "java_package": "com.google.rpc",
-            "objc_class_prefix": "RPC"
-          },
-          "nested": {
-            "Code": {
-              "values": {
-                "OK": 0,
-                "CANCELLED": 1,
-                "UNKNOWN": 2,
-                "INVALID_ARGUMENT": 3,
-                "DEADLINE_EXCEEDED": 4,
-                "NOT_FOUND": 5,
-                "ALREADY_EXISTS": 6,
-                "PERMISSION_DENIED": 7,
-                "UNAUTHENTICATED": 16,
-                "RESOURCE_EXHAUSTED": 8,
-                "FAILED_PRECONDITION": 9,
-                "ABORTED": 10,
-                "OUT_OF_RANGE": 11,
-                "UNIMPLEMENTED": 12,
-                "INTERNAL": 13,
-                "UNAVAILABLE": 14,
-                "DATA_LOSS": 15
               }
             }
           }
@@ -8711,6 +9489,38 @@
                 "BETA": 3,
                 "GA": 4,
                 "DEPRECATED": 5
+              }
+            }
+          }
+        },
+        "rpc": {
+          "options": {
+            "go_package": "google.golang.org/genproto/googleapis/rpc/code;code",
+            "java_multiple_files": true,
+            "java_outer_classname": "CodeProto",
+            "java_package": "com.google.rpc",
+            "objc_class_prefix": "RPC"
+          },
+          "nested": {
+            "Code": {
+              "values": {
+                "OK": 0,
+                "CANCELLED": 1,
+                "UNKNOWN": 2,
+                "INVALID_ARGUMENT": 3,
+                "DEADLINE_EXCEEDED": 4,
+                "NOT_FOUND": 5,
+                "ALREADY_EXISTS": 6,
+                "PERMISSION_DENIED": 7,
+                "UNAUTHENTICATED": 16,
+                "RESOURCE_EXHAUSTED": 8,
+                "FAILED_PRECONDITION": 9,
+                "ABORTED": 10,
+                "OUT_OF_RANGE": 11,
+                "UNIMPLEMENTED": 12,
+                "INTERNAL": 13,
+                "UNAVAILABLE": 14,
+                "DATA_LOSS": 15
               }
             }
           }

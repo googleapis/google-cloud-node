@@ -215,6 +215,9 @@ export class ConversationDatasetsClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
+      companionAgentPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/companionAgents/{companion_agent}',
+      ),
       conversationDatasetPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/conversationDatasets/{conversation_dataset}',
       ),
@@ -754,7 +757,7 @@ export class ConversationDatasetsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getConversationDataset request %j', request);
+    this._log.debug('getConversationDataset request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.dialogflow.v2.IConversationDataset,
@@ -765,7 +768,7 @@ export class ConversationDatasetsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getConversationDataset response %j', response);
+          this._log.debug('getConversationDataset response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -780,7 +783,7 @@ export class ConversationDatasetsClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getConversationDataset response %j', response);
+          this._log.debug('getConversationDataset response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -927,11 +930,11 @@ export class ConversationDatasetsClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createConversationDataset response %j', rawResponse);
+          this._log.debug('createConversationDataset response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createConversationDataset request %j', request);
+    this._log.debug('createConversationDataset request %j', request);
     return this.innerApiCalls
       .createConversationDataset(request, options, wrappedCallback)
       ?.then(
@@ -943,7 +946,7 @@ export class ConversationDatasetsClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createConversationDataset response %j', rawResponse);
+          this._log.debug('createConversationDataset response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1107,11 +1110,11 @@ export class ConversationDatasetsClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteConversationDataset response %j', rawResponse);
+          this._log.debug('deleteConversationDataset response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteConversationDataset request %j', request);
+    this._log.debug('deleteConversationDataset request %j', request);
     return this.innerApiCalls
       .deleteConversationDataset(request, options, wrappedCallback)
       ?.then(
@@ -1123,7 +1126,7 @@ export class ConversationDatasetsClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteConversationDataset response %j', rawResponse);
+          this._log.debug('deleteConversationDataset response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1291,11 +1294,11 @@ export class ConversationDatasetsClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('importConversationData response %j', rawResponse);
+          this._log.debug('importConversationData response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('importConversationData request %j', request);
+    this._log.debug('importConversationData request %j', request);
     return this.innerApiCalls
       .importConversationData(request, options, wrappedCallback)
       ?.then(
@@ -1307,7 +1310,7 @@ export class ConversationDatasetsClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('importConversationData response %j', rawResponse);
+          this._log.debug('importConversationData response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1457,11 +1460,11 @@ export class ConversationDatasetsClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listConversationDatasets values %j', values);
+          this._log.debug('listConversationDatasets values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listConversationDatasets request %j', request);
+    this._log.debug('listConversationDatasets request %j', request);
     return this.innerApiCalls
       .listConversationDatasets(request, options, wrappedCallback)
       ?.then(
@@ -1470,7 +1473,7 @@ export class ConversationDatasetsClient {
           protos.google.cloud.dialogflow.v2.IListConversationDatasetsRequest | null,
           protos.google.cloud.dialogflow.v2.IListConversationDatasetsResponse,
         ]) => {
-          this._log.info('listConversationDatasets values %j', response);
+          this._log.debug('listConversationDatasets values %j', response);
           return [response, input, output];
         },
       );
@@ -1516,7 +1519,7 @@ export class ConversationDatasetsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listConversationDatasets stream %j', request);
+    this._log.debug('listConversationDatasets stream %j', request);
     return this.descriptors.page.listConversationDatasets.createStream(
       this.innerApiCalls.listConversationDatasets as GaxCall,
       request,
@@ -1567,7 +1570,7 @@ export class ConversationDatasetsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listConversationDatasets iterate %j', request);
+    this._log.debug('listConversationDatasets iterate %j', request);
     return this.descriptors.page.listConversationDatasets.asyncIterate(
       this.innerApiCalls['listConversationDatasets'] as GaxCall,
       request as {},
@@ -1878,6 +1881,65 @@ export class ConversationDatasetsClient {
   // --------------------
   // -- Path templates --
   // --------------------
+
+  /**
+   * Return a fully-qualified companionAgent resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} companion_agent
+   * @returns {string} Resource name string.
+   */
+  companionAgentPath(
+    project: string,
+    location: string,
+    companionAgent: string,
+  ) {
+    return this.pathTemplates.companionAgentPathTemplate.render({
+      project: project,
+      location: location,
+      companion_agent: companionAgent,
+    });
+  }
+
+  /**
+   * Parse the project from CompanionAgent resource.
+   *
+   * @param {string} companionAgentName
+   *   A fully-qualified path representing CompanionAgent resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromCompanionAgentName(companionAgentName: string) {
+    return this.pathTemplates.companionAgentPathTemplate.match(
+      companionAgentName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from CompanionAgent resource.
+   *
+   * @param {string} companionAgentName
+   *   A fully-qualified path representing CompanionAgent resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromCompanionAgentName(companionAgentName: string) {
+    return this.pathTemplates.companionAgentPathTemplate.match(
+      companionAgentName,
+    ).location;
+  }
+
+  /**
+   * Parse the companion_agent from CompanionAgent resource.
+   *
+   * @param {string} companionAgentName
+   *   A fully-qualified path representing CompanionAgent resource.
+   * @returns {string} A string representing the companion_agent.
+   */
+  matchCompanionAgentFromCompanionAgentName(companionAgentName: string) {
+    return this.pathTemplates.companionAgentPathTemplate.match(
+      companionAgentName,
+    ).companion_agent;
+  }
 
   /**
    * Return a fully-qualified conversationDataset resource name string.

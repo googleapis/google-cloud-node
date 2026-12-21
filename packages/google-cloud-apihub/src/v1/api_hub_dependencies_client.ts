@@ -216,6 +216,9 @@ export class ApiHubDependenciesClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
+      addonPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/addons/{addon}',
+      ),
       apiPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/apis/{api}',
       ),
@@ -436,7 +439,11 @@ export class ApiHubDependenciesClient {
    * @returns {string[]} List of default scopes.
    */
   static get scopes() {
-    return ['https://www.googleapis.com/auth/cloud-platform'];
+    return [
+      'https://www.googleapis.com/auth/apihub.readonly',
+      'https://www.googleapis.com/auth/apihub.readwrite',
+      'https://www.googleapis.com/auth/cloud-platform',
+    ];
   }
 
   getProjectId(): Promise<string>;
@@ -554,7 +561,7 @@ export class ApiHubDependenciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createDependency request %j', request);
+    this._log.debug('createDependency request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apihub.v1.IDependency,
@@ -565,7 +572,7 @@ export class ApiHubDependenciesClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createDependency response %j', response);
+          this._log.debug('createDependency response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -577,7 +584,7 @@ export class ApiHubDependenciesClient {
           protos.google.cloud.apihub.v1.ICreateDependencyRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createDependency response %j', response);
+          this._log.debug('createDependency response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -683,7 +690,7 @@ export class ApiHubDependenciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getDependency request %j', request);
+    this._log.debug('getDependency request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apihub.v1.IDependency,
@@ -694,7 +701,7 @@ export class ApiHubDependenciesClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getDependency response %j', response);
+          this._log.debug('getDependency response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -706,7 +713,7 @@ export class ApiHubDependenciesClient {
           protos.google.cloud.apihub.v1.IGetDependencyRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getDependency response %j', response);
+          this._log.debug('getDependency response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -822,7 +829,7 @@ export class ApiHubDependenciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updateDependency request %j', request);
+    this._log.debug('updateDependency request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apihub.v1.IDependency,
@@ -833,7 +840,7 @@ export class ApiHubDependenciesClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updateDependency response %j', response);
+          this._log.debug('updateDependency response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -845,7 +852,7 @@ export class ApiHubDependenciesClient {
           protos.google.cloud.apihub.v1.IUpdateDependencyRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateDependency response %j', response);
+          this._log.debug('updateDependency response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -951,7 +958,7 @@ export class ApiHubDependenciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('deleteDependency request %j', request);
+    this._log.debug('deleteDependency request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.protobuf.IEmpty,
@@ -962,7 +969,7 @@ export class ApiHubDependenciesClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('deleteDependency response %j', response);
+          this._log.debug('deleteDependency response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -974,7 +981,7 @@ export class ApiHubDependenciesClient {
           protos.google.cloud.apihub.v1.IDeleteDependencyRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteDependency response %j', response);
+          this._log.debug('deleteDependency response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1146,11 +1153,11 @@ export class ApiHubDependenciesClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listDependencies values %j', values);
+          this._log.debug('listDependencies values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listDependencies request %j', request);
+    this._log.debug('listDependencies request %j', request);
     return this.innerApiCalls
       .listDependencies(request, options, wrappedCallback)
       ?.then(
@@ -1159,7 +1166,7 @@ export class ApiHubDependenciesClient {
           protos.google.cloud.apihub.v1.IListDependenciesRequest | null,
           protos.google.cloud.apihub.v1.IListDependenciesResponse,
         ]) => {
-          this._log.info('listDependencies values %j', response);
+          this._log.debug('listDependencies values %j', response);
           return [response, input, output];
         },
       );
@@ -1246,7 +1253,7 @@ export class ApiHubDependenciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDependencies stream %j', request);
+    this._log.debug('listDependencies stream %j', request);
     return this.descriptors.page.listDependencies.createStream(
       this.innerApiCalls.listDependencies as GaxCall,
       request,
@@ -1338,7 +1345,7 @@ export class ApiHubDependenciesClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDependencies iterate %j', request);
+    this._log.debug('listDependencies iterate %j', request);
     return this.descriptors.page.listDependencies.asyncIterate(
       this.innerApiCalls['listDependencies'] as GaxCall,
       request as {},
@@ -1426,6 +1433,55 @@ export class ApiHubDependenciesClient {
   // --------------------
   // -- Path templates --
   // --------------------
+
+  /**
+   * Return a fully-qualified addon resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} addon
+   * @returns {string} Resource name string.
+   */
+  addonPath(project: string, location: string, addon: string) {
+    return this.pathTemplates.addonPathTemplate.render({
+      project: project,
+      location: location,
+      addon: addon,
+    });
+  }
+
+  /**
+   * Parse the project from Addon resource.
+   *
+   * @param {string} addonName
+   *   A fully-qualified path representing Addon resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAddonName(addonName: string) {
+    return this.pathTemplates.addonPathTemplate.match(addonName).project;
+  }
+
+  /**
+   * Parse the location from Addon resource.
+   *
+   * @param {string} addonName
+   *   A fully-qualified path representing Addon resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAddonName(addonName: string) {
+    return this.pathTemplates.addonPathTemplate.match(addonName).location;
+  }
+
+  /**
+   * Parse the addon from Addon resource.
+   *
+   * @param {string} addonName
+   *   A fully-qualified path representing Addon resource.
+   * @returns {string} A string representing the addon.
+   */
+  matchAddonFromAddonName(addonName: string) {
+    return this.pathTemplates.addonPathTemplate.match(addonName).addon;
+  }
 
   /**
    * Return a fully-qualified api resource name string.

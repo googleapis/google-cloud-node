@@ -20,9 +20,8 @@
 
 import assert from 'assert';
 import * as path from 'path';
-import proxyquire from 'proxyquire';
 import * as sinon from 'sinon';
-import {mkdirSync, writeFileSync} from 'fs';
+import fs, {mkdirSync, writeFileSync} from 'fs';
 import * as fsp from 'fs/promises';
 import {afterEach, describe, it, beforeEach} from 'mocha';
 
@@ -34,7 +33,7 @@ import {
   GrpcModule,
 } from '../../src/grpc';
 import {ClientConfig} from '../../src/gax';
-import {PassThroughClient} from 'google-auth-library';
+import {Compute, OAuth2Client, PassThroughClient} from 'google-auth-library';
 
 function gaxGrpc(options?: GrpcClientOptions) {
   return new GrpcClient(options);
@@ -142,6 +141,11 @@ describe('grpc', () => {
       },
     };
 
+    afterEach(() => {
+      delete process.env.GOOGLE_SDK_NODE_ENABLE_TRACING;
+      delete process.env.GOOGLE_SDK_NODE_LOGGING;
+    });
+
     it('constructs settings without telemetry options', () => {
       const settings = grpcClient.constructSettings(
         'google.fake.service',
@@ -151,18 +155,67 @@ describe('grpc', () => {
       );
       assert.strictEqual(settings.method.timeout, 10);
       assert.strictEqual(settings.method.enableTelemetryTracing, undefined);
-      assert.strictEqual(
-        settings.method.otherArgs.internalTelemetryInfo,
-        undefined,
-      );
+      assert.strictEqual(settings.method.enableTelemetryLogging, undefined);
       assert.strictEqual(
         settings.method.otherArgs.internalMethodName,
         undefined,
       );
     });
 
-    it('constructs settings with enableTelemetryTracing and internalTelemetryInfo', () => {
-      const telemetryInfo = {
+    it('constructs settings when enableTelemetryTracing: true is passed in client options', () => {
+      const clientWithTracing = gaxGrpc({
+        enableTelemetryTracing: true,
+      });
+      const settings = clientWithTracing.constructSettings(
+        'google.fake.service',
+        serviceConfig as unknown as ClientConfig,
+        {} as unknown as ClientConfig,
+        {},
+      );
+      assert.strictEqual(settings.method.timeout, 10);
+      assert.strictEqual(settings.method.enableTelemetryTracing, true);
+      assert.strictEqual(
+        settings.method.otherArgs.internalMethodName,
+        'method',
+      );
+    });
+
+    it('constructs settings when GOOGLE_SDK_NODE_ENABLE_TRACING=true environment variable is set', () => {
+      process.env.GOOGLE_SDK_NODE_ENABLE_TRACING = 'true';
+      const settings = grpcClient.constructSettings(
+        'google.fake.service',
+        serviceConfig as unknown as ClientConfig,
+        {} as unknown as ClientConfig,
+        {},
+      );
+      assert.strictEqual(settings.method.timeout, 10);
+      assert.strictEqual(settings.method.enableTelemetryTracing, true);
+      assert.strictEqual(
+        settings.method.otherArgs.internalMethodName,
+        'method',
+      );
+    });
+
+    it('constructs settings when enableTelemetryLogging: true is passed in client options', () => {
+      const clientWithLogging = gaxGrpc({
+        enableTelemetryLogging: true,
+      });
+      const settings = clientWithLogging.constructSettings(
+        'google.fake.service',
+        serviceConfig as unknown as ClientConfig,
+        {} as unknown as ClientConfig,
+        {},
+      );
+      assert.strictEqual(settings.method.timeout, 10);
+      assert.strictEqual(settings.method.enableTelemetryLogging, true);
+      assert.strictEqual(
+        settings.method.otherArgs.internalMethodName,
+        'method',
+      );
+    });
+
+    it('accepts legacy 6-argument constructSettings calls while ignoring internalTelemetryInfo', () => {
+      const legacyTelemetryInfo = {
         gcpClientService: 'fake',
         gcpVersion: 'v1',
         gcpRepo: 'googleapis/google-cloud-node',
@@ -174,17 +227,89 @@ describe('grpc', () => {
         {} as unknown as ClientConfig,
         {},
         true,
-        telemetryInfo,
+        legacyTelemetryInfo,
       );
       assert.strictEqual(settings.method.timeout, 10);
       assert.strictEqual(settings.method.enableTelemetryTracing, true);
-      assert.deepStrictEqual(
+      assert.strictEqual(
         settings.method.otherArgs.internalTelemetryInfo,
-        telemetryInfo,
+        undefined,
       );
       assert.strictEqual(
         settings.method.otherArgs.internalMethodName,
         'method',
+      );
+    });
+
+    it('captures GAPIC auth.defaultServicePath as canonical url.domain across default, emulator, and merged settings', () => {
+      const {
+        resolveEndpointAndDomain,
+        resolveStaticTraceContext,
+      } = require('../../src/observability/contextUtil');
+      const kmsConfig = {
+        interfaces: {
+          'google.cloud.kms.v1.KeyManagementService': {
+            methods: {GetKeyRing: {timeout_millis: 10}},
+          },
+        },
+      };
+
+      const defaultClient = gaxGrpc({
+        servicePath: 'cloudkms.googleapis.com',
+        port: 443,
+      });
+      defaultClient.auth.defaultServicePath = 'cloudkms.googleapis.com';
+      const defaultSettings = defaultClient.constructSettings(
+        'google.cloud.kms.v1.KeyManagementService',
+        kmsConfig as unknown as ClientConfig,
+        {} as unknown as ClientConfig,
+        {},
+      );
+      assert.deepStrictEqual(
+        resolveEndpointAndDomain(
+          {
+            clientName: 'KeyManagementServiceClient',
+            methodName: 'GetKeyRing',
+            rpcType: 'grpc',
+          },
+          resolveStaticTraceContext(defaultSettings.getKeyRing.merge()),
+          443,
+        ),
+        {
+          rawAddress: 'cloudkms.googleapis.com',
+          rawPort: 443,
+          urlDomain: 'cloudkms.googleapis.com',
+        },
+      );
+
+      const emulatorClient = gaxGrpc({
+        servicePath: '127.0.0.1',
+        port: 8080,
+      });
+      emulatorClient.auth.defaultServicePath = 'cloudkms.googleapis.com';
+      const emulatorSettings = emulatorClient.constructSettings(
+        'google.cloud.kms.v1.KeyManagementService',
+        kmsConfig as unknown as ClientConfig,
+        {} as unknown as ClientConfig,
+        {},
+      );
+      assert.deepStrictEqual(
+        resolveEndpointAndDomain(
+          {
+            clientName: 'KeyManagementServiceClient',
+            methodName: 'GetKeyRing',
+            rpcType: 'grpc',
+          },
+          resolveStaticTraceContext(
+            emulatorSettings.getKeyRing.merge({timeout: 50}),
+          ),
+          443,
+        ),
+        {
+          rawAddress: '127.0.0.1',
+          rawPort: 8080,
+          urlDomain: 'cloudkms.googleapis.com',
+        },
       );
     });
   });
@@ -242,6 +367,7 @@ describe('grpc', () => {
     });
 
     it('validates universe domain if set', async () => {
+      stubAuth.getClient.resolves(new OAuth2Client());
       const opts = {
         servicePath: 'foo.example.com',
         port: 443,
@@ -255,6 +381,7 @@ describe('grpc', () => {
     });
 
     it('validates universe domain if unset', async () => {
+      stubAuth.getClient.resolves(new OAuth2Client());
       const opts = {servicePath: 'foo.example.com', port: 443};
       stubAuth.getUniverseDomain.reset();
       stubAuth.getUniverseDomain.resolves('example.com');
@@ -262,6 +389,219 @@ describe('grpc', () => {
         // @ts-ignore
         grpcClient.createStub(DummyStub, opts),
         /configured universe domain/,
+      );
+    });
+
+    it('skips universe validation for Compute, PassThroughClient, and missing ADC', async () => {
+      stubAuth.getUniverseDomain.resetHistory();
+      stubAuth.getClient.resolves(new Compute());
+      // @ts-ignore
+      await grpcClient.createStub(DummyStub, {
+        servicePath: 'foo.example.com',
+        port: 443,
+        universeDomain: 'example.com',
+      });
+      assert.strictEqual(stubAuth.getUniverseDomain.callCount, 0);
+
+      stubAuth.getClient.resolves(new PassThroughClient());
+      // @ts-ignore
+      await grpcClient.createStub(DummyStub, {
+        servicePath: 'foo.example.com',
+        port: 443,
+        universeDomain: 'example.com',
+      });
+      assert.strictEqual(stubAuth.getUniverseDomain.callCount, 0);
+
+      const adcError = new Error('Could not load the default credentials');
+      stubAuth.getClient.rejects(adcError);
+      await assert.rejects(
+        // @ts-ignore
+        grpcClient.createStub(DummyStub, {
+          servicePath: 'foo.example.com',
+          port: 443,
+          universeDomain: 'example.com',
+        }),
+        /Could not load the default credentials/,
+      );
+      assert.strictEqual(stubAuth.getUniverseDomain.callCount, 0);
+    });
+
+    it('strips universeDomain before constructing GoogleAuth', async () => {
+      const oauthClient = new OAuth2Client({universeDomain: 'googleapis.com'});
+      const clientOpts: GrpcClientOptions = {
+        authClient: oauthClient,
+        universeDomain: 'example.com',
+        grpc: stubGrpc as unknown as GrpcModule,
+      };
+      const client = gaxGrpc(clientOpts);
+      assert.strictEqual(clientOpts.universeDomain, 'example.com');
+      assert.strictEqual(
+        await client.auth.getUniverseDomain(),
+        'googleapis.com',
+      );
+      await assert.rejects(
+        // @ts-ignore
+        client.createStub(DummyStub, {
+          servicePath: 'foo.example.com',
+          port: 443,
+          universeDomain: 'example.com',
+        }),
+        /configured universe domain \(example\.com\) does not match.*\(googleapis\.com\)/,
+      );
+    });
+
+    it('preserves universeDomain only when apiKey is the sole auth option', async () => {
+      const apiKeyClient = gaxGrpc({
+        apiKey: 'my-api-key',
+        projectId: 'test-project',
+        universeDomain: 'example.com',
+        grpc: stubGrpc as unknown as GrpcModule,
+      });
+      assert.strictEqual(
+        await apiKeyClient.auth.getUniverseDomain(),
+        'example.com',
+      );
+      // @ts-ignore
+      const stub = await apiKeyClient.createStub(DummyStub, {
+        servicePath: 'foo.example.com',
+        port: 443,
+        universeDomain: 'example.com',
+      });
+      assert(stub instanceof DummyStub);
+
+      const mixedClient = gaxGrpc({
+        apiKey: 'my-api-key',
+        authClient: new OAuth2Client({universeDomain: 'googleapis.com'}),
+        universeDomain: 'example.com',
+        grpc: stubGrpc as unknown as GrpcModule,
+      });
+      assert.strictEqual(
+        await mixedClient.auth.getUniverseDomain(),
+        'googleapis.com',
+      );
+
+      const explicitClientOpts = gaxGrpc({
+        apiKey: 'my-api-key',
+        projectId: 'test-project',
+        clientOptions: {universeDomain: 'googleapis.com'},
+        universeDomain: 'example.com',
+        grpc: stubGrpc as unknown as GrpcModule,
+      });
+      assert.strictEqual(
+        await explicitClientOpts.auth.getUniverseDomain(),
+        'googleapis.com',
+      );
+    });
+
+    it('uses GOOGLE_CLOUD_UNIVERSE_DOMAIN and snake_case universe_domain for apiKey-only clients', async () => {
+      const saved = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      try {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
+
+        const envClient = gaxGrpc({
+          apiKey: 'my-api-key',
+          projectId: 'test-project',
+          grpc: stubGrpc as unknown as GrpcModule,
+        });
+        assert.strictEqual(
+          await envClient.auth.getUniverseDomain(),
+          'env.example.com',
+        );
+        // @ts-ignore
+        const envStub = await envClient.createStub(DummyStub, {
+          servicePath: 'foo.env.example.com',
+          port: 443,
+        });
+        assert(envStub instanceof DummyStub);
+
+        const snakeClient = gaxGrpc({
+          apiKey: 'my-api-key',
+          projectId: 'test-project',
+          universe_domain: 'snake.example.com',
+          grpc: stubGrpc as unknown as GrpcModule,
+        } as GrpcClientOptions);
+        assert.strictEqual(
+          await snakeClient.auth.getUniverseDomain(),
+          'snake.example.com',
+        );
+        // @ts-ignore
+        const snakeStub = await snakeClient.createStub(DummyStub, {
+          servicePath: 'foo.snake.example.com',
+          port: 443,
+          universe_domain: 'snake.example.com',
+        });
+        assert(snakeStub instanceof DummyStub);
+      } finally {
+        if (saved === undefined) {
+          delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+        } else {
+          process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = saved;
+        }
+      }
+    });
+
+    it('validates snake_case universe_domain and rejects conflicting options', async () => {
+      stubAuth.getClient.resolves(new OAuth2Client());
+      await assert.rejects(
+        // @ts-ignore
+        grpcClient.createStub(DummyStub, {
+          servicePath: 'foo.example.com',
+          port: 443,
+          universe_domain: 'example.com',
+        }),
+        /configured universe domain \(example\.com\)/,
+      );
+      await assert.rejects(
+        // @ts-ignore
+        grpcClient.createStub(DummyStub, {
+          servicePath: 'foo.example.com',
+          port: 443,
+          universeDomain: 'example.com',
+          universe_domain: 'other.example.com',
+        }),
+        /Please set either universe_domain or universeDomain, but not both/,
+      );
+    });
+
+    it('validates GOOGLE_CLOUD_UNIVERSE_DOMAIN and treats empty env var as unset', async () => {
+      stubAuth.getClient.resolves(new OAuth2Client());
+      const saved = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      try {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env.example.com';
+        await assert.rejects(
+          // @ts-ignore
+          grpcClient.createStub(DummyStub, {
+            servicePath: 'foo.example.com',
+            port: 443,
+          }),
+          /configured universe domain \(env\.example\.com\)/,
+        );
+
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '';
+        // @ts-ignore
+        const stub = await grpcClient.createStub(DummyStub, {
+          servicePath: 'foo.example.com',
+          port: 443,
+        });
+        assert(stub instanceof DummyStub);
+      } finally {
+        if (saved === undefined) {
+          delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+        } else {
+          process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = saved;
+        }
+      }
+    });
+
+    it('rejects an explicit empty universeDomain option', async () => {
+      await assert.rejects(
+        // @ts-ignore
+        grpcClient.createStub(DummyStub, {
+          servicePath: 'foo.example.com',
+          port: 443,
+          universeDomain: '',
+        }),
+        /universe domain cannot be empty/,
       );
     });
 
@@ -613,28 +953,28 @@ describe('grpc', () => {
       const originPath = path.join('test', 'path', 'location');
       const includePath = path.join('example', 'import.proto');
 
+      afterEach(() => {
+        sinon.restore();
+      });
+
       it('should throw an error if a file is not found', () => {
-        const findIncludePath = proxyquire('../../src/grpc', {
-          fs: {
-            existsSync: () => {
-              return false;
-            },
-          },
-        }).GoogleProtoFilesRoot._findIncludePath;
-        assert.throws(findIncludePath.bind(null, originPath, includePath));
+        sinon.stub(fs, 'existsSync').returns(false);
+        assert.throws(
+          GoogleProtoFilesRoot._findIncludePath.bind(
+            null,
+            originPath,
+            includePath,
+          ),
+        );
       });
 
       it('should return the correct resolved import path', () => {
         const correctPath = path.join('test', 'example', 'import.proto');
-        const findIncludePath = proxyquire('../../src/grpc', {
-          fs: {
-            existsSync(path: string) {
-              return path === correctPath;
-            },
-          },
-        }).GoogleProtoFilesRoot._findIncludePath;
+        sinon
+          .stub(fs, 'existsSync')
+          .callsFake((p: fs.PathLike) => p === correctPath);
         assert.strictEqual(
-          findIncludePath(originPath, includePath),
+          GoogleProtoFilesRoot._findIncludePath(originPath, includePath),
           correctPath,
         );
       });
@@ -665,6 +1005,18 @@ describe('grpc', () => {
         'https://foo.googleapis.com',
         false,
         true,
+      );
+      assert.strictEqual(servicePath, expected);
+    });
+    it('does not rewrite service path for non-default universe domain', () => {
+      process.env.GOOGLE_API_USE_MTLS_ENDPOINT = 'always';
+      const expected = 'https://foo.googleapis.com';
+      const client = gaxGrpc();
+      const servicePath = client._mtlsServicePath(
+        expected,
+        false,
+        true,
+        'example.com',
       );
       assert.strictEqual(servicePath, expected);
     });
@@ -734,6 +1086,11 @@ dvorak
       await assert.rejects(
         // @ts-ignore
         client.createStub(DummyStub, {universeDomain: 'example.com'}),
+        /mTLS is not supported outside of googleapis.com universe domain/,
+      );
+      await assert.rejects(
+        // @ts-ignore
+        client.createStub(DummyStub, {universe_domain: 'example.com'}),
         /mTLS is not supported outside of googleapis.com universe domain/,
       );
       await fsp.rm(tmpFolder, {recursive: true, force: true}); // Cleanup.

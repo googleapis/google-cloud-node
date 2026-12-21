@@ -17,7 +17,7 @@
 import * as assert from 'assert';
 import {describe, it, before, beforeEach, afterEach} from 'mocha';
 import {EventEmitter} from 'events';
-import * as proxyquire from 'proxyquire';
+import {proxyquire} from 'google-test-utils';
 import * as sinon from 'sinon';
 import * as defer from 'p-defer';
 
@@ -32,7 +32,6 @@ import {
 import {defaultOptions} from '../src/default-options';
 import {FakeLog, TestUtils} from './test-utils';
 import {Duration} from '../src';
-import {loggingUtils} from 'google-gax';
 
 const FREE_MEM = 9376387072;
 const fakeos = {
@@ -49,6 +48,9 @@ class FakeSubscriber extends EventEmitter {
     return AckResponses.Success;
   }
   isExactlyOnceDelivery = false;
+  hasMessageListeners(): boolean {
+    return this.listenerCount('message') > 0;
+  }
 }
 
 class FakeSubscriberTelemetry {
@@ -60,6 +62,7 @@ class FakeSubscriberTelemetry {
   modAckStop() {}
   processingStart() {}
   processingEnd() {}
+  shutdown() {}
 }
 
 class FakeMessage {
@@ -72,6 +75,7 @@ class FakeMessage {
     this.received = Date.now();
   }
   modAck(): void {}
+  nack(): void {}
   async modAckWithResponse(): Promise<AckResponse> {
     return AckResponses.Success;
   }
@@ -208,10 +212,7 @@ describe('LeaseManager', () => {
 
       subscriber.on('message', () => {
         assert.strictEqual(fakeLog!.called, true);
-        assert.strictEqual(
-          fakeLog!.fields!.severity,
-          'INFO',
-        );
+        assert.strictEqual(fakeLog!.fields!.severity, 'INFO');
         assert.strictEqual(fakeLog!.args![1] as string, 'a');
         assert.strictEqual(fakeLog!.args![2] as string, 'b');
         done();
@@ -241,10 +242,7 @@ describe('LeaseManager', () => {
       await deferred.promise;
 
       assert.strictEqual(fakeLog.called, true);
-      assert.strictEqual(
-        fakeLog.fields!.severity,
-        'ERROR',
-      );
+      assert.strictEqual(fakeLog.fields!.severity, 'ERROR');
       assert.strictEqual(
         (fakeLog.args![0] as string).includes('exception'),
         true,
@@ -301,6 +299,8 @@ describe('LeaseManager', () => {
 
     it('should not dispatch the message if the sub closes', done => {
       const fakeMessage = new FakeMessage() as {} as Message;
+      const nackSpy = sandbox.spy(fakeMessage, 'nack');
+      const shutdownSpy = sandbox.spy(fakeMessage.subSpans, 'shutdown');
 
       leaseManager.isFull = () => false;
 
@@ -310,6 +310,8 @@ describe('LeaseManager', () => {
       });
 
       leaseManager.add(fakeMessage);
+      assert.strictEqual(nackSpy.callCount, 1);
+      assert.strictEqual(shutdownSpy.callCount, 1);
       setImmediate(done);
     });
 
@@ -402,10 +404,7 @@ describe('LeaseManager', () => {
 
         // make sure the expired messages were forgotten
         assert.strictEqual(removeStub.callCount, badMessages.length);
-        assert.strictEqual(
-          fakeLog.fields!.severity,
-          'WARNING',
-        );
+        assert.strictEqual(fakeLog.fields!.severity, 'WARNING');
         assert.strictEqual(fakeLog.called, true);
 
         badMessages.forEach((fakeMessage, i) => {
@@ -609,6 +608,139 @@ describe('LeaseManager', () => {
       leaseManager.add(temp);
       leaseManager.add(pending);
       leaseManager.remove(temp);
+    });
+
+    it('should dispense a pending message even if subscriber.isOpen is false', done => {
+      const temp = new FakeMessage() as {} as Message;
+      const pending = new FakeMessage() as {} as Message;
+
+      leaseManager.setOptions({allowExcessMessages: false, maxMessages: 1});
+
+      subscriber.on('message', message => {
+        if (message === temp) {
+          return;
+        }
+
+        assert.strictEqual(leaseManager.size, 1);
+        assert.strictEqual(message, pending);
+        done();
+      });
+
+      leaseManager.add(temp);
+      leaseManager.add(pending);
+      subscriber.isOpen = false;
+      leaseManager.remove(temp);
+    });
+
+    it('should nack and remove pending messages if subscriber.isOpen is false and no message listeners remain', done => {
+      const temp = new FakeMessage() as {} as Message;
+      const pending = new FakeMessage() as {} as Message;
+      const nackSpy = sandbox.spy(pending, 'nack');
+      const flowEndSpy = sandbox.spy(pending.subSpans, 'flowEnd');
+      const shutdownSpy = sandbox.spy(pending.subSpans, 'shutdown');
+
+      leaseManager.setOptions({allowExcessMessages: false, maxMessages: 1});
+
+      const onMessage = (message: Message) => {
+        assert.strictEqual(message, temp);
+      };
+      subscriber.on('message', onMessage);
+
+      leaseManager.add(temp);
+      leaseManager.add(pending);
+      subscriber.removeListener('message', onMessage);
+      subscriber.isOpen = false;
+      leaseManager.remove(temp);
+
+      assert.strictEqual(nackSpy.callCount, 1);
+      assert.strictEqual(flowEndSpy.callCount, 1);
+      assert.strictEqual(shutdownSpy.callCount, 1);
+      assert.strictEqual(leaseManager.size, 0);
+      setImmediate(done);
+    });
+
+    it('should iteratively nack large pending queues without stack overflow when no listeners remain', () => {
+      leaseManager.setOptions({allowExcessMessages: false, maxMessages: 1});
+
+      const onMessage = () => {};
+      subscriber.on('message', onMessage);
+
+      const first = new FakeMessage() as {} as Message;
+      leaseManager.add(first);
+
+      const pendingCount = 5000;
+      let nackCount = 0;
+      for (let i = 0; i < pendingCount; i++) {
+        const msg = new FakeMessage();
+        msg.nack = () => {
+          nackCount++;
+        };
+        leaseManager.add(msg as {} as Message);
+      }
+
+      subscriber.removeListener('message', onMessage);
+      subscriber.isOpen = false;
+      leaseManager.remove(first);
+
+      assert.strictEqual(nackCount, pendingCount);
+      assert.strictEqual(leaseManager.size, 0);
+      assert.strictEqual(leaseManager.pending, 0);
+      assert.strictEqual(leaseManager.bytes, 0);
+    });
+
+    it('should not emit a dispensed message if clear() is called before nextTick', done => {
+      const temp = new FakeMessage() as {} as Message;
+      const pending = new FakeMessage() as {} as Message;
+
+      leaseManager.setOptions({allowExcessMessages: false, maxMessages: 1});
+
+      subscriber.on('message', message => {
+        if (message === pending) {
+          done(new Error('Cleared message should not have been emitted.'));
+        }
+      });
+
+      leaseManager.add(temp);
+      leaseManager.add(pending);
+      leaseManager.remove(temp);
+      leaseManager.clear();
+
+      setImmediate(done);
+    });
+
+    it('should dispense a pending message when removing transitions from full to non-full', done => {
+      const big = new FakeMessage();
+      big.length = 100;
+      const small = new FakeMessage();
+      small.length = 20;
+
+      leaseManager.setOptions({
+        allowExcessMessages: false,
+        maxBytes: 90,
+        maxMessages: 10,
+      });
+
+      let freeEmitted = false;
+      leaseManager.on('free', () => {
+        freeEmitted = true;
+      });
+
+      subscriber.on('message', message => {
+        if (message === (big as {} as Message)) {
+          return;
+        }
+
+        assert.strictEqual(message, small);
+        setImmediate(() => {
+          assert.strictEqual(freeEmitted, true);
+          done();
+        });
+      });
+
+      leaseManager.add(big as {} as Message);
+      leaseManager.add(small as {} as Message);
+      assert.strictEqual(leaseManager.pending, 1);
+      leaseManager.remove(big as {} as Message);
     });
 
     it('log when dispensing a pending message', () => {

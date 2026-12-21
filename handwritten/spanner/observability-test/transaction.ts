@@ -17,7 +17,7 @@
 import * as assert from 'assert';
 import {before, beforeEach, afterEach, describe, it} from 'mocha';
 import {EventEmitter} from 'events';
-import * as proxyquire from 'proxyquire';
+import {proxyquire} from 'google-test-utils';
 import * as sinon from 'sinon';
 
 import {codec} from '../src/codec';
@@ -130,9 +130,11 @@ describe('Transaction', () => {
     const spans = traceExporter.getFinishedSpans();
 
     // Sort the spans by startTime.
-    spans.sort((spanA, spanB) => {
-      spanA.startTime < spanB.startTime;
-    });
+    spans.sort(
+      (spanA, spanB) =>
+        spanA.startTime[0] - spanB.startTime[0] ||
+        spanA.startTime[1] - spanB.startTime[1],
+    );
 
     const spanNames: string[] = [];
     const eventNames: string[] = [];

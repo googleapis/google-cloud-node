@@ -306,6 +306,11 @@ export class NetAppClient {
         'nextPageToken',
         'hostGroups',
       ),
+      listBackupConfigs: new this._gaxModule.PageDescriptor(
+        'pageToken',
+        'nextPageToken',
+        'volumeBackupConfigs',
+      ),
     };
 
     const protoFilesRoot = this._gaxModule.protobufFromJSON(jsonProtos);
@@ -401,6 +406,12 @@ export class NetAppClient {
       '.google.cloud.netapp.v1.Volume',
     ) as gax.protobuf.Type;
     const revertVolumeMetadata = protoFilesRoot.lookup(
+      '.google.cloud.netapp.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
+    const startSplitResponse = protoFilesRoot.lookup(
+      '.google.cloud.netapp.v1.Volume',
+    ) as gax.protobuf.Type;
+    const startSplitMetadata = protoFilesRoot.lookup(
       '.google.cloud.netapp.v1.OperationMetadata',
     ) as gax.protobuf.Type;
     const establishVolumePeeringResponse = protoFilesRoot.lookup(
@@ -613,6 +624,18 @@ export class NetAppClient {
     const deleteHostGroupMetadata = protoFilesRoot.lookup(
       '.google.cloud.netapp.v1.OperationMetadata',
     ) as gax.protobuf.Type;
+    const restoreVolumeResponse = protoFilesRoot.lookup(
+      '.google.cloud.netapp.v1.RestoreVolumeResponse',
+    ) as gax.protobuf.Type;
+    const restoreVolumeMetadata = protoFilesRoot.lookup(
+      '.google.cloud.netapp.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
+    const updateBackupConfigResponse = protoFilesRoot.lookup(
+      '.google.cloud.netapp.v1.UpdateBackupConfigResponse',
+    ) as gax.protobuf.Type;
+    const updateBackupConfigMetadata = protoFilesRoot.lookup(
+      '.google.cloud.netapp.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
 
     this.descriptors.longrunning = {
       createStoragePool: new this._gaxModule.LongrunningDescriptor(
@@ -667,6 +690,11 @@ export class NetAppClient {
         this.operationsClient,
         revertVolumeResponse.decode.bind(revertVolumeResponse),
         revertVolumeMetadata.decode.bind(revertVolumeMetadata),
+      ),
+      startSplit: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        startSplitResponse.decode.bind(startSplitResponse),
+        startSplitMetadata.decode.bind(startSplitMetadata),
       ),
       establishVolumePeering: new this._gaxModule.LongrunningDescriptor(
         this.operationsClient,
@@ -863,6 +891,16 @@ export class NetAppClient {
         deleteHostGroupResponse.decode.bind(deleteHostGroupResponse),
         deleteHostGroupMetadata.decode.bind(deleteHostGroupMetadata),
       ),
+      restoreVolume: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        restoreVolumeResponse.decode.bind(restoreVolumeResponse),
+        restoreVolumeMetadata.decode.bind(restoreVolumeMetadata),
+      ),
+      updateBackupConfig: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        updateBackupConfigResponse.decode.bind(updateBackupConfigResponse),
+        updateBackupConfigMetadata.decode.bind(updateBackupConfigMetadata),
+      ),
     };
 
     // Put together the default options sent with requests.
@@ -928,6 +966,8 @@ export class NetAppClient {
       'updateVolume',
       'deleteVolume',
       'revertVolume',
+      'startSplit',
+      'getSplitStatus',
       'establishVolumePeering',
       'listSnapshots',
       'getSnapshot',
@@ -986,6 +1026,9 @@ export class NetAppClient {
       'executeOntapGet',
       'executeOntapDelete',
       'executeOntapPatch',
+      'restoreVolume',
+      'listBackupConfigs',
+      'updateBackupConfig',
     ];
     for (const methodName of netAppStubMethods) {
       const callPromise = this.netAppStub.then(
@@ -1187,7 +1230,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getStoragePool request %j', request);
+    this._log.debug('getStoragePool request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.netapp.v1.IStoragePool,
@@ -1198,7 +1241,7 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getStoragePool response %j', response);
+          this._log.debug('getStoragePool response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1210,7 +1253,7 @@ export class NetAppClient {
           protos.google.cloud.netapp.v1.IGetStoragePoolRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getStoragePool response %j', response);
+          this._log.debug('getStoragePool response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1313,7 +1356,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getVolume request %j', request);
+    this._log.debug('getVolume request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.netapp.v1.IVolume,
@@ -1322,7 +1365,7 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getVolume response %j', response);
+          this._log.debug('getVolume response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1334,7 +1377,138 @@ export class NetAppClient {
           protos.google.cloud.netapp.v1.IGetVolumeRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getVolume response %j', response);
+          this._log.debug('getVolume response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Retrieves the current state, progress, and details of a split operation for
+   * a volume. This method is relevant when the volume is a clone. For volumes
+   * that are not clones, this method will return an error.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The full name of the volume.
+   *   Format: projects/{project_number}/locations/{location}/volumes/{volume_id}
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.netapp.v1.SplitStatus|SplitStatus}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/net_app.get_split_status.js</caption>
+   * region_tag:netapp_v1_generated_NetApp_GetSplitStatus_async
+   */
+  getSplitStatus(
+    request?: protos.google.cloud.netapp.v1.IGetSplitStatusRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.netapp.v1.ISplitStatus,
+      protos.google.cloud.netapp.v1.IGetSplitStatusRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  getSplitStatus(
+    request: protos.google.cloud.netapp.v1.IGetSplitStatusRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.netapp.v1.ISplitStatus,
+      protos.google.cloud.netapp.v1.IGetSplitStatusRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getSplitStatus(
+    request: protos.google.cloud.netapp.v1.IGetSplitStatusRequest,
+    callback: Callback<
+      protos.google.cloud.netapp.v1.ISplitStatus,
+      protos.google.cloud.netapp.v1.IGetSplitStatusRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getSplitStatus(
+    request?: protos.google.cloud.netapp.v1.IGetSplitStatusRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.netapp.v1.ISplitStatus,
+          | protos.google.cloud.netapp.v1.IGetSplitStatusRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.netapp.v1.ISplitStatus,
+      protos.google.cloud.netapp.v1.IGetSplitStatusRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.netapp.v1.ISplitStatus,
+      protos.google.cloud.netapp.v1.IGetSplitStatusRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('getSplitStatus request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.netapp.v1.ISplitStatus,
+          | protos.google.cloud.netapp.v1.IGetSplitStatusRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('getSplitStatus response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .getSplitStatus(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.netapp.v1.ISplitStatus,
+          protos.google.cloud.netapp.v1.IGetSplitStatusRequest | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('getSplitStatus response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1438,7 +1612,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getSnapshot request %j', request);
+    this._log.debug('getSnapshot request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.netapp.v1.ISnapshot,
@@ -1447,7 +1621,7 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getSnapshot response %j', response);
+          this._log.debug('getSnapshot response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1459,7 +1633,7 @@ export class NetAppClient {
           protos.google.cloud.netapp.v1.IGetSnapshotRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getSnapshot response %j', response);
+          this._log.debug('getSnapshot response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1570,7 +1744,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getActiveDirectory request %j', request);
+    this._log.debug('getActiveDirectory request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.netapp.v1.IActiveDirectory,
@@ -1581,7 +1755,7 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getActiveDirectory response %j', response);
+          this._log.debug('getActiveDirectory response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1593,7 +1767,7 @@ export class NetAppClient {
           protos.google.cloud.netapp.v1.IGetActiveDirectoryRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getActiveDirectory response %j', response);
+          this._log.debug('getActiveDirectory response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1696,7 +1870,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getKmsConfig request %j', request);
+    this._log.debug('getKmsConfig request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.netapp.v1.IKmsConfig,
@@ -1705,7 +1879,7 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getKmsConfig response %j', response);
+          this._log.debug('getKmsConfig response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1717,7 +1891,7 @@ export class NetAppClient {
           protos.google.cloud.netapp.v1.IGetKmsConfigRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getKmsConfig response %j', response);
+          this._log.debug('getKmsConfig response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1822,7 +1996,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('verifyKmsConfig request %j', request);
+    this._log.debug('verifyKmsConfig request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.netapp.v1.IVerifyKmsConfigResponse,
@@ -1833,7 +2007,7 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('verifyKmsConfig response %j', response);
+          this._log.debug('verifyKmsConfig response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1845,7 +2019,7 @@ export class NetAppClient {
           protos.google.cloud.netapp.v1.IVerifyKmsConfigRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('verifyKmsConfig response %j', response);
+          this._log.debug('verifyKmsConfig response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1951,7 +2125,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getReplication request %j', request);
+    this._log.debug('getReplication request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.netapp.v1.IReplication,
@@ -1962,7 +2136,7 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getReplication response %j', response);
+          this._log.debug('getReplication response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1974,7 +2148,7 @@ export class NetAppClient {
           protos.google.cloud.netapp.v1.IGetReplicationRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getReplication response %j', response);
+          this._log.debug('getReplication response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2080,7 +2254,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getBackupVault request %j', request);
+    this._log.debug('getBackupVault request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.netapp.v1.IBackupVault,
@@ -2091,7 +2265,7 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getBackupVault response %j', response);
+          this._log.debug('getBackupVault response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2103,7 +2277,7 @@ export class NetAppClient {
           protos.google.cloud.netapp.v1.IGetBackupVaultRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getBackupVault response %j', response);
+          this._log.debug('getBackupVault response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2207,7 +2381,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getBackup request %j', request);
+    this._log.debug('getBackup request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.netapp.v1.IBackup,
@@ -2216,7 +2390,7 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getBackup response %j', response);
+          this._log.debug('getBackup response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2228,7 +2402,7 @@ export class NetAppClient {
           protos.google.cloud.netapp.v1.IGetBackupRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getBackup response %j', response);
+          this._log.debug('getBackup response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2334,7 +2508,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getBackupPolicy request %j', request);
+    this._log.debug('getBackupPolicy request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.netapp.v1.IBackupPolicy,
@@ -2345,7 +2519,7 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getBackupPolicy response %j', response);
+          this._log.debug('getBackupPolicy response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2357,7 +2531,7 @@ export class NetAppClient {
           protos.google.cloud.netapp.v1.IGetBackupPolicyRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getBackupPolicy response %j', response);
+          this._log.debug('getBackupPolicy response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2460,7 +2634,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getQuotaRule request %j', request);
+    this._log.debug('getQuotaRule request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.netapp.v1.IQuotaRule,
@@ -2469,7 +2643,7 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getQuotaRule response %j', response);
+          this._log.debug('getQuotaRule response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2481,7 +2655,7 @@ export class NetAppClient {
           protos.google.cloud.netapp.v1.IGetQuotaRuleRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getQuotaRule response %j', response);
+          this._log.debug('getQuotaRule response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2586,7 +2760,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getHostGroup request %j', request);
+    this._log.debug('getHostGroup request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.netapp.v1.IHostGroup,
@@ -2595,7 +2769,7 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getHostGroup response %j', response);
+          this._log.debug('getHostGroup response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2607,7 +2781,7 @@ export class NetAppClient {
           protos.google.cloud.netapp.v1.IGetHostGroupRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getHostGroup response %j', response);
+          this._log.debug('getHostGroup response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2629,7 +2803,7 @@ export class NetAppClient {
       });
   }
   /**
-   * `ExecuteOntapPost` dispatches the ONTAP `POST` request to the
+   * `ExecuteOntapPost` sends the ONTAP `POST` request to the
    * `StoragePool` cluster.
    *
    * @param {Object} request
@@ -2647,7 +2821,7 @@ export class NetAppClient {
    *   }
    *   ```
    * @param {string} request.ontapPath
-   *   Required. The resource path of the ONTAP resource.
+   *   Required. The path of the ONTAP resource.
    *   Format:
    *   `projects/{project_number}/locations/{location_id}/storagePools/{storage_pool_id}/ontap/{ontap_resource_path}`.
    *   For example:
@@ -2729,7 +2903,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('executeOntapPost request %j', request);
+    this._log.debug('executeOntapPost request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.netapp.v1.IExecuteOntapPostResponse,
@@ -2740,7 +2914,7 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('executeOntapPost response %j', response);
+          this._log.debug('executeOntapPost response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2752,7 +2926,7 @@ export class NetAppClient {
           protos.google.cloud.netapp.v1.IExecuteOntapPostRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('executeOntapPost response %j', response);
+          this._log.debug('executeOntapPost response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2774,7 +2948,7 @@ export class NetAppClient {
       });
   }
   /**
-   * `ExecuteOntapGet` dispatches the ONTAP `GET` request to the
+   * `ExecuteOntapGet` sends the ONTAP `GET` request to the
    * `StoragePool` cluster.
    *
    * @param {Object} request
@@ -2862,7 +3036,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('executeOntapGet request %j', request);
+    this._log.debug('executeOntapGet request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.netapp.v1.IExecuteOntapGetResponse,
@@ -2873,7 +3047,7 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('executeOntapGet response %j', response);
+          this._log.debug('executeOntapGet response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2885,7 +3059,7 @@ export class NetAppClient {
           protos.google.cloud.netapp.v1.IExecuteOntapGetRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('executeOntapGet response %j', response);
+          this._log.debug('executeOntapGet response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2907,7 +3081,7 @@ export class NetAppClient {
       });
   }
   /**
-   * `ExecuteOntapDelete` dispatches the ONTAP `DELETE` request to the
+   * `ExecuteOntapDelete` sends the ONTAP `DELETE` request to the
    * `StoragePool` cluster.
    *
    * @param {Object} request
@@ -3001,7 +3175,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('executeOntapDelete request %j', request);
+    this._log.debug('executeOntapDelete request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.netapp.v1.IExecuteOntapDeleteResponse,
@@ -3012,7 +3186,7 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('executeOntapDelete response %j', response);
+          this._log.debug('executeOntapDelete response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3024,7 +3198,7 @@ export class NetAppClient {
           protos.google.cloud.netapp.v1.IExecuteOntapDeleteRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('executeOntapDelete response %j', response);
+          this._log.debug('executeOntapDelete response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3046,7 +3220,7 @@ export class NetAppClient {
       });
   }
   /**
-   * `ExecuteOntapPatch` dispatches the ONTAP `PATCH` request to the
+   * `ExecuteOntapPatch` sends the ONTAP `PATCH` request to the
    * `StoragePool` cluster.
    *
    * @param {Object} request
@@ -3152,7 +3326,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('executeOntapPatch request %j', request);
+    this._log.debug('executeOntapPatch request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.netapp.v1.IExecuteOntapPatchResponse,
@@ -3163,7 +3337,7 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('executeOntapPatch response %j', response);
+          this._log.debug('executeOntapPatch response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3175,7 +3349,7 @@ export class NetAppClient {
           protos.google.cloud.netapp.v1.IExecuteOntapPatchRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('executeOntapPatch response %j', response);
+          this._log.debug('executeOntapPatch response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3317,11 +3491,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createStoragePool response %j', rawResponse);
+          this._log.debug('createStoragePool response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createStoragePool request %j', request);
+    this._log.debug('createStoragePool request %j', request);
     return this.innerApiCalls
       .createStoragePool(request, options, wrappedCallback)
       ?.then(
@@ -3333,7 +3507,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createStoragePool response %j', rawResponse);
+          this._log.debug('createStoragePool response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3492,11 +3666,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateStoragePool response %j', rawResponse);
+          this._log.debug('updateStoragePool response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateStoragePool request %j', request);
+    this._log.debug('updateStoragePool request %j', request);
     return this.innerApiCalls
       .updateStoragePool(request, options, wrappedCallback)
       ?.then(
@@ -3508,7 +3682,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateStoragePool response %j', rawResponse);
+          this._log.debug('updateStoragePool response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3661,11 +3835,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteStoragePool response %j', rawResponse);
+          this._log.debug('deleteStoragePool response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteStoragePool request %j', request);
+    this._log.debug('deleteStoragePool request %j', request);
     return this.innerApiCalls
       .deleteStoragePool(request, options, wrappedCallback)
       ?.then(
@@ -3677,7 +3851,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteStoragePool response %j', rawResponse);
+          this._log.debug('deleteStoragePool response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3833,11 +4007,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('validateDirectoryService response %j', rawResponse);
+          this._log.debug('validateDirectoryService response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('validateDirectoryService request %j', request);
+    this._log.debug('validateDirectoryService request %j', request);
     return this.innerApiCalls
       .validateDirectoryService(request, options, wrappedCallback)
       ?.then(
@@ -3849,7 +4023,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('validateDirectoryService response %j', rawResponse);
+          this._log.debug('validateDirectoryService response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4003,11 +4177,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('switchActiveReplicaZone response %j', rawResponse);
+          this._log.debug('switchActiveReplicaZone response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('switchActiveReplicaZone request %j', request);
+    this._log.debug('switchActiveReplicaZone request %j', request);
     return this.innerApiCalls
       .switchActiveReplicaZone(request, options, wrappedCallback)
       ?.then(
@@ -4019,7 +4193,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('switchActiveReplicaZone response %j', rawResponse);
+          this._log.debug('switchActiveReplicaZone response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4179,11 +4353,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createVolume response %j', rawResponse);
+          this._log.debug('createVolume response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createVolume request %j', request);
+    this._log.debug('createVolume request %j', request);
     return this.innerApiCalls
       .createVolume(request, options, wrappedCallback)
       ?.then(
@@ -4195,7 +4369,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createVolume response %j', rawResponse);
+          this._log.debug('createVolume response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4354,11 +4528,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateVolume response %j', rawResponse);
+          this._log.debug('updateVolume response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateVolume request %j', request);
+    this._log.debug('updateVolume request %j', request);
     return this.innerApiCalls
       .updateVolume(request, options, wrappedCallback)
       ?.then(
@@ -4370,7 +4544,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateVolume response %j', rawResponse);
+          this._log.debug('updateVolume response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4527,11 +4701,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteVolume response %j', rawResponse);
+          this._log.debug('deleteVolume response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteVolume request %j', request);
+    this._log.debug('deleteVolume request %j', request);
     return this.innerApiCalls
       .deleteVolume(request, options, wrappedCallback)
       ?.then(
@@ -4543,7 +4717,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteVolume response %j', rawResponse);
+          this._log.debug('deleteVolume response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4703,11 +4877,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('revertVolume response %j', rawResponse);
+          this._log.debug('revertVolume response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('revertVolume request %j', request);
+    this._log.debug('revertVolume request %j', request);
     return this.innerApiCalls
       .revertVolume(request, options, wrappedCallback)
       ?.then(
@@ -4719,7 +4893,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('revertVolume response %j', rawResponse);
+          this._log.debug('revertVolume response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4760,6 +4934,179 @@ export class NetAppClient {
     >;
   }
   /**
+   * Splits a clone volume from its source volume.
+   * This operation will only work for volumes which have clone_details
+   * set(clones).
+   * For volumes that are not clones, this operation will return an error.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The full name of the clone volume to be split from its source.
+   *   Format: projects/{project_number}/locations/{location}/volumes/{volume_id}
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/net_app.start_split.js</caption>
+   * region_tag:netapp_v1_generated_NetApp_StartSplit_async
+   */
+  startSplit(
+    request?: protos.google.cloud.netapp.v1.IStartSplitRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.netapp.v1.IVolume,
+        protos.google.cloud.netapp.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  startSplit(
+    request: protos.google.cloud.netapp.v1.IStartSplitRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.netapp.v1.IVolume,
+        protos.google.cloud.netapp.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  startSplit(
+    request: protos.google.cloud.netapp.v1.IStartSplitRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.netapp.v1.IVolume,
+        protos.google.cloud.netapp.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  startSplit(
+    request?: protos.google.cloud.netapp.v1.IStartSplitRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.netapp.v1.IVolume,
+            protos.google.cloud.netapp.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.netapp.v1.IVolume,
+        protos.google.cloud.netapp.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.netapp.v1.IVolume,
+        protos.google.cloud.netapp.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.netapp.v1.IVolume,
+            protos.google.cloud.netapp.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug('startSplit response %j', rawResponse);
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('startSplit request %j', request);
+    return this.innerApiCalls
+      .startSplit(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.netapp.v1.IVolume,
+            protos.google.cloud.netapp.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('startSplit response %j', rawResponse);
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `startSplit()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/net_app.start_split.js</caption>
+   * region_tag:netapp_v1_generated_NetApp_StartSplit_async
+   */
+  async checkStartSplitProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.netapp.v1.Volume,
+      protos.google.cloud.netapp.v1.OperationMetadata
+    >
+  > {
+    this._log.info('startSplit long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.startSplit,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.netapp.v1.Volume,
+      protos.google.cloud.netapp.v1.OperationMetadata
+    >;
+  }
+  /**
    * Establish volume peering. This is used to establish cluster and svm
    * peerings between the GCNV and OnPrem clusters.
    *
@@ -4775,7 +5122,7 @@ export class NetAppClient {
    *   Required. Name of the user's local source vserver svm to be peered with the
    *   destination vserver svm.
    * @param {string[]} [request.peerIpAddresses]
-   *   Optional. List of IPv4 ip addresses to be used for peering.
+   *   Optional. List of IPv4 IP addresses to be used for peering.
    * @param {string} request.peerVolumeName
    *   Required. Name of the user's local source volume to be peered with the
    *   destination volume.
@@ -4885,11 +5232,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('establishVolumePeering response %j', rawResponse);
+          this._log.debug('establishVolumePeering response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('establishVolumePeering request %j', request);
+    this._log.debug('establishVolumePeering request %j', request);
     return this.innerApiCalls
       .establishVolumePeering(request, options, wrappedCallback)
       ?.then(
@@ -4901,7 +5248,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('establishVolumePeering response %j', rawResponse);
+          this._log.debug('establishVolumePeering response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -5062,11 +5409,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createSnapshot response %j', rawResponse);
+          this._log.debug('createSnapshot response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createSnapshot request %j', request);
+    this._log.debug('createSnapshot request %j', request);
     return this.innerApiCalls
       .createSnapshot(request, options, wrappedCallback)
       ?.then(
@@ -5078,7 +5425,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createSnapshot response %j', rawResponse);
+          this._log.debug('createSnapshot response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -5232,11 +5579,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteSnapshot response %j', rawResponse);
+          this._log.debug('deleteSnapshot response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteSnapshot request %j', request);
+    this._log.debug('deleteSnapshot request %j', request);
     return this.innerApiCalls
       .deleteSnapshot(request, options, wrappedCallback)
       ?.then(
@@ -5248,7 +5595,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteSnapshot response %j', rawResponse);
+          this._log.debug('deleteSnapshot response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -5404,11 +5751,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateSnapshot response %j', rawResponse);
+          this._log.debug('updateSnapshot response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateSnapshot request %j', request);
+    this._log.debug('updateSnapshot request %j', request);
     return this.innerApiCalls
       .updateSnapshot(request, options, wrappedCallback)
       ?.then(
@@ -5420,7 +5767,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateSnapshot response %j', rawResponse);
+          this._log.debug('updateSnapshot response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -5581,11 +5928,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createActiveDirectory response %j', rawResponse);
+          this._log.debug('createActiveDirectory response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createActiveDirectory request %j', request);
+    this._log.debug('createActiveDirectory request %j', request);
     return this.innerApiCalls
       .createActiveDirectory(request, options, wrappedCallback)
       ?.then(
@@ -5597,7 +5944,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createActiveDirectory response %j', rawResponse);
+          this._log.debug('createActiveDirectory response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -5756,11 +6103,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateActiveDirectory response %j', rawResponse);
+          this._log.debug('updateActiveDirectory response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateActiveDirectory request %j', request);
+    this._log.debug('updateActiveDirectory request %j', request);
     return this.innerApiCalls
       .updateActiveDirectory(request, options, wrappedCallback)
       ?.then(
@@ -5772,7 +6119,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateActiveDirectory response %j', rawResponse);
+          this._log.debug('updateActiveDirectory response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -5925,11 +6272,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteActiveDirectory response %j', rawResponse);
+          this._log.debug('deleteActiveDirectory response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteActiveDirectory request %j', request);
+    this._log.debug('deleteActiveDirectory request %j', request);
     return this.innerApiCalls
       .deleteActiveDirectory(request, options, wrappedCallback)
       ?.then(
@@ -5941,7 +6288,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteActiveDirectory response %j', rawResponse);
+          this._log.debug('deleteActiveDirectory response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -6101,11 +6448,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createKmsConfig response %j', rawResponse);
+          this._log.debug('createKmsConfig response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createKmsConfig request %j', request);
+    this._log.debug('createKmsConfig request %j', request);
     return this.innerApiCalls
       .createKmsConfig(request, options, wrappedCallback)
       ?.then(
@@ -6117,7 +6464,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createKmsConfig response %j', rawResponse);
+          this._log.debug('createKmsConfig response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -6276,11 +6623,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateKmsConfig response %j', rawResponse);
+          this._log.debug('updateKmsConfig response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateKmsConfig request %j', request);
+    this._log.debug('updateKmsConfig request %j', request);
     return this.innerApiCalls
       .updateKmsConfig(request, options, wrappedCallback)
       ?.then(
@@ -6292,7 +6639,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateKmsConfig response %j', rawResponse);
+          this._log.debug('updateKmsConfig response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -6446,11 +6793,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('encryptVolumes response %j', rawResponse);
+          this._log.debug('encryptVolumes response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('encryptVolumes request %j', request);
+    this._log.debug('encryptVolumes request %j', request);
     return this.innerApiCalls
       .encryptVolumes(request, options, wrappedCallback)
       ?.then(
@@ -6462,7 +6809,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('encryptVolumes response %j', rawResponse);
+          this._log.debug('encryptVolumes response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -6615,11 +6962,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteKmsConfig response %j', rawResponse);
+          this._log.debug('deleteKmsConfig response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteKmsConfig request %j', request);
+    this._log.debug('deleteKmsConfig request %j', request);
     return this.innerApiCalls
       .deleteKmsConfig(request, options, wrappedCallback)
       ?.then(
@@ -6631,7 +6978,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteKmsConfig response %j', rawResponse);
+          this._log.debug('deleteKmsConfig response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -6792,11 +7139,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createReplication response %j', rawResponse);
+          this._log.debug('createReplication response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createReplication request %j', request);
+    this._log.debug('createReplication request %j', request);
     return this.innerApiCalls
       .createReplication(request, options, wrappedCallback)
       ?.then(
@@ -6808,7 +7155,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createReplication response %j', rawResponse);
+          this._log.debug('createReplication response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -6962,11 +7309,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteReplication response %j', rawResponse);
+          this._log.debug('deleteReplication response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteReplication request %j', request);
+    this._log.debug('deleteReplication request %j', request);
     return this.innerApiCalls
       .deleteReplication(request, options, wrappedCallback)
       ?.then(
@@ -6978,7 +7325,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteReplication response %j', rawResponse);
+          this._log.debug('deleteReplication response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -7134,11 +7481,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateReplication response %j', rawResponse);
+          this._log.debug('updateReplication response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateReplication request %j', request);
+    this._log.debug('updateReplication request %j', request);
     return this.innerApiCalls
       .updateReplication(request, options, wrappedCallback)
       ?.then(
@@ -7150,7 +7497,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateReplication response %j', rawResponse);
+          this._log.debug('updateReplication response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -7311,11 +7658,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('stopReplication response %j', rawResponse);
+          this._log.debug('stopReplication response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('stopReplication request %j', request);
+    this._log.debug('stopReplication request %j', request);
     return this.innerApiCalls
       .stopReplication(request, options, wrappedCallback)
       ?.then(
@@ -7327,7 +7674,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('stopReplication response %j', rawResponse);
+          this._log.debug('stopReplication response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -7481,11 +7828,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('resumeReplication response %j', rawResponse);
+          this._log.debug('resumeReplication response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('resumeReplication request %j', request);
+    this._log.debug('resumeReplication request %j', request);
     return this.innerApiCalls
       .resumeReplication(request, options, wrappedCallback)
       ?.then(
@@ -7497,7 +7844,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('resumeReplication response %j', rawResponse);
+          this._log.debug('resumeReplication response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -7652,14 +7999,14 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info(
+          this._log.debug(
             'reverseReplicationDirection response %j',
             rawResponse,
           );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('reverseReplicationDirection request %j', request);
+    this._log.debug('reverseReplicationDirection request %j', request);
     return this.innerApiCalls
       .reverseReplicationDirection(request, options, wrappedCallback)
       ?.then(
@@ -7671,7 +8018,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'reverseReplicationDirection response %j',
             rawResponse,
           );
@@ -7839,11 +8186,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('establishPeering response %j', rawResponse);
+          this._log.debug('establishPeering response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('establishPeering request %j', request);
+    this._log.debug('establishPeering request %j', request);
     return this.innerApiCalls
       .establishPeering(request, options, wrappedCallback)
       ?.then(
@@ -7855,7 +8202,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('establishPeering response %j', rawResponse);
+          this._log.debug('establishPeering response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -8010,11 +8357,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('syncReplication response %j', rawResponse);
+          this._log.debug('syncReplication response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('syncReplication request %j', request);
+    this._log.debug('syncReplication request %j', request);
     return this.innerApiCalls
       .syncReplication(request, options, wrappedCallback)
       ?.then(
@@ -8026,7 +8373,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('syncReplication response %j', rawResponse);
+          this._log.debug('syncReplication response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -8188,11 +8535,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createBackupVault response %j', rawResponse);
+          this._log.debug('createBackupVault response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createBackupVault request %j', request);
+    this._log.debug('createBackupVault request %j', request);
     return this.innerApiCalls
       .createBackupVault(request, options, wrappedCallback)
       ?.then(
@@ -8204,7 +8551,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createBackupVault response %j', rawResponse);
+          this._log.debug('createBackupVault response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -8363,11 +8710,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateBackupVault response %j', rawResponse);
+          this._log.debug('updateBackupVault response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateBackupVault request %j', request);
+    this._log.debug('updateBackupVault request %j', request);
     return this.innerApiCalls
       .updateBackupVault(request, options, wrappedCallback)
       ?.then(
@@ -8379,7 +8726,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateBackupVault response %j', rawResponse);
+          this._log.debug('updateBackupVault response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -8533,11 +8880,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteBackupVault response %j', rawResponse);
+          this._log.debug('deleteBackupVault response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteBackupVault request %j', request);
+    this._log.debug('deleteBackupVault request %j', request);
     return this.innerApiCalls
       .deleteBackupVault(request, options, wrappedCallback)
       ?.then(
@@ -8549,7 +8896,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteBackupVault response %j', rawResponse);
+          this._log.debug('deleteBackupVault response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -8714,11 +9061,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createBackup response %j', rawResponse);
+          this._log.debug('createBackup response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createBackup request %j', request);
+    this._log.debug('createBackup request %j', request);
     return this.innerApiCalls
       .createBackup(request, options, wrappedCallback)
       ?.then(
@@ -8730,7 +9077,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createBackup response %j', rawResponse);
+          this._log.debug('createBackup response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -8884,11 +9231,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteBackup response %j', rawResponse);
+          this._log.debug('deleteBackup response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteBackup request %j', request);
+    this._log.debug('deleteBackup request %j', request);
     return this.innerApiCalls
       .deleteBackup(request, options, wrappedCallback)
       ?.then(
@@ -8900,7 +9247,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteBackup response %j', rawResponse);
+          this._log.debug('deleteBackup response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -9059,11 +9406,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateBackup response %j', rawResponse);
+          this._log.debug('updateBackup response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateBackup request %j', request);
+    this._log.debug('updateBackup request %j', request);
     return this.innerApiCalls
       .updateBackup(request, options, wrappedCallback)
       ?.then(
@@ -9075,7 +9422,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateBackup response %j', rawResponse);
+          this._log.debug('updateBackup response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -9237,11 +9584,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createBackupPolicy response %j', rawResponse);
+          this._log.debug('createBackupPolicy response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createBackupPolicy request %j', request);
+    this._log.debug('createBackupPolicy request %j', request);
     return this.innerApiCalls
       .createBackupPolicy(request, options, wrappedCallback)
       ?.then(
@@ -9253,7 +9600,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createBackupPolicy response %j', rawResponse);
+          this._log.debug('createBackupPolicy response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -9412,11 +9759,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateBackupPolicy response %j', rawResponse);
+          this._log.debug('updateBackupPolicy response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateBackupPolicy request %j', request);
+    this._log.debug('updateBackupPolicy request %j', request);
     return this.innerApiCalls
       .updateBackupPolicy(request, options, wrappedCallback)
       ?.then(
@@ -9428,7 +9775,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateBackupPolicy response %j', rawResponse);
+          this._log.debug('updateBackupPolicy response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -9582,11 +9929,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteBackupPolicy response %j', rawResponse);
+          this._log.debug('deleteBackupPolicy response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteBackupPolicy request %j', request);
+    this._log.debug('deleteBackupPolicy request %j', request);
     return this.innerApiCalls
       .deleteBackupPolicy(request, options, wrappedCallback)
       ?.then(
@@ -9598,7 +9945,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteBackupPolicy response %j', rawResponse);
+          this._log.debug('deleteBackupPolicy response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -9758,11 +10105,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createQuotaRule response %j', rawResponse);
+          this._log.debug('createQuotaRule response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createQuotaRule request %j', request);
+    this._log.debug('createQuotaRule request %j', request);
     return this.innerApiCalls
       .createQuotaRule(request, options, wrappedCallback)
       ?.then(
@@ -9774,7 +10121,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createQuotaRule response %j', rawResponse);
+          this._log.debug('createQuotaRule response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -9933,11 +10280,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateQuotaRule response %j', rawResponse);
+          this._log.debug('updateQuotaRule response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateQuotaRule request %j', request);
+    this._log.debug('updateQuotaRule request %j', request);
     return this.innerApiCalls
       .updateQuotaRule(request, options, wrappedCallback)
       ?.then(
@@ -9949,7 +10296,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateQuotaRule response %j', rawResponse);
+          this._log.debug('updateQuotaRule response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -10102,11 +10449,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteQuotaRule response %j', rawResponse);
+          this._log.debug('deleteQuotaRule response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteQuotaRule request %j', request);
+    this._log.debug('deleteQuotaRule request %j', request);
     return this.innerApiCalls
       .deleteQuotaRule(request, options, wrappedCallback)
       ?.then(
@@ -10118,7 +10465,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteQuotaRule response %j', rawResponse);
+          this._log.debug('deleteQuotaRule response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -10281,11 +10628,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('restoreBackupFiles response %j', rawResponse);
+          this._log.debug('restoreBackupFiles response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('restoreBackupFiles request %j', request);
+    this._log.debug('restoreBackupFiles request %j', request);
     return this.innerApiCalls
       .restoreBackupFiles(request, options, wrappedCallback)
       ?.then(
@@ -10297,7 +10644,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('restoreBackupFiles response %j', rawResponse);
+          this._log.debug('restoreBackupFiles response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -10457,11 +10804,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createHostGroup response %j', rawResponse);
+          this._log.debug('createHostGroup response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createHostGroup request %j', request);
+    this._log.debug('createHostGroup request %j', request);
     return this.innerApiCalls
       .createHostGroup(request, options, wrappedCallback)
       ?.then(
@@ -10473,7 +10820,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createHostGroup response %j', rawResponse);
+          this._log.debug('createHostGroup response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -10631,11 +10978,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateHostGroup response %j', rawResponse);
+          this._log.debug('updateHostGroup response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateHostGroup request %j', request);
+    this._log.debug('updateHostGroup request %j', request);
     return this.innerApiCalls
       .updateHostGroup(request, options, wrappedCallback)
       ?.then(
@@ -10647,7 +10994,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateHostGroup response %j', rawResponse);
+          this._log.debug('updateHostGroup response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -10802,11 +11149,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteHostGroup response %j', rawResponse);
+          this._log.debug('deleteHostGroup response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteHostGroup request %j', request);
+    this._log.debug('deleteHostGroup request %j', request);
     return this.innerApiCalls
       .deleteHostGroup(request, options, wrappedCallback)
       ?.then(
@@ -10818,7 +11165,7 @@ export class NetAppClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteHostGroup response %j', rawResponse);
+          this._log.debug('deleteHostGroup response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -10855,6 +11202,359 @@ export class NetAppClient {
     );
     return decodeOperation as LROperation<
       protos.google.protobuf.Empty,
+      protos.google.cloud.netapp.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Restores a backup to an ONTAP-mode volume.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.cloud.netapp.v1.BackupSource} request.backupSource
+   *   The backup source of the restore operation.
+   * @param {google.cloud.netapp.v1.OntapVolumeTarget} request.ontapVolumeTarget
+   *   The ONTAP volume target of the restore operation.
+   * @param {string} request.name
+   *   Required. The resource name of the ONTAP mode storage pool, in the format
+   *   of `projects/{project}/locations/{location}/storagePools/{storage_pool}`
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/net_app.restore_volume.js</caption>
+   * region_tag:netapp_v1_generated_NetApp_RestoreVolume_async
+   */
+  restoreVolume(
+    request?: protos.google.cloud.netapp.v1.IRestoreVolumeRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.netapp.v1.IRestoreVolumeResponse,
+        protos.google.cloud.netapp.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  restoreVolume(
+    request: protos.google.cloud.netapp.v1.IRestoreVolumeRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.netapp.v1.IRestoreVolumeResponse,
+        protos.google.cloud.netapp.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  restoreVolume(
+    request: protos.google.cloud.netapp.v1.IRestoreVolumeRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.netapp.v1.IRestoreVolumeResponse,
+        protos.google.cloud.netapp.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  restoreVolume(
+    request?: protos.google.cloud.netapp.v1.IRestoreVolumeRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.netapp.v1.IRestoreVolumeResponse,
+            protos.google.cloud.netapp.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.netapp.v1.IRestoreVolumeResponse,
+        protos.google.cloud.netapp.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.netapp.v1.IRestoreVolumeResponse,
+        protos.google.cloud.netapp.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.netapp.v1.IRestoreVolumeResponse,
+            protos.google.cloud.netapp.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug('restoreVolume response %j', rawResponse);
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('restoreVolume request %j', request);
+    return this.innerApiCalls
+      .restoreVolume(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.netapp.v1.IRestoreVolumeResponse,
+            protos.google.cloud.netapp.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('restoreVolume response %j', rawResponse);
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `restoreVolume()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/net_app.restore_volume.js</caption>
+   * region_tag:netapp_v1_generated_NetApp_RestoreVolume_async
+   */
+  async checkRestoreVolumeProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.netapp.v1.RestoreVolumeResponse,
+      protos.google.cloud.netapp.v1.OperationMetadata
+    >
+  > {
+    this._log.info('restoreVolume long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.restoreVolume,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.netapp.v1.RestoreVolumeResponse,
+      protos.google.cloud.netapp.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Updates the backup configuration for an ONTAP-mode volume.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The resource name of the StoragePool, in the format:
+   *   projects/{projectNumber}/locations/{locationId}/storagePools/{poolId}
+   * @param {string} request.volumeUuid
+   *   Required. The UUID of the ONTAP-mode volume.
+   * @param {google.cloud.netapp.v1.BackupConfig} request.backupConfig
+   *   Required. Backup configuration to apply.
+   * @param {google.protobuf.FieldMask} request.updateMask
+   *   Required. Field mask is used to specify the fields to be overwritten in the
+   *   BackupConfig for the Volume.
+   *   The fields specified in the update_mask are relative to the resource, not
+   *   the full request. A field will be overwritten if it is in the mask.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/net_app.update_backup_config.js</caption>
+   * region_tag:netapp_v1_generated_NetApp_UpdateBackupConfig_async
+   */
+  updateBackupConfig(
+    request?: protos.google.cloud.netapp.v1.IUpdateBackupConfigRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.netapp.v1.IUpdateBackupConfigResponse,
+        protos.google.cloud.netapp.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  updateBackupConfig(
+    request: protos.google.cloud.netapp.v1.IUpdateBackupConfigRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.netapp.v1.IUpdateBackupConfigResponse,
+        protos.google.cloud.netapp.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateBackupConfig(
+    request: protos.google.cloud.netapp.v1.IUpdateBackupConfigRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.netapp.v1.IUpdateBackupConfigResponse,
+        protos.google.cloud.netapp.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateBackupConfig(
+    request?: protos.google.cloud.netapp.v1.IUpdateBackupConfigRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.netapp.v1.IUpdateBackupConfigResponse,
+            protos.google.cloud.netapp.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.netapp.v1.IUpdateBackupConfigResponse,
+        protos.google.cloud.netapp.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.netapp.v1.IUpdateBackupConfigResponse,
+        protos.google.cloud.netapp.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.netapp.v1.IUpdateBackupConfigResponse,
+            protos.google.cloud.netapp.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug('updateBackupConfig response %j', rawResponse);
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('updateBackupConfig request %j', request);
+    return this.innerApiCalls
+      .updateBackupConfig(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.netapp.v1.IUpdateBackupConfigResponse,
+            protos.google.cloud.netapp.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('updateBackupConfig response %j', rawResponse);
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `updateBackupConfig()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/net_app.update_backup_config.js</caption>
+   * region_tag:netapp_v1_generated_NetApp_UpdateBackupConfig_async
+   */
+  async checkUpdateBackupConfigProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.netapp.v1.UpdateBackupConfigResponse,
+      protos.google.cloud.netapp.v1.OperationMetadata
+    >
+  > {
+    this._log.info('updateBackupConfig long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.updateBackupConfig,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.netapp.v1.UpdateBackupConfigResponse,
       protos.google.cloud.netapp.v1.OperationMetadata
     >;
   }
@@ -10971,11 +11671,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listStoragePools values %j', values);
+          this._log.debug('listStoragePools values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listStoragePools request %j', request);
+    this._log.debug('listStoragePools request %j', request);
     return this.innerApiCalls
       .listStoragePools(request, options, wrappedCallback)
       ?.then(
@@ -10984,7 +11684,7 @@ export class NetAppClient {
           protos.google.cloud.netapp.v1.IListStoragePoolsRequest | null,
           protos.google.cloud.netapp.v1.IListStoragePoolsResponse,
         ]) => {
-          this._log.info('listStoragePools values %j', response);
+          this._log.debug('listStoragePools values %j', response);
           return [response, input, output];
         },
       );
@@ -11034,7 +11734,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listStoragePools stream %j', request);
+    this._log.debug('listStoragePools stream %j', request);
     return this.descriptors.page.listStoragePools.createStream(
       this.innerApiCalls.listStoragePools as GaxCall,
       request,
@@ -11089,7 +11789,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listStoragePools iterate %j', request);
+    this._log.debug('listStoragePools iterate %j', request);
     return this.descriptors.page.listStoragePools.asyncIterate(
       this.innerApiCalls['listStoragePools'] as GaxCall,
       request as {},
@@ -11198,11 +11898,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listVolumes values %j', values);
+          this._log.debug('listVolumes values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listVolumes request %j', request);
+    this._log.debug('listVolumes request %j', request);
     return this.innerApiCalls
       .listVolumes(request, options, wrappedCallback)
       ?.then(
@@ -11211,7 +11911,7 @@ export class NetAppClient {
           protos.google.cloud.netapp.v1.IListVolumesRequest | null,
           protos.google.cloud.netapp.v1.IListVolumesResponse,
         ]) => {
-          this._log.info('listVolumes values %j', response);
+          this._log.debug('listVolumes values %j', response);
           return [response, input, output];
         },
       );
@@ -11260,7 +11960,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listVolumes stream %j', request);
+    this._log.debug('listVolumes stream %j', request);
     return this.descriptors.page.listVolumes.createStream(
       this.innerApiCalls.listVolumes as GaxCall,
       request,
@@ -11314,7 +12014,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listVolumes iterate %j', request);
+    this._log.debug('listVolumes iterate %j', request);
     return this.descriptors.page.listVolumes.asyncIterate(
       this.innerApiCalls['listVolumes'] as GaxCall,
       request as {},
@@ -11429,11 +12129,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listSnapshots values %j', values);
+          this._log.debug('listSnapshots values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listSnapshots request %j', request);
+    this._log.debug('listSnapshots request %j', request);
     return this.innerApiCalls
       .listSnapshots(request, options, wrappedCallback)
       ?.then(
@@ -11442,7 +12142,7 @@ export class NetAppClient {
           protos.google.cloud.netapp.v1.IListSnapshotsRequest | null,
           protos.google.cloud.netapp.v1.IListSnapshotsResponse,
         ]) => {
-          this._log.info('listSnapshots values %j', response);
+          this._log.debug('listSnapshots values %j', response);
           return [response, input, output];
         },
       );
@@ -11493,7 +12193,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listSnapshots stream %j', request);
+    this._log.debug('listSnapshots stream %j', request);
     return this.descriptors.page.listSnapshots.createStream(
       this.innerApiCalls.listSnapshots as GaxCall,
       request,
@@ -11549,7 +12249,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listSnapshots iterate %j', request);
+    this._log.debug('listSnapshots iterate %j', request);
     return this.descriptors.page.listSnapshots.asyncIterate(
       this.innerApiCalls['listSnapshots'] as GaxCall,
       request as {},
@@ -11668,11 +12368,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listActiveDirectories values %j', values);
+          this._log.debug('listActiveDirectories values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listActiveDirectories request %j', request);
+    this._log.debug('listActiveDirectories request %j', request);
     return this.innerApiCalls
       .listActiveDirectories(request, options, wrappedCallback)
       ?.then(
@@ -11681,7 +12381,7 @@ export class NetAppClient {
           protos.google.cloud.netapp.v1.IListActiveDirectoriesRequest | null,
           protos.google.cloud.netapp.v1.IListActiveDirectoriesResponse,
         ]) => {
-          this._log.info('listActiveDirectories values %j', response);
+          this._log.debug('listActiveDirectories values %j', response);
           return [response, input, output];
         },
       );
@@ -11730,7 +12430,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listActiveDirectories stream %j', request);
+    this._log.debug('listActiveDirectories stream %j', request);
     return this.descriptors.page.listActiveDirectories.createStream(
       this.innerApiCalls.listActiveDirectories as GaxCall,
       request,
@@ -11784,7 +12484,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listActiveDirectories iterate %j', request);
+    this._log.debug('listActiveDirectories iterate %j', request);
     return this.descriptors.page.listActiveDirectories.asyncIterate(
       this.innerApiCalls['listActiveDirectories'] as GaxCall,
       request as {},
@@ -11897,11 +12597,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listKmsConfigs values %j', values);
+          this._log.debug('listKmsConfigs values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listKmsConfigs request %j', request);
+    this._log.debug('listKmsConfigs request %j', request);
     return this.innerApiCalls
       .listKmsConfigs(request, options, wrappedCallback)
       ?.then(
@@ -11910,7 +12610,7 @@ export class NetAppClient {
           protos.google.cloud.netapp.v1.IListKmsConfigsRequest | null,
           protos.google.cloud.netapp.v1.IListKmsConfigsResponse,
         ]) => {
-          this._log.info('listKmsConfigs values %j', response);
+          this._log.debug('listKmsConfigs values %j', response);
           return [response, input, output];
         },
       );
@@ -11959,7 +12659,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listKmsConfigs stream %j', request);
+    this._log.debug('listKmsConfigs stream %j', request);
     return this.descriptors.page.listKmsConfigs.createStream(
       this.innerApiCalls.listKmsConfigs as GaxCall,
       request,
@@ -12013,7 +12713,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listKmsConfigs iterate %j', request);
+    this._log.debug('listKmsConfigs iterate %j', request);
     return this.descriptors.page.listKmsConfigs.asyncIterate(
       this.innerApiCalls['listKmsConfigs'] as GaxCall,
       request as {},
@@ -12134,11 +12834,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listReplications values %j', values);
+          this._log.debug('listReplications values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listReplications request %j', request);
+    this._log.debug('listReplications request %j', request);
     return this.innerApiCalls
       .listReplications(request, options, wrappedCallback)
       ?.then(
@@ -12147,7 +12847,7 @@ export class NetAppClient {
           protos.google.cloud.netapp.v1.IListReplicationsRequest | null,
           protos.google.cloud.netapp.v1.IListReplicationsResponse,
         ]) => {
-          this._log.info('listReplications values %j', response);
+          this._log.debug('listReplications values %j', response);
           return [response, input, output];
         },
       );
@@ -12198,7 +12898,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listReplications stream %j', request);
+    this._log.debug('listReplications stream %j', request);
     return this.descriptors.page.listReplications.createStream(
       this.innerApiCalls.listReplications as GaxCall,
       request,
@@ -12254,7 +12954,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listReplications iterate %j', request);
+    this._log.debug('listReplications iterate %j', request);
     return this.descriptors.page.listReplications.asyncIterate(
       this.innerApiCalls['listReplications'] as GaxCall,
       request as {},
@@ -12375,11 +13075,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listBackupVaults values %j', values);
+          this._log.debug('listBackupVaults values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listBackupVaults request %j', request);
+    this._log.debug('listBackupVaults request %j', request);
     return this.innerApiCalls
       .listBackupVaults(request, options, wrappedCallback)
       ?.then(
@@ -12388,7 +13088,7 @@ export class NetAppClient {
           protos.google.cloud.netapp.v1.IListBackupVaultsRequest | null,
           protos.google.cloud.netapp.v1.IListBackupVaultsResponse,
         ]) => {
-          this._log.info('listBackupVaults values %j', response);
+          this._log.debug('listBackupVaults values %j', response);
           return [response, input, output];
         },
       );
@@ -12439,7 +13139,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listBackupVaults stream %j', request);
+    this._log.debug('listBackupVaults stream %j', request);
     return this.descriptors.page.listBackupVaults.createStream(
       this.innerApiCalls.listBackupVaults as GaxCall,
       request,
@@ -12495,7 +13195,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listBackupVaults iterate %j', request);
+    this._log.debug('listBackupVaults iterate %j', request);
     return this.descriptors.page.listBackupVaults.asyncIterate(
       this.innerApiCalls['listBackupVaults'] as GaxCall,
       request as {},
@@ -12617,11 +13317,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listBackups values %j', values);
+          this._log.debug('listBackups values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listBackups request %j', request);
+    this._log.debug('listBackups request %j', request);
     return this.innerApiCalls
       .listBackups(request, options, wrappedCallback)
       ?.then(
@@ -12630,7 +13330,7 @@ export class NetAppClient {
           protos.google.cloud.netapp.v1.IListBackupsRequest | null,
           protos.google.cloud.netapp.v1.IListBackupsResponse,
         ]) => {
-          this._log.info('listBackups values %j', response);
+          this._log.debug('listBackups values %j', response);
           return [response, input, output];
         },
       );
@@ -12692,7 +13392,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listBackups stream %j', request);
+    this._log.debug('listBackups stream %j', request);
     return this.descriptors.page.listBackups.createStream(
       this.innerApiCalls.listBackups as GaxCall,
       request,
@@ -12759,7 +13459,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listBackups iterate %j', request);
+    this._log.debug('listBackups iterate %j', request);
     return this.descriptors.page.listBackups.asyncIterate(
       this.innerApiCalls['listBackups'] as GaxCall,
       request as {},
@@ -12878,11 +13578,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listBackupPolicies values %j', values);
+          this._log.debug('listBackupPolicies values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listBackupPolicies request %j', request);
+    this._log.debug('listBackupPolicies request %j', request);
     return this.innerApiCalls
       .listBackupPolicies(request, options, wrappedCallback)
       ?.then(
@@ -12891,7 +13591,7 @@ export class NetAppClient {
           protos.google.cloud.netapp.v1.IListBackupPoliciesRequest | null,
           protos.google.cloud.netapp.v1.IListBackupPoliciesResponse,
         ]) => {
-          this._log.info('listBackupPolicies values %j', response);
+          this._log.debug('listBackupPolicies values %j', response);
           return [response, input, output];
         },
       );
@@ -12940,7 +13640,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listBackupPolicies stream %j', request);
+    this._log.debug('listBackupPolicies stream %j', request);
     return this.descriptors.page.listBackupPolicies.createStream(
       this.innerApiCalls.listBackupPolicies as GaxCall,
       request,
@@ -12994,7 +13694,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listBackupPolicies iterate %j', request);
+    this._log.debug('listBackupPolicies iterate %j', request);
     return this.descriptors.page.listBackupPolicies.asyncIterate(
       this.innerApiCalls['listBackupPolicies'] as GaxCall,
       request as {},
@@ -13107,11 +13807,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listQuotaRules values %j', values);
+          this._log.debug('listQuotaRules values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listQuotaRules request %j', request);
+    this._log.debug('listQuotaRules request %j', request);
     return this.innerApiCalls
       .listQuotaRules(request, options, wrappedCallback)
       ?.then(
@@ -13120,7 +13820,7 @@ export class NetAppClient {
           protos.google.cloud.netapp.v1.IListQuotaRulesRequest | null,
           protos.google.cloud.netapp.v1.IListQuotaRulesResponse,
         ]) => {
-          this._log.info('listQuotaRules values %j', response);
+          this._log.debug('listQuotaRules values %j', response);
           return [response, input, output];
         },
       );
@@ -13169,7 +13869,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listQuotaRules stream %j', request);
+    this._log.debug('listQuotaRules stream %j', request);
     return this.descriptors.page.listQuotaRules.createStream(
       this.innerApiCalls.listQuotaRules as GaxCall,
       request,
@@ -13223,7 +13923,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listQuotaRules iterate %j', request);
+    this._log.debug('listQuotaRules iterate %j', request);
     return this.descriptors.page.listQuotaRules.asyncIterate(
       this.innerApiCalls['listQuotaRules'] as GaxCall,
       request as {},
@@ -13337,11 +14037,11 @@ export class NetAppClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listHostGroups values %j', values);
+          this._log.debug('listHostGroups values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listHostGroups request %j', request);
+    this._log.debug('listHostGroups request %j', request);
     return this.innerApiCalls
       .listHostGroups(request, options, wrappedCallback)
       ?.then(
@@ -13350,7 +14050,7 @@ export class NetAppClient {
           protos.google.cloud.netapp.v1.IListHostGroupsRequest | null,
           protos.google.cloud.netapp.v1.IListHostGroupsResponse,
         ]) => {
-          this._log.info('listHostGroups values %j', response);
+          this._log.debug('listHostGroups values %j', response);
           return [response, input, output];
         },
       );
@@ -13399,7 +14099,7 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listHostGroups stream %j', request);
+    this._log.debug('listHostGroups stream %j', request);
     return this.descriptors.page.listHostGroups.createStream(
       this.innerApiCalls.listHostGroups as GaxCall,
       request,
@@ -13453,12 +14153,259 @@ export class NetAppClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listHostGroups iterate %j', request);
+    this._log.debug('listHostGroups iterate %j', request);
     return this.descriptors.page.listHostGroups.asyncIterate(
       this.innerApiCalls['listHostGroups'] as GaxCall,
       request as {},
       callSettings,
     ) as AsyncIterable<protos.google.cloud.netapp.v1.IHostGroup>;
+  }
+  /**
+   * Lists backup configurations for all volumes in an ONTAP-mode Storage Pool.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The ONTAP StoragePool for which to retrieve backup configuration
+   *   information, in the format
+   *   `projects/{project}/locations/{location}/storagePools/{storage_pool}`.
+   * @param {number} [request.pageSize]
+   *   Optional. The maximum number of items to return. The service may return
+   *   fewer than this value. The maximum value is 1000; values above 1000 will be
+   *   coerced to 1000. If unspecified or set to 0, a default of 50 will be used.
+   * @param {string} [request.pageToken]
+   *   Optional. The next_page_token value to use if there are additional
+   *   results to retrieve for this list request.
+   * @param {string} [request.orderBy]
+   *   Optional. Sort results. Supported values are "volume_id" or ""
+   * @param {string} [request.filter]
+   *   Optional. The standard list filter.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.cloud.netapp.v1.VolumeBackupConfig|VolumeBackupConfig}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `listBackupConfigsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listBackupConfigs(
+    request?: protos.google.cloud.netapp.v1.IListBackupConfigsRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.netapp.v1.IVolumeBackupConfig[],
+      protos.google.cloud.netapp.v1.IListBackupConfigsRequest | null,
+      protos.google.cloud.netapp.v1.IListBackupConfigsResponse,
+    ]
+  >;
+  listBackupConfigs(
+    request: protos.google.cloud.netapp.v1.IListBackupConfigsRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.cloud.netapp.v1.IListBackupConfigsRequest,
+      | protos.google.cloud.netapp.v1.IListBackupConfigsResponse
+      | null
+      | undefined,
+      protos.google.cloud.netapp.v1.IVolumeBackupConfig
+    >,
+  ): void;
+  listBackupConfigs(
+    request: protos.google.cloud.netapp.v1.IListBackupConfigsRequest,
+    callback: PaginationCallback<
+      protos.google.cloud.netapp.v1.IListBackupConfigsRequest,
+      | protos.google.cloud.netapp.v1.IListBackupConfigsResponse
+      | null
+      | undefined,
+      protos.google.cloud.netapp.v1.IVolumeBackupConfig
+    >,
+  ): void;
+  listBackupConfigs(
+    request?: protos.google.cloud.netapp.v1.IListBackupConfigsRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.cloud.netapp.v1.IListBackupConfigsRequest,
+          | protos.google.cloud.netapp.v1.IListBackupConfigsResponse
+          | null
+          | undefined,
+          protos.google.cloud.netapp.v1.IVolumeBackupConfig
+        >,
+    callback?: PaginationCallback<
+      protos.google.cloud.netapp.v1.IListBackupConfigsRequest,
+      | protos.google.cloud.netapp.v1.IListBackupConfigsResponse
+      | null
+      | undefined,
+      protos.google.cloud.netapp.v1.IVolumeBackupConfig
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.netapp.v1.IVolumeBackupConfig[],
+      protos.google.cloud.netapp.v1.IListBackupConfigsRequest | null,
+      protos.google.cloud.netapp.v1.IListBackupConfigsResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.cloud.netapp.v1.IListBackupConfigsRequest,
+          | protos.google.cloud.netapp.v1.IListBackupConfigsResponse
+          | null
+          | undefined,
+          protos.google.cloud.netapp.v1.IVolumeBackupConfig
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug('listBackupConfigs values %j', values);
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('listBackupConfigs request %j', request);
+    return this.innerApiCalls
+      .listBackupConfigs(request, options, wrappedCallback)
+      ?.then(
+        ([response, input, output]: [
+          protos.google.cloud.netapp.v1.IVolumeBackupConfig[],
+          protos.google.cloud.netapp.v1.IListBackupConfigsRequest | null,
+          protos.google.cloud.netapp.v1.IListBackupConfigsResponse,
+        ]) => {
+          this._log.debug('listBackupConfigs values %j', response);
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `listBackupConfigs`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The ONTAP StoragePool for which to retrieve backup configuration
+   *   information, in the format
+   *   `projects/{project}/locations/{location}/storagePools/{storage_pool}`.
+   * @param {number} [request.pageSize]
+   *   Optional. The maximum number of items to return. The service may return
+   *   fewer than this value. The maximum value is 1000; values above 1000 will be
+   *   coerced to 1000. If unspecified or set to 0, a default of 50 will be used.
+   * @param {string} [request.pageToken]
+   *   Optional. The next_page_token value to use if there are additional
+   *   results to retrieve for this list request.
+   * @param {string} [request.orderBy]
+   *   Optional. Sort results. Supported values are "volume_id" or ""
+   * @param {string} [request.filter]
+   *   Optional. The standard list filter.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.cloud.netapp.v1.VolumeBackupConfig|VolumeBackupConfig} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `listBackupConfigsAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listBackupConfigsStream(
+    request?: protos.google.cloud.netapp.v1.IListBackupConfigsRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listBackupConfigs'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listBackupConfigs stream %j', request);
+    return this.descriptors.page.listBackupConfigs.createStream(
+      this.innerApiCalls.listBackupConfigs as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `listBackupConfigs`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. The ONTAP StoragePool for which to retrieve backup configuration
+   *   information, in the format
+   *   `projects/{project}/locations/{location}/storagePools/{storage_pool}`.
+   * @param {number} [request.pageSize]
+   *   Optional. The maximum number of items to return. The service may return
+   *   fewer than this value. The maximum value is 1000; values above 1000 will be
+   *   coerced to 1000. If unspecified or set to 0, a default of 50 will be used.
+   * @param {string} [request.pageToken]
+   *   Optional. The next_page_token value to use if there are additional
+   *   results to retrieve for this list request.
+   * @param {string} [request.orderBy]
+   *   Optional. Sort results. Supported values are "volume_id" or ""
+   * @param {string} [request.filter]
+   *   Optional. The standard list filter.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.cloud.netapp.v1.VolumeBackupConfig|VolumeBackupConfig}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/net_app.list_backup_configs.js</caption>
+   * region_tag:netapp_v1_generated_NetApp_ListBackupConfigs_async
+   */
+  listBackupConfigsAsync(
+    request?: protos.google.cloud.netapp.v1.IListBackupConfigsRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.cloud.netapp.v1.IVolumeBackupConfig> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listBackupConfigs'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listBackupConfigs iterate %j', request);
+    return this.descriptors.page.listBackupConfigs.asyncIterate(
+      this.innerApiCalls['listBackupConfigs'] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.cloud.netapp.v1.IVolumeBackupConfig>;
   }
 
   /**

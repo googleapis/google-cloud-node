@@ -1,5 +1,47 @@
 # Changelog
 
+## [0.13.1](https://github.com/googleapis/google-cloud-node/compare/ces-v0.13.0...ces-v0.13.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** Bump google-gax minimum version to ^6.18.1 ([#10142](https://github.com/googleapis/google-cloud-node/issues/10142)) ([c148008](https://github.com/googleapis/google-cloud-node/commit/c14800842c5fa7243b348d75bcd10656648b11c2))
+
+## [0.13.0](https://github.com/googleapis/google-cloud-node/compare/ces-v0.12.0...ces-v0.13.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
+## [0.12.0](https://github.com/googleapis/google-cloud-node/compare/ces-v0.11.0...ces-v0.12.0) (2026-12-03)
+
+
+### Features
+
+* Update API sources and regenerate ([#9849](https://github.com/googleapis/google-cloud-node/issues/9849)) ([7144c27](https://github.com/googleapis/google-cloud-node/commit/7144c2745bb0c2bf8f19743c93e34b4bd0d50ba7))
+
+## [0.11.0](https://github.com/googleapis/google-cloud-node/compare/ces-v0.10.0...ces-v0.11.0) (2026-11-02)
+
+
+### Features
+
+* Update API sources and regenerate ([#9769](https://github.com/googleapis/google-cloud-node/issues/9769)) ([5437a0b](https://github.com/googleapis/google-cloud-node/commit/5437a0be98cb47e56f549f3e7212014572f2cf2e))
+
+## [0.10.0](https://github.com/googleapis/google-cloud-node/compare/ces-v0.9.1...ces-v0.10.0) (2026-10-08)
+
+
+### Features
+
+* Update API sources and regenerate ([#9554](https://github.com/googleapis/google-cloud-node/issues/9554)) ([8b6837a](https://github.com/googleapis/google-cloud-node/commit/8b6837a9757cc8bb281e0611b173cb19b58d4ac5))
+
+## [0.9.1](https://github.com/googleapis/google-cloud-node/compare/ces-v0.9.0...ces-v0.9.1) (2026-09-28)
+
+
+### Bug Fixes
+
+* Update package.json and .gitignore across packages ([#9378](https://github.com/googleapis/google-cloud-node/issues/9378)) ([9c54cec](https://github.com/googleapis/google-cloud-node/commit/9c54cece565b5cbcae63a9856c1ef3448307d46e))
+
 ## [0.9.0](https://github.com/googleapis/google-cloud-node/compare/ces-v0.8.0...ces-v0.9.0) (2026-09-08)
 
 

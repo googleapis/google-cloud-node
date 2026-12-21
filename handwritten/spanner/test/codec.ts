@@ -15,12 +15,11 @@
  */
 
 import * as assert from 'assert';
-import {before, beforeEach, afterEach, describe, it} from 'mocha';
-import * as proxyquire from 'proxyquire';
+import {afterEach, beforeEach, describe, it} from 'mocha';
 import * as sinon from 'sinon';
+import * as vm from 'vm';
 import {Big} from 'big.js';
 import {PreciseDate} from '@google-cloud/precise-date';
-import {GrpcService} from '../src/common-grpc/service';
 import {protos} from '@google-cloud/spanner-api';
 import google = protos.google;
 import {GoogleError} from 'google-gax';
@@ -28,24 +27,14 @@ import {util} from 'protobufjs';
 import * as crypto from 'crypto';
 import Long = util.Long;
 import {isString} from '../src/helper';
+import {codec as realCodec, formatColumnSerializationError} from '../src/codec';
+// Typed as any to support legacy test fixtures that pass duck-typed objects or loose parameters.
+const codec: any = realCodec;
 const singer = require('./data/singer');
 const music = singer.examples.spanner.music;
 
 describe('codec', () => {
-  let codec;
-
   const sandbox = sinon.createSandbox();
-
-  before(() => {
-    codec = proxyquire('../src/codec.js', {
-      './common-grpc/service': {GrpcService},
-    }).codec;
-  });
-
-  beforeEach(() => {
-    sandbox.stub(GrpcService, 'encodeValue_').callsFake(value => value);
-    sandbox.stub(GrpcService, 'decodeValue_').callsFake(value => value);
-  });
 
   afterEach(() => sandbox.restore());
 
@@ -990,7 +979,7 @@ describe('codec', () => {
           value: music.Genre.JAZZ,
           fullName: 'examples.spanner.music.Genre',
         }).toJSON(),
-        1,
+        '1',
       );
     });
   });
@@ -1221,7 +1210,6 @@ describe('codec', () => {
     });
 
     it('should return null values as null', () => {
-      (GrpcService.decodeValue_ as sinon.SinonStub).returns(null);
       const decoded = codec.decode(null, BYPASS_FIELD);
       assert.strictEqual(decoded, null);
     });
@@ -1235,6 +1223,16 @@ describe('codec', () => {
       });
 
       assert.deepStrictEqual(decoded, expected);
+    });
+
+    it('should pass through pre-decoded Buffer for BYTES', () => {
+      const buf = Buffer.from('bytes value');
+
+      const decoded = codec.decode(buf, {
+        code: google.spanner.v1.TypeCode.BYTES,
+      });
+
+      assert.strictEqual(decoded, buf);
     });
 
     it('should decode ProtoMessage', () => {
@@ -1260,6 +1258,45 @@ describe('codec', () => {
       );
 
       assert.deepStrictEqual(decoded, expected);
+    });
+
+    it('should decode pre-decoded Buffer for PROTO in standard and JSON modes', () => {
+      const rawBytes = Buffer.from(
+        music.SingerInfo.encode({
+          singerId: 1,
+          genre: music.Genre.POP,
+          birthDate: 'January',
+          nationality: 'Country1',
+        }).finish(),
+      );
+      const protoType = {
+        code: google.spanner.v1.TypeCode.PROTO,
+        protoTypeFqn: 'examples.spanner.music.SingerInfo',
+      };
+
+      const decodedStandard = codec.decode(
+        rawBytes,
+        protoType,
+        music.SingerInfo,
+      );
+      assert(decodedStandard instanceof codec.ProtoMessage);
+      assert.strictEqual(decodedStandard.value, rawBytes);
+
+      const jsonDecoderWithMeta = codec.getDecoder(
+        protoType,
+        music.SingerInfo,
+        {},
+      );
+      const decodedJson = jsonDecoderWithMeta(rawBytes);
+      assert.strictEqual(decodedJson.birthDate, 'January');
+      assert.strictEqual(decodedJson.nationality, 'Country1');
+
+      const rawTextBytes = Buffer.from('plain-proto-bytes');
+      const jsonDecoderWithoutMeta = codec.getDecoder(protoType, undefined, {});
+      assert.strictEqual(
+        jsonDecoderWithoutMeta(rawTextBytes),
+        'plain-proto-bytes',
+      );
     });
 
     it('should decode ProtoEnum (non-JSON mode)', () => {
@@ -1453,6 +1490,17 @@ describe('codec', () => {
       assert.deepStrictEqual(decoded, expected);
     });
 
+    it('should decode Date instance as TIMESTAMP', () => {
+      const value = new Date('2026-01-01T12:34:56.789Z');
+      const expected = new PreciseDate(value);
+      const decoded = codec.decode(value, {
+        code: google.spanner.v1.TypeCode.TIMESTAMP,
+      });
+
+      assert.deepStrictEqual(decoded, expected);
+      assert.strictEqual(Number.isNaN(decoded.getTime()), false);
+    });
+
     it('should decode pre-1970 TIMESTAMP preserving -0 nanosecond sign correctness', () => {
       const timestampStr = '1933-03-03T00:00:00.000Z';
       const expected = new PreciseDate(timestampStr);
@@ -1461,6 +1509,167 @@ describe('codec', () => {
       });
 
       assert.deepStrictEqual(decoded, expected);
+    });
+
+    it('should decode {seconds, nanos} TIMESTAMP structs across epoch, pre-1970, and max bounds', () => {
+      const type = {code: google.spanner.v1.TypeCode.TIMESTAMP};
+      const secondsList = [-62135596800, -2, -1, 0, 1, 253402300799];
+      const nanosList = [-0, 0, 1, 999, 1000, 999999, 1000001, 999999999];
+
+      for (const seconds of secondsList) {
+        for (const nanos of nanosList) {
+          const struct = {seconds, nanos};
+          const expected = new PreciseDate(struct);
+          const decoded = codec.decode(struct, type);
+          assert.deepStrictEqual(decoded, expected);
+          assert.strictEqual(decoded.toISOString(), expected.toISOString());
+          assert.strictEqual(
+            decoded.getFullTimeString(),
+            expected.getFullTimeString(),
+          );
+        }
+      }
+    });
+
+    it('should decode TIMESTAMP structs and ISO strings accurately under sinon fake timers', () => {
+      sandbox.useFakeTimers(new Date('2025-01-01T00:00:00Z').getTime());
+      const type = {code: google.spanner.v1.TypeCode.TIMESTAMP};
+
+      const struct = {seconds: 1700000000, nanos: 123456789};
+      const expectedStruct = new PreciseDate(struct);
+      const decodedStruct = codec.decode(struct, type);
+      assert.deepStrictEqual(decodedStruct, expectedStruct);
+      assert.strictEqual(
+        decodedStruct.getFullTimeString(),
+        expectedStruct.getFullTimeString(),
+      );
+
+      const iso = '2021-05-11T16:46:04.872345678Z';
+      const expectedIso = new PreciseDate(iso);
+      const decodedIso = codec.decode(iso, type);
+      assert.deepStrictEqual(decodedIso, expectedIso);
+      assert.strictEqual(
+        decodedIso.getFullTimeString(),
+        expectedIso.getFullTimeString(),
+      );
+    });
+
+    it('should preserve sub-millisecond precision when decoding a PreciseDate instance', () => {
+      const value = new PreciseDate('2021-05-11T16:46:04.123456789123Z');
+      const decoded = codec.decode(value, {
+        code: google.spanner.v1.TypeCode.TIMESTAMP,
+      });
+
+      assert.strictEqual(decoded, value);
+      assert.strictEqual(decoded.getMicroseconds(), 456);
+      assert.strictEqual(decoded.getNanoseconds(), 789);
+      assert.strictEqual(decoded.getPicoseconds(), 123);
+    });
+
+    it('should fall back accurately for DateTuple, cross-realm Date, boxed String, and out-of-range structs', () => {
+      const type = {code: google.spanner.v1.TypeCode.TIMESTAMP};
+
+      const tuple: [number, number] = [1700000000, 123456789];
+      assert.deepStrictEqual(codec.decode(tuple, type), new PreciseDate(tuple));
+
+      const crossRealmDate = vm.runInNewContext('new Date(1700000000123)');
+      assert.deepStrictEqual(
+        codec.decode(crossRealmDate, type),
+        new PreciseDate(crossRealmDate),
+      );
+
+      // eslint-disable-next-line no-new-wrappers
+      const boxedStr = new String('2021-05-11T16:46:04.123456789Z');
+      assert.deepStrictEqual(
+        codec.decode(boxedStr, type),
+        new PreciseDate(boxedStr as unknown as string),
+      );
+
+      const edgeStructs = [
+        {seconds: 253402300800, nanos: 0},
+        {seconds: 1.5, nanos: 0},
+        {seconds: 100, nanos: -1},
+        {seconds: 100, nanos: 1_000_000_000},
+      ];
+      for (const s of edgeStructs) {
+        const decoded = codec.decode(s, type);
+        const expected = new PreciseDate(s);
+        assert.deepStrictEqual(decoded, expected);
+      }
+    });
+
+    it('should preserve picoseconds for ISO timestamps with more than 9 fractional digits', () => {
+      const picoIso = '2021-05-11T16:46:04.123456789456Z';
+      const expected = new PreciseDate(picoIso);
+      const decoded = codec.decode(picoIso, {
+        code: google.spanner.v1.TypeCode.TIMESTAMP,
+      });
+
+      assert.deepStrictEqual(decoded, expected);
+      assert.strictEqual(decoded.getPicoseconds(), 456);
+    });
+
+    it('should decode ISO TIMESTAMP strings at Spanner min, epoch, and max bounds', () => {
+      const type = {code: google.spanner.v1.TypeCode.TIMESTAMP};
+      const isoBounds = [
+        '0001-01-01T00:00:00Z',
+        '1970-01-01T00:00:00Z',
+        '9999-12-31T23:59:59.999999999Z',
+      ];
+
+      for (const iso of isoBounds) {
+        const expected = new PreciseDate(iso);
+        const decoded = codec.decode(iso, type);
+        assert.deepStrictEqual(decoded, expected);
+        assert.strictEqual(
+          decoded.getFullTimeString(),
+          expected.getFullTimeString(),
+        );
+      }
+    });
+
+    it('should reject non-ASCII-digit ISO timestamp components instead of Number-coercing them', () => {
+      const type = {code: google.spanner.v1.TypeCode.TIMESTAMP};
+      const malformedStrings = [
+        '2e03-01-01T00:00:00Z',
+        '2021- 1-01T00:00:00Z',
+        '+202-01-01T00:00:00Z',
+        '2021-01-01T00:00:00.Z',
+        '2021-01-01T00:00:00.1e2Z',
+      ];
+
+      for (const str of malformedStrings) {
+        const decoded = codec.decode(str, type);
+        const expected = new PreciseDate(str);
+        assert.ok(decoded instanceof PreciseDate);
+        if (Number.isNaN(expected.getTime())) {
+          assert.strictEqual(Number.isNaN(decoded.getTime()), true);
+        } else {
+          assert.deepStrictEqual(decoded, expected);
+        }
+      }
+    });
+
+    it('should fall back to PreciseDate for short strings and non-UTC ISO offsets', () => {
+      const type = {code: google.spanner.v1.TypeCode.TIMESTAMP};
+
+      for (const validStr of [
+        '2021-05-11T16:46:04.123456789+02:00',
+        '2021-05-11',
+      ]) {
+        const expected = new PreciseDate(validStr);
+        const decoded = codec.decode(validStr, type);
+        assert.strictEqual(Number.isNaN(decoded.getTime()), false);
+        assert.deepStrictEqual(decoded, expected);
+        assert.strictEqual(
+          decoded.getFullTimeString(),
+          expected.getFullTimeString(),
+        );
+      }
+
+      const invalidShort = codec.decode('short', type);
+      assert.ok(invalidShort instanceof PreciseDate);
+      assert.strictEqual(Number.isNaN(invalidShort.getTime()), true);
     });
 
     it('should decode DATE', () => {
@@ -2001,6 +2210,102 @@ describe('codec', () => {
         assert(!(jsonDefaultResult instanceof codec.Struct));
         assert.deepStrictEqual(jsonDefaultResult, {field: 'test-value'});
       });
+
+      it('should match Struct#toJSON error formatting for out-of-bounds INT64 in STRUCT and ARRAY<STRUCT>', () => {
+        const structType = {
+          code: google.spanner.v1.TypeCode.STRUCT,
+          structType: {
+            fields: [
+              {name: 'ok', type: {code: google.spanner.v1.TypeCode.STRING}},
+              {name: 'big', type: {code: google.spanner.v1.TypeCode.INT64}},
+            ],
+          },
+        };
+        const rawStruct = ['hello', '9223372036854775807'];
+
+        let legacyErr: Error | undefined;
+        try {
+          codec.decode(rawStruct, structType).toJSON({wrapNumbers: false});
+        } catch (e) {
+          legacyErr = e as Error;
+        }
+
+        const fastJsonDecoder = codec.getDecoder(structType as any, undefined, {
+          wrapStructs: false,
+          wrapNumbers: false,
+        });
+        let fastErr: Error | undefined;
+        try {
+          fastJsonDecoder(rawStruct);
+        } catch (e) {
+          fastErr = e as Error;
+        }
+
+        assert(legacyErr instanceof GoogleError);
+        assert(fastErr instanceof GoogleError);
+        assert.strictEqual(fastErr.message, legacyErr.message);
+
+        // ARRAY<STRUCT> error formatting parity
+        const arrayStructType = {
+          code: google.spanner.v1.TypeCode.ARRAY,
+          arrayElementType: structType,
+        };
+        const fastArrDecoder = codec.getDecoder(
+          arrayStructType as any,
+          undefined,
+          {wrapStructs: false, wrapNumbers: false},
+        );
+        assert.throws(
+          () => fastArrDecoder([rawStruct]),
+          (err: Error) => {
+            assert(err instanceof GoogleError);
+            assert.strictEqual(err.message, legacyErr!.message);
+            return true;
+          },
+        );
+      });
+    });
+
+    describe('formatColumnSerializationError', () => {
+      it('should mutate mutable Error instances in place and preserve prototype and metadata', () => {
+        const original = new GoogleError(
+          'Integer 9223372036854775807 is out of bounds.',
+        );
+        original.code = 3;
+        const originalStack = original.stack;
+
+        const formatted = formatColumnSerializationError('big_col', original);
+
+        assert.strictEqual(formatted, original);
+        assert(formatted instanceof GoogleError);
+        assert.strictEqual((formatted as GoogleError).code, 3);
+        assert.strictEqual(formatted.stack, originalStack);
+        assert.strictEqual(
+          formatted.message,
+          'Serializing column "big_col" encountered an error: Integer 9223372036854775807 is out of bounds. Call row.toJSON({ wrapNumbers: true }) to receive a custom type.',
+        );
+      });
+
+      it('should wrap frozen Error and non-Error thrown values safely', () => {
+        const frozen = Object.freeze(new Error('frozen failure'));
+        const cases: Array<{input: unknown; expectedSubstr: string}> = [
+          {input: frozen, expectedSubstr: 'frozen failure'},
+          {input: 'boom', expectedSubstr: 'boom'},
+          {input: Object.create(null), expectedSubstr: '[object Object]'},
+          {input: undefined, expectedSubstr: 'undefined'},
+        ];
+
+        for (const {input, expectedSubstr} of cases) {
+          const formatted = formatColumnSerializationError('col_x', input);
+          assert.notStrictEqual(formatted, input);
+          assert(formatted instanceof Error);
+          assert(
+            formatted.message.includes(
+              `encountered an error: ${expectedSubstr}`,
+            ),
+          );
+        }
+      });
     });
 
     describe('getDecoder wrapNumbers options', () => {
@@ -2078,16 +2383,17 @@ describe('codec', () => {
   });
 
   describe('encode', () => {
-    it('should return the value from the common encoder', () => {
-      const value = {};
-      const defaultEncodedValue = '{}';
+    it('should encode NULL', () => {
+      assert.deepStrictEqual(codec.encode(null), {nullValue: 0});
+    });
 
-      (GrpcService.encodeValue_ as sinon.SinonStub)
-        .withArgs(value)
-        .returns(defaultEncodedValue);
+    it('should encode BOOL', () => {
+      assert.deepStrictEqual(codec.encode(true), {boolValue: true});
+      assert.deepStrictEqual(codec.encode(false), {boolValue: false});
+    });
 
-      const encoded = codec.encode(value);
-      assert.strictEqual(encoded, defaultEncodedValue);
+    it('should encode STRING', () => {
+      assert.deepStrictEqual(codec.encode('hi'), {stringValue: 'hi'});
     });
 
     it('should encode BYTES', () => {
@@ -2095,7 +2401,7 @@ describe('codec', () => {
 
       const encoded = codec.encode(value);
 
-      assert.strictEqual(encoded, value.toString('base64'));
+      assert.deepStrictEqual(encoded, {stringValue: value.toString('base64')});
     });
 
     it('should encode ProtoMessage', () => {
@@ -2115,10 +2421,11 @@ describe('codec', () => {
 
       const encoded = codec.encode(protoMessage);
 
-      assert.strictEqual(
-        encoded,
-        music.SingerInfo.encode(singerInfo).finish().toString('base64'),
-      );
+      assert.deepStrictEqual(encoded, {
+        stringValue: music.SingerInfo.encode(singerInfo)
+          .finish()
+          .toString('base64'),
+      });
     });
 
     it('should encode ProtoEnum', () => {
@@ -2131,19 +2438,87 @@ describe('codec', () => {
 
       const encoded = codec.encode(protoEnum);
 
-      assert.strictEqual(encoded, genre.toString());
+      assert.deepStrictEqual(encoded, {stringValue: genre.toString()});
+    });
+
+    it('should encode ProtoEnum with numeric value', () => {
+      const protoEnum = new codec.ProtoEnum({
+        value: 3,
+        fullName: 'examples.spanner.music.Genre',
+      });
+
+      const encoded = codec.encode(protoEnum);
+
+      assert.deepStrictEqual(encoded, {stringValue: '3'});
+    });
+
+    it('should encode ProtoEnum with string enum resolving to numeric value', () => {
+      const protoEnum = new codec.ProtoEnum({
+        value: 'ROCK',
+        enumObject: music.Genre,
+        fullName: 'examples.spanner.music.Genre',
+      });
+
+      const encoded = codec.encode(protoEnum);
+
+      assert.deepStrictEqual(encoded, {numberValue: music.Genre.ROCK});
     });
 
     it('should encode structs', () => {
       const value = codec.Struct.fromJSON({a: 'b', c: 'd'});
+
       const encoded = codec.encode(value);
-      assert.deepStrictEqual(encoded, ['b', 'd']);
+
+      assert.deepStrictEqual(encoded, {
+        listValue: {values: [{stringValue: 'b'}, {stringValue: 'd'}]},
+      });
+    });
+
+    it('should encode nested structs', () => {
+      const value = codec.Struct.fromJSON({
+        a: codec.Struct.fromJSON({b: 5}),
+      });
+
+      const encoded = codec.encode(value);
+
+      assert.deepStrictEqual(encoded, {
+        listValue: {
+          values: [{listValue: {values: [{stringValue: '5'}]}}],
+        },
+      });
+    });
+
+    it('should encode an empty struct', () => {
+      const encoded = codec.encode(codec.Struct.fromJSON({}));
+
+      assert.deepStrictEqual(encoded, {listValue: {values: []}});
+    });
+
+    it('should encode an array containing structs', () => {
+      const value = [codec.Struct.fromJSON({a: 'b'})];
+
+      const encoded = codec.encode(value);
+
+      assert.deepStrictEqual(encoded, {
+        listValue: {
+          values: [{listValue: {values: [{stringValue: 'b'}]}}],
+        },
+      });
+    });
+
+    it('should throw if a struct field value is undefined', () => {
+      assert.throws(
+        () => codec.encode(codec.Struct.fromJSON({a: undefined})),
+        /Value of type undefined not recognized\./,
+      );
     });
 
     it('should stringify Infinity', () => {
       const value = Infinity;
+
       const encoded = codec.encode(value);
-      assert.strictEqual(encoded, value.toString());
+
+      assert.deepStrictEqual(encoded, {stringValue: value.toString()});
     });
 
     it('should stringify -Infinity', () => {
@@ -2151,7 +2526,7 @@ describe('codec', () => {
 
       const encoded = codec.encode(value);
 
-      assert.strictEqual(encoded, value.toString());
+      assert.deepStrictEqual(encoded, {stringValue: value.toString()});
     });
 
     it('should stringify NaN', () => {
@@ -2159,7 +2534,7 @@ describe('codec', () => {
 
       const encoded = codec.encode(value);
 
-      assert.strictEqual(encoded, value.toString());
+      assert.deepStrictEqual(encoded, {stringValue: value.toString()});
     });
 
     it('should stringify INT64', () => {
@@ -2167,7 +2542,34 @@ describe('codec', () => {
 
       const encoded = codec.encode(value);
 
-      assert.strictEqual(encoded, value.toString());
+      assert.deepStrictEqual(encoded, {stringValue: value.toString()});
+    });
+
+    it('should stringify -0', () => {
+      const encoded = codec.encode(-0);
+
+      assert.deepStrictEqual(encoded, {stringValue: '0'});
+    });
+
+    it('should encode a non-integer number as a number', () => {
+      const encoded = codec.encode(3.14);
+
+      assert.deepStrictEqual(encoded, {numberValue: 3.14});
+    });
+
+    it('should encode Float with NaN and Infinity as numbers', () => {
+      assert.deepStrictEqual(codec.encode(new codec.Float(NaN)), {
+        numberValue: NaN,
+      });
+      assert.deepStrictEqual(codec.encode(new codec.Float(Infinity)), {
+        numberValue: Infinity,
+      });
+      assert.deepStrictEqual(codec.encode(new codec.Float(-Infinity)), {
+        numberValue: -Infinity,
+      });
+      assert.deepStrictEqual(codec.encode(new codec.Float32(NaN)), {
+        numberValue: NaN,
+      });
     });
 
     it('should stringify NUMERIC', () => {
@@ -2175,7 +2577,7 @@ describe('codec', () => {
 
       const encoded = codec.encode(value);
 
-      assert.strictEqual(encoded, value.value);
+      assert.deepStrictEqual(encoded, {stringValue: value.value});
     });
 
     it('should stringify PG NUMERIC', () => {
@@ -2183,7 +2585,7 @@ describe('codec', () => {
 
       const encoded = codec.encode(value);
 
-      assert.strictEqual(encoded, value.value);
+      assert.deepStrictEqual(encoded, {stringValue: value.value});
     });
 
     it('should encode ARRAY and inner members', () => {
@@ -2191,9 +2593,48 @@ describe('codec', () => {
 
       const encoded = codec.encode(value);
 
-      assert.deepStrictEqual(encoded, [
-        value.toString(), // (tests that it is stringified)
-      ]);
+      assert.deepStrictEqual(encoded, {
+        listValue: {
+          // Tests that the inner member is stringified.
+          values: [{stringValue: '5'}],
+        },
+      });
+    });
+
+    it('should encode nested ARRAYs', () => {
+      const value = [['a'], [null]];
+
+      const encoded = codec.encode(value);
+
+      assert.deepStrictEqual(encoded, {
+        listValue: {
+          values: [
+            {listValue: {values: [{stringValue: 'a'}]}},
+            {listValue: {values: [{nullValue: 0}]}},
+          ],
+        },
+      });
+    });
+
+    it('should encode an empty ARRAY', () => {
+      const encoded = codec.encode([]);
+
+      assert.deepStrictEqual(encoded, {listValue: {values: []}});
+    });
+
+    it('should throw if an array has an undefined value or hole', () => {
+      const sparseArray: unknown[] = [];
+      sparseArray[2] = 1;
+
+      assert.throws(
+        () => codec.encode(sparseArray),
+        /Value of type undefined not recognized\./,
+      );
+
+      assert.throws(
+        () => codec.encode([undefined]),
+        /Value of type undefined not recognized\./,
+      );
     });
 
     it('should encode TIMESTAMP', () => {
@@ -2201,7 +2642,7 @@ describe('codec', () => {
 
       const encoded = codec.encode(value);
 
-      assert.strictEqual(encoded, value.toJSON());
+      assert.deepStrictEqual(encoded, {stringValue: value.toJSON()});
     });
 
     it('should encode DATE', () => {
@@ -2209,13 +2650,37 @@ describe('codec', () => {
 
       const encoded = codec.encode(value);
 
-      assert.strictEqual(encoded, value.toJSON());
+      assert.deepStrictEqual(encoded, {stringValue: value.toJSON()});
+    });
+
+    it('should encode an invalid date as NULL', () => {
+      const encoded = codec.encode(new Date('not-a-date'));
+
+      assert.deepStrictEqual(encoded, {nullValue: 0});
+    });
+
+    it('should encode cross-realm Date', () => {
+      const crossRealmDate = vm.runInNewContext('new Date(0)');
+      const encoded = codec.encode(crossRealmDate);
+
+      assert.deepStrictEqual(encoded, {
+        stringValue: '1970-01-01T00:00:00.000Z',
+      });
+    });
+
+    it('should encode cross-realm invalid Date as NULL', () => {
+      const crossRealmInvalidDate = vm.runInNewContext('new Date("nope")');
+      const encoded = codec.encode(crossRealmInvalidDate);
+
+      assert.deepStrictEqual(encoded, {nullValue: 0});
     });
 
     it('should encode INTERVAL', () => {
       const value = new codec.Interval(17, -20, BigInt(30001));
+
       const encoded = codec.encode(value);
-      assert.strictEqual(encoded, 'P1Y5M-20DT0.000030001S');
+
+      assert.deepStrictEqual(encoded, {stringValue: 'P1Y5M-20DT0.000030001S'});
     });
 
     it('should encode INT64', () => {
@@ -2223,7 +2688,7 @@ describe('codec', () => {
 
       const encoded = codec.encode(value);
 
-      assert.strictEqual(encoded, '10');
+      assert.deepStrictEqual(encoded, {stringValue: '10'});
     });
 
     it('should encode PG OID', () => {
@@ -2231,7 +2696,7 @@ describe('codec', () => {
 
       const encoded = codec.encode(value);
 
-      assert.strictEqual(encoded, '10');
+      assert.deepStrictEqual(encoded, {stringValue: '10'});
     });
 
     it('should encode UUID', () => {
@@ -2239,7 +2704,7 @@ describe('codec', () => {
 
       const encoded = codec.encode(value);
 
-      assert.strictEqual(encoded, value);
+      assert.deepStrictEqual(encoded, {stringValue: value});
     });
 
     it('should encode FLOAT32', () => {
@@ -2247,7 +2712,7 @@ describe('codec', () => {
 
       const encoded = codec.encode(value);
 
-      assert.strictEqual(encoded, 10);
+      assert.deepStrictEqual(encoded, {numberValue: 10});
     });
 
     it('should encode FLOAT64', () => {
@@ -2255,7 +2720,7 @@ describe('codec', () => {
 
       const encoded = codec.encode(value);
 
-      assert.strictEqual(encoded, 10);
+      assert.deepStrictEqual(encoded, {numberValue: 10});
     });
 
     it('should encode JSON', () => {
@@ -2264,7 +2729,15 @@ describe('codec', () => {
 
       const encoded = codec.encode(value);
 
-      assert.deepStrictEqual(encoded, expected);
+      assert.deepStrictEqual(encoded, {stringValue: expected});
+    });
+
+    it('should encode PG JSONB', () => {
+      const value = new codec.PGJsonb({result: true});
+
+      const encoded = codec.encode(value);
+
+      assert.deepStrictEqual(encoded, {stringValue: '{"result":true}'});
     });
 
     it('should encode complex object as JSON', () => {
@@ -2277,10 +2750,10 @@ describe('codec', () => {
 
       const encoded = codec.encode(value);
 
-      assert.deepStrictEqual(
-        encoded,
-        '{"boolKey":true,"numberKey":3.14,"stringKey":"test","objectKey":{"innerKey":"inner-value"}}',
-      );
+      assert.deepStrictEqual(encoded, {
+        stringValue:
+          '{"boolKey":true,"numberKey":3.14,"stringKey":"test","objectKey":{"innerKey":"inner-value"}}',
+      });
     });
 
     it('should encode deeply-nested object as JSON', () => {
@@ -2294,9 +2767,66 @@ describe('codec', () => {
 
       const encoded = codec.encode(value);
 
-      assert.deepStrictEqual(
-        encoded,
-        '{"k":'.repeat(nesting).concat('"v"').concat('}'.repeat(nesting)),
+      assert.deepStrictEqual(encoded, {
+        stringValue: '{"k":'
+          .repeat(nesting)
+          .concat('"v"')
+          .concat('}'.repeat(nesting)),
+      });
+    });
+
+    it('should encode boxed primitives', () => {
+      assert.deepStrictEqual(codec.encode(new Number(5)), {stringValue: '5'});
+      assert.deepStrictEqual(codec.encode(new Number(3.14)), {
+        numberValue: 3.14,
+      });
+      assert.deepStrictEqual(codec.encode(new String('hi')), {
+        stringValue: 'hi',
+      });
+      assert.deepStrictEqual(codec.encode(new Boolean(true)), {
+        boolValue: true,
+      });
+      assert.deepStrictEqual(codec.encode(new Boolean(false)), {
+        boolValue: false,
+      });
+    });
+
+    it('should throw if an object toJSON method returns undefined', () => {
+      assert.throws(
+        () => codec.encode({toJSON: () => undefined}),
+        /Value of type object not recognized\./,
+      );
+    });
+
+    it('should throw for unsupported values', () => {
+      assert.throws(
+        () => codec.encode(undefined),
+        /Value of type undefined not recognized\./,
+      );
+
+      assert.throws(
+        () => codec.encode(new Map()),
+        /Value of type object not recognized\./,
+      );
+
+      assert.throws(
+        () => codec.encode(new Set([1])),
+        /Value of type object not recognized\./,
+      );
+
+      assert.throws(
+        () => codec.encode(BigInt(1)),
+        /Value of type bigint not recognized\./,
+      );
+
+      assert.throws(
+        () => codec.encode(Symbol('s')),
+        /Value of type symbol not recognized\./,
+      );
+
+      assert.throws(
+        () => codec.encode(() => {}),
+        /Value of type function not recognized\./,
       );
     });
 
@@ -2344,6 +2874,7 @@ describe('codec', () => {
     });
 
     it('should determine if the uuid value is unspecified when SPANNER_ENABLE_UUID_AS_UNTYPED is true', () => {
+      codec._resetUuidUntypedFlagWarnedForTest();
       const emitWarningStub = sandbox.stub(process, 'emitWarning');
       try {
         process.env['SPANNER_ENABLE_UUID_AS_UNTYPED'] = 'true';

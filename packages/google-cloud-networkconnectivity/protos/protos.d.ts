@@ -7488,6 +7488,76 @@ export namespace google {
                      * @returns Promise
                      */
                     public updateGroup(request: google.cloud.networkconnectivity.v1.IUpdateGroupRequest): Promise<google.longrunning.Operation>;
+
+                    /**
+                     * Calls CreateGatewayAdvertisedRoute.
+                     * @param request CreateGatewayAdvertisedRouteRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public createGatewayAdvertisedRoute(request: google.cloud.networkconnectivity.v1.ICreateGatewayAdvertisedRouteRequest, callback: google.cloud.networkconnectivity.v1.HubService.CreateGatewayAdvertisedRouteCallback): void;
+
+                    /**
+                     * Calls CreateGatewayAdvertisedRoute.
+                     * @param request CreateGatewayAdvertisedRouteRequest message or plain object
+                     * @returns Promise
+                     */
+                    public createGatewayAdvertisedRoute(request: google.cloud.networkconnectivity.v1.ICreateGatewayAdvertisedRouteRequest): Promise<google.longrunning.Operation>;
+
+                    /**
+                     * Calls GetGatewayAdvertisedRoute.
+                     * @param request GetGatewayAdvertisedRouteRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and GatewayAdvertisedRoute
+                     */
+                    public getGatewayAdvertisedRoute(request: google.cloud.networkconnectivity.v1.IGetGatewayAdvertisedRouteRequest, callback: google.cloud.networkconnectivity.v1.HubService.GetGatewayAdvertisedRouteCallback): void;
+
+                    /**
+                     * Calls GetGatewayAdvertisedRoute.
+                     * @param request GetGatewayAdvertisedRouteRequest message or plain object
+                     * @returns Promise
+                     */
+                    public getGatewayAdvertisedRoute(request: google.cloud.networkconnectivity.v1.IGetGatewayAdvertisedRouteRequest): Promise<google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute>;
+
+                    /**
+                     * Calls ListGatewayAdvertisedRoutes.
+                     * @param request ListGatewayAdvertisedRoutesRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and ListGatewayAdvertisedRoutesResponse
+                     */
+                    public listGatewayAdvertisedRoutes(request: google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesRequest, callback: google.cloud.networkconnectivity.v1.HubService.ListGatewayAdvertisedRoutesCallback): void;
+
+                    /**
+                     * Calls ListGatewayAdvertisedRoutes.
+                     * @param request ListGatewayAdvertisedRoutesRequest message or plain object
+                     * @returns Promise
+                     */
+                    public listGatewayAdvertisedRoutes(request: google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesRequest): Promise<google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesResponse>;
+
+                    /**
+                     * Calls UpdateGatewayAdvertisedRoute.
+                     * @param request UpdateGatewayAdvertisedRouteRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public updateGatewayAdvertisedRoute(request: google.cloud.networkconnectivity.v1.IUpdateGatewayAdvertisedRouteRequest, callback: google.cloud.networkconnectivity.v1.HubService.UpdateGatewayAdvertisedRouteCallback): void;
+
+                    /**
+                     * Calls UpdateGatewayAdvertisedRoute.
+                     * @param request UpdateGatewayAdvertisedRouteRequest message or plain object
+                     * @returns Promise
+                     */
+                    public updateGatewayAdvertisedRoute(request: google.cloud.networkconnectivity.v1.IUpdateGatewayAdvertisedRouteRequest): Promise<google.longrunning.Operation>;
+
+                    /**
+                     * Calls DeleteGatewayAdvertisedRoute.
+                     * @param request DeleteGatewayAdvertisedRouteRequest message or plain object
+                     * @param callback Node-style callback called with the error, if any, and Operation
+                     */
+                    public deleteGatewayAdvertisedRoute(request: google.cloud.networkconnectivity.v1.IDeleteGatewayAdvertisedRouteRequest, callback: google.cloud.networkconnectivity.v1.HubService.DeleteGatewayAdvertisedRouteCallback): void;
+
+                    /**
+                     * Calls DeleteGatewayAdvertisedRoute.
+                     * @param request DeleteGatewayAdvertisedRouteRequest message or plain object
+                     * @returns Promise
+                     */
+                    public deleteGatewayAdvertisedRoute(request: google.cloud.networkconnectivity.v1.IDeleteGatewayAdvertisedRouteRequest): Promise<google.longrunning.Operation>;
                 }
 
                 namespace HubService {
@@ -7652,13 +7722,41 @@ export namespace google {
                      * @param [response] Operation
                      */
                     type UpdateGroupCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
-                }
 
-                /** LocationFeature enum. */
-                enum LocationFeature {
-                    LOCATION_FEATURE_UNSPECIFIED = 0,
-                    SITE_TO_CLOUD_SPOKES = 1,
-                    SITE_TO_SITE_SPOKES = 2
+                    /**
+                     * Callback as used by {@link google.cloud.networkconnectivity.v1.HubService|createGatewayAdvertisedRoute}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type CreateGatewayAdvertisedRouteCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.networkconnectivity.v1.HubService|getGatewayAdvertisedRoute}.
+                     * @param error Error, if any
+                     * @param [response] GatewayAdvertisedRoute
+                     */
+                    type GetGatewayAdvertisedRouteCallback = (error: (Error|null), response?: google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.networkconnectivity.v1.HubService|listGatewayAdvertisedRoutes}.
+                     * @param error Error, if any
+                     * @param [response] ListGatewayAdvertisedRoutesResponse
+                     */
+                    type ListGatewayAdvertisedRoutesCallback = (error: (Error|null), response?: google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesResponse) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.networkconnectivity.v1.HubService|updateGatewayAdvertisedRoute}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type UpdateGatewayAdvertisedRouteCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
+
+                    /**
+                     * Callback as used by {@link google.cloud.networkconnectivity.v1.HubService|deleteGatewayAdvertisedRoute}.
+                     * @param error Error, if any
+                     * @param [response] Operation
+                     */
+                    type DeleteGatewayAdvertisedRouteCallback = (error: (Error|null), response?: google.longrunning.Operation) => void;
                 }
 
                 /** RouteType enum. */
@@ -7666,7 +7764,8 @@ export namespace google {
                     ROUTE_TYPE_UNSPECIFIED = 0,
                     VPC_PRIMARY_SUBNET = 1,
                     VPC_SECONDARY_SUBNET = 2,
-                    DYNAMIC_ROUTE = 3
+                    DYNAMIC_ROUTE = 3,
+                    PSC_GLOBAL_GAPI = 4
                 }
 
                 /** State enum. */
@@ -7690,6 +7789,7 @@ export namespace google {
                     INTERCONNECT_ATTACHMENT = 2,
                     ROUTER_APPLIANCE = 3,
                     VPC_NETWORK = 4,
+                    GATEWAY = 5,
                     PRODUCER_VPC_NETWORK = 7
                 }
 
@@ -7703,7 +7803,17 @@ export namespace google {
                 enum PresetTopology {
                     PRESET_TOPOLOGY_UNSPECIFIED = 0,
                     MESH = 2,
-                    STAR = 3
+                    STAR = 3,
+                    HYBRID_INSPECTION = 4
+                }
+
+                /** LocationFeature enum. */
+                enum LocationFeature {
+                    LOCATION_FEATURE_UNSPECIFIED = 0,
+                    SITE_TO_CLOUD_SPOKES = 1,
+                    SITE_TO_SITE_SPOKES = 2,
+                    GATEWAY_SPOKES = 3,
+                    TRANSPORTS = 4
                 }
 
                 /** Properties of a Hub. */
@@ -7747,6 +7857,9 @@ export namespace google {
 
                     /** Hub exportPsc */
                     exportPsc?: (boolean|null);
+
+                    /** Hub exportPscConfig */
+                    exportPscConfig?: (google.cloud.networkconnectivity.v1.Hub.IExportPscConfig|null);
                 }
 
                 /** Represents a Hub. */
@@ -7796,6 +7909,9 @@ export namespace google {
 
                     /** Hub exportPsc. */
                     public exportPsc?: (boolean|null);
+
+                    /** Hub exportPscConfig. */
+                    public exportPscConfig?: (google.cloud.networkconnectivity.v1.Hub.IExportPscConfig|null);
 
                     /**
                      * Creates a new Hub instance using the specified properties.
@@ -7873,6 +7989,112 @@ export namespace google {
                      * @returns The default type url
                      */
                     public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace Hub {
+
+                    /** Properties of an ExportPscConfig. */
+                    interface IExportPscConfig {
+
+                        /** ExportPscConfig publishedServicesAndRegionalGoogleApis */
+                        publishedServicesAndRegionalGoogleApis?: (boolean|null);
+
+                        /** ExportPscConfig globalGoogleApis */
+                        globalGoogleApis?: (boolean|null);
+                    }
+
+                    /** Represents an ExportPscConfig. */
+                    class ExportPscConfig implements IExportPscConfig {
+
+                        /**
+                         * Constructs a new ExportPscConfig.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.networkconnectivity.v1.Hub.IExportPscConfig);
+
+                        /** ExportPscConfig publishedServicesAndRegionalGoogleApis. */
+                        public publishedServicesAndRegionalGoogleApis?: (boolean|null);
+
+                        /** ExportPscConfig globalGoogleApis. */
+                        public globalGoogleApis?: (boolean|null);
+
+                        /**
+                         * Creates a new ExportPscConfig instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns ExportPscConfig instance
+                         */
+                        public static create(properties?: google.cloud.networkconnectivity.v1.Hub.IExportPscConfig): google.cloud.networkconnectivity.v1.Hub.ExportPscConfig;
+
+                        /**
+                         * Encodes the specified ExportPscConfig message. Does not implicitly {@link google.cloud.networkconnectivity.v1.Hub.ExportPscConfig.verify|verify} messages.
+                         * @param message ExportPscConfig message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.networkconnectivity.v1.Hub.IExportPscConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified ExportPscConfig message, length delimited. Does not implicitly {@link google.cloud.networkconnectivity.v1.Hub.ExportPscConfig.verify|verify} messages.
+                         * @param message ExportPscConfig message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.networkconnectivity.v1.Hub.IExportPscConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes an ExportPscConfig message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns ExportPscConfig
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.networkconnectivity.v1.Hub.ExportPscConfig;
+
+                        /**
+                         * Decodes an ExportPscConfig message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns ExportPscConfig
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.networkconnectivity.v1.Hub.ExportPscConfig;
+
+                        /**
+                         * Verifies an ExportPscConfig message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates an ExportPscConfig message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns ExportPscConfig
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.networkconnectivity.v1.Hub.ExportPscConfig;
+
+                        /**
+                         * Creates a plain object from an ExportPscConfig message. Also converts values to other types if specified.
+                         * @param message ExportPscConfig
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.networkconnectivity.v1.Hub.ExportPscConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this ExportPscConfig to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for ExportPscConfig
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
                 }
 
                 /** Properties of a RoutingVPC. */
@@ -8014,6 +8236,9 @@ export namespace google {
                     /** Spoke linkedVpcNetwork */
                     linkedVpcNetwork?: (google.cloud.networkconnectivity.v1.ILinkedVpcNetwork|null);
 
+                    /** Spoke gateway */
+                    gateway?: (google.cloud.networkconnectivity.v1.IGateway|null);
+
                     /** Spoke linkedProducerVpcNetwork */
                     linkedProducerVpcNetwork?: (google.cloud.networkconnectivity.v1.ILinkedProducerVpcNetwork|null);
 
@@ -8077,6 +8302,9 @@ export namespace google {
 
                     /** Spoke linkedVpcNetwork. */
                     public linkedVpcNetwork?: (google.cloud.networkconnectivity.v1.ILinkedVpcNetwork|null);
+
+                    /** Spoke gateway. */
+                    public gateway?: (google.cloud.networkconnectivity.v1.IGateway|null);
 
                     /** Spoke linkedProducerVpcNetwork. */
                     public linkedProducerVpcNetwork?: (google.cloud.networkconnectivity.v1.ILinkedProducerVpcNetwork|null);
@@ -8487,6 +8715,9 @@ export namespace google {
 
                     /** Route nextHopInterconnectAttachment */
                     nextHopInterconnectAttachment?: (google.cloud.networkconnectivity.v1.INextHopInterconnectAttachment|null);
+
+                    /** Route nextHopSpoke */
+                    nextHopSpoke?: (google.cloud.networkconnectivity.v1.INextHopSpoke|null);
                 }
 
                 /** Represents a Route. */
@@ -8545,6 +8776,9 @@ export namespace google {
 
                     /** Route nextHopInterconnectAttachment. */
                     public nextHopInterconnectAttachment?: (google.cloud.networkconnectivity.v1.INextHopInterconnectAttachment|null);
+
+                    /** Route nextHopSpoke. */
+                    public nextHopSpoke?: (google.cloud.networkconnectivity.v1.INextHopSpoke|null);
 
                     /**
                      * Creates a new Route instance using the specified properties.
@@ -12658,6 +12892,27 @@ export namespace google {
 
                     /** LinkedVpnTunnels includeImportRanges */
                     includeImportRanges?: (string[]|null);
+
+                    /** LinkedVpnTunnels proposedIncludeImportRanges */
+                    proposedIncludeImportRanges?: (string[]|null);
+
+                    /** LinkedVpnTunnels excludeImportRanges */
+                    excludeImportRanges?: (string[]|null);
+
+                    /** LinkedVpnTunnels proposedExcludeImportRanges */
+                    proposedExcludeImportRanges?: (string[]|null);
+
+                    /** LinkedVpnTunnels includeExportRanges */
+                    includeExportRanges?: (string[]|null);
+
+                    /** LinkedVpnTunnels proposedIncludeExportRanges */
+                    proposedIncludeExportRanges?: (string[]|null);
+
+                    /** LinkedVpnTunnels excludeExportRanges */
+                    excludeExportRanges?: (string[]|null);
+
+                    /** LinkedVpnTunnels proposedExcludeExportRanges */
+                    proposedExcludeExportRanges?: (string[]|null);
                 }
 
                 /** Represents a LinkedVpnTunnels. */
@@ -12680,6 +12935,27 @@ export namespace google {
 
                     /** LinkedVpnTunnels includeImportRanges. */
                     public includeImportRanges: string[];
+
+                    /** LinkedVpnTunnels proposedIncludeImportRanges. */
+                    public proposedIncludeImportRanges: string[];
+
+                    /** LinkedVpnTunnels excludeImportRanges. */
+                    public excludeImportRanges: string[];
+
+                    /** LinkedVpnTunnels proposedExcludeImportRanges. */
+                    public proposedExcludeImportRanges: string[];
+
+                    /** LinkedVpnTunnels includeExportRanges. */
+                    public includeExportRanges: string[];
+
+                    /** LinkedVpnTunnels proposedIncludeExportRanges. */
+                    public proposedIncludeExportRanges: string[];
+
+                    /** LinkedVpnTunnels excludeExportRanges. */
+                    public excludeExportRanges: string[];
+
+                    /** LinkedVpnTunnels proposedExcludeExportRanges. */
+                    public proposedExcludeExportRanges: string[];
 
                     /**
                      * Creates a new LinkedVpnTunnels instance using the specified properties.
@@ -12773,6 +13049,27 @@ export namespace google {
 
                     /** LinkedInterconnectAttachments includeImportRanges */
                     includeImportRanges?: (string[]|null);
+
+                    /** LinkedInterconnectAttachments proposedIncludeImportRanges */
+                    proposedIncludeImportRanges?: (string[]|null);
+
+                    /** LinkedInterconnectAttachments excludeImportRanges */
+                    excludeImportRanges?: (string[]|null);
+
+                    /** LinkedInterconnectAttachments proposedExcludeImportRanges */
+                    proposedExcludeImportRanges?: (string[]|null);
+
+                    /** LinkedInterconnectAttachments includeExportRanges */
+                    includeExportRanges?: (string[]|null);
+
+                    /** LinkedInterconnectAttachments proposedIncludeExportRanges */
+                    proposedIncludeExportRanges?: (string[]|null);
+
+                    /** LinkedInterconnectAttachments excludeExportRanges */
+                    excludeExportRanges?: (string[]|null);
+
+                    /** LinkedInterconnectAttachments proposedExcludeExportRanges */
+                    proposedExcludeExportRanges?: (string[]|null);
                 }
 
                 /** Represents a LinkedInterconnectAttachments. */
@@ -12795,6 +13092,27 @@ export namespace google {
 
                     /** LinkedInterconnectAttachments includeImportRanges. */
                     public includeImportRanges: string[];
+
+                    /** LinkedInterconnectAttachments proposedIncludeImportRanges. */
+                    public proposedIncludeImportRanges: string[];
+
+                    /** LinkedInterconnectAttachments excludeImportRanges. */
+                    public excludeImportRanges: string[];
+
+                    /** LinkedInterconnectAttachments proposedExcludeImportRanges. */
+                    public proposedExcludeImportRanges: string[];
+
+                    /** LinkedInterconnectAttachments includeExportRanges. */
+                    public includeExportRanges: string[];
+
+                    /** LinkedInterconnectAttachments proposedIncludeExportRanges. */
+                    public proposedIncludeExportRanges: string[];
+
+                    /** LinkedInterconnectAttachments excludeExportRanges. */
+                    public excludeExportRanges: string[];
+
+                    /** LinkedInterconnectAttachments proposedExcludeExportRanges. */
+                    public proposedExcludeExportRanges: string[];
 
                     /**
                      * Creates a new LinkedInterconnectAttachments instance using the specified properties.
@@ -12888,6 +13206,27 @@ export namespace google {
 
                     /** LinkedRouterApplianceInstances includeImportRanges */
                     includeImportRanges?: (string[]|null);
+
+                    /** LinkedRouterApplianceInstances proposedIncludeImportRanges */
+                    proposedIncludeImportRanges?: (string[]|null);
+
+                    /** LinkedRouterApplianceInstances excludeImportRanges */
+                    excludeImportRanges?: (string[]|null);
+
+                    /** LinkedRouterApplianceInstances proposedExcludeImportRanges */
+                    proposedExcludeImportRanges?: (string[]|null);
+
+                    /** LinkedRouterApplianceInstances includeExportRanges */
+                    includeExportRanges?: (string[]|null);
+
+                    /** LinkedRouterApplianceInstances proposedIncludeExportRanges */
+                    proposedIncludeExportRanges?: (string[]|null);
+
+                    /** LinkedRouterApplianceInstances excludeExportRanges */
+                    excludeExportRanges?: (string[]|null);
+
+                    /** LinkedRouterApplianceInstances proposedExcludeExportRanges */
+                    proposedExcludeExportRanges?: (string[]|null);
                 }
 
                 /** Represents a LinkedRouterApplianceInstances. */
@@ -12910,6 +13249,27 @@ export namespace google {
 
                     /** LinkedRouterApplianceInstances includeImportRanges. */
                     public includeImportRanges: string[];
+
+                    /** LinkedRouterApplianceInstances proposedIncludeImportRanges. */
+                    public proposedIncludeImportRanges: string[];
+
+                    /** LinkedRouterApplianceInstances excludeImportRanges. */
+                    public excludeImportRanges: string[];
+
+                    /** LinkedRouterApplianceInstances proposedExcludeImportRanges. */
+                    public proposedExcludeImportRanges: string[];
+
+                    /** LinkedRouterApplianceInstances includeExportRanges. */
+                    public includeExportRanges: string[];
+
+                    /** LinkedRouterApplianceInstances proposedIncludeExportRanges. */
+                    public proposedIncludeExportRanges: string[];
+
+                    /** LinkedRouterApplianceInstances excludeExportRanges. */
+                    public excludeExportRanges: string[];
+
+                    /** LinkedRouterApplianceInstances proposedExcludeExportRanges. */
+                    public proposedExcludeExportRanges: string[];
 
                     /**
                      * Creates a new LinkedRouterApplianceInstances instance using the specified properties.
@@ -13110,6 +13470,1042 @@ export namespace google {
 
                     /**
                      * Gets the default type url for LinkedVpcNetwork
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a Gateway. */
+                interface IGateway {
+
+                    /** Gateway ipRangeReservations */
+                    ipRangeReservations?: (google.cloud.networkconnectivity.v1.Gateway.IIpRangeReservation[]|null);
+
+                    /** Gateway capacity */
+                    capacity?: (google.cloud.networkconnectivity.v1.Gateway.GatewayCapacity|keyof typeof google.cloud.networkconnectivity.v1.Gateway.GatewayCapacity|null);
+
+                    /** Gateway cloudRouters */
+                    cloudRouters?: (string[]|null);
+
+                    /** Gateway sacAttachment */
+                    sacAttachment?: (string|null);
+                }
+
+                /** Represents a Gateway. */
+                class Gateway implements IGateway {
+
+                    /**
+                     * Constructs a new Gateway.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.networkconnectivity.v1.IGateway);
+
+                    /** Gateway ipRangeReservations. */
+                    public ipRangeReservations: google.cloud.networkconnectivity.v1.Gateway.IIpRangeReservation[];
+
+                    /** Gateway capacity. */
+                    public capacity: (google.cloud.networkconnectivity.v1.Gateway.GatewayCapacity|keyof typeof google.cloud.networkconnectivity.v1.Gateway.GatewayCapacity);
+
+                    /** Gateway cloudRouters. */
+                    public cloudRouters: string[];
+
+                    /** Gateway sacAttachment. */
+                    public sacAttachment: string;
+
+                    /**
+                     * Creates a new Gateway instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns Gateway instance
+                     */
+                    public static create(properties?: google.cloud.networkconnectivity.v1.IGateway): google.cloud.networkconnectivity.v1.Gateway;
+
+                    /**
+                     * Encodes the specified Gateway message. Does not implicitly {@link google.cloud.networkconnectivity.v1.Gateway.verify|verify} messages.
+                     * @param message Gateway message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.networkconnectivity.v1.IGateway, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified Gateway message, length delimited. Does not implicitly {@link google.cloud.networkconnectivity.v1.Gateway.verify|verify} messages.
+                     * @param message Gateway message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.networkconnectivity.v1.IGateway, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a Gateway message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns Gateway
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.networkconnectivity.v1.Gateway;
+
+                    /**
+                     * Decodes a Gateway message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns Gateway
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.networkconnectivity.v1.Gateway;
+
+                    /**
+                     * Verifies a Gateway message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a Gateway message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns Gateway
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.networkconnectivity.v1.Gateway;
+
+                    /**
+                     * Creates a plain object from a Gateway message. Also converts values to other types if specified.
+                     * @param message Gateway
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.networkconnectivity.v1.Gateway, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this Gateway to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for Gateway
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace Gateway {
+
+                    /** Properties of an IpRangeReservation. */
+                    interface IIpRangeReservation {
+
+                        /** IpRangeReservation ipRange */
+                        ipRange?: (string|null);
+                    }
+
+                    /** Represents an IpRangeReservation. */
+                    class IpRangeReservation implements IIpRangeReservation {
+
+                        /**
+                         * Constructs a new IpRangeReservation.
+                         * @param [properties] Properties to set
+                         */
+                        constructor(properties?: google.cloud.networkconnectivity.v1.Gateway.IIpRangeReservation);
+
+                        /** IpRangeReservation ipRange. */
+                        public ipRange: string;
+
+                        /**
+                         * Creates a new IpRangeReservation instance using the specified properties.
+                         * @param [properties] Properties to set
+                         * @returns IpRangeReservation instance
+                         */
+                        public static create(properties?: google.cloud.networkconnectivity.v1.Gateway.IIpRangeReservation): google.cloud.networkconnectivity.v1.Gateway.IpRangeReservation;
+
+                        /**
+                         * Encodes the specified IpRangeReservation message. Does not implicitly {@link google.cloud.networkconnectivity.v1.Gateway.IpRangeReservation.verify|verify} messages.
+                         * @param message IpRangeReservation message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encode(message: google.cloud.networkconnectivity.v1.Gateway.IIpRangeReservation, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Encodes the specified IpRangeReservation message, length delimited. Does not implicitly {@link google.cloud.networkconnectivity.v1.Gateway.IpRangeReservation.verify|verify} messages.
+                         * @param message IpRangeReservation message or plain object to encode
+                         * @param [writer] Writer to encode to
+                         * @returns Writer
+                         */
+                        public static encodeDelimited(message: google.cloud.networkconnectivity.v1.Gateway.IIpRangeReservation, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                        /**
+                         * Decodes an IpRangeReservation message from the specified reader or buffer.
+                         * @param reader Reader or buffer to decode from
+                         * @param [length] Message length if known beforehand
+                         * @returns IpRangeReservation
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.networkconnectivity.v1.Gateway.IpRangeReservation;
+
+                        /**
+                         * Decodes an IpRangeReservation message from the specified reader or buffer, length delimited.
+                         * @param reader Reader or buffer to decode from
+                         * @returns IpRangeReservation
+                         * @throws {Error} If the payload is not a reader or valid buffer
+                         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                         */
+                        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.networkconnectivity.v1.Gateway.IpRangeReservation;
+
+                        /**
+                         * Verifies an IpRangeReservation message.
+                         * @param message Plain object to verify
+                         * @returns `null` if valid, otherwise the reason why it is not
+                         */
+                        public static verify(message: { [k: string]: any }): (string|null);
+
+                        /**
+                         * Creates an IpRangeReservation message from a plain object. Also converts values to their respective internal types.
+                         * @param object Plain object
+                         * @returns IpRangeReservation
+                         */
+                        public static fromObject(object: { [k: string]: any }): google.cloud.networkconnectivity.v1.Gateway.IpRangeReservation;
+
+                        /**
+                         * Creates a plain object from an IpRangeReservation message. Also converts values to other types if specified.
+                         * @param message IpRangeReservation
+                         * @param [options] Conversion options
+                         * @returns Plain object
+                         */
+                        public static toObject(message: google.cloud.networkconnectivity.v1.Gateway.IpRangeReservation, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                        /**
+                         * Converts this IpRangeReservation to JSON.
+                         * @returns JSON object
+                         */
+                        public toJSON(): { [k: string]: any };
+
+                        /**
+                         * Gets the default type url for IpRangeReservation
+                         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                         * @returns The default type url
+                         */
+                        public static getTypeUrl(typeUrlPrefix?: string): string;
+                    }
+
+                    /** GatewayCapacity enum. */
+                    enum GatewayCapacity {
+                        GATEWAY_CAPACITY_UNSPECIFIED = 0,
+                        CAPACITY_1_GBPS = 5,
+                        CAPACITY_10_GBPS = 1
+                    }
+                }
+
+                /** Properties of a GatewayAdvertisedRoute. */
+                interface IGatewayAdvertisedRoute {
+
+                    /** GatewayAdvertisedRoute name */
+                    name?: (string|null);
+
+                    /** GatewayAdvertisedRoute createTime */
+                    createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** GatewayAdvertisedRoute updateTime */
+                    updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** GatewayAdvertisedRoute labels */
+                    labels?: ({ [k: string]: string }|null);
+
+                    /** GatewayAdvertisedRoute description */
+                    description?: (string|null);
+
+                    /** GatewayAdvertisedRoute uniqueId */
+                    uniqueId?: (string|null);
+
+                    /** GatewayAdvertisedRoute state */
+                    state?: (google.cloud.networkconnectivity.v1.State|keyof typeof google.cloud.networkconnectivity.v1.State|null);
+
+                    /** GatewayAdvertisedRoute ipRange */
+                    ipRange?: (string|null);
+
+                    /** GatewayAdvertisedRoute priority */
+                    priority?: (number|null);
+
+                    /** GatewayAdvertisedRoute recipient */
+                    recipient?: (google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute.Recipient|keyof typeof google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute.Recipient|null);
+                }
+
+                /** Represents a GatewayAdvertisedRoute. */
+                class GatewayAdvertisedRoute implements IGatewayAdvertisedRoute {
+
+                    /**
+                     * Constructs a new GatewayAdvertisedRoute.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute);
+
+                    /** GatewayAdvertisedRoute name. */
+                    public name: string;
+
+                    /** GatewayAdvertisedRoute createTime. */
+                    public createTime?: (google.protobuf.ITimestamp|null);
+
+                    /** GatewayAdvertisedRoute updateTime. */
+                    public updateTime?: (google.protobuf.ITimestamp|null);
+
+                    /** GatewayAdvertisedRoute labels. */
+                    public labels: { [k: string]: string };
+
+                    /** GatewayAdvertisedRoute description. */
+                    public description: string;
+
+                    /** GatewayAdvertisedRoute uniqueId. */
+                    public uniqueId: string;
+
+                    /** GatewayAdvertisedRoute state. */
+                    public state: (google.cloud.networkconnectivity.v1.State|keyof typeof google.cloud.networkconnectivity.v1.State);
+
+                    /** GatewayAdvertisedRoute ipRange. */
+                    public ipRange: string;
+
+                    /** GatewayAdvertisedRoute priority. */
+                    public priority?: (number|null);
+
+                    /** GatewayAdvertisedRoute recipient. */
+                    public recipient: (google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute.Recipient|keyof typeof google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute.Recipient);
+
+                    /**
+                     * Creates a new GatewayAdvertisedRoute instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns GatewayAdvertisedRoute instance
+                     */
+                    public static create(properties?: google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute): google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute;
+
+                    /**
+                     * Encodes the specified GatewayAdvertisedRoute message. Does not implicitly {@link google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute.verify|verify} messages.
+                     * @param message GatewayAdvertisedRoute message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified GatewayAdvertisedRoute message, length delimited. Does not implicitly {@link google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute.verify|verify} messages.
+                     * @param message GatewayAdvertisedRoute message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a GatewayAdvertisedRoute message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns GatewayAdvertisedRoute
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute;
+
+                    /**
+                     * Decodes a GatewayAdvertisedRoute message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns GatewayAdvertisedRoute
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute;
+
+                    /**
+                     * Verifies a GatewayAdvertisedRoute message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a GatewayAdvertisedRoute message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns GatewayAdvertisedRoute
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute;
+
+                    /**
+                     * Creates a plain object from a GatewayAdvertisedRoute message. Also converts values to other types if specified.
+                     * @param message GatewayAdvertisedRoute
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this GatewayAdvertisedRoute to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for GatewayAdvertisedRoute
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                namespace GatewayAdvertisedRoute {
+
+                    /** Recipient enum. */
+                    enum Recipient {
+                        RECIPIENT_UNSPECIFIED = 0,
+                        ADVERTISE_TO_HUB = 1
+                    }
+                }
+
+                /** Properties of a CreateGatewayAdvertisedRouteRequest. */
+                interface ICreateGatewayAdvertisedRouteRequest {
+
+                    /** CreateGatewayAdvertisedRouteRequest parent */
+                    parent?: (string|null);
+
+                    /** CreateGatewayAdvertisedRouteRequest gatewayAdvertisedRouteId */
+                    gatewayAdvertisedRouteId?: (string|null);
+
+                    /** CreateGatewayAdvertisedRouteRequest gatewayAdvertisedRoute */
+                    gatewayAdvertisedRoute?: (google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute|null);
+
+                    /** CreateGatewayAdvertisedRouteRequest requestId */
+                    requestId?: (string|null);
+                }
+
+                /** Represents a CreateGatewayAdvertisedRouteRequest. */
+                class CreateGatewayAdvertisedRouteRequest implements ICreateGatewayAdvertisedRouteRequest {
+
+                    /**
+                     * Constructs a new CreateGatewayAdvertisedRouteRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.networkconnectivity.v1.ICreateGatewayAdvertisedRouteRequest);
+
+                    /** CreateGatewayAdvertisedRouteRequest parent. */
+                    public parent: string;
+
+                    /** CreateGatewayAdvertisedRouteRequest gatewayAdvertisedRouteId. */
+                    public gatewayAdvertisedRouteId: string;
+
+                    /** CreateGatewayAdvertisedRouteRequest gatewayAdvertisedRoute. */
+                    public gatewayAdvertisedRoute?: (google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute|null);
+
+                    /** CreateGatewayAdvertisedRouteRequest requestId. */
+                    public requestId: string;
+
+                    /**
+                     * Creates a new CreateGatewayAdvertisedRouteRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns CreateGatewayAdvertisedRouteRequest instance
+                     */
+                    public static create(properties?: google.cloud.networkconnectivity.v1.ICreateGatewayAdvertisedRouteRequest): google.cloud.networkconnectivity.v1.CreateGatewayAdvertisedRouteRequest;
+
+                    /**
+                     * Encodes the specified CreateGatewayAdvertisedRouteRequest message. Does not implicitly {@link google.cloud.networkconnectivity.v1.CreateGatewayAdvertisedRouteRequest.verify|verify} messages.
+                     * @param message CreateGatewayAdvertisedRouteRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.networkconnectivity.v1.ICreateGatewayAdvertisedRouteRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified CreateGatewayAdvertisedRouteRequest message, length delimited. Does not implicitly {@link google.cloud.networkconnectivity.v1.CreateGatewayAdvertisedRouteRequest.verify|verify} messages.
+                     * @param message CreateGatewayAdvertisedRouteRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.networkconnectivity.v1.ICreateGatewayAdvertisedRouteRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a CreateGatewayAdvertisedRouteRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns CreateGatewayAdvertisedRouteRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.networkconnectivity.v1.CreateGatewayAdvertisedRouteRequest;
+
+                    /**
+                     * Decodes a CreateGatewayAdvertisedRouteRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns CreateGatewayAdvertisedRouteRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.networkconnectivity.v1.CreateGatewayAdvertisedRouteRequest;
+
+                    /**
+                     * Verifies a CreateGatewayAdvertisedRouteRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a CreateGatewayAdvertisedRouteRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns CreateGatewayAdvertisedRouteRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.networkconnectivity.v1.CreateGatewayAdvertisedRouteRequest;
+
+                    /**
+                     * Creates a plain object from a CreateGatewayAdvertisedRouteRequest message. Also converts values to other types if specified.
+                     * @param message CreateGatewayAdvertisedRouteRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.networkconnectivity.v1.CreateGatewayAdvertisedRouteRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this CreateGatewayAdvertisedRouteRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for CreateGatewayAdvertisedRouteRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a GetGatewayAdvertisedRouteRequest. */
+                interface IGetGatewayAdvertisedRouteRequest {
+
+                    /** GetGatewayAdvertisedRouteRequest name */
+                    name?: (string|null);
+                }
+
+                /** Represents a GetGatewayAdvertisedRouteRequest. */
+                class GetGatewayAdvertisedRouteRequest implements IGetGatewayAdvertisedRouteRequest {
+
+                    /**
+                     * Constructs a new GetGatewayAdvertisedRouteRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.networkconnectivity.v1.IGetGatewayAdvertisedRouteRequest);
+
+                    /** GetGatewayAdvertisedRouteRequest name. */
+                    public name: string;
+
+                    /**
+                     * Creates a new GetGatewayAdvertisedRouteRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns GetGatewayAdvertisedRouteRequest instance
+                     */
+                    public static create(properties?: google.cloud.networkconnectivity.v1.IGetGatewayAdvertisedRouteRequest): google.cloud.networkconnectivity.v1.GetGatewayAdvertisedRouteRequest;
+
+                    /**
+                     * Encodes the specified GetGatewayAdvertisedRouteRequest message. Does not implicitly {@link google.cloud.networkconnectivity.v1.GetGatewayAdvertisedRouteRequest.verify|verify} messages.
+                     * @param message GetGatewayAdvertisedRouteRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.networkconnectivity.v1.IGetGatewayAdvertisedRouteRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified GetGatewayAdvertisedRouteRequest message, length delimited. Does not implicitly {@link google.cloud.networkconnectivity.v1.GetGatewayAdvertisedRouteRequest.verify|verify} messages.
+                     * @param message GetGatewayAdvertisedRouteRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.networkconnectivity.v1.IGetGatewayAdvertisedRouteRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a GetGatewayAdvertisedRouteRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns GetGatewayAdvertisedRouteRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.networkconnectivity.v1.GetGatewayAdvertisedRouteRequest;
+
+                    /**
+                     * Decodes a GetGatewayAdvertisedRouteRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns GetGatewayAdvertisedRouteRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.networkconnectivity.v1.GetGatewayAdvertisedRouteRequest;
+
+                    /**
+                     * Verifies a GetGatewayAdvertisedRouteRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a GetGatewayAdvertisedRouteRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns GetGatewayAdvertisedRouteRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.networkconnectivity.v1.GetGatewayAdvertisedRouteRequest;
+
+                    /**
+                     * Creates a plain object from a GetGatewayAdvertisedRouteRequest message. Also converts values to other types if specified.
+                     * @param message GetGatewayAdvertisedRouteRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.networkconnectivity.v1.GetGatewayAdvertisedRouteRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this GetGatewayAdvertisedRouteRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for GetGatewayAdvertisedRouteRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListGatewayAdvertisedRoutesRequest. */
+                interface IListGatewayAdvertisedRoutesRequest {
+
+                    /** ListGatewayAdvertisedRoutesRequest parent */
+                    parent?: (string|null);
+
+                    /** ListGatewayAdvertisedRoutesRequest pageSize */
+                    pageSize?: (number|null);
+
+                    /** ListGatewayAdvertisedRoutesRequest pageToken */
+                    pageToken?: (string|null);
+
+                    /** ListGatewayAdvertisedRoutesRequest filter */
+                    filter?: (string|null);
+
+                    /** ListGatewayAdvertisedRoutesRequest orderBy */
+                    orderBy?: (string|null);
+                }
+
+                /** Represents a ListGatewayAdvertisedRoutesRequest. */
+                class ListGatewayAdvertisedRoutesRequest implements IListGatewayAdvertisedRoutesRequest {
+
+                    /**
+                     * Constructs a new ListGatewayAdvertisedRoutesRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesRequest);
+
+                    /** ListGatewayAdvertisedRoutesRequest parent. */
+                    public parent: string;
+
+                    /** ListGatewayAdvertisedRoutesRequest pageSize. */
+                    public pageSize: number;
+
+                    /** ListGatewayAdvertisedRoutesRequest pageToken. */
+                    public pageToken: string;
+
+                    /** ListGatewayAdvertisedRoutesRequest filter. */
+                    public filter: string;
+
+                    /** ListGatewayAdvertisedRoutesRequest orderBy. */
+                    public orderBy: string;
+
+                    /**
+                     * Creates a new ListGatewayAdvertisedRoutesRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListGatewayAdvertisedRoutesRequest instance
+                     */
+                    public static create(properties?: google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesRequest): google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesRequest;
+
+                    /**
+                     * Encodes the specified ListGatewayAdvertisedRoutesRequest message. Does not implicitly {@link google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesRequest.verify|verify} messages.
+                     * @param message ListGatewayAdvertisedRoutesRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListGatewayAdvertisedRoutesRequest message, length delimited. Does not implicitly {@link google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesRequest.verify|verify} messages.
+                     * @param message ListGatewayAdvertisedRoutesRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListGatewayAdvertisedRoutesRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListGatewayAdvertisedRoutesRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesRequest;
+
+                    /**
+                     * Decodes a ListGatewayAdvertisedRoutesRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListGatewayAdvertisedRoutesRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesRequest;
+
+                    /**
+                     * Verifies a ListGatewayAdvertisedRoutesRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListGatewayAdvertisedRoutesRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListGatewayAdvertisedRoutesRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesRequest;
+
+                    /**
+                     * Creates a plain object from a ListGatewayAdvertisedRoutesRequest message. Also converts values to other types if specified.
+                     * @param message ListGatewayAdvertisedRoutesRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListGatewayAdvertisedRoutesRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListGatewayAdvertisedRoutesRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a ListGatewayAdvertisedRoutesResponse. */
+                interface IListGatewayAdvertisedRoutesResponse {
+
+                    /** ListGatewayAdvertisedRoutesResponse gatewayAdvertisedRoutes */
+                    gatewayAdvertisedRoutes?: (google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute[]|null);
+
+                    /** ListGatewayAdvertisedRoutesResponse nextPageToken */
+                    nextPageToken?: (string|null);
+
+                    /** ListGatewayAdvertisedRoutesResponse unreachable */
+                    unreachable?: (string[]|null);
+                }
+
+                /** Represents a ListGatewayAdvertisedRoutesResponse. */
+                class ListGatewayAdvertisedRoutesResponse implements IListGatewayAdvertisedRoutesResponse {
+
+                    /**
+                     * Constructs a new ListGatewayAdvertisedRoutesResponse.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesResponse);
+
+                    /** ListGatewayAdvertisedRoutesResponse gatewayAdvertisedRoutes. */
+                    public gatewayAdvertisedRoutes: google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute[];
+
+                    /** ListGatewayAdvertisedRoutesResponse nextPageToken. */
+                    public nextPageToken: string;
+
+                    /** ListGatewayAdvertisedRoutesResponse unreachable. */
+                    public unreachable: string[];
+
+                    /**
+                     * Creates a new ListGatewayAdvertisedRoutesResponse instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns ListGatewayAdvertisedRoutesResponse instance
+                     */
+                    public static create(properties?: google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesResponse): google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesResponse;
+
+                    /**
+                     * Encodes the specified ListGatewayAdvertisedRoutesResponse message. Does not implicitly {@link google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesResponse.verify|verify} messages.
+                     * @param message ListGatewayAdvertisedRoutesResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified ListGatewayAdvertisedRoutesResponse message, length delimited. Does not implicitly {@link google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesResponse.verify|verify} messages.
+                     * @param message ListGatewayAdvertisedRoutesResponse message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.networkconnectivity.v1.IListGatewayAdvertisedRoutesResponse, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a ListGatewayAdvertisedRoutesResponse message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns ListGatewayAdvertisedRoutesResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesResponse;
+
+                    /**
+                     * Decodes a ListGatewayAdvertisedRoutesResponse message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns ListGatewayAdvertisedRoutesResponse
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesResponse;
+
+                    /**
+                     * Verifies a ListGatewayAdvertisedRoutesResponse message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a ListGatewayAdvertisedRoutesResponse message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns ListGatewayAdvertisedRoutesResponse
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesResponse;
+
+                    /**
+                     * Creates a plain object from a ListGatewayAdvertisedRoutesResponse message. Also converts values to other types if specified.
+                     * @param message ListGatewayAdvertisedRoutesResponse
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesResponse, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this ListGatewayAdvertisedRoutesResponse to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for ListGatewayAdvertisedRoutesResponse
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an UpdateGatewayAdvertisedRouteRequest. */
+                interface IUpdateGatewayAdvertisedRouteRequest {
+
+                    /** UpdateGatewayAdvertisedRouteRequest updateMask */
+                    updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /** UpdateGatewayAdvertisedRouteRequest gatewayAdvertisedRoute */
+                    gatewayAdvertisedRoute?: (google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute|null);
+
+                    /** UpdateGatewayAdvertisedRouteRequest requestId */
+                    requestId?: (string|null);
+                }
+
+                /** Represents an UpdateGatewayAdvertisedRouteRequest. */
+                class UpdateGatewayAdvertisedRouteRequest implements IUpdateGatewayAdvertisedRouteRequest {
+
+                    /**
+                     * Constructs a new UpdateGatewayAdvertisedRouteRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.networkconnectivity.v1.IUpdateGatewayAdvertisedRouteRequest);
+
+                    /** UpdateGatewayAdvertisedRouteRequest updateMask. */
+                    public updateMask?: (google.protobuf.IFieldMask|null);
+
+                    /** UpdateGatewayAdvertisedRouteRequest gatewayAdvertisedRoute. */
+                    public gatewayAdvertisedRoute?: (google.cloud.networkconnectivity.v1.IGatewayAdvertisedRoute|null);
+
+                    /** UpdateGatewayAdvertisedRouteRequest requestId. */
+                    public requestId: string;
+
+                    /**
+                     * Creates a new UpdateGatewayAdvertisedRouteRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns UpdateGatewayAdvertisedRouteRequest instance
+                     */
+                    public static create(properties?: google.cloud.networkconnectivity.v1.IUpdateGatewayAdvertisedRouteRequest): google.cloud.networkconnectivity.v1.UpdateGatewayAdvertisedRouteRequest;
+
+                    /**
+                     * Encodes the specified UpdateGatewayAdvertisedRouteRequest message. Does not implicitly {@link google.cloud.networkconnectivity.v1.UpdateGatewayAdvertisedRouteRequest.verify|verify} messages.
+                     * @param message UpdateGatewayAdvertisedRouteRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.networkconnectivity.v1.IUpdateGatewayAdvertisedRouteRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified UpdateGatewayAdvertisedRouteRequest message, length delimited. Does not implicitly {@link google.cloud.networkconnectivity.v1.UpdateGatewayAdvertisedRouteRequest.verify|verify} messages.
+                     * @param message UpdateGatewayAdvertisedRouteRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.networkconnectivity.v1.IUpdateGatewayAdvertisedRouteRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an UpdateGatewayAdvertisedRouteRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns UpdateGatewayAdvertisedRouteRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.networkconnectivity.v1.UpdateGatewayAdvertisedRouteRequest;
+
+                    /**
+                     * Decodes an UpdateGatewayAdvertisedRouteRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns UpdateGatewayAdvertisedRouteRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.networkconnectivity.v1.UpdateGatewayAdvertisedRouteRequest;
+
+                    /**
+                     * Verifies an UpdateGatewayAdvertisedRouteRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an UpdateGatewayAdvertisedRouteRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns UpdateGatewayAdvertisedRouteRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.networkconnectivity.v1.UpdateGatewayAdvertisedRouteRequest;
+
+                    /**
+                     * Creates a plain object from an UpdateGatewayAdvertisedRouteRequest message. Also converts values to other types if specified.
+                     * @param message UpdateGatewayAdvertisedRouteRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.networkconnectivity.v1.UpdateGatewayAdvertisedRouteRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this UpdateGatewayAdvertisedRouteRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for UpdateGatewayAdvertisedRouteRequest
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a DeleteGatewayAdvertisedRouteRequest. */
+                interface IDeleteGatewayAdvertisedRouteRequest {
+
+                    /** DeleteGatewayAdvertisedRouteRequest name */
+                    name?: (string|null);
+
+                    /** DeleteGatewayAdvertisedRouteRequest requestId */
+                    requestId?: (string|null);
+                }
+
+                /** Represents a DeleteGatewayAdvertisedRouteRequest. */
+                class DeleteGatewayAdvertisedRouteRequest implements IDeleteGatewayAdvertisedRouteRequest {
+
+                    /**
+                     * Constructs a new DeleteGatewayAdvertisedRouteRequest.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.networkconnectivity.v1.IDeleteGatewayAdvertisedRouteRequest);
+
+                    /** DeleteGatewayAdvertisedRouteRequest name. */
+                    public name: string;
+
+                    /** DeleteGatewayAdvertisedRouteRequest requestId. */
+                    public requestId: string;
+
+                    /**
+                     * Creates a new DeleteGatewayAdvertisedRouteRequest instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns DeleteGatewayAdvertisedRouteRequest instance
+                     */
+                    public static create(properties?: google.cloud.networkconnectivity.v1.IDeleteGatewayAdvertisedRouteRequest): google.cloud.networkconnectivity.v1.DeleteGatewayAdvertisedRouteRequest;
+
+                    /**
+                     * Encodes the specified DeleteGatewayAdvertisedRouteRequest message. Does not implicitly {@link google.cloud.networkconnectivity.v1.DeleteGatewayAdvertisedRouteRequest.verify|verify} messages.
+                     * @param message DeleteGatewayAdvertisedRouteRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.networkconnectivity.v1.IDeleteGatewayAdvertisedRouteRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified DeleteGatewayAdvertisedRouteRequest message, length delimited. Does not implicitly {@link google.cloud.networkconnectivity.v1.DeleteGatewayAdvertisedRouteRequest.verify|verify} messages.
+                     * @param message DeleteGatewayAdvertisedRouteRequest message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.networkconnectivity.v1.IDeleteGatewayAdvertisedRouteRequest, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a DeleteGatewayAdvertisedRouteRequest message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns DeleteGatewayAdvertisedRouteRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.networkconnectivity.v1.DeleteGatewayAdvertisedRouteRequest;
+
+                    /**
+                     * Decodes a DeleteGatewayAdvertisedRouteRequest message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns DeleteGatewayAdvertisedRouteRequest
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.networkconnectivity.v1.DeleteGatewayAdvertisedRouteRequest;
+
+                    /**
+                     * Verifies a DeleteGatewayAdvertisedRouteRequest message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a DeleteGatewayAdvertisedRouteRequest message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns DeleteGatewayAdvertisedRouteRequest
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.networkconnectivity.v1.DeleteGatewayAdvertisedRouteRequest;
+
+                    /**
+                     * Creates a plain object from a DeleteGatewayAdvertisedRouteRequest message. Also converts values to other types if specified.
+                     * @param message DeleteGatewayAdvertisedRouteRequest
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.networkconnectivity.v1.DeleteGatewayAdvertisedRouteRequest, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this DeleteGatewayAdvertisedRouteRequest to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for DeleteGatewayAdvertisedRouteRequest
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */
@@ -13873,6 +15269,109 @@ export namespace google {
 
                     /**
                      * Gets the default type url for NextHopInterconnectAttachment
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of a NextHopSpoke. */
+                interface INextHopSpoke {
+
+                    /** NextHopSpoke uri */
+                    uri?: (string|null);
+
+                    /** NextHopSpoke siteToSiteDataTransfer */
+                    siteToSiteDataTransfer?: (boolean|null);
+                }
+
+                /** Represents a NextHopSpoke. */
+                class NextHopSpoke implements INextHopSpoke {
+
+                    /**
+                     * Constructs a new NextHopSpoke.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.networkconnectivity.v1.INextHopSpoke);
+
+                    /** NextHopSpoke uri. */
+                    public uri: string;
+
+                    /** NextHopSpoke siteToSiteDataTransfer. */
+                    public siteToSiteDataTransfer: boolean;
+
+                    /**
+                     * Creates a new NextHopSpoke instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns NextHopSpoke instance
+                     */
+                    public static create(properties?: google.cloud.networkconnectivity.v1.INextHopSpoke): google.cloud.networkconnectivity.v1.NextHopSpoke;
+
+                    /**
+                     * Encodes the specified NextHopSpoke message. Does not implicitly {@link google.cloud.networkconnectivity.v1.NextHopSpoke.verify|verify} messages.
+                     * @param message NextHopSpoke message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.networkconnectivity.v1.INextHopSpoke, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified NextHopSpoke message, length delimited. Does not implicitly {@link google.cloud.networkconnectivity.v1.NextHopSpoke.verify|verify} messages.
+                     * @param message NextHopSpoke message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.networkconnectivity.v1.INextHopSpoke, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes a NextHopSpoke message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns NextHopSpoke
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.networkconnectivity.v1.NextHopSpoke;
+
+                    /**
+                     * Decodes a NextHopSpoke message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns NextHopSpoke
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.networkconnectivity.v1.NextHopSpoke;
+
+                    /**
+                     * Verifies a NextHopSpoke message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates a NextHopSpoke message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns NextHopSpoke
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.networkconnectivity.v1.NextHopSpoke;
+
+                    /**
+                     * Creates a plain object from a NextHopSpoke message. Also converts values to other types if specified.
+                     * @param message NextHopSpoke
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.networkconnectivity.v1.NextHopSpoke, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this NextHopSpoke to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for NextHopSpoke
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */

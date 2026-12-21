@@ -212,6 +212,9 @@ export class IntentsClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
+      companionAgentPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/companionAgents/{companion_agent}',
+      ),
       encryptionSpecPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/encryptionSpec',
       ),
@@ -721,7 +724,7 @@ export class IntentsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getIntent request %j', request);
+    this._log.debug('getIntent request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.dialogflow.v2beta1.IIntent,
@@ -732,7 +735,7 @@ export class IntentsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getIntent response %j', response);
+          this._log.debug('getIntent response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -744,7 +747,7 @@ export class IntentsClient {
           protos.google.cloud.dialogflow.v2beta1.IGetIntentRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getIntent response %j', response);
+          this._log.debug('getIntent response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -873,7 +876,7 @@ export class IntentsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createIntent request %j', request);
+    this._log.debug('createIntent request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.dialogflow.v2beta1.IIntent,
@@ -884,7 +887,7 @@ export class IntentsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createIntent response %j', response);
+          this._log.debug('createIntent response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -899,7 +902,7 @@ export class IntentsClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('createIntent response %j', response);
+          this._log.debug('createIntent response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1024,7 +1027,7 @@ export class IntentsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updateIntent request %j', request);
+    this._log.debug('updateIntent request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.dialogflow.v2beta1.IIntent,
@@ -1035,7 +1038,7 @@ export class IntentsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updateIntent response %j', response);
+          this._log.debug('updateIntent response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1050,7 +1053,7 @@ export class IntentsClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('updateIntent response %j', response);
+          this._log.debug('updateIntent response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1171,7 +1174,7 @@ export class IntentsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('deleteIntent request %j', request);
+    this._log.debug('deleteIntent request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.protobuf.IEmpty,
@@ -1182,7 +1185,7 @@ export class IntentsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('deleteIntent response %j', response);
+          this._log.debug('deleteIntent response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1197,7 +1200,7 @@ export class IntentsClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('deleteIntent response %j', response);
+          this._log.debug('deleteIntent response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1365,11 +1368,11 @@ export class IntentsClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('batchUpdateIntents response %j', rawResponse);
+          this._log.debug('batchUpdateIntents response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('batchUpdateIntents request %j', request);
+    this._log.debug('batchUpdateIntents request %j', request);
     return this.innerApiCalls
       .batchUpdateIntents(request, options, wrappedCallback)
       ?.then(
@@ -1381,7 +1384,7 @@ export class IntentsClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('batchUpdateIntents response %j', rawResponse);
+          this._log.debug('batchUpdateIntents response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1554,11 +1557,11 @@ export class IntentsClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('batchDeleteIntents response %j', rawResponse);
+          this._log.debug('batchDeleteIntents response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('batchDeleteIntents request %j', request);
+    this._log.debug('batchDeleteIntents request %j', request);
     return this.innerApiCalls
       .batchDeleteIntents(request, options, wrappedCallback)
       ?.then(
@@ -1570,7 +1573,7 @@ export class IntentsClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('batchDeleteIntents response %j', rawResponse);
+          this._log.debug('batchDeleteIntents response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1732,11 +1735,11 @@ export class IntentsClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listIntents values %j', values);
+          this._log.debug('listIntents values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listIntents request %j', request);
+    this._log.debug('listIntents request %j', request);
     return this.innerApiCalls
       .listIntents(request, options, wrappedCallback)
       ?.then(
@@ -1745,7 +1748,7 @@ export class IntentsClient {
           protos.google.cloud.dialogflow.v2beta1.IListIntentsRequest | null,
           protos.google.cloud.dialogflow.v2beta1.IListIntentsResponse,
         ]) => {
-          this._log.info('listIntents values %j', response);
+          this._log.debug('listIntents values %j', response);
           return [response, input, output];
         },
       );
@@ -1807,7 +1810,7 @@ export class IntentsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listIntents stream %j', request);
+    this._log.debug('listIntents stream %j', request);
     return this.descriptors.page.listIntents.createStream(
       this.innerApiCalls.listIntents as GaxCall,
       request,
@@ -1874,7 +1877,7 @@ export class IntentsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listIntents iterate %j', request);
+    this._log.debug('listIntents iterate %j', request);
     return this.descriptors.page.listIntents.asyncIterate(
       this.innerApiCalls['listIntents'] as GaxCall,
       request as {},
@@ -2185,6 +2188,65 @@ export class IntentsClient {
   // --------------------
   // -- Path templates --
   // --------------------
+
+  /**
+   * Return a fully-qualified companionAgent resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} companion_agent
+   * @returns {string} Resource name string.
+   */
+  companionAgentPath(
+    project: string,
+    location: string,
+    companionAgent: string,
+  ) {
+    return this.pathTemplates.companionAgentPathTemplate.render({
+      project: project,
+      location: location,
+      companion_agent: companionAgent,
+    });
+  }
+
+  /**
+   * Parse the project from CompanionAgent resource.
+   *
+   * @param {string} companionAgentName
+   *   A fully-qualified path representing CompanionAgent resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromCompanionAgentName(companionAgentName: string) {
+    return this.pathTemplates.companionAgentPathTemplate.match(
+      companionAgentName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from CompanionAgent resource.
+   *
+   * @param {string} companionAgentName
+   *   A fully-qualified path representing CompanionAgent resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromCompanionAgentName(companionAgentName: string) {
+    return this.pathTemplates.companionAgentPathTemplate.match(
+      companionAgentName,
+    ).location;
+  }
+
+  /**
+   * Parse the companion_agent from CompanionAgent resource.
+   *
+   * @param {string} companionAgentName
+   *   A fully-qualified path representing CompanionAgent resource.
+   * @returns {string} A string representing the companion_agent.
+   */
+  matchCompanionAgentFromCompanionAgentName(companionAgentName: string) {
+    return this.pathTemplates.companionAgentPathTemplate.match(
+      companionAgentName,
+    ).companion_agent;
+  }
 
   /**
    * Return a fully-qualified encryptionSpec resource name string.

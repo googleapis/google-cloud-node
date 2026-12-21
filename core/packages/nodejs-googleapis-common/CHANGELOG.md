@@ -5,6 +5,49 @@
 
 [1]: https://www.npmjs.com/package/nodejs-googleapis-common?activeTab=versions
 
+## [9.4.2](https://github.com/googleapis/google-cloud-node/compare/googleapis-common-v9.4.1...googleapis-common-v9.4.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **googleapis-common:** Preserve rootUrl on media uploads and rewrite bare googleapis.com ([#10105](https://github.com/googleapis/google-cloud-node/issues/10105)) ([7e2fe3d](https://github.com/googleapis/google-cloud-node/commit/7e2fe3d740f1439bc4f43cb8fec5bebca3f92c49))
+
+## [9.4.1](https://github.com/googleapis/google-cloud-node/compare/googleapis-common-v9.4.0...googleapis-common-v9.4.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **googleapis-common:** Preserve constructor options in AuthPlus.getClient ([#10081](https://github.com/googleapis/google-cloud-node/issues/10081)) ([9ce33dd](https://github.com/googleapis/google-cloud-node/commit/9ce33ddbc13085c6deb5138603880e34ef1f72dc))
+
+## [9.4.0](https://github.com/googleapis/google-cloud-node/compare/googleapis-common-v9.3.1...googleapis-common-v9.4.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
+## [9.3.1](https://github.com/googleapis/google-cloud-node/compare/googleapis-common-v9.3.0...googleapis-common-v9.3.1) (2026-10-14)
+
+
+### Bug Fixes
+
+* **core:** Remove --fetch-shim and handle Bun fetch natively ([#9573](https://github.com/googleapis/google-cloud-node/issues/9573)) ([62559f1](https://github.com/googleapis/google-cloud-node/commit/62559f18d902330c546c787233dcaa7578774463))
+* **core:** Remove --gaxios-shim and configure Bun Gaxios fetch ([#9569](https://github.com/googleapis/google-cloud-node/issues/9569)) ([640bf51](https://github.com/googleapis/google-cloud-node/commit/640bf5136c7e9002d65cb257af976c336110d33f))
+
+## [9.3.0](https://github.com/googleapis/google-cloud-node/compare/googleapis-common-v9.2.0...googleapis-common-v9.3.0) (2026-10-08)
+
+
+### Features
+
+* Update API sources and regenerate ([#9554](https://github.com/googleapis/google-cloud-node/issues/9554)) ([8b6837a](https://github.com/googleapis/google-cloud-node/commit/8b6837a9757cc8bb281e0611b173cb19b58d4ac5))
+
+## [9.2.0](https://github.com/googleapis/google-cloud-node/compare/googleapis-common-v9.1.0...googleapis-common-v9.2.0) (2026-10-07)
+
+
+### Features
+
+* **tools:** Add individual CLI flags for Bun monkey patches ([#9533](https://github.com/googleapis/google-cloud-node/issues/9533)) ([a5eec89](https://github.com/googleapis/google-cloud-node/commit/a5eec894b054e0605fd8e79591a88393bb2697c6))
+
 ## [9.1.0](https://github.com/googleapis/google-cloud-node/compare/googleapis-common-v9.0.4...googleapis-common-v9.1.0) (2026-09-15)
 
 

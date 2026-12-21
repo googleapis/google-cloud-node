@@ -44,10 +44,6 @@ message Company {
   // `networks/{network_code}/companies/{company_id}`
   string name = 1 [(google.api.field_behavior) = IDENTIFIER];
 
-  // Output only. Deprecated: [Company][google.ads.admanager.v1.Company] ID.
-  optional int64 company_id = 2
-      [deprecated = true, (google.api.field_behavior) = OUTPUT_ONLY];
-
   // Required. The display name of the
   // [Company][google.ads.admanager.v1.Company].
   //
@@ -94,9 +90,11 @@ message Company {
   // Optional. The credit status of the
   // [Company][google.ads.admanager.v1.Company].
   //
-  // This attribute defaults to [CompanyCreditStatus.ACTIVE][] if basic
-  // settings are enabled and [CompanyCreditStatus.ON_HOLD][] if advance
-  // settings are enabled.
+  // This attribute defaults to
+  // [CompanyCreditStatusEnum.CompanyCreditStatus.ACTIVE][google.ads.admanager.v1.CompanyCreditStatusEnum.CompanyCreditStatus.ACTIVE]
+  // if basic settings are enabled and
+  // [CompanyCreditStatusEnum.CompanyCreditStatus.ON_HOLD][google.ads.admanager.v1.CompanyCreditStatusEnum.CompanyCreditStatus.ON_HOLD]
+  // if advance settings are enabled.
   optional CompanyCreditStatusEnum.CompanyCreditStatus credit_status = 11
       [(google.api.field_behavior) = OPTIONAL];
 

@@ -42,6 +42,8 @@ const version = require('../../../package.json').version;
 
 /**
  *  The Projects API.
+ *
+ *  This client uses Projects version 2026-11-01.
  * @class
  * @memberof v1
  */
@@ -219,7 +221,10 @@ export class ProjectsClient {
       'google.cloud.compute.v1.Projects',
       gapicConfig as gax.ClientConfig,
       opts.clientConfig || {},
-      {'x-goog-api-client': clientHeader.join(' ')},
+      {
+        'x-goog-api-client': clientHeader.join(' '),
+        'x-goog-api-version': '2026-11-01',
+      },
     );
 
     // Set up a dictionary of "inner API calls"; the core implementation
@@ -504,7 +509,7 @@ export class ProjectsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('disableXpnHost request %j', request);
+    this._log.debug('disableXpnHost request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -515,7 +520,7 @@ export class ProjectsClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('disableXpnHost response %j', rawResponse);
+          this._log.debug('disableXpnHost response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -669,7 +674,7 @@ export class ProjectsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('disableXpnResource request %j', request);
+    this._log.debug('disableXpnResource request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -680,7 +685,7 @@ export class ProjectsClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('disableXpnResource response %j', rawResponse);
+          this._log.debug('disableXpnResource response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -831,7 +836,7 @@ export class ProjectsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('enableXpnHost request %j', request);
+    this._log.debug('enableXpnHost request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -842,7 +847,7 @@ export class ProjectsClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('enableXpnHost response %j', rawResponse);
+          this._log.debug('enableXpnHost response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -997,7 +1002,7 @@ export class ProjectsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('enableXpnResource request %j', request);
+    this._log.debug('enableXpnResource request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -1008,7 +1013,7 @@ export class ProjectsClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('enableXpnResource response %j', rawResponse);
+          this._log.debug('enableXpnResource response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -1140,7 +1145,7 @@ export class ProjectsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('get request %j', request);
+    this._log.debug('get request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IProject,
@@ -1149,7 +1154,7 @@ export class ProjectsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('get response %j', response);
+          this._log.debug('get response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1161,7 +1166,7 @@ export class ProjectsClient {
           protos.google.cloud.compute.v1.IGetProjectRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('get response %j', response);
+          this._log.debug('get response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1273,7 +1278,7 @@ export class ProjectsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getXpnHost request %j', request);
+    this._log.debug('getXpnHost request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IProject,
@@ -1284,7 +1289,7 @@ export class ProjectsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getXpnHost response %j', response);
+          this._log.debug('getXpnHost response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1296,7 +1301,7 @@ export class ProjectsClient {
           protos.google.cloud.compute.v1.IGetXpnHostProjectRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getXpnHost response %j', response);
+          this._log.debug('getXpnHost response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1435,7 +1440,7 @@ export class ProjectsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('moveDisk request %j', request);
+    this._log.debug('moveDisk request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -1446,7 +1451,7 @@ export class ProjectsClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('moveDisk response %j', rawResponse);
+          this._log.debug('moveDisk response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -1605,7 +1610,7 @@ export class ProjectsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('moveInstance request %j', request);
+    this._log.debug('moveInstance request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -1616,7 +1621,7 @@ export class ProjectsClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('moveInstance response %j', rawResponse);
+          this._log.debug('moveInstance response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -1772,7 +1777,7 @@ export class ProjectsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('setCloudArmorTier request %j', request);
+    this._log.debug('setCloudArmorTier request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -1783,7 +1788,7 @@ export class ProjectsClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('setCloudArmorTier response %j', rawResponse);
+          this._log.debug('setCloudArmorTier response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -1937,7 +1942,7 @@ export class ProjectsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('setCommonInstanceMetadata request %j', request);
+    this._log.debug('setCommonInstanceMetadata request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -1948,7 +1953,7 @@ export class ProjectsClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('setCommonInstanceMetadata response %j', rawResponse);
+          this._log.debug('setCommonInstanceMetadata response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -2103,7 +2108,7 @@ export class ProjectsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('setDefaultNetworkTier request %j', request);
+    this._log.debug('setDefaultNetworkTier request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -2114,7 +2119,7 @@ export class ProjectsClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('setDefaultNetworkTier response %j', rawResponse);
+          this._log.debug('setDefaultNetworkTier response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -2269,7 +2274,7 @@ export class ProjectsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('setUsageExportBucket request %j', request);
+    this._log.debug('setUsageExportBucket request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1.IOperation,
@@ -2280,7 +2285,7 @@ export class ProjectsClient {
         >
       | undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('setUsageExportBucket response %j', rawResponse);
+          this._log.debug('setUsageExportBucket response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -2412,13 +2417,6 @@ export class ProjectsClient {
    *   the next page of results.
    * @param {string} request.project
    *   Project ID for this request.
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
@@ -2515,11 +2513,11 @@ export class ProjectsClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('getXpnResources values %j', values);
+          this._log.debug('getXpnResources values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('getXpnResources request %j', request);
+    this._log.debug('getXpnResources request %j', request);
     return this.innerApiCalls
       .getXpnResources(request, options, wrappedCallback)
       ?.then(
@@ -2528,7 +2526,7 @@ export class ProjectsClient {
           protos.google.cloud.compute.v1.IGetXpnResourcesProjectsRequest | null,
           protos.google.cloud.compute.v1.IProjectsGetXpnResources,
         ]) => {
-          this._log.info('getXpnResources values %j', response);
+          this._log.debug('getXpnResources values %j', response);
           return [response, input, output];
         },
       );
@@ -2621,13 +2619,6 @@ export class ProjectsClient {
    *   the next page of results.
    * @param {string} request.project
    *   Project ID for this request.
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Stream}
@@ -2656,7 +2647,7 @@ export class ProjectsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getXpnResources stream %j', request);
+    this._log.debug('getXpnResources stream %j', request);
     return this.descriptors.page.getXpnResources.createStream(
       this.innerApiCalls.getXpnResources as GaxCall,
       request,
@@ -2753,13 +2744,6 @@ export class ProjectsClient {
    *   the next page of results.
    * @param {string} request.project
    *   Project ID for this request.
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Object}
@@ -2789,7 +2773,7 @@ export class ProjectsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getXpnResources iterate %j', request);
+    this._log.debug('getXpnResources iterate %j', request);
     return this.descriptors.page.getXpnResources.asyncIterate(
       this.innerApiCalls['getXpnResources'] as GaxCall,
       request as {},
@@ -2886,13 +2870,6 @@ export class ProjectsClient {
    *   Project ID for this request.
    * @param {google.cloud.compute.v1.ProjectsListXpnHostsRequest} request.projectsListXpnHostsRequestResource
    *   The body resource for this request
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
@@ -2979,11 +2956,11 @@ export class ProjectsClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listXpnHosts values %j', values);
+          this._log.debug('listXpnHosts values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listXpnHosts request %j', request);
+    this._log.debug('listXpnHosts request %j', request);
     return this.innerApiCalls
       .listXpnHosts(request, options, wrappedCallback)
       ?.then(
@@ -2992,7 +2969,7 @@ export class ProjectsClient {
           protos.google.cloud.compute.v1.IListXpnHostsProjectsRequest | null,
           protos.google.cloud.compute.v1.IXpnHostList,
         ]) => {
-          this._log.info('listXpnHosts values %j', response);
+          this._log.debug('listXpnHosts values %j', response);
           return [response, input, output];
         },
       );
@@ -3087,13 +3064,6 @@ export class ProjectsClient {
    *   Project ID for this request.
    * @param {google.cloud.compute.v1.ProjectsListXpnHostsRequest} request.projectsListXpnHostsRequestResource
    *   The body resource for this request
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Stream}
@@ -3122,7 +3092,7 @@ export class ProjectsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listXpnHosts stream %j', request);
+    this._log.debug('listXpnHosts stream %j', request);
     return this.descriptors.page.listXpnHosts.createStream(
       this.innerApiCalls.listXpnHosts as GaxCall,
       request,
@@ -3221,13 +3191,6 @@ export class ProjectsClient {
    *   Project ID for this request.
    * @param {google.cloud.compute.v1.ProjectsListXpnHostsRequest} request.projectsListXpnHostsRequestResource
    *   The body resource for this request
-   * @param {boolean} request.returnPartialSuccess
-   *   Opt-in for partial success behavior which provides partial results in case
-   *   of failure. The default value is false.
-   *
-   *   For example, when partial success behavior is enabled, aggregatedList for a
-   *   single zone scope either returns all resources in the zone or no resources,
-   *   with an error code.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Object}
@@ -3257,7 +3220,7 @@ export class ProjectsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listXpnHosts iterate %j', request);
+    this._log.debug('listXpnHosts iterate %j', request);
     return this.descriptors.page.listXpnHosts.asyncIterate(
       this.innerApiCalls['listXpnHosts'] as GaxCall,
       request as {},

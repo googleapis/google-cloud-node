@@ -298,9 +298,6 @@ export class JobServiceClient {
       locationPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}',
       ),
-      memoryPathTemplate: new this._gaxModule.PathTemplate(
-        'projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/memories/{memory}',
-      ),
       metadataSchemaPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/metadataStores/{metadata_store}/metadataSchemas/{metadata_schema}',
       ),
@@ -361,9 +358,25 @@ export class JobServiceClient {
         new this._gaxModule.PathTemplate(
           'projects/{project}/locations/{location}/featurestores/{featurestore}/entityTypes/{entity_type}/features/{feature}',
         ),
+      projectLocationMemoryBankMemoriesPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/memoryBanks/{memory_bank}/memories/{memory}',
+        ),
+      projectLocationMemoryBankMemoryMemoryRevisionPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/memoryBanks/{memory_bank}/memories/{memory}/revisions/{memory_revision}',
+        ),
       projectLocationPublisherModelPathTemplate:
         new this._gaxModule.PathTemplate(
           'projects/{project}/locations/{location}/publishers/{publisher}/models/{model}',
+        ),
+      projectLocationReasoningEngineMemoriesPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/memories/{memory}',
+        ),
+      projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/memories/{memory}/revisions/{memory_revision}',
         ),
       publisherModelPathTemplate: new this._gaxModule.PathTemplate(
         'publishers/{publisher}/models/{model}',
@@ -2780,7 +2793,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createCustomJob request %j', request);
+    this._log.debug('createCustomJob request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.ICustomJob,
@@ -2791,7 +2804,7 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createCustomJob response %j', response);
+          this._log.debug('createCustomJob response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2806,7 +2819,7 @@ export class JobServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('createCustomJob response %j', response);
+          this._log.debug('createCustomJob response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2919,7 +2932,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getCustomJob request %j', request);
+    this._log.debug('getCustomJob request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.ICustomJob,
@@ -2930,7 +2943,7 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getCustomJob response %j', response);
+          this._log.debug('getCustomJob response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2945,7 +2958,7 @@ export class JobServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getCustomJob response %j', response);
+          this._log.debug('getCustomJob response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3076,7 +3089,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('cancelCustomJob request %j', request);
+    this._log.debug('cancelCustomJob request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.protobuf.IEmpty,
@@ -3087,7 +3100,7 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('cancelCustomJob response %j', response);
+          this._log.debug('cancelCustomJob response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3102,7 +3115,7 @@ export class JobServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('cancelCustomJob response %j', response);
+          this._log.debug('cancelCustomJob response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3222,7 +3235,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createDataLabelingJob request %j', request);
+    this._log.debug('createDataLabelingJob request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IDataLabelingJob,
@@ -3233,7 +3246,7 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createDataLabelingJob response %j', response);
+          this._log.debug('createDataLabelingJob response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3248,7 +3261,7 @@ export class JobServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('createDataLabelingJob response %j', response);
+          this._log.debug('createDataLabelingJob response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3367,7 +3380,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getDataLabelingJob request %j', request);
+    this._log.debug('getDataLabelingJob request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IDataLabelingJob,
@@ -3378,7 +3391,7 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getDataLabelingJob response %j', response);
+          this._log.debug('getDataLabelingJob response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3393,7 +3406,7 @@ export class JobServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getDataLabelingJob response %j', response);
+          this._log.debug('getDataLabelingJob response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3512,7 +3525,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('cancelDataLabelingJob request %j', request);
+    this._log.debug('cancelDataLabelingJob request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.protobuf.IEmpty,
@@ -3523,7 +3536,7 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('cancelDataLabelingJob response %j', response);
+          this._log.debug('cancelDataLabelingJob response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3538,7 +3551,7 @@ export class JobServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('cancelDataLabelingJob response %j', response);
+          this._log.debug('cancelDataLabelingJob response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3659,7 +3672,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createHyperparameterTuningJob request %j', request);
+    this._log.debug('createHyperparameterTuningJob request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IHyperparameterTuningJob,
@@ -3670,7 +3683,10 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createHyperparameterTuningJob response %j', response);
+          this._log.debug(
+            'createHyperparameterTuningJob response %j',
+            response,
+          );
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3685,7 +3701,10 @@ export class JobServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('createHyperparameterTuningJob response %j', response);
+          this._log.debug(
+            'createHyperparameterTuningJob response %j',
+            response,
+          );
           return [response, options, rawResponse];
         },
       )
@@ -3804,7 +3823,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getHyperparameterTuningJob request %j', request);
+    this._log.debug('getHyperparameterTuningJob request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IHyperparameterTuningJob,
@@ -3815,7 +3834,7 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getHyperparameterTuningJob response %j', response);
+          this._log.debug('getHyperparameterTuningJob response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3830,7 +3849,7 @@ export class JobServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getHyperparameterTuningJob response %j', response);
+          this._log.debug('getHyperparameterTuningJob response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3962,7 +3981,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('cancelHyperparameterTuningJob request %j', request);
+    this._log.debug('cancelHyperparameterTuningJob request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.protobuf.IEmpty,
@@ -3973,7 +3992,10 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('cancelHyperparameterTuningJob response %j', response);
+          this._log.debug(
+            'cancelHyperparameterTuningJob response %j',
+            response,
+          );
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3988,7 +4010,10 @@ export class JobServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('cancelHyperparameterTuningJob response %j', response);
+          this._log.debug(
+            'cancelHyperparameterTuningJob response %j',
+            response,
+          );
           return [response, options, rawResponse];
         },
       )
@@ -4102,7 +4127,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createNasJob request %j', request);
+    this._log.debug('createNasJob request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.INasJob,
@@ -4113,7 +4138,7 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createNasJob response %j', response);
+          this._log.debug('createNasJob response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -4128,7 +4153,7 @@ export class JobServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('createNasJob response %j', response);
+          this._log.debug('createNasJob response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -4241,7 +4266,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getNasJob request %j', request);
+    this._log.debug('getNasJob request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.INasJob,
@@ -4252,7 +4277,7 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getNasJob response %j', response);
+          this._log.debug('getNasJob response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -4264,7 +4289,7 @@ export class JobServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IGetNasJobRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getNasJob response %j', response);
+          this._log.debug('getNasJob response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -4389,7 +4414,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('cancelNasJob request %j', request);
+    this._log.debug('cancelNasJob request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.protobuf.IEmpty,
@@ -4400,7 +4425,7 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('cancelNasJob response %j', response);
+          this._log.debug('cancelNasJob response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -4415,7 +4440,7 @@ export class JobServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('cancelNasJob response %j', response);
+          this._log.debug('cancelNasJob response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -4534,7 +4559,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getNasTrialDetail request %j', request);
+    this._log.debug('getNasTrialDetail request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.INasTrialDetail,
@@ -4545,7 +4570,7 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getNasTrialDetail response %j', response);
+          this._log.debug('getNasTrialDetail response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -4560,7 +4585,7 @@ export class JobServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getNasTrialDetail response %j', response);
+          this._log.debug('getNasTrialDetail response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -4681,7 +4706,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createBatchPredictionJob request %j', request);
+    this._log.debug('createBatchPredictionJob request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IBatchPredictionJob,
@@ -4692,7 +4717,7 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createBatchPredictionJob response %j', response);
+          this._log.debug('createBatchPredictionJob response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -4707,7 +4732,7 @@ export class JobServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('createBatchPredictionJob response %j', response);
+          this._log.debug('createBatchPredictionJob response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -4826,7 +4851,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getBatchPredictionJob request %j', request);
+    this._log.debug('getBatchPredictionJob request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IBatchPredictionJob,
@@ -4837,7 +4862,7 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getBatchPredictionJob response %j', response);
+          this._log.debug('getBatchPredictionJob response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -4852,7 +4877,7 @@ export class JobServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getBatchPredictionJob response %j', response);
+          this._log.debug('getBatchPredictionJob response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -4982,7 +5007,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('cancelBatchPredictionJob request %j', request);
+    this._log.debug('cancelBatchPredictionJob request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.protobuf.IEmpty,
@@ -4993,7 +5018,7 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('cancelBatchPredictionJob response %j', response);
+          this._log.debug('cancelBatchPredictionJob response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -5008,7 +5033,7 @@ export class JobServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('cancelBatchPredictionJob response %j', response);
+          this._log.debug('cancelBatchPredictionJob response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -5129,7 +5154,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createModelDeploymentMonitoringJob request %j', request);
+    this._log.debug('createModelDeploymentMonitoringJob request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IModelDeploymentMonitoringJob,
@@ -5140,7 +5165,7 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info(
+          this._log.debug(
             'createModelDeploymentMonitoringJob response %j',
             response,
           );
@@ -5158,7 +5183,7 @@ export class JobServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'createModelDeploymentMonitoringJob response %j',
             response,
           );
@@ -5280,7 +5305,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getModelDeploymentMonitoringJob request %j', request);
+    this._log.debug('getModelDeploymentMonitoringJob request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1beta1.IModelDeploymentMonitoringJob,
@@ -5291,7 +5316,7 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info(
+          this._log.debug(
             'getModelDeploymentMonitoringJob response %j',
             response,
           );
@@ -5309,7 +5334,7 @@ export class JobServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'getModelDeploymentMonitoringJob response %j',
             response,
           );
@@ -5434,7 +5459,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('pauseModelDeploymentMonitoringJob request %j', request);
+    this._log.debug('pauseModelDeploymentMonitoringJob request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.protobuf.IEmpty,
@@ -5445,7 +5470,7 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info(
+          this._log.debug(
             'pauseModelDeploymentMonitoringJob response %j',
             response,
           );
@@ -5463,7 +5488,7 @@ export class JobServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'pauseModelDeploymentMonitoringJob response %j',
             response,
           );
@@ -5587,7 +5612,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('resumeModelDeploymentMonitoringJob request %j', request);
+    this._log.debug('resumeModelDeploymentMonitoringJob request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.protobuf.IEmpty,
@@ -5598,7 +5623,7 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info(
+          this._log.debug(
             'resumeModelDeploymentMonitoringJob response %j',
             response,
           );
@@ -5616,7 +5641,7 @@ export class JobServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'resumeModelDeploymentMonitoringJob response %j',
             response,
           );
@@ -5756,11 +5781,11 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteCustomJob response %j', rawResponse);
+          this._log.debug('deleteCustomJob response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteCustomJob request %j', request);
+    this._log.debug('deleteCustomJob request %j', request);
     return this.innerApiCalls
       .deleteCustomJob(request, options, wrappedCallback)
       ?.then(
@@ -5772,7 +5797,7 @@ export class JobServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteCustomJob response %j', rawResponse);
+          this._log.debug('deleteCustomJob response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -5927,11 +5952,11 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteDataLabelingJob response %j', rawResponse);
+          this._log.debug('deleteDataLabelingJob response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteDataLabelingJob request %j', request);
+    this._log.debug('deleteDataLabelingJob request %j', request);
     return this.innerApiCalls
       .deleteDataLabelingJob(request, options, wrappedCallback)
       ?.then(
@@ -5943,7 +5968,7 @@ export class JobServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteDataLabelingJob response %j', rawResponse);
+          this._log.debug('deleteDataLabelingJob response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -6098,14 +6123,14 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info(
+          this._log.debug(
             'deleteHyperparameterTuningJob response %j',
             rawResponse,
           );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteHyperparameterTuningJob request %j', request);
+    this._log.debug('deleteHyperparameterTuningJob request %j', request);
     return this.innerApiCalls
       .deleteHyperparameterTuningJob(request, options, wrappedCallback)
       ?.then(
@@ -6117,7 +6142,7 @@ export class JobServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'deleteHyperparameterTuningJob response %j',
             rawResponse,
           );
@@ -6275,11 +6300,11 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteNasJob response %j', rawResponse);
+          this._log.debug('deleteNasJob response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteNasJob request %j', request);
+    this._log.debug('deleteNasJob request %j', request);
     return this.innerApiCalls
       .deleteNasJob(request, options, wrappedCallback)
       ?.then(
@@ -6291,7 +6316,7 @@ export class JobServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteNasJob response %j', rawResponse);
+          this._log.debug('deleteNasJob response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -6447,11 +6472,11 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteBatchPredictionJob response %j', rawResponse);
+          this._log.debug('deleteBatchPredictionJob response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteBatchPredictionJob request %j', request);
+    this._log.debug('deleteBatchPredictionJob request %j', request);
     return this.innerApiCalls
       .deleteBatchPredictionJob(request, options, wrappedCallback)
       ?.then(
@@ -6463,7 +6488,7 @@ export class JobServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteBatchPredictionJob response %j', rawResponse);
+          this._log.debug('deleteBatchPredictionJob response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -6645,14 +6670,14 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info(
+          this._log.debug(
             'updateModelDeploymentMonitoringJob response %j',
             rawResponse,
           );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateModelDeploymentMonitoringJob request %j', request);
+    this._log.debug('updateModelDeploymentMonitoringJob request %j', request);
     return this.innerApiCalls
       .updateModelDeploymentMonitoringJob(request, options, wrappedCallback)
       ?.then(
@@ -6664,7 +6689,7 @@ export class JobServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'updateModelDeploymentMonitoringJob response %j',
             rawResponse,
           );
@@ -6822,14 +6847,14 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info(
+          this._log.debug(
             'deleteModelDeploymentMonitoringJob response %j',
             rawResponse,
           );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteModelDeploymentMonitoringJob request %j', request);
+    this._log.debug('deleteModelDeploymentMonitoringJob request %j', request);
     return this.innerApiCalls
       .deleteModelDeploymentMonitoringJob(request, options, wrappedCallback)
       ?.then(
@@ -6841,7 +6866,7 @@ export class JobServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'deleteModelDeploymentMonitoringJob response %j',
             rawResponse,
           );
@@ -7020,11 +7045,11 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listCustomJobs values %j', values);
+          this._log.debug('listCustomJobs values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listCustomJobs request %j', request);
+    this._log.debug('listCustomJobs request %j', request);
     return this.innerApiCalls
       .listCustomJobs(request, options, wrappedCallback)
       ?.then(
@@ -7033,7 +7058,7 @@ export class JobServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IListCustomJobsRequest | null,
           protos.google.cloud.aiplatform.v1beta1.IListCustomJobsResponse,
         ]) => {
-          this._log.info('listCustomJobs values %j', response);
+          this._log.debug('listCustomJobs values %j', response);
           return [response, input, output];
         },
       );
@@ -7106,7 +7131,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listCustomJobs stream %j', request);
+    this._log.debug('listCustomJobs stream %j', request);
     return this.descriptors.page.listCustomJobs.createStream(
       this.innerApiCalls.listCustomJobs as GaxCall,
       request,
@@ -7184,7 +7209,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listCustomJobs iterate %j', request);
+    this._log.debug('listCustomJobs iterate %j', request);
     return this.descriptors.page.listCustomJobs.asyncIterate(
       this.innerApiCalls['listCustomJobs'] as GaxCall,
       request as {},
@@ -7329,11 +7354,11 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listDataLabelingJobs values %j', values);
+          this._log.debug('listDataLabelingJobs values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listDataLabelingJobs request %j', request);
+    this._log.debug('listDataLabelingJobs request %j', request);
     return this.innerApiCalls
       .listDataLabelingJobs(request, options, wrappedCallback)
       ?.then(
@@ -7342,7 +7367,7 @@ export class JobServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IListDataLabelingJobsRequest | null,
           protos.google.cloud.aiplatform.v1beta1.IListDataLabelingJobsResponse,
         ]) => {
-          this._log.info('listDataLabelingJobs values %j', response);
+          this._log.debug('listDataLabelingJobs values %j', response);
           return [response, input, output];
         },
       );
@@ -7417,7 +7442,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDataLabelingJobs stream %j', request);
+    this._log.debug('listDataLabelingJobs stream %j', request);
     return this.descriptors.page.listDataLabelingJobs.createStream(
       this.innerApiCalls.listDataLabelingJobs as GaxCall,
       request,
@@ -7497,7 +7522,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDataLabelingJobs iterate %j', request);
+    this._log.debug('listDataLabelingJobs iterate %j', request);
     return this.descriptors.page.listDataLabelingJobs.asyncIterate(
       this.innerApiCalls['listDataLabelingJobs'] as GaxCall,
       request as {},
@@ -7641,11 +7666,11 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listHyperparameterTuningJobs values %j', values);
+          this._log.debug('listHyperparameterTuningJobs values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listHyperparameterTuningJobs request %j', request);
+    this._log.debug('listHyperparameterTuningJobs request %j', request);
     return this.innerApiCalls
       .listHyperparameterTuningJobs(request, options, wrappedCallback)
       ?.then(
@@ -7654,7 +7679,7 @@ export class JobServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IListHyperparameterTuningJobsRequest | null,
           protos.google.cloud.aiplatform.v1beta1.IListHyperparameterTuningJobsResponse,
         ]) => {
-          this._log.info('listHyperparameterTuningJobs values %j', response);
+          this._log.debug('listHyperparameterTuningJobs values %j', response);
           return [response, input, output];
         },
       );
@@ -7728,7 +7753,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listHyperparameterTuningJobs stream %j', request);
+    this._log.debug('listHyperparameterTuningJobs stream %j', request);
     return this.descriptors.page.listHyperparameterTuningJobs.createStream(
       this.innerApiCalls.listHyperparameterTuningJobs as GaxCall,
       request,
@@ -7807,7 +7832,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listHyperparameterTuningJobs iterate %j', request);
+    this._log.debug('listHyperparameterTuningJobs iterate %j', request);
     return this.descriptors.page.listHyperparameterTuningJobs.asyncIterate(
       this.innerApiCalls['listHyperparameterTuningJobs'] as GaxCall,
       request as {},
@@ -7950,11 +7975,11 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listNasJobs values %j', values);
+          this._log.debug('listNasJobs values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listNasJobs request %j', request);
+    this._log.debug('listNasJobs request %j', request);
     return this.innerApiCalls
       .listNasJobs(request, options, wrappedCallback)
       ?.then(
@@ -7963,7 +7988,7 @@ export class JobServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IListNasJobsRequest | null,
           protos.google.cloud.aiplatform.v1beta1.IListNasJobsResponse,
         ]) => {
-          this._log.info('listNasJobs values %j', response);
+          this._log.debug('listNasJobs values %j', response);
           return [response, input, output];
         },
       );
@@ -8036,7 +8061,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listNasJobs stream %j', request);
+    this._log.debug('listNasJobs stream %j', request);
     return this.descriptors.page.listNasJobs.createStream(
       this.innerApiCalls.listNasJobs as GaxCall,
       request,
@@ -8114,7 +8139,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listNasJobs iterate %j', request);
+    this._log.debug('listNasJobs iterate %j', request);
     return this.descriptors.page.listNasJobs.asyncIterate(
       this.innerApiCalls['listNasJobs'] as GaxCall,
       request as {},
@@ -8235,11 +8260,11 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listNasTrialDetails values %j', values);
+          this._log.debug('listNasTrialDetails values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listNasTrialDetails request %j', request);
+    this._log.debug('listNasTrialDetails request %j', request);
     return this.innerApiCalls
       .listNasTrialDetails(request, options, wrappedCallback)
       ?.then(
@@ -8248,7 +8273,7 @@ export class JobServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IListNasTrialDetailsRequest | null,
           protos.google.cloud.aiplatform.v1beta1.IListNasTrialDetailsResponse,
         ]) => {
-          this._log.info('listNasTrialDetails values %j', response);
+          this._log.debug('listNasTrialDetails values %j', response);
           return [response, input, output];
         },
       );
@@ -8299,7 +8324,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listNasTrialDetails stream %j', request);
+    this._log.debug('listNasTrialDetails stream %j', request);
     return this.descriptors.page.listNasTrialDetails.createStream(
       this.innerApiCalls.listNasTrialDetails as GaxCall,
       request,
@@ -8355,7 +8380,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listNasTrialDetails iterate %j', request);
+    this._log.debug('listNasTrialDetails iterate %j', request);
     return this.descriptors.page.listNasTrialDetails.asyncIterate(
       this.innerApiCalls['listNasTrialDetails'] as GaxCall,
       request as {},
@@ -8499,11 +8524,11 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listBatchPredictionJobs values %j', values);
+          this._log.debug('listBatchPredictionJobs values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listBatchPredictionJobs request %j', request);
+    this._log.debug('listBatchPredictionJobs request %j', request);
     return this.innerApiCalls
       .listBatchPredictionJobs(request, options, wrappedCallback)
       ?.then(
@@ -8512,7 +8537,7 @@ export class JobServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IListBatchPredictionJobsRequest | null,
           protos.google.cloud.aiplatform.v1beta1.IListBatchPredictionJobsResponse,
         ]) => {
-          this._log.info('listBatchPredictionJobs values %j', response);
+          this._log.debug('listBatchPredictionJobs values %j', response);
           return [response, input, output];
         },
       );
@@ -8586,7 +8611,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listBatchPredictionJobs stream %j', request);
+    this._log.debug('listBatchPredictionJobs stream %j', request);
     return this.descriptors.page.listBatchPredictionJobs.createStream(
       this.innerApiCalls.listBatchPredictionJobs as GaxCall,
       request,
@@ -8665,7 +8690,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listBatchPredictionJobs iterate %j', request);
+    this._log.debug('listBatchPredictionJobs iterate %j', request);
     return this.descriptors.page.listBatchPredictionJobs.asyncIterate(
       this.innerApiCalls['listBatchPredictionJobs'] as GaxCall,
       request as {},
@@ -8800,14 +8825,14 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info(
+          this._log.debug(
             'searchModelDeploymentMonitoringStatsAnomalies values %j',
             values,
           );
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info(
+    this._log.debug(
       'searchModelDeploymentMonitoringStatsAnomalies request %j',
       request,
     );
@@ -8823,7 +8848,7 @@ export class JobServiceClient {
           protos.google.cloud.aiplatform.v1beta1.ISearchModelDeploymentMonitoringStatsAnomaliesRequest | null,
           protos.google.cloud.aiplatform.v1beta1.ISearchModelDeploymentMonitoringStatsAnomaliesResponse,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'searchModelDeploymentMonitoringStatsAnomalies values %j',
             response,
           );
@@ -8892,7 +8917,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info(
+    this._log.debug(
       'searchModelDeploymentMonitoringStatsAnomalies stream %j',
       request,
     );
@@ -8967,7 +8992,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info(
+    this._log.debug(
       'searchModelDeploymentMonitoringStatsAnomalies iterate %j',
       request,
     );
@@ -9110,11 +9135,14 @@ export class JobServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listModelDeploymentMonitoringJobs values %j', values);
+          this._log.debug(
+            'listModelDeploymentMonitoringJobs values %j',
+            values,
+          );
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listModelDeploymentMonitoringJobs request %j', request);
+    this._log.debug('listModelDeploymentMonitoringJobs request %j', request);
     return this.innerApiCalls
       .listModelDeploymentMonitoringJobs(request, options, wrappedCallback)
       ?.then(
@@ -9123,7 +9151,7 @@ export class JobServiceClient {
           protos.google.cloud.aiplatform.v1beta1.IListModelDeploymentMonitoringJobsRequest | null,
           protos.google.cloud.aiplatform.v1beta1.IListModelDeploymentMonitoringJobsResponse,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'listModelDeploymentMonitoringJobs values %j',
             response,
           );
@@ -9195,7 +9223,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listModelDeploymentMonitoringJobs stream %j', request);
+    this._log.debug('listModelDeploymentMonitoringJobs stream %j', request);
     return this.descriptors.page.listModelDeploymentMonitoringJobs.createStream(
       this.innerApiCalls.listModelDeploymentMonitoringJobs as GaxCall,
       request,
@@ -9269,7 +9297,7 @@ export class JobServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listModelDeploymentMonitoringJobs iterate %j', request);
+    this._log.debug('listModelDeploymentMonitoringJobs iterate %j', request);
     return this.descriptors.page.listModelDeploymentMonitoringJobs.asyncIterate(
       this.innerApiCalls['listModelDeploymentMonitoringJobs'] as GaxCall,
       request as {},
@@ -11424,74 +11452,6 @@ export class JobServiceClient {
   }
 
   /**
-   * Return a fully-qualified memory resource name string.
-   *
-   * @param {string} project
-   * @param {string} location
-   * @param {string} reasoning_engine
-   * @param {string} memory
-   * @returns {string} Resource name string.
-   */
-  memoryPath(
-    project: string,
-    location: string,
-    reasoningEngine: string,
-    memory: string,
-  ) {
-    return this.pathTemplates.memoryPathTemplate.render({
-      project: project,
-      location: location,
-      reasoning_engine: reasoningEngine,
-      memory: memory,
-    });
-  }
-
-  /**
-   * Parse the project from Memory resource.
-   *
-   * @param {string} memoryName
-   *   A fully-qualified path representing Memory resource.
-   * @returns {string} A string representing the project.
-   */
-  matchProjectFromMemoryName(memoryName: string) {
-    return this.pathTemplates.memoryPathTemplate.match(memoryName).project;
-  }
-
-  /**
-   * Parse the location from Memory resource.
-   *
-   * @param {string} memoryName
-   *   A fully-qualified path representing Memory resource.
-   * @returns {string} A string representing the location.
-   */
-  matchLocationFromMemoryName(memoryName: string) {
-    return this.pathTemplates.memoryPathTemplate.match(memoryName).location;
-  }
-
-  /**
-   * Parse the reasoning_engine from Memory resource.
-   *
-   * @param {string} memoryName
-   *   A fully-qualified path representing Memory resource.
-   * @returns {string} A string representing the reasoning_engine.
-   */
-  matchReasoningEngineFromMemoryName(memoryName: string) {
-    return this.pathTemplates.memoryPathTemplate.match(memoryName)
-      .reasoning_engine;
-  }
-
-  /**
-   * Parse the memory from Memory resource.
-   *
-   * @param {string} memoryName
-   *   A fully-qualified path representing Memory resource.
-   * @returns {string} A string representing the memory.
-   */
-  matchMemoryFromMemoryName(memoryName: string) {
-    return this.pathTemplates.memoryPathTemplate.match(memoryName).memory;
-  }
-
-  /**
    * Return a fully-qualified metadataSchema resource name string.
    *
    * @param {string} project
@@ -12764,6 +12724,194 @@ export class JobServiceClient {
   }
 
   /**
+   * Return a fully-qualified projectLocationMemoryBankMemories resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} memory_bank
+   * @param {string} memory
+   * @returns {string} Resource name string.
+   */
+  projectLocationMemoryBankMemoriesPath(
+    project: string,
+    location: string,
+    memoryBank: string,
+    memory: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        memory_bank: memoryBank,
+        memory: memory,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationMemoryBankMemories resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoriesName
+   *   A fully-qualified path representing project_location_memory_bank_memories resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationMemoryBankMemoriesName(
+    projectLocationMemoryBankMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.match(
+      projectLocationMemoryBankMemoriesName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationMemoryBankMemories resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoriesName
+   *   A fully-qualified path representing project_location_memory_bank_memories resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationMemoryBankMemoriesName(
+    projectLocationMemoryBankMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.match(
+      projectLocationMemoryBankMemoriesName,
+    ).location;
+  }
+
+  /**
+   * Parse the memory_bank from ProjectLocationMemoryBankMemories resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoriesName
+   *   A fully-qualified path representing project_location_memory_bank_memories resource.
+   * @returns {string} A string representing the memory_bank.
+   */
+  matchMemoryBankFromProjectLocationMemoryBankMemoriesName(
+    projectLocationMemoryBankMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.match(
+      projectLocationMemoryBankMemoriesName,
+    ).memory_bank;
+  }
+
+  /**
+   * Parse the memory from ProjectLocationMemoryBankMemories resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoriesName
+   *   A fully-qualified path representing project_location_memory_bank_memories resource.
+   * @returns {string} A string representing the memory.
+   */
+  matchMemoryFromProjectLocationMemoryBankMemoriesName(
+    projectLocationMemoryBankMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoriesPathTemplate.match(
+      projectLocationMemoryBankMemoriesName,
+    ).memory;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationMemoryBankMemoryMemoryRevision resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} memory_bank
+   * @param {string} memory
+   * @param {string} memory_revision
+   * @returns {string} Resource name string.
+   */
+  projectLocationMemoryBankMemoryMemoryRevisionPath(
+    project: string,
+    location: string,
+    memoryBank: string,
+    memory: string,
+    memoryRevision: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        memory_bank: memoryBank,
+        memory: memory,
+        memory_revision: memoryRevision,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).location;
+  }
+
+  /**
+   * Parse the memory_bank from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the memory_bank.
+   */
+  matchMemoryBankFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).memory_bank;
+  }
+
+  /**
+   * Parse the memory from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the memory.
+   */
+  matchMemoryFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).memory;
+  }
+
+  /**
+   * Parse the memory_revision from ProjectLocationMemoryBankMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationMemoryBankMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_memory_bank_memory_memory_revision resource.
+   * @returns {string} A string representing the memory_revision.
+   */
+  matchMemoryRevisionFromProjectLocationMemoryBankMemoryMemoryRevisionName(
+    projectLocationMemoryBankMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationMemoryBankMemoryMemoryRevisionPathTemplate.match(
+      projectLocationMemoryBankMemoryMemoryRevisionName,
+    ).memory_revision;
+  }
+
+  /**
    * Return a fully-qualified projectLocationPublisherModel resource name string.
    *
    * @param {string} project
@@ -12844,6 +12992,194 @@ export class JobServiceClient {
     return this.pathTemplates.projectLocationPublisherModelPathTemplate.match(
       projectLocationPublisherModelName,
     ).model;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationReasoningEngineMemories resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} reasoning_engine
+   * @param {string} memory
+   * @returns {string} Resource name string.
+   */
+  projectLocationReasoningEngineMemoriesPath(
+    project: string,
+    location: string,
+    reasoningEngine: string,
+    memory: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        reasoning_engine: reasoningEngine,
+        memory: memory,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationReasoningEngineMemories resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoriesName
+   *   A fully-qualified path representing project_location_reasoning_engine_memories resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationReasoningEngineMemoriesName(
+    projectLocationReasoningEngineMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.match(
+      projectLocationReasoningEngineMemoriesName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationReasoningEngineMemories resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoriesName
+   *   A fully-qualified path representing project_location_reasoning_engine_memories resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationReasoningEngineMemoriesName(
+    projectLocationReasoningEngineMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.match(
+      projectLocationReasoningEngineMemoriesName,
+    ).location;
+  }
+
+  /**
+   * Parse the reasoning_engine from ProjectLocationReasoningEngineMemories resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoriesName
+   *   A fully-qualified path representing project_location_reasoning_engine_memories resource.
+   * @returns {string} A string representing the reasoning_engine.
+   */
+  matchReasoningEngineFromProjectLocationReasoningEngineMemoriesName(
+    projectLocationReasoningEngineMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.match(
+      projectLocationReasoningEngineMemoriesName,
+    ).reasoning_engine;
+  }
+
+  /**
+   * Parse the memory from ProjectLocationReasoningEngineMemories resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoriesName
+   *   A fully-qualified path representing project_location_reasoning_engine_memories resource.
+   * @returns {string} A string representing the memory.
+   */
+  matchMemoryFromProjectLocationReasoningEngineMemoriesName(
+    projectLocationReasoningEngineMemoriesName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoriesPathTemplate.match(
+      projectLocationReasoningEngineMemoriesName,
+    ).memory;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationReasoningEngineMemoryMemoryRevision resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} reasoning_engine
+   * @param {string} memory
+   * @param {string} memory_revision
+   * @returns {string} Resource name string.
+   */
+  projectLocationReasoningEngineMemoryMemoryRevisionPath(
+    project: string,
+    location: string,
+    reasoningEngine: string,
+    memory: string,
+    memoryRevision: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        reasoning_engine: reasoningEngine,
+        memory: memory,
+        memory_revision: memoryRevision,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).location;
+  }
+
+  /**
+   * Parse the reasoning_engine from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the reasoning_engine.
+   */
+  matchReasoningEngineFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).reasoning_engine;
+  }
+
+  /**
+   * Parse the memory from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the memory.
+   */
+  matchMemoryFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).memory;
+  }
+
+  /**
+   * Parse the memory_revision from ProjectLocationReasoningEngineMemoryMemoryRevision resource.
+   *
+   * @param {string} projectLocationReasoningEngineMemoryMemoryRevisionName
+   *   A fully-qualified path representing project_location_reasoning_engine_memory_memory_revision resource.
+   * @returns {string} A string representing the memory_revision.
+   */
+  matchMemoryRevisionFromProjectLocationReasoningEngineMemoryMemoryRevisionName(
+    projectLocationReasoningEngineMemoryMemoryRevisionName: string,
+  ) {
+    return this.pathTemplates.projectLocationReasoningEngineMemoryMemoryRevisionPathTemplate.match(
+      projectLocationReasoningEngineMemoryMemoryRevisionName,
+    ).memory_revision;
   }
 
   /**

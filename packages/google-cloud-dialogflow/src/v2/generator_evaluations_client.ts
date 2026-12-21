@@ -212,6 +212,9 @@ export class GeneratorEvaluationsClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
+      companionAgentPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/companionAgents/{companion_agent}',
+      ),
       conversationDatasetPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/conversationDatasets/{conversation_dataset}',
       ),
@@ -720,7 +723,7 @@ export class GeneratorEvaluationsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getGeneratorEvaluation request %j', request);
+    this._log.debug('getGeneratorEvaluation request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.dialogflow.v2.IGeneratorEvaluation,
@@ -731,7 +734,7 @@ export class GeneratorEvaluationsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getGeneratorEvaluation response %j', response);
+          this._log.debug('getGeneratorEvaluation response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -746,7 +749,7 @@ export class GeneratorEvaluationsClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getGeneratorEvaluation response %j', response);
+          this._log.debug('getGeneratorEvaluation response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -865,7 +868,7 @@ export class GeneratorEvaluationsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('deleteGeneratorEvaluation request %j', request);
+    this._log.debug('deleteGeneratorEvaluation request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.protobuf.IEmpty,
@@ -876,7 +879,7 @@ export class GeneratorEvaluationsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('deleteGeneratorEvaluation response %j', response);
+          this._log.debug('deleteGeneratorEvaluation response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -891,7 +894,7 @@ export class GeneratorEvaluationsClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('deleteGeneratorEvaluation response %j', response);
+          this._log.debug('deleteGeneratorEvaluation response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1029,11 +1032,11 @@ export class GeneratorEvaluationsClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createGeneratorEvaluation response %j', rawResponse);
+          this._log.debug('createGeneratorEvaluation response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createGeneratorEvaluation request %j', request);
+    this._log.debug('createGeneratorEvaluation request %j', request);
     return this.innerApiCalls
       .createGeneratorEvaluation(request, options, wrappedCallback)
       ?.then(
@@ -1045,7 +1048,7 @@ export class GeneratorEvaluationsClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createGeneratorEvaluation response %j', rawResponse);
+          this._log.debug('createGeneratorEvaluation response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1196,11 +1199,11 @@ export class GeneratorEvaluationsClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listGeneratorEvaluations values %j', values);
+          this._log.debug('listGeneratorEvaluations values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listGeneratorEvaluations request %j', request);
+    this._log.debug('listGeneratorEvaluations request %j', request);
     return this.innerApiCalls
       .listGeneratorEvaluations(request, options, wrappedCallback)
       ?.then(
@@ -1209,7 +1212,7 @@ export class GeneratorEvaluationsClient {
           protos.google.cloud.dialogflow.v2.IListGeneratorEvaluationsRequest | null,
           protos.google.cloud.dialogflow.v2.IListGeneratorEvaluationsResponse,
         ]) => {
-          this._log.info('listGeneratorEvaluations values %j', response);
+          this._log.debug('listGeneratorEvaluations values %j', response);
           return [response, input, output];
         },
       );
@@ -1257,7 +1260,7 @@ export class GeneratorEvaluationsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listGeneratorEvaluations stream %j', request);
+    this._log.debug('listGeneratorEvaluations stream %j', request);
     return this.descriptors.page.listGeneratorEvaluations.createStream(
       this.innerApiCalls.listGeneratorEvaluations as GaxCall,
       request,
@@ -1310,7 +1313,7 @@ export class GeneratorEvaluationsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listGeneratorEvaluations iterate %j', request);
+    this._log.debug('listGeneratorEvaluations iterate %j', request);
     return this.descriptors.page.listGeneratorEvaluations.asyncIterate(
       this.innerApiCalls['listGeneratorEvaluations'] as GaxCall,
       request as {},
@@ -1621,6 +1624,65 @@ export class GeneratorEvaluationsClient {
   // --------------------
   // -- Path templates --
   // --------------------
+
+  /**
+   * Return a fully-qualified companionAgent resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} companion_agent
+   * @returns {string} Resource name string.
+   */
+  companionAgentPath(
+    project: string,
+    location: string,
+    companionAgent: string,
+  ) {
+    return this.pathTemplates.companionAgentPathTemplate.render({
+      project: project,
+      location: location,
+      companion_agent: companionAgent,
+    });
+  }
+
+  /**
+   * Parse the project from CompanionAgent resource.
+   *
+   * @param {string} companionAgentName
+   *   A fully-qualified path representing CompanionAgent resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromCompanionAgentName(companionAgentName: string) {
+    return this.pathTemplates.companionAgentPathTemplate.match(
+      companionAgentName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from CompanionAgent resource.
+   *
+   * @param {string} companionAgentName
+   *   A fully-qualified path representing CompanionAgent resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromCompanionAgentName(companionAgentName: string) {
+    return this.pathTemplates.companionAgentPathTemplate.match(
+      companionAgentName,
+    ).location;
+  }
+
+  /**
+   * Parse the companion_agent from CompanionAgent resource.
+   *
+   * @param {string} companionAgentName
+   *   A fully-qualified path representing CompanionAgent resource.
+   * @returns {string} A string representing the companion_agent.
+   */
+  matchCompanionAgentFromCompanionAgentName(companionAgentName: string) {
+    return this.pathTemplates.companionAgentPathTemplate.match(
+      companionAgentName,
+    ).companion_agent;
+  }
 
   /**
    * Return a fully-qualified conversationDataset resource name string.

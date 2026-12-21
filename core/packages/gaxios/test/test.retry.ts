@@ -384,7 +384,7 @@ describe('🛸 retry & exponential backoff', () => {
     async function onRetryAttempt({config, message}: GaxiosError) {
       assert(config.signal?.reason instanceof DOMException);
       assert.equal(config.signal.reason.name, 'TimeoutError');
-      assert.match(message, /timeout/i);
+      assert.match(message, /timeout|timed out/i);
 
       // increase timeout to something higher to avoid time-sensitive flaky tests
       // note: the second `nock` GET is not delayed like the first one
@@ -405,5 +405,63 @@ describe('🛸 retry & exponential backoff', () => {
     assert.equal(res.config?.retryConfig?.currentRetryAttempt, 1);
 
     scope.done();
+  });
+
+  it('should retry on `timeout` with default fetch implementation and preserve caller signal', async () => {
+    const scope = nock(url).get('/').delay(500).reply(400).get('/').reply(204);
+
+    const gaxios = new Gaxios();
+    const timeout = 100;
+    const controller = new AbortController();
+
+    async function onRetryAttempt(err: GaxiosError) {
+      assert(err.config.signal?.reason instanceof DOMException);
+      assert.equal(err.config.signal.reason.name, 'TimeoutError');
+      assert.equal(err.code, 'TimeoutError');
+      assert.match(err.message, /timeout|timed out/i);
+      err.config.timeout = 10000;
+    }
+
+    const res = await gaxios.request({
+      url,
+      timeout,
+      signal: controller.signal,
+      retryConfig: {
+        onRetryAttempt,
+      },
+    });
+
+    assert.equal(res.status, 204);
+    assert.equal(res.config?.retryConfig?.currentRetryAttempt, 1);
+
+    scope.done();
+  });
+
+  it('should not retry on status 0 (e.g., browser opaqueredirect)', async () => {
+    let calls = 0;
+    const opaqueRedirectResponse = {
+      status: 0,
+      statusText: '',
+      type: 'opaqueredirect',
+      ok: false,
+      headers: new Headers(),
+      text: async () => '',
+    } as unknown as Response;
+
+    await assert.rejects(
+      request({
+        url,
+        retry: true,
+        fetchImplementation: async () => {
+          calls++;
+          return opaqueRedirectResponse;
+        },
+      }),
+      (e: Error) => {
+        const cfg = getConfig(e);
+        return cfg!.currentRetryAttempt === 0;
+      },
+    );
+    assert.strictEqual(calls, 1);
   });
 });

@@ -85,9 +85,6 @@ export class {{ service.name }}Client {
   private _providedCustomServicePath: boolean;
   private _gaxModule: typeof gax{% if not api.legacyProtoLoad %} | typeof gax.fallback{% endif %};
   private _gaxGrpc: gax.GrpcClient{% if not api.legacyProtoLoad %} | gax.fallback.GrpcClient{% endif %};
-{%- if not api.legacyProtoLoad and service.resumableUploads.length > 0 %}
-  private _fallbackRest?: gax.GrpcClient | gax.fallback.GrpcClient;
-{%- endif %}
   private _protos: {};
   private _defaults: {[method: string]: gax.CallSettings};
   private _universeDomain: string;
@@ -215,15 +212,6 @@ export class {{ service.name }}Client {
 
     // Create a `gaxGrpc` object, with any grpc-specific options sent to the client.
     this._gaxGrpc = new this._gaxModule.GrpcClient(opts);
-{%- if not api.legacyProtoLoad and service.resumableUploads.length > 0 %}
-
-    // This service contains resumable upload methods, which are HTTPS-only.
-    // Make sure the REST transport is available even when the client was
-    // configured for gRPC.
-    this._fallbackRest = opts.fallback
-      ? this._gaxGrpc
-      : new gaxInstance.fallback.GrpcClient({...opts, fallback: true});
-{%- endif %}
 
     // Save options to use in {{ id.get("initialize") }}() method.
     this._opts = opts;
@@ -553,10 +541,14 @@ export class {{ service.name }}Client {
 
     // Resumable upload methods do not use the gRPC/REST service stub; the
     // The ResumableUploadSession performs its own HTTP requests.
+    const resumableUploadStub = this.{{ service.name.toCamelCase() }}Stub.then(
+      () => this._gaxModule.resumableUploadStub,
+    );
+    resumableUploadStub.catch(() => {});
 {%- for method in service.resumableUploads %}
     this.innerApiCalls['{{ method.name.toCamelCase() }}'] =
       this._gaxModule.createApiCall(
-        this._gaxModule.resumableUploadStub,
+        resumableUploadStub,
         this._defaults['{{ method.name.toCamelCase() }}'],
         this.descriptors.resumableUpload!['{{ method.name.toCamelCase() }}'],
         this._opts.fallback
@@ -739,14 +731,14 @@ export class {{ service.name }}Client {
     {%- if method.options and method.options.deprecated %}
     this.warn('DEP${{service.name}}-${{method.name}}','{{method.name}} is deprecated and may be removed in a future version.', 'DeprecationWarning');
     {%- endif %}
-    this._log.info('{{ method.name.toCamelCase() }} request %j', request);
+    this._log.debug('{{ method.name.toCamelCase() }} request %j', request);
     {%- if method.isDiregapicLRO %}
     const wrappedCallback: Callback<
         {{ util.toInterface(method.outputInterface) }},
         {{ util.toInterface(method.inputInterface) }}|undefined,
         {}|undefined>|undefined = callback
       ? (error, response, nextRequest, rawResponse) => {
-          this._log.info('{{ method.name.toCamelCase() }} response %j', rawResponse);
+          this._log.debug('{{ method.name.toCamelCase() }} response %j', rawResponse);
           callback!(error, response, nextRequest, rawResponse); // We verified `callback` above.
         }
       : undefined;
@@ -772,7 +764,7 @@ export class {{ service.name }}Client {
         {{ util.toInterface(method.inputInterface) }}|null|undefined,
         {}|null|undefined>|undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('{{ method.name.toCamelCase() }} response %j', response);
+          this._log.debug('{{ method.name.toCamelCase() }} response %j', response);
           callback!(error, response, options, rawResponse);
         }
       : undefined;
@@ -781,7 +773,7 @@ export class {{ service.name }}Client {
         {{ util.toInterface(method.outputInterface) }},
         {{ util.toInterface(method.inputInterface) }}|undefined, {}|undefined
       ]) => {
-        this._log.info('{{ method.name.toCamelCase() }} response %j', response);
+        this._log.debug('{{ method.name.toCamelCase() }} response %j', response);
         return [response, options, rawResponse];
       }).catch((error: any) => {
         {%- if not api.legacyProtoLoad %}
@@ -832,7 +824,7 @@ export class {{ service.name }}Client {
  *   Call `.start(uploadParams)` with the source to upload, then await
  *   `.finished()` for the final RPC response.
  */
-  {{ method.name.toCamelCase() }}(
+  async {{ method.name.toCamelCase() }}(
       request?: {{ util.toInterface(method.inputInterface) }},
       options?: CallOptions): Promise<gax.ResumableUploadSession> {
     request = request || {};
@@ -846,16 +838,16 @@ export class {{ service.name }}Client {
         ),
       );
     }
-    this.{{ id.get("initialize") }}().catch(err => {throw err});
+    await this.{{ id.get("initialize") }}();
     {%- if method.options and method.options.deprecated %}
     this.warn('DEP${{service.name}}-${{method.name}}','{{method.name}} is deprecated and may be removed in a future version.', 'DeprecationWarning');
     {%- endif %}
-    this._log.info('{{ method.name.toCamelCase() }} request %j', request);
+    this._log.debug('{{ method.name.toCamelCase() }} request %j', request);
     return (
       this.innerApiCalls['{{ method.name.toCamelCase() }}'](request, {
         ...options,
         resumableUpload: {
-          auth: this._fallbackRest!.auth as gax.GoogleAuth,
+          auth: this.auth,
           servicePath: this._opts.servicePath ?? this._servicePath,
           servicePort: this._opts.port || 443,
           protocol: this._opts.protocol || 'https',
@@ -866,6 +858,7 @@ export class {{ service.name }}Client {
           uploadPrefix: '{{ method.resumableUpload.uploadPrefix }}',
           numericEnums: this._opts.numericEnums,
           minifyJson: this._opts.minifyJson,
+          universeDomain: this._opts.universeDomain ?? this._universeDomain,
         },
       }) as Promise<[gax.ResumableUploadSession]>
     ).then(([session]) => session);
@@ -892,7 +885,7 @@ export class {{ service.name }}Client {
     {%- if method.options and method.options.deprecated %}
     this.warn('DEP${{service.name}}-${{method.name}}','{{method.name}} is deprecated and may be removed in a future version.', 'DeprecationWarning');
     {%- endif %}
-    this._log.info('{{ method.name.toCamelCase() }} stream %j', options);
+    this._log.debug('{{ method.name.toCamelCase() }} stream %j', options);
     return this.innerApiCalls.{{ method.name.toCamelCase(true) }}(null, options);
   }
 {%- elif method.serverStreaming %}
@@ -916,7 +909,7 @@ export class {{ service.name }}Client {
     {%- if method.options and method.options.deprecated %}
     this.warn('DEP${{service.name}}-${{method.name}}','{{method.name}} is deprecated and may be removed in a future version.', 'DeprecationWarning');
     {%- endif %}
-    this._log.info('{{ method.name.toCamelCase() }} stream %j', options);
+    this._log.debug('{{ method.name.toCamelCase() }} stream %j', options);
     return this.innerApiCalls.{{ method.name.toCamelCase(true) }}(request, options);
   }
 {%- elif method.clientStreaming %}
@@ -962,7 +955,7 @@ export class {{ service.name }}Client {
     {%- if method.options and method.options.deprecated %}
     this.warn('DEP${{service.name}}-${{method.name}}','{{method.name}} is deprecated and may be removed in a future version.', 'DeprecationWarning');
     {%- endif %}
-    this._log.info('{{ method.name.toCamelCase() }} stream %j', options);
+    this._log.debug('{{ method.name.toCamelCase() }} stream %j', options);
     return this.innerApiCalls.{{ method.name.toCamelCase(true) }}(null, options, callback);
   }
 {%- endif %}
@@ -1036,17 +1029,17 @@ export class {{ service.name }}Client {
           {{ util.toInterface(method.outputInterface) }}|null|undefined,
           {}|null|undefined>|undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('{{ method.name.toCamelCase() }} response %j', rawResponse);
+          this._log.debug('{{ method.name.toCamelCase() }} response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified `callback` above.
         }
       : undefined;
-    this._log.info('{{ method.name.toCamelCase() }} request %j', request);
+    this._log.debug('{{ method.name.toCamelCase() }} request %j', request);
     return this.innerApiCalls.{{ method.name.toCamelCase(true) }}(request, options, wrappedCallback)
     ?.then(([response, rawResponse, _]: [
       LROperation<{{ util.toInterface(method.longRunningResponseType, method.inputType) }}, {{ util.toInterface(method.longRunningMetadataType, method.inputType)  }}>,
       {{ util.toInterface(method.outputInterface) }}|undefined, {}|undefined
     ]) => {
-      this._log.info('{{ method.name.toCamelCase() }} response %j', rawResponse);
+      this._log.debug('{{ method.name.toCamelCase() }} response %j', rawResponse);
       return [response, rawResponse, _];
     });
   }
@@ -1148,11 +1141,11 @@ export class {{ service.name }}Client {
       {{ util.toInterface(method.outputInterface) }}|null|undefined,
       {{ util.toInterface(method.pagingResponseType) }}>|undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('{{ method.name.toCamelCase() }} values %j', values);
+          this._log.debug('{{ method.name.toCamelCase() }} values %j', values);
           callback!(error, values, nextPageRequest, rawResponse);
         }
       : undefined;
-    this._log.info('{{ method.name.toCamelCase() }} request %j', request);
+    this._log.debug('{{ method.name.toCamelCase() }} request %j', request);
     return this.innerApiCalls
       .{{ method.name.toCamelCase(true) }}(request, options, wrappedCallback)
       ?.then(([response, input, output]: [
@@ -1160,7 +1153,7 @@ export class {{ service.name }}Client {
         {{ util.toInterface(method.inputInterface) }}|null,
         {{ util.toInterface(method.outputInterface) }}
       ]) => {
-        this._log.info('{{ method.name.toCamelCase() }} values %j', response);
+        this._log.debug('{{ method.name.toCamelCase() }} values %j', response);
         return [response, input, output];
       });
   }
@@ -1187,7 +1180,7 @@ export class {{ service.name }}Client {
     {%- if method.options and method.options.deprecated %}
     this.warn('DEP${{service.name}}-${{method.name}}','{{method.name}} is deprecated and may be removed in a future version.', 'DeprecationWarning');
     {%- endif %}
-    this._log.info('{{ method.name.toCamelCase() }} stream %j', request);
+    this._log.debug('{{ method.name.toCamelCase() }} stream %j', request);
     return this.descriptors.page.{{ method.name.toCamelCase() }}.createStream(
       this.innerApiCalls.{{ method.name.toCamelCase(true) }} as GaxCall,
       request,
@@ -1226,7 +1219,7 @@ export class {{ service.name }}Client {
     {%- if method.options and method.options.deprecated %}
     this.warn('DEP${{service.name}}-${{method.name}}','{{method.name}} is deprecated and may be removed in a future version.', 'DeprecationWarning');
     {%- endif %}
-    this._log.info('{{ method.name.toCamelCase() }} iterate %j', request);
+    this._log.debug('{{ method.name.toCamelCase() }} iterate %j', request);
     return this.descriptors.page.{{ method.name.toCamelCase() }}.asyncIterate(
       this.innerApiCalls['{{ method.name.toCamelCase(true) }}'] as GaxCall,
       request as {},

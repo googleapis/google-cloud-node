@@ -43,6 +43,7 @@ import {CallSettings, createDefaultBackoffSettings, RetryOptions} from './gax';
 import {GoogleError} from './googleError';
 import {Status, rpcCodeFromHttpStatusCode} from './status';
 import {transcode} from './transcoding';
+import {resolveUniverseDomain, shouldSkipUniverseValidation} from './util';
 
 export const DEFAULT_CHUNK_SIZE = 8 * 1024 * 1024;
 export const DEFAULT_GLOBAL_DEADLINE_MS = 10 * 60 * 1000;
@@ -200,7 +201,7 @@ export interface ResumableUploadContext {
   /** The hostname of the API service endpoint. */
   servicePath: string;
   /** The port of the API service endpoint. */
-  servicePort: number;
+  servicePort: number | string;
   /** The protocol (usually `https`). */
   protocol: string;
   /** The protobuf method descriptor for the resumable upload RPC. */
@@ -217,6 +218,8 @@ export interface ResumableUploadContext {
   defaultRetry?: Partial<RetryOptions> | null;
   /** Default headers from CallSettings.otherArgs.headers for the start request. */
   defaultStartHeaders?: {[name: string]: string};
+  /** Configured universe domain (defaults to `googleapis.com`). */
+  universeDomain?: string;
 }
 
 interface ResumableUploadResponse {
@@ -291,6 +294,7 @@ interface TransmitResult {
 
 interface QueryOffsetResult {
   offset: number;
+  granularity: number | null;
   finalResponse?: {};
 }
 
@@ -324,6 +328,11 @@ function parseHeaderInt(value: string | null): number | null {
   }
   const parsed = parseInt(value, 10);
   return Number.isNaN(parsed) || parsed < 0 ? null : parsed;
+}
+
+function parsePositiveHeaderInt(value: string | null): number | null {
+  const parsed = parseHeaderInt(value);
+  return parsed === null || parsed <= 0 ? null : parsed;
 }
 
 /**
@@ -438,12 +447,15 @@ export class ResumableUploadSession {
   private startTimeMs = 0;
   private globalDeadlineMs = DEFAULT_GLOBAL_DEADLINE_MS;
   private effectiveChunkSize_ = DEFAULT_CHUNK_SIZE;
+  private negotiatedGranularity_: number | null = null;
   private activeAbortController: AbortController | null = null;
   private activeStream_: NodeJS.ReadableStream | ReadableStream | null = null;
   private activeIterator_: AsyncIterator<unknown> | null = null;
   private deadlineTimer: ReturnType<typeof setTimeout> | null = null;
   private stallTimer: ReturnType<typeof setTimeout> | null = null;
   private canceled_ = false;
+  private deadlineExceeded_ = false;
+  private setupComplete_ = false;
   private started_ = false;
   private done_ = false;
   private finishedPromise_: Promise<{}>;
@@ -518,6 +530,9 @@ export class ResumableUploadSession {
       Status.CANCELLED,
     );
     this.rejectFinished_(err);
+    if (!this.setupComplete_) {
+      this.finishedPromise_.catch(() => {});
+    }
   }
 
   /**
@@ -547,24 +562,37 @@ export class ResumableUploadSession {
     this.armDeadlineTimer();
 
     let sessionUrl: string;
-    let granularity: number | null = null;
     let finalResponse: {} | undefined;
 
     try {
-      if (params.resumeUrl) {
+      const resumeUrl =
+        params.resumeUrl !== undefined
+          ? this.validateUrl(params.resumeUrl)
+          : undefined;
+      await this.validateUniverseDomain();
+      this.assertActive();
+      this.assertDeadline();
+      if (resumeUrl !== undefined) {
         this.state_ = ResumableUploadState.RECOVERY;
-        const queried = await this.queryOffset(params.resumeUrl);
-        this.uploadUrl_ = params.resumeUrl;
+        const queried = await this.queryOffset(resumeUrl);
+        this.uploadUrl_ = resumeUrl;
         this.committedBytes_ = queried.offset;
+        this.effectiveChunkSize_ = this.computeEffectiveChunkSize(
+          params.chunkSize,
+          queried.granularity,
+        );
         this.reportProgress();
-        sessionUrl = params.resumeUrl;
+        sessionUrl = resumeUrl;
         finalResponse = queried.finalResponse;
       } else {
         this.state_ = ResumableUploadState.STARTING;
         const started = await this.sendStart();
         sessionUrl = started.uploadUrl;
-        granularity = started.granularity;
         this.uploadUrl_ = sessionUrl;
+        this.effectiveChunkSize_ = this.computeEffectiveChunkSize(
+          params.chunkSize,
+          started.granularity,
+        );
         if (started.committedOffset !== undefined) {
           this.committedBytes_ = started.committedOffset;
           this.reportProgress();
@@ -577,13 +605,11 @@ export class ResumableUploadSession {
       this.done_ = true;
       this.clearDeadlineTimer();
       this.rejectFinished_(err as Error);
+      this.finishedPromise_.catch(() => {});
       throw err;
     }
 
-    this.effectiveChunkSize_ = this.computeEffectiveChunkSize(
-      params.chunkSize,
-      granularity,
-    );
+    this.setupComplete_ = true;
     if (finalResponse !== undefined) {
       this.state_ = ResumableUploadState.FINALIZING;
       this.done_ = true;
@@ -635,6 +661,7 @@ export class ResumableUploadSession {
     if (!granularity || granularity <= 0) {
       return requested;
     }
+    this.negotiatedGranularity_ = granularity;
     const effective = Math.floor(requested / granularity) * granularity;
     // Non-final chunks must be a multiple of the server granularity. If the
     // user's requested chunk size rounds down to zero, fall back to the
@@ -712,14 +739,15 @@ export class ResumableUploadSession {
       -1,
       startHeaders,
     );
-    const uploadUrl = response.headers.get(UPLOAD_URL_HEADER);
-    if (!uploadUrl) {
+    const rawUploadUrl = response.headers.get(UPLOAD_URL_HEADER);
+    if (!rawUploadUrl) {
       throw new Category3Error(
         'The resumable upload start response did not include a ' +
           `${UPLOAD_URL_HEADER} header.`,
       );
     }
-    const granularity = parseHeaderInt(
+    const uploadUrl = this.validateUrl(rawUploadUrl);
+    const granularity = parsePositiveHeaderInt(
       response.headers.get(UPLOAD_CHUNK_GRANULARITY_HEADER),
     );
     // A successful start normally includes X-Goog-Upload-Status. If it is
@@ -730,7 +758,7 @@ export class ResumableUploadSession {
       const queried = await this.queryOffset(uploadUrl);
       return {
         uploadUrl,
-        granularity,
+        granularity: granularity ?? queried.granularity,
         committedOffset: queried.offset,
         finalResponse: queried.finalResponse,
       };
@@ -744,6 +772,7 @@ export class ResumableUploadSession {
    * transport behavior).
    */
   private getEndpointBase(): string {
+    const protocol = (this.context.protocol || 'https').replace(/:$/, '');
     let servicePath = this.context.servicePath;
     let servicePort = this.context.servicePort;
     const match = servicePath.match(/^(\[[^\]]+\]|[^:]+):(\d+)$/);
@@ -751,7 +780,64 @@ export class ResumableUploadSession {
       servicePath = match[1];
       servicePort = parseInt(match[2], 10);
     }
-    return `${this.context.protocol}://${servicePath}:${servicePort}`;
+    const url = this.parseUrl(`${protocol}://${servicePath}:${servicePort}`);
+    if (
+      (url.protocol !== 'https:' && url.protocol !== 'http:') ||
+      url.href !== `${url.origin}/`
+    ) {
+      throw createGoogleError(
+        'Invalid resumable upload endpoint.',
+        Status.INVALID_ARGUMENT,
+      );
+    }
+    return `${url.protocol}//${url.hostname}:${url.port || (url.protocol === 'http:' ? 80 : 443)}`;
+  }
+
+  private parseUrl(raw: string): URL {
+    try {
+      return new URL(raw);
+    } catch {
+      throw createGoogleError(
+        'Invalid resumable upload URL.',
+        Status.INVALID_ARGUMENT,
+      );
+    }
+  }
+
+  private validateUrl(rawUrl: string): string {
+    const endpoint = new URL(this.getEndpointBase());
+    const parsed = this.parseUrl(rawUrl);
+    if (
+      /[\s\\]/.test(rawUrl) ||
+      parsed.username ||
+      parsed.password ||
+      parsed.protocol !== endpoint.protocol ||
+      parsed.origin !== endpoint.origin
+    ) {
+      throw createGoogleError(
+        `Resumable upload URL does not match configured endpoint "${endpoint.origin}".`,
+        Status.INVALID_ARGUMENT,
+      );
+    }
+    return parsed.href;
+  }
+
+  private async validateUniverseDomain(): Promise<void> {
+    const {auth, universeDomain} = this.context;
+    const configured = resolveUniverseDomain(universeDomain);
+    const client = 'getClient' in auth ? await auth.getClient() : auth;
+    if (shouldSkipUniverseValidation(client)) return;
+    const fromAuth =
+      'getUniverseDomain' in auth
+        ? await auth.getUniverseDomain()
+        : client.universeDomain;
+    if (fromAuth && configured !== fromAuth) {
+      throw createGoogleError(
+        `The configured universe domain (${configured}) does not match the universe domain found in the credentials (${fromAuth}). ` +
+          "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
+        Status.UNAUTHENTICATED,
+      );
+    }
   }
 
   private async queryOffset(sessionUrl: string): Promise<QueryOffsetResult> {
@@ -773,13 +859,16 @@ export class ResumableUploadSession {
     const size = parseHeaderInt(
       response.headers.get(UPLOAD_SIZE_RECEIVED_HEADER),
     );
+    const granularity = parsePositiveHeaderInt(
+      response.headers.get(UPLOAD_CHUNK_GRANULARITY_HEADER),
+    );
     if (uploadStatus === 'final') {
       const finalResponse = this.decodeFinalResponse(response);
       const offset =
         size ??
         (this.params ? this.uploadSizeForDeadline(this.params) : 0) ??
         this.committedBytes_;
-      return {offset, finalResponse};
+      return {offset, granularity, finalResponse};
     }
     if (size === null) {
       throw new Category3Error(
@@ -787,7 +876,7 @@ export class ResumableUploadSession {
           `${UPLOAD_SIZE_RECEIVED_HEADER} header.`,
       );
     }
-    return {offset: size};
+    return {offset: size, granularity};
   }
 
   private async runTransmission(sessionUrl: string): Promise<void> {
@@ -858,7 +947,6 @@ export class ResumableUploadSession {
         // buffer. Re-open the source at the committed offset and continue.
         try {
           this.committedBytes_ = err.offset;
-          this.reportProgress();
           this.state_ = ResumableUploadState.TRANSMISSION;
           // Restart the transmission loop from the new offset.
           await this.runTransmission(sessionUrl);
@@ -898,8 +986,12 @@ export class ResumableUploadSession {
       this.activeAbortController?.abort();
       this.clearStallTimer();
       this.releaseActiveStream();
+      this.deadlineExceeded_ = true;
       this.done_ = true;
       this.rejectFinished_(this.deadlineError());
+      if (!this.setupComplete_) {
+        this.finishedPromise_.catch(() => {});
+      }
     }, this.globalDeadlineMs);
   }
 
@@ -1075,7 +1167,16 @@ export class ResumableUploadSession {
         // Outer recovery: query the server for the exact committed offset,
         // align the local state, and re-enter the transmission phase.
         this.state_ = ResumableUploadState.RECOVERY;
+        const prevEffectiveChunkSize = this.effectiveChunkSize_;
         const queried = await this.queryOffset(sessionUrl);
+        if (queried.granularity !== null && queried.granularity > 0) {
+          this.effectiveChunkSize_ = this.computeEffectiveChunkSize(
+            this.params?.chunkSize,
+            queried.granularity,
+          );
+        }
+        const chunkSizeChanged =
+          this.effectiveChunkSize_ !== prevEffectiveChunkSize;
         const serverOffset = queried.offset;
         this.committedBytes_ = serverOffset;
         this.reportProgress();
@@ -1097,13 +1198,26 @@ export class ResumableUploadSession {
           throw new RestartUploadError(serverOffset);
         }
         if (serverOffset === currentOffset) {
+          // If the recovery query negotiated a different effective chunk size
+          // or the chunk currently in flight is not a multiple of the
+          // negotiated granularity, restart from the server offset so the
+          // source is re-read with an aligned chunk size.
+          if (
+            !isFinal &&
+            (chunkSizeChanged ||
+              (this.negotiatedGranularity_ !== null &&
+                currentChunk.length % this.negotiatedGranularity_ !== 0))
+          ) {
+            throw new RestartUploadError(serverOffset);
+          }
           // Nothing was committed; apply retry limit and backoff before
           // retrying the same chunk so a persistent Category 2 error does not
           // spin in a tight 0ms loop.
           if (sameOffsetAttempts >= retry.maxRetries) {
             throw createGoogleError(
               `Exceeded the maximum number of recovery retries (${retry.maxRetries}) ` +
-                `without forward progress at byte offset ${currentOffset}.`,
+                `without forward progress at byte offset ${currentOffset}: ` +
+                `${err.message}`,
               Status.DEADLINE_EXCEEDED,
             );
           }
@@ -1162,8 +1276,19 @@ export class ResumableUploadSession {
               skipAhead: serverOffset - (currentOffset + currentChunk.length),
             };
           }
-          // The server committed part of this chunk; retransmit the tail.
-          currentChunk = currentChunk.subarray(serverOffset - currentOffset);
+          // The server committed part of this chunk; retransmit the tail if
+          // it remains aligned to the negotiated granularity, or restart from
+          // the server offset otherwise.
+          const tail = currentChunk.subarray(serverOffset - currentOffset);
+          if (
+            !isFinal &&
+            (chunkSizeChanged ||
+              (this.negotiatedGranularity_ !== null &&
+                tail.length % this.negotiatedGranularity_ !== 0))
+          ) {
+            throw new RestartUploadError(serverOffset);
+          }
+          currentChunk = tail;
           currentOffset = serverOffset;
           sameOffsetAttempts = 0;
           sameOffsetDelay = retry.initialDelayMs;
@@ -1218,6 +1343,12 @@ export class ResumableUploadSession {
         }
         this.state_ = ResumableUploadState.RECOVERY;
         const queried = await this.queryOffset(sessionUrl);
+        if (queried.granularity !== null && queried.granularity > 0) {
+          this.effectiveChunkSize_ = this.computeEffectiveChunkSize(
+            this.params?.chunkSize,
+            queried.granularity,
+          );
+        }
         const serverOffset = queried.offset;
         this.committedBytes_ = serverOffset;
         this.reportProgress();
@@ -1234,7 +1365,8 @@ export class ResumableUploadSession {
             if (sameOffsetAttempts >= retry.maxRetries) {
               throw createGoogleError(
                 `Exceeded the maximum number of recovery retries (${retry.maxRetries}) ` +
-                  `while finalizing at byte offset ${currentOffset}.`,
+                  `while finalizing at byte offset ${currentOffset}: ` +
+                  `${err.message}`,
                 Status.DEADLINE_EXCEEDED,
               );
             }
@@ -1315,7 +1447,8 @@ export class ResumableUploadSession {
         if (attempt >= retry.maxRetries) {
           throw createGoogleError(
             `Exceeded the maximum number of retries (${retry.maxRetries}) ` +
-              `while sending the resumable upload command "${command}".`,
+              `while sending the resumable upload command "${command}": ` +
+              `${err.message}`,
             Status.DEADLINE_EXCEEDED,
           );
         }
@@ -1416,13 +1549,13 @@ export class ResumableUploadSession {
       if (
         err instanceof Category2Error ||
         err instanceof Category3Error ||
-        err instanceof GoogleError
+        err instanceof GoogleError ||
+        err instanceof TransientError
       ) {
         throw err;
       }
       throw new TransientError(
-        'Transient failure while sending the resumable upload command ' +
-          `"${command}": ${(err as Error).message}`,
+        err instanceof Error ? err.message : String(err),
       );
     } finally {
       this.clearStallTimer();
@@ -1453,8 +1586,14 @@ export class ResumableUploadSession {
           );
         }
         if (command === COMMAND_START) {
-          // The start handler reconciles via the returned session URL.
-          return;
+          if (response.headers.get(UPLOAD_URL_HEADER)) {
+            // The start handler reconciles via the returned session URL.
+            return;
+          }
+          throw new TransientError(
+            'The resumable upload start response did not include ' +
+              `${UPLOAD_STATUS_HEADER} or ${UPLOAD_URL_HEADER} headers.`,
+          );
         }
         // A missing status header on a starting/transmission/finalizing
         // response is a recoverable state mismatch.
@@ -1599,7 +1738,10 @@ export class ResumableUploadSession {
   }
 
   private assertDeadline(): void {
-    if (Date.now() - this.startTimeMs >= this.globalDeadlineMs) {
+    if (
+      this.deadlineExceeded_ ||
+      Date.now() - this.startTimeMs >= this.globalDeadlineMs
+    ) {
       throw this.deadlineError();
     }
   }

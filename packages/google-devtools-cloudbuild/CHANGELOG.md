@@ -1,5 +1,61 @@
 # Changelog
 
+## [6.7.1](https://github.com/googleapis/google-cloud-node/compare/cloudbuild-v6.7.0...cloudbuild-v6.7.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** Bump google-gax minimum version to ^6.18.1 ([#10142](https://github.com/googleapis/google-cloud-node/issues/10142)) ([c148008](https://github.com/googleapis/google-cloud-node/commit/c14800842c5fa7243b348d75bcd10656648b11c2))
+
+## [6.7.0](https://github.com/googleapis/google-cloud-node/compare/cloudbuild-v6.6.0...cloudbuild-v6.7.0) (2026-12-09)
+
+
+### Features
+
+* Update API sources and regenerate ([#10067](https://github.com/googleapis/google-cloud-node/issues/10067)) ([4fc30ee](https://github.com/googleapis/google-cloud-node/commit/4fc30ee3dfbdf5152ec9f346d62692f8bc39b48c))
+
+## [6.6.0](https://github.com/googleapis/google-cloud-node/compare/cloudbuild-v6.5.0...cloudbuild-v6.6.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
+## [6.5.0](https://github.com/googleapis/google-cloud-node/compare/cloudbuild-v6.4.0...cloudbuild-v6.5.0) (2026-11-09)
+
+
+### Features
+
+* Update API sources and regenerate ([#9817](https://github.com/googleapis/google-cloud-node/issues/9817)) ([46517fb](https://github.com/googleapis/google-cloud-node/commit/46517fb49d3e3ae1b35af21adf352a277a5e45ea))
+
+## [6.4.0](https://github.com/googleapis/google-cloud-node/compare/cloudbuild-v6.3.0...cloudbuild-v6.4.0) (2026-10-21)
+
+
+### Features
+
+* Update API sources and regenerate ([#9683](https://github.com/googleapis/google-cloud-node/issues/9683)) ([b5aabd8](https://github.com/googleapis/google-cloud-node/commit/b5aabd830aa3597e9725af00524e14b87165a71d))
+
+## [6.3.0](https://github.com/googleapis/google-cloud-node/compare/cloudbuild-v6.2.0...cloudbuild-v6.3.0) (2026-10-19)
+
+
+### Features
+
+* Update API sources and regenerate ([#9620](https://github.com/googleapis/google-cloud-node/issues/9620)) ([c812bc3](https://github.com/googleapis/google-cloud-node/commit/c812bc38fd5af3d710057ec9aa4a19eeff621175))
+
+## [6.2.0](https://github.com/googleapis/google-cloud-node/compare/cloudbuild-v6.1.1...cloudbuild-v6.2.0) (2026-10-08)
+
+
+### Features
+
+* Update API sources and regenerate ([#9554](https://github.com/googleapis/google-cloud-node/issues/9554)) ([8b6837a](https://github.com/googleapis/google-cloud-node/commit/8b6837a9757cc8bb281e0611b173cb19b58d4ac5))
+
+## [6.1.1](https://github.com/googleapis/google-cloud-node/compare/cloudbuild-v6.1.0...cloudbuild-v6.1.1) (2026-09-28)
+
+
+### Bug Fixes
+
+* Update package.json and .gitignore across packages ([#9378](https://github.com/googleapis/google-cloud-node/issues/9378)) ([9c54cec](https://github.com/googleapis/google-cloud-node/commit/9c54cece565b5cbcae63a9856c1ef3448307d46e))
+
 ## [6.1.0](https://github.com/googleapis/google-cloud-node/compare/cloudbuild-v6.0.0...cloudbuild-v6.1.0) (2026-08-21)
 
 

@@ -209,6 +209,9 @@ export class ParticipantsClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
+      companionAgentPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/companionAgents/{companion_agent}',
+      ),
       conversationDatasetPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/conversationDatasets/{conversation_dataset}',
       ),
@@ -386,6 +389,17 @@ export class ParticipantsClient {
         !!opts.fallback,
         !!opts.gaxServerStreamingRetries,
       ),
+      bidiStreamingAnalyzeContent: new this._gaxModule.StreamDescriptor(
+        this._gaxModule.StreamType.BIDI_STREAMING,
+        !!opts.fallback,
+        !!opts.gaxServerStreamingRetries,
+      ),
+      streamingReactiveCompanionSuggestions:
+        new this._gaxModule.StreamDescriptor(
+          this._gaxModule.StreamType.BIDI_STREAMING,
+          !!opts.fallback,
+          !!opts.gaxServerStreamingRetries,
+        ),
     };
 
     // Put together the default options sent with requests.
@@ -444,6 +458,8 @@ export class ParticipantsClient {
       'updateParticipant',
       'analyzeContent',
       'streamingAnalyzeContent',
+      'bidiStreamingAnalyzeContent',
+      'streamingReactiveCompanionSuggestions',
       'suggestArticles',
       'suggestFaqAnswers',
       'suggestSmartReplies',
@@ -674,7 +690,7 @@ export class ParticipantsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createParticipant request %j', request);
+    this._log.debug('createParticipant request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.dialogflow.v2.IParticipant,
@@ -685,7 +701,7 @@ export class ParticipantsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createParticipant response %j', response);
+          this._log.debug('createParticipant response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -700,7 +716,7 @@ export class ParticipantsClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('createParticipant response %j', response);
+          this._log.debug('createParticipant response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -813,7 +829,7 @@ export class ParticipantsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getParticipant request %j', request);
+    this._log.debug('getParticipant request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.dialogflow.v2.IParticipant,
@@ -824,7 +840,7 @@ export class ParticipantsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getParticipant response %j', response);
+          this._log.debug('getParticipant response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -836,7 +852,7 @@ export class ParticipantsClient {
           protos.google.cloud.dialogflow.v2.IGetParticipantRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getParticipant response %j', response);
+          this._log.debug('getParticipant response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -949,7 +965,7 @@ export class ParticipantsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('updateParticipant request %j', request);
+    this._log.debug('updateParticipant request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.dialogflow.v2.IParticipant,
@@ -960,7 +976,7 @@ export class ParticipantsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('updateParticipant response %j', response);
+          this._log.debug('updateParticipant response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -975,7 +991,7 @@ export class ParticipantsClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('updateParticipant response %j', response);
+          this._log.debug('updateParticipant response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1122,7 +1138,7 @@ export class ParticipantsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('analyzeContent request %j', request);
+    this._log.debug('analyzeContent request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.dialogflow.v2.IAnalyzeContentResponse,
@@ -1133,7 +1149,7 @@ export class ParticipantsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('analyzeContent response %j', response);
+          this._log.debug('analyzeContent response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1145,7 +1161,7 @@ export class ParticipantsClient {
           protos.google.cloud.dialogflow.v2.IAnalyzeContentRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('analyzeContent response %j', response);
+          this._log.debug('analyzeContent response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1272,7 +1288,7 @@ export class ParticipantsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('suggestArticles request %j', request);
+    this._log.debug('suggestArticles request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.dialogflow.v2.ISuggestArticlesResponse,
@@ -1283,7 +1299,7 @@ export class ParticipantsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('suggestArticles response %j', response);
+          this._log.debug('suggestArticles response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1295,7 +1311,7 @@ export class ParticipantsClient {
           protos.google.cloud.dialogflow.v2.ISuggestArticlesRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('suggestArticles response %j', response);
+          this._log.debug('suggestArticles response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1421,7 +1437,7 @@ export class ParticipantsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('suggestFaqAnswers request %j', request);
+    this._log.debug('suggestFaqAnswers request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.dialogflow.v2.ISuggestFaqAnswersResponse,
@@ -1432,7 +1448,7 @@ export class ParticipantsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('suggestFaqAnswers response %j', response);
+          this._log.debug('suggestFaqAnswers response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1447,7 +1463,7 @@ export class ParticipantsClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('suggestFaqAnswers response %j', response);
+          this._log.debug('suggestFaqAnswers response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1575,7 +1591,7 @@ export class ParticipantsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('suggestSmartReplies request %j', request);
+    this._log.debug('suggestSmartReplies request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.dialogflow.v2.ISuggestSmartRepliesResponse,
@@ -1586,7 +1602,7 @@ export class ParticipantsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('suggestSmartReplies response %j', response);
+          this._log.debug('suggestSmartReplies response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1601,7 +1617,7 @@ export class ParticipantsClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('suggestSmartReplies response %j', response);
+          this._log.debug('suggestSmartReplies response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1735,7 +1751,7 @@ export class ParticipantsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('suggestKnowledgeAssist request %j', request);
+    this._log.debug('suggestKnowledgeAssist request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.dialogflow.v2.ISuggestKnowledgeAssistResponse,
@@ -1746,7 +1762,7 @@ export class ParticipantsClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('suggestKnowledgeAssist response %j', response);
+          this._log.debug('suggestKnowledgeAssist response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1761,7 +1777,7 @@ export class ParticipantsClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('suggestKnowledgeAssist response %j', response);
+          this._log.debug('suggestKnowledgeAssist response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1815,8 +1831,58 @@ export class ParticipantsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('streamingAnalyzeContent stream %j', options);
+    this._log.debug('streamingAnalyzeContent stream %j', options);
     return this.innerApiCalls.streamingAnalyzeContent(null, options);
+  }
+
+  /**
+   * Bidirectional endless streaming version of
+   * {@link protos.google.cloud.dialogflow.v2.Participants.StreamingAnalyzeContent|StreamingAnalyzeContent}.
+   *
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which is both readable and writable. It accepts objects
+   *   representing {@link protos.google.cloud.dialogflow.v2.BidiStreamingAnalyzeContentRequest|BidiStreamingAnalyzeContentRequest} for write() method, and
+   *   will emit objects representing {@link protos.google.cloud.dialogflow.v2.BidiStreamingAnalyzeContentResponse|BidiStreamingAnalyzeContentResponse} on 'data' event asynchronously.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#bi-directional-streaming | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v2/participants.bidi_streaming_analyze_content.js</caption>
+   * region_tag:dialogflow_v2_generated_Participants_BidiStreamingAnalyzeContent_async
+   */
+  bidiStreamingAnalyzeContent(options?: CallOptions): gax.CancellableStream {
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('bidiStreamingAnalyzeContent stream %j', options);
+    return this.innerApiCalls.bidiStreamingAnalyzeContent(null, options);
+  }
+
+  /**
+   * External streaming API for direct human-agent-to-bot chats.
+   *
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which is both readable and writable. It accepts objects
+   *   representing {@link protos.google.cloud.dialogflow.v2.StreamingReactiveCompanionSuggestionsRequest|StreamingReactiveCompanionSuggestionsRequest} for write() method, and
+   *   will emit objects representing {@link protos.google.cloud.dialogflow.v2.StreamingReactiveCompanionSuggestionsResponse|StreamingReactiveCompanionSuggestionsResponse} on 'data' event asynchronously.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#bi-directional-streaming | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v2/participants.streaming_reactive_companion_suggestions.js</caption>
+   * region_tag:dialogflow_v2_generated_Participants_StreamingReactiveCompanionSuggestions_async
+   */
+  streamingReactiveCompanionSuggestions(
+    options?: CallOptions,
+  ): gax.CancellableStream {
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('streamingReactiveCompanionSuggestions stream %j', options);
+    return this.innerApiCalls.streamingReactiveCompanionSuggestions(
+      null,
+      options,
+    );
   }
 
   /**
@@ -1929,11 +1995,11 @@ export class ParticipantsClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listParticipants values %j', values);
+          this._log.debug('listParticipants values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listParticipants request %j', request);
+    this._log.debug('listParticipants request %j', request);
     return this.innerApiCalls
       .listParticipants(request, options, wrappedCallback)
       ?.then(
@@ -1942,7 +2008,7 @@ export class ParticipantsClient {
           protos.google.cloud.dialogflow.v2.IListParticipantsRequest | null,
           protos.google.cloud.dialogflow.v2.IListParticipantsResponse,
         ]) => {
-          this._log.info('listParticipants values %j', response);
+          this._log.debug('listParticipants values %j', response);
           return [response, input, output];
         },
       );
@@ -1989,7 +2055,7 @@ export class ParticipantsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listParticipants stream %j', request);
+    this._log.debug('listParticipants stream %j', request);
     return this.descriptors.page.listParticipants.createStream(
       this.innerApiCalls.listParticipants as GaxCall,
       request,
@@ -2041,7 +2107,7 @@ export class ParticipantsClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listParticipants iterate %j', request);
+    this._log.debug('listParticipants iterate %j', request);
     return this.descriptors.page.listParticipants.asyncIterate(
       this.innerApiCalls['listParticipants'] as GaxCall,
       request as {},
@@ -2129,6 +2195,65 @@ export class ParticipantsClient {
   // --------------------
   // -- Path templates --
   // --------------------
+
+  /**
+   * Return a fully-qualified companionAgent resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} companion_agent
+   * @returns {string} Resource name string.
+   */
+  companionAgentPath(
+    project: string,
+    location: string,
+    companionAgent: string,
+  ) {
+    return this.pathTemplates.companionAgentPathTemplate.render({
+      project: project,
+      location: location,
+      companion_agent: companionAgent,
+    });
+  }
+
+  /**
+   * Parse the project from CompanionAgent resource.
+   *
+   * @param {string} companionAgentName
+   *   A fully-qualified path representing CompanionAgent resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromCompanionAgentName(companionAgentName: string) {
+    return this.pathTemplates.companionAgentPathTemplate.match(
+      companionAgentName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from CompanionAgent resource.
+   *
+   * @param {string} companionAgentName
+   *   A fully-qualified path representing CompanionAgent resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromCompanionAgentName(companionAgentName: string) {
+    return this.pathTemplates.companionAgentPathTemplate.match(
+      companionAgentName,
+    ).location;
+  }
+
+  /**
+   * Parse the companion_agent from CompanionAgent resource.
+   *
+   * @param {string} companionAgentName
+   *   A fully-qualified path representing CompanionAgent resource.
+   * @returns {string} A string representing the companion_agent.
+   */
+  matchCompanionAgentFromCompanionAgentName(companionAgentName: string) {
+    return this.pathTemplates.companionAgentPathTemplate.match(
+      companionAgentName,
+    ).companion_agent;
+  }
 
   /**
    * Return a fully-qualified conversationDataset resource name string.

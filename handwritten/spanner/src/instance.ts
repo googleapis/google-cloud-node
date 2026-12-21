@@ -14,7 +14,11 @@
  * limitations under the License.
  */
 
-import {toArray} from './helper';
+import {
+  buildCreateDatabaseStatement,
+  resolveProjectIdIfKnown,
+  toArray,
+} from './helper';
 import {ServiceObjectConfig, GetConfig} from '@google-cloud/common';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const common = require('./common-grpc/service-object');
@@ -87,7 +91,15 @@ export type GetDatabaseOperationsResponse = PagedResponse<
 
 export interface CreateDatabaseOptions
   extends databaseAdmin.spanner.admin.database.v1.ICreateDatabaseRequest {
+  /**
+   * @deprecated Session pool options are deprecated and will be removed in a future release.
+   * Multiplexed sessions are now used for all operations by default.
+   */
   poolOptions?: SessionPoolOptions;
+  /**
+   * @deprecated Custom session pool constructors are deprecated and will be removed in a future release.
+   * Multiplexed sessions are now used for all operations by default.
+   */
   poolCtor?: SessionPool;
   schema?: string | string[];
   gaxOptions?: CallOptions;
@@ -775,8 +787,8 @@ class Instance extends common.GrpcServiceObject {
    * Config for the new database.
    *
    * @typedef {object} CreateDatabaseRequest
-   * @property {SessionPoolOptions} [poolOptions]
-   * @property {SessionPoolCtor} [poolCtor]
+   * @property {SessionPoolOptions} [poolOptions] **Deprecated**. Session pool options are deprecated and will be removed in a future release.
+   * @property {SessionPoolCtor} [poolCtor] **Deprecated**. Custom session pool constructors are deprecated and will be removed in a future release.
    */
   /**
    * @typedef {array} CreateDatabaseResponse
@@ -884,20 +896,52 @@ class Instance extends common.GrpcServiceObject {
 
     const poolOptions = options.poolOptions;
     const poolCtor = options.poolCtor;
-    let createStatement = 'CREATE DATABASE `' + name.split('/').pop() + '`';
-    if (
-      databaseAdmin.spanner.admin.database.v1.DatabaseDialect.POSTGRESQL ===
-      options.databaseDialect
-    ) {
-      createStatement = 'CREATE DATABASE "' + name.split('/').pop() + '"';
+    this.createDatabaseRequest_(name, options, (err, operation, resp) => {
+      if (err) {
+        callback(err, null, null, resp);
+        return;
+      }
+      const resolvedName = resolveProjectIdIfKnown(
+        name,
+        (this.parent as Spanner)?.projectId,
+      );
+      const database = this.database(resolvedName, poolOptions || poolCtor);
+      database._observabilityOptions = this._observabilityOptions;
+      callback(null, database, operation, resp);
+    });
+  }
+
+  /**
+   * Sends the CreateDatabase RPC without creating or looking up a Database
+   * cache entry.
+   *
+   * @private
+   */
+  createDatabaseRequest_(
+    name: string,
+    options: CreateDatabaseOptions,
+    callback: (
+      err: grpc.ServiceError | null,
+      operation?: GaxOperation | null,
+      resp?: databaseAdmin.longrunning.IOperation,
+    ) => void,
+  ): void {
+    let createStatement: string;
+    try {
+      createStatement = buildCreateDatabaseStatement(
+        name,
+        options?.databaseDialect,
+        this.formattedName_,
+      );
+    } catch (err) {
+      process.nextTick(() => callback(err as grpc.ServiceError));
+      return;
     }
-    const reqOpts = Object.assign(
-      {
-        parent: this.formattedName_,
-        createStatement: createStatement,
-      },
-      options,
-    );
+
+    const reqOpts = Object.assign({}, options, {
+      parent: this.formattedName_,
+      createStatement,
+    });
 
     delete reqOpts.poolOptions;
     delete reqOpts.poolCtor;
@@ -912,18 +956,10 @@ class Instance extends common.GrpcServiceObject {
         client: 'DatabaseAdminClient',
         method: 'createDatabase',
         reqOpts,
-        gaxOpts: options.gaxOptions,
+        gaxOpts: options?.gaxOptions,
         headers: this.commonHeaders_,
       },
-      (err, operation, resp) => {
-        if (err) {
-          callback(err, null, null, resp);
-          return;
-        }
-        const database = this.database(name, poolOptions || poolCtor);
-        database._observabilityOptions = this._observabilityOptions;
-        callback(null, database, operation, resp);
-      },
+      callback,
     );
   }
 
@@ -935,10 +971,15 @@ class Instance extends common.GrpcServiceObject {
    * @param {string} name The name of the instance.
    * @param {SessionPoolOptions|SessionPoolCtor} [poolOptions] Session pool
    *     configuration options.
+   *     **Deprecated**. Session pool options is deprecated and will be removed in a future release.
+   *     Multiplexed sessions are now used for all operations by default, eliminating
+   *     the need for session pooling.
    * @param {spannerClient.spanner.v1.ExecuteSqlRequest.IQueryOptions} [queryOptions]
    *     Default query options to use with the database. These options will be
    *     overridden by any query options set in environment variables or that
    *     are specified on a per-query basis.
+   * @param {string} [databaseRole] The database role to use for sessions on
+   *     the database.
    * @return {Database} A Database object.
    *
    * @example
@@ -959,8 +1000,8 @@ class Instance extends common.GrpcServiceObject {
     if (!name) {
       throw new GoogleError('A name is required to access a Database object.');
     }
-    // Only add an additional key for SessionPoolOptions and QueryOptions if an
-    // options object with at least one value was passed in.
+    // Only add an additional key for SessionPoolOptions, QueryOptions, and databaseRole
+    // if provided.
     let optionsKey =
       poolOptions && Object.keys(poolOptions).length > 0
         ? '/' + JSON.stringify(Object.entries(poolOptions).sort())
@@ -969,8 +1010,11 @@ class Instance extends common.GrpcServiceObject {
       optionsKey =
         optionsKey + '/' + JSON.stringify(Object.entries(queryOptions!).sort());
     }
-    const key = name.split('/').pop() + optionsKey;
-    if (!this.databases_.has(key!)) {
+    if (databaseRole) {
+      optionsKey = optionsKey + '/' + databaseRole;
+    }
+    const key = Database.formatName_(this.formattedName_, name) + optionsKey;
+    if (!this.databases_.has(key)) {
       const db = new Database(
         this,
         name,
@@ -983,9 +1027,9 @@ class Instance extends common.GrpcServiceObject {
       if (parent && parent._nthClientId) {
         db._clientId = parent._nthClientId;
       }
-      this.databases_.set(key!, db);
+      this.databases_.set(key, db);
     }
-    return this.databases_.get(key!)!;
+    return this.databases_.get(key)!;
   }
 
   /**
@@ -1066,12 +1110,16 @@ class Instance extends common.GrpcServiceObject {
             headers: this.commonHeaders_,
           },
           (err, resp) => {
-            if (!err) {
-              this.parent.instances_.delete(this.id);
+            if (
+              !err &&
+              this.parent.instances_.get(this.formattedName_) === this
+            ) {
+              this.parent.instances_.delete(this.formattedName_);
             }
             callback!(err, resp!);
           },
         );
+        return null;
       });
   }
 

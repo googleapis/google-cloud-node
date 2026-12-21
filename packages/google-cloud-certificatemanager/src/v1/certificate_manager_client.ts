@@ -415,6 +415,12 @@ export class CertificateManagerClient {
     const createCertificateIssuanceConfigMetadata = protoFilesRoot.lookup(
       '.google.cloud.certificatemanager.v1.OperationMetadata',
     ) as gax.protobuf.Type;
+    const updateCertificateIssuanceConfigResponse = protoFilesRoot.lookup(
+      '.google.cloud.certificatemanager.v1.CertificateIssuanceConfig',
+    ) as gax.protobuf.Type;
+    const updateCertificateIssuanceConfigMetadata = protoFilesRoot.lookup(
+      '.google.cloud.certificatemanager.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
     const deleteCertificateIssuanceConfigResponse = protoFilesRoot.lookup(
       '.google.protobuf.Empty',
     ) as gax.protobuf.Type;
@@ -535,6 +541,16 @@ export class CertificateManagerClient {
             createCertificateIssuanceConfigMetadata,
           ),
         ),
+      updateCertificateIssuanceConfig:
+        new this._gaxModule.LongrunningDescriptor(
+          this.operationsClient,
+          updateCertificateIssuanceConfigResponse.decode.bind(
+            updateCertificateIssuanceConfigResponse,
+          ),
+          updateCertificateIssuanceConfigMetadata.decode.bind(
+            updateCertificateIssuanceConfigMetadata,
+          ),
+        ),
       deleteCertificateIssuanceConfig:
         new this._gaxModule.LongrunningDescriptor(
           this.operationsClient,
@@ -636,6 +652,7 @@ export class CertificateManagerClient {
       'listCertificateIssuanceConfigs',
       'getCertificateIssuanceConfig',
       'createCertificateIssuanceConfig',
+      'updateCertificateIssuanceConfig',
       'deleteCertificateIssuanceConfig',
       'listTrustConfigs',
       'getTrustConfig',
@@ -856,7 +873,7 @@ export class CertificateManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getCertificate request %j', request);
+    this._log.debug('getCertificate request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.certificatemanager.v1.ICertificate,
@@ -867,7 +884,7 @@ export class CertificateManagerClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getCertificate response %j', response);
+          this._log.debug('getCertificate response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -882,7 +899,7 @@ export class CertificateManagerClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getCertificate response %j', response);
+          this._log.debug('getCertificate response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1000,7 +1017,7 @@ export class CertificateManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getCertificateMap request %j', request);
+    this._log.debug('getCertificateMap request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.certificatemanager.v1.ICertificateMap,
@@ -1011,7 +1028,7 @@ export class CertificateManagerClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getCertificateMap response %j', response);
+          this._log.debug('getCertificateMap response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1026,7 +1043,7 @@ export class CertificateManagerClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getCertificateMap response %j', response);
+          this._log.debug('getCertificateMap response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1144,7 +1161,7 @@ export class CertificateManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getCertificateMapEntry request %j', request);
+    this._log.debug('getCertificateMapEntry request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.certificatemanager.v1.ICertificateMapEntry,
@@ -1155,7 +1172,7 @@ export class CertificateManagerClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getCertificateMapEntry response %j', response);
+          this._log.debug('getCertificateMapEntry response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1170,7 +1187,7 @@ export class CertificateManagerClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getCertificateMapEntry response %j', response);
+          this._log.debug('getCertificateMapEntry response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1288,7 +1305,7 @@ export class CertificateManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getDnsAuthorization request %j', request);
+    this._log.debug('getDnsAuthorization request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.certificatemanager.v1.IDnsAuthorization,
@@ -1299,7 +1316,7 @@ export class CertificateManagerClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getDnsAuthorization response %j', response);
+          this._log.debug('getDnsAuthorization response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1314,7 +1331,7 @@ export class CertificateManagerClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getDnsAuthorization response %j', response);
+          this._log.debug('getDnsAuthorization response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1432,7 +1449,7 @@ export class CertificateManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getCertificateIssuanceConfig request %j', request);
+    this._log.debug('getCertificateIssuanceConfig request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.certificatemanager.v1.ICertificateIssuanceConfig,
@@ -1443,7 +1460,7 @@ export class CertificateManagerClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getCertificateIssuanceConfig response %j', response);
+          this._log.debug('getCertificateIssuanceConfig response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1458,7 +1475,7 @@ export class CertificateManagerClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getCertificateIssuanceConfig response %j', response);
+          this._log.debug('getCertificateIssuanceConfig response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1576,7 +1593,7 @@ export class CertificateManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getTrustConfig request %j', request);
+    this._log.debug('getTrustConfig request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.certificatemanager.v1.ITrustConfig,
@@ -1587,7 +1604,7 @@ export class CertificateManagerClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getTrustConfig response %j', response);
+          this._log.debug('getTrustConfig response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1602,7 +1619,7 @@ export class CertificateManagerClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getTrustConfig response %j', response);
+          this._log.debug('getTrustConfig response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1742,11 +1759,11 @@ export class CertificateManagerClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createCertificate response %j', rawResponse);
+          this._log.debug('createCertificate response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createCertificate request %j', request);
+    this._log.debug('createCertificate request %j', request);
     return this.innerApiCalls
       .createCertificate(request, options, wrappedCallback)
       ?.then(
@@ -1758,7 +1775,7 @@ export class CertificateManagerClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createCertificate response %j', rawResponse);
+          this._log.debug('createCertificate response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1915,11 +1932,11 @@ export class CertificateManagerClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateCertificate response %j', rawResponse);
+          this._log.debug('updateCertificate response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateCertificate request %j', request);
+    this._log.debug('updateCertificate request %j', request);
     return this.innerApiCalls
       .updateCertificate(request, options, wrappedCallback)
       ?.then(
@@ -1931,7 +1948,7 @@ export class CertificateManagerClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateCertificate response %j', rawResponse);
+          this._log.debug('updateCertificate response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2085,11 +2102,11 @@ export class CertificateManagerClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteCertificate response %j', rawResponse);
+          this._log.debug('deleteCertificate response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteCertificate request %j', request);
+    this._log.debug('deleteCertificate request %j', request);
     return this.innerApiCalls
       .deleteCertificate(request, options, wrappedCallback)
       ?.then(
@@ -2101,7 +2118,7 @@ export class CertificateManagerClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteCertificate response %j', rawResponse);
+          this._log.debug('deleteCertificate response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2259,11 +2276,11 @@ export class CertificateManagerClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createCertificateMap response %j', rawResponse);
+          this._log.debug('createCertificateMap response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createCertificateMap request %j', request);
+    this._log.debug('createCertificateMap request %j', request);
     return this.innerApiCalls
       .createCertificateMap(request, options, wrappedCallback)
       ?.then(
@@ -2275,7 +2292,7 @@ export class CertificateManagerClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createCertificateMap response %j', rawResponse);
+          this._log.debug('createCertificateMap response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2432,11 +2449,11 @@ export class CertificateManagerClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateCertificateMap response %j', rawResponse);
+          this._log.debug('updateCertificateMap response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateCertificateMap request %j', request);
+    this._log.debug('updateCertificateMap request %j', request);
     return this.innerApiCalls
       .updateCertificateMap(request, options, wrappedCallback)
       ?.then(
@@ -2448,7 +2465,7 @@ export class CertificateManagerClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateCertificateMap response %j', rawResponse);
+          this._log.debug('updateCertificateMap response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2604,11 +2621,11 @@ export class CertificateManagerClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteCertificateMap response %j', rawResponse);
+          this._log.debug('deleteCertificateMap response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteCertificateMap request %j', request);
+    this._log.debug('deleteCertificateMap request %j', request);
     return this.innerApiCalls
       .deleteCertificateMap(request, options, wrappedCallback)
       ?.then(
@@ -2620,7 +2637,7 @@ export class CertificateManagerClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteCertificateMap response %j', rawResponse);
+          this._log.debug('deleteCertificateMap response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2778,11 +2795,11 @@ export class CertificateManagerClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createCertificateMapEntry response %j', rawResponse);
+          this._log.debug('createCertificateMapEntry response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createCertificateMapEntry request %j', request);
+    this._log.debug('createCertificateMapEntry request %j', request);
     return this.innerApiCalls
       .createCertificateMapEntry(request, options, wrappedCallback)
       ?.then(
@@ -2794,7 +2811,7 @@ export class CertificateManagerClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createCertificateMapEntry response %j', rawResponse);
+          this._log.debug('createCertificateMapEntry response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2951,11 +2968,11 @@ export class CertificateManagerClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateCertificateMapEntry response %j', rawResponse);
+          this._log.debug('updateCertificateMapEntry response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateCertificateMapEntry request %j', request);
+    this._log.debug('updateCertificateMapEntry request %j', request);
     return this.innerApiCalls
       .updateCertificateMapEntry(request, options, wrappedCallback)
       ?.then(
@@ -2967,7 +2984,7 @@ export class CertificateManagerClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateCertificateMapEntry response %j', rawResponse);
+          this._log.debug('updateCertificateMapEntry response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3121,11 +3138,11 @@ export class CertificateManagerClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteCertificateMapEntry response %j', rawResponse);
+          this._log.debug('deleteCertificateMapEntry response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteCertificateMapEntry request %j', request);
+    this._log.debug('deleteCertificateMapEntry request %j', request);
     return this.innerApiCalls
       .deleteCertificateMapEntry(request, options, wrappedCallback)
       ?.then(
@@ -3137,7 +3154,7 @@ export class CertificateManagerClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteCertificateMapEntry response %j', rawResponse);
+          this._log.debug('deleteCertificateMapEntry response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3295,11 +3312,11 @@ export class CertificateManagerClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createDnsAuthorization response %j', rawResponse);
+          this._log.debug('createDnsAuthorization response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createDnsAuthorization request %j', request);
+    this._log.debug('createDnsAuthorization request %j', request);
     return this.innerApiCalls
       .createDnsAuthorization(request, options, wrappedCallback)
       ?.then(
@@ -3311,7 +3328,7 @@ export class CertificateManagerClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createDnsAuthorization response %j', rawResponse);
+          this._log.debug('createDnsAuthorization response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3468,11 +3485,11 @@ export class CertificateManagerClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateDnsAuthorization response %j', rawResponse);
+          this._log.debug('updateDnsAuthorization response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateDnsAuthorization request %j', request);
+    this._log.debug('updateDnsAuthorization request %j', request);
     return this.innerApiCalls
       .updateDnsAuthorization(request, options, wrappedCallback)
       ?.then(
@@ -3484,7 +3501,7 @@ export class CertificateManagerClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateDnsAuthorization response %j', rawResponse);
+          this._log.debug('updateDnsAuthorization response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3638,11 +3655,11 @@ export class CertificateManagerClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteDnsAuthorization response %j', rawResponse);
+          this._log.debug('deleteDnsAuthorization response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteDnsAuthorization request %j', request);
+    this._log.debug('deleteDnsAuthorization request %j', request);
     return this.innerApiCalls
       .deleteDnsAuthorization(request, options, wrappedCallback)
       ?.then(
@@ -3654,7 +3671,7 @@ export class CertificateManagerClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteDnsAuthorization response %j', rawResponse);
+          this._log.debug('deleteDnsAuthorization response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3812,14 +3829,14 @@ export class CertificateManagerClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info(
+          this._log.debug(
             'createCertificateIssuanceConfig response %j',
             rawResponse,
           );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createCertificateIssuanceConfig request %j', request);
+    this._log.debug('createCertificateIssuanceConfig request %j', request);
     return this.innerApiCalls
       .createCertificateIssuanceConfig(request, options, wrappedCallback)
       ?.then(
@@ -3831,7 +3848,7 @@ export class CertificateManagerClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'createCertificateIssuanceConfig response %j',
             rawResponse,
           );
@@ -3867,6 +3884,186 @@ export class CertificateManagerClient {
     const decodeOperation = new this._gaxModule.Operation(
       operation,
       this.descriptors.longrunning.createCertificateIssuanceConfig,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.certificatemanager.v1.CertificateIssuanceConfig,
+      protos.google.cloud.certificatemanager.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Updates a CertificateIssuanceConfig.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.cloud.certificatemanager.v1.CertificateIssuanceConfig} request.certificateIssuanceConfig
+   *   Required. A definition of the certificate issuance config to update.
+   * @param {google.protobuf.FieldMask} request.updateMask
+   *   Required. The update mask applies to the resource. For the `FieldMask`
+   *   definition, see
+   *   https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#fieldmask.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/certificate_manager.update_certificate_issuance_config.js</caption>
+   * region_tag:certificatemanager_v1_generated_CertificateManager_UpdateCertificateIssuanceConfig_async
+   */
+  updateCertificateIssuanceConfig(
+    request?: protos.google.cloud.certificatemanager.v1.IUpdateCertificateIssuanceConfigRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.certificatemanager.v1.ICertificateIssuanceConfig,
+        protos.google.cloud.certificatemanager.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  updateCertificateIssuanceConfig(
+    request: protos.google.cloud.certificatemanager.v1.IUpdateCertificateIssuanceConfigRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.certificatemanager.v1.ICertificateIssuanceConfig,
+        protos.google.cloud.certificatemanager.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateCertificateIssuanceConfig(
+    request: protos.google.cloud.certificatemanager.v1.IUpdateCertificateIssuanceConfigRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.certificatemanager.v1.ICertificateIssuanceConfig,
+        protos.google.cloud.certificatemanager.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateCertificateIssuanceConfig(
+    request?: protos.google.cloud.certificatemanager.v1.IUpdateCertificateIssuanceConfigRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.certificatemanager.v1.ICertificateIssuanceConfig,
+            protos.google.cloud.certificatemanager.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.certificatemanager.v1.ICertificateIssuanceConfig,
+        protos.google.cloud.certificatemanager.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.certificatemanager.v1.ICertificateIssuanceConfig,
+        protos.google.cloud.certificatemanager.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        'certificate_issuance_config.name':
+          request.certificateIssuanceConfig!.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.certificatemanager.v1.ICertificateIssuanceConfig,
+            protos.google.cloud.certificatemanager.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug(
+            'updateCertificateIssuanceConfig response %j',
+            rawResponse,
+          );
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('updateCertificateIssuanceConfig request %j', request);
+    return this.innerApiCalls
+      .updateCertificateIssuanceConfig(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.certificatemanager.v1.ICertificateIssuanceConfig,
+            protos.google.cloud.certificatemanager.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug(
+            'updateCertificateIssuanceConfig response %j',
+            rawResponse,
+          );
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `updateCertificateIssuanceConfig()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/certificate_manager.update_certificate_issuance_config.js</caption>
+   * region_tag:certificatemanager_v1_generated_CertificateManager_UpdateCertificateIssuanceConfig_async
+   */
+  async checkUpdateCertificateIssuanceConfigProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.certificatemanager.v1.CertificateIssuanceConfig,
+      protos.google.cloud.certificatemanager.v1.OperationMetadata
+    >
+  > {
+    this._log.info('updateCertificateIssuanceConfig long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.updateCertificateIssuanceConfig,
       this._gaxModule.createDefaultBackoffSettings(),
     );
     return decodeOperation as LROperation<
@@ -3988,14 +4185,14 @@ export class CertificateManagerClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info(
+          this._log.debug(
             'deleteCertificateIssuanceConfig response %j',
             rawResponse,
           );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteCertificateIssuanceConfig request %j', request);
+    this._log.debug('deleteCertificateIssuanceConfig request %j', request);
     return this.innerApiCalls
       .deleteCertificateIssuanceConfig(request, options, wrappedCallback)
       ?.then(
@@ -4007,7 +4204,7 @@ export class CertificateManagerClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'deleteCertificateIssuanceConfig response %j',
             rawResponse,
           );
@@ -4169,11 +4366,11 @@ export class CertificateManagerClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createTrustConfig response %j', rawResponse);
+          this._log.debug('createTrustConfig response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createTrustConfig request %j', request);
+    this._log.debug('createTrustConfig request %j', request);
     return this.innerApiCalls
       .createTrustConfig(request, options, wrappedCallback)
       ?.then(
@@ -4185,7 +4382,7 @@ export class CertificateManagerClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createTrustConfig response %j', rawResponse);
+          this._log.debug('createTrustConfig response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4342,11 +4539,11 @@ export class CertificateManagerClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateTrustConfig response %j', rawResponse);
+          this._log.debug('updateTrustConfig response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateTrustConfig request %j', request);
+    this._log.debug('updateTrustConfig request %j', request);
     return this.innerApiCalls
       .updateTrustConfig(request, options, wrappedCallback)
       ?.then(
@@ -4358,7 +4555,7 @@ export class CertificateManagerClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateTrustConfig response %j', rawResponse);
+          this._log.debug('updateTrustConfig response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4406,8 +4603,8 @@ export class CertificateManagerClient {
    * @param {string} request.name
    *   Required. A name of the TrustConfig to delete. Must be in the format
    *   `projects/* /locations/* /trustConfigs/*`.
-   * @param {string} request.etag
-   *   The current etag of the TrustConfig.
+   * @param {string} [request.etag]
+   *   Optional. The current etag of the TrustConfig.
    *   If an etag is provided and does not match the current etag of the resource,
    *   deletion will be blocked and an ABORTED error will be returned.
    * @param {object} [options]
@@ -4516,11 +4713,11 @@ export class CertificateManagerClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteTrustConfig response %j', rawResponse);
+          this._log.debug('deleteTrustConfig response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteTrustConfig request %j', request);
+    this._log.debug('deleteTrustConfig request %j', request);
     return this.innerApiCalls
       .deleteTrustConfig(request, options, wrappedCallback)
       ?.then(
@@ -4532,7 +4729,7 @@ export class CertificateManagerClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteTrustConfig response %j', rawResponse);
+          this._log.debug('deleteTrustConfig response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4580,18 +4777,18 @@ export class CertificateManagerClient {
    * @param {string} request.parent
    *   Required. The project and location from which the certificate should be
    *   listed, specified in the format `projects/* /locations/*`.
-   * @param {number} request.pageSize
-   *   Maximum number of certificates to return per call.
-   * @param {string} request.pageToken
-   *   The value returned by the last `ListCertificatesResponse`. Indicates that
-   *   this is a continuation of a prior `ListCertificates` call, and that the
-   *   system should return the next page of data.
-   * @param {string} request.filter
-   *   Filter expression to restrict the Certificates returned.
-   * @param {string} request.orderBy
-   *   A list of Certificate field names used to specify the order of the returned
-   *   results. The default sorting order is ascending. To specify descending
-   *   order for a field, add a suffix `" desc"`.
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of certificates to return per call.
+   * @param {string} [request.pageToken]
+   *   Optional. The value returned by the last `ListCertificatesResponse`.
+   *   Indicates that this is a continuation of a prior `ListCertificates` call,
+   *   and that the system should return the next page of data.
+   * @param {string} [request.filter]
+   *   Optional. Filter expression to restrict the Certificates returned.
+   * @param {string} [request.orderBy]
+   *   Optional. A list of Certificate field names used to specify the order of
+   *   the returned results. The default sorting order is ascending. To specify
+   *   descending order for a field, add a suffix `" desc"`.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
@@ -4688,11 +4885,11 @@ export class CertificateManagerClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listCertificates values %j', values);
+          this._log.debug('listCertificates values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listCertificates request %j', request);
+    this._log.debug('listCertificates request %j', request);
     return this.innerApiCalls
       .listCertificates(request, options, wrappedCallback)
       ?.then(
@@ -4701,7 +4898,7 @@ export class CertificateManagerClient {
           protos.google.cloud.certificatemanager.v1.IListCertificatesRequest | null,
           protos.google.cloud.certificatemanager.v1.IListCertificatesResponse,
         ]) => {
-          this._log.info('listCertificates values %j', response);
+          this._log.debug('listCertificates values %j', response);
           return [response, input, output];
         },
       );
@@ -4714,18 +4911,18 @@ export class CertificateManagerClient {
    * @param {string} request.parent
    *   Required. The project and location from which the certificate should be
    *   listed, specified in the format `projects/* /locations/*`.
-   * @param {number} request.pageSize
-   *   Maximum number of certificates to return per call.
-   * @param {string} request.pageToken
-   *   The value returned by the last `ListCertificatesResponse`. Indicates that
-   *   this is a continuation of a prior `ListCertificates` call, and that the
-   *   system should return the next page of data.
-   * @param {string} request.filter
-   *   Filter expression to restrict the Certificates returned.
-   * @param {string} request.orderBy
-   *   A list of Certificate field names used to specify the order of the returned
-   *   results. The default sorting order is ascending. To specify descending
-   *   order for a field, add a suffix `" desc"`.
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of certificates to return per call.
+   * @param {string} [request.pageToken]
+   *   Optional. The value returned by the last `ListCertificatesResponse`.
+   *   Indicates that this is a continuation of a prior `ListCertificates` call,
+   *   and that the system should return the next page of data.
+   * @param {string} [request.filter]
+   *   Optional. Filter expression to restrict the Certificates returned.
+   * @param {string} [request.orderBy]
+   *   Optional. A list of Certificate field names used to specify the order of
+   *   the returned results. The default sorting order is ascending. To specify
+   *   descending order for a field, add a suffix `" desc"`.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Stream}
@@ -4754,7 +4951,7 @@ export class CertificateManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listCertificates stream %j', request);
+    this._log.debug('listCertificates stream %j', request);
     return this.descriptors.page.listCertificates.createStream(
       this.innerApiCalls.listCertificates as GaxCall,
       request,
@@ -4771,18 +4968,18 @@ export class CertificateManagerClient {
    * @param {string} request.parent
    *   Required. The project and location from which the certificate should be
    *   listed, specified in the format `projects/* /locations/*`.
-   * @param {number} request.pageSize
-   *   Maximum number of certificates to return per call.
-   * @param {string} request.pageToken
-   *   The value returned by the last `ListCertificatesResponse`. Indicates that
-   *   this is a continuation of a prior `ListCertificates` call, and that the
-   *   system should return the next page of data.
-   * @param {string} request.filter
-   *   Filter expression to restrict the Certificates returned.
-   * @param {string} request.orderBy
-   *   A list of Certificate field names used to specify the order of the returned
-   *   results. The default sorting order is ascending. To specify descending
-   *   order for a field, add a suffix `" desc"`.
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of certificates to return per call.
+   * @param {string} [request.pageToken]
+   *   Optional. The value returned by the last `ListCertificatesResponse`.
+   *   Indicates that this is a continuation of a prior `ListCertificates` call,
+   *   and that the system should return the next page of data.
+   * @param {string} [request.filter]
+   *   Optional. Filter expression to restrict the Certificates returned.
+   * @param {string} [request.orderBy]
+   *   Optional. A list of Certificate field names used to specify the order of
+   *   the returned results. The default sorting order is ascending. To specify
+   *   descending order for a field, add a suffix `" desc"`.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Object}
@@ -4812,7 +5009,7 @@ export class CertificateManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listCertificates iterate %j', request);
+    this._log.debug('listCertificates iterate %j', request);
     return this.descriptors.page.listCertificates.asyncIterate(
       this.innerApiCalls['listCertificates'] as GaxCall,
       request as {},
@@ -4827,17 +5024,17 @@ export class CertificateManagerClient {
    * @param {string} request.parent
    *   Required. The project and location from which the certificate maps should
    *   be listed, specified in the format `projects/* /locations/*`.
-   * @param {number} request.pageSize
-   *   Maximum number of certificate maps to return per call.
-   * @param {string} request.pageToken
-   *   The value returned by the last `ListCertificateMapsResponse`. Indicates
-   *   that this is a continuation of a prior `ListCertificateMaps` call, and that
-   *   the system should return the next page of data.
-   * @param {string} request.filter
-   *   Filter expression to restrict the Certificates Maps returned.
-   * @param {string} request.orderBy
-   *   A list of Certificate Map field names used to specify the order of the
-   *   returned results. The default sorting order is ascending. To specify
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of certificate maps to return per call.
+   * @param {string} [request.pageToken]
+   *   Optional. The value returned by the last `ListCertificateMapsResponse`.
+   *   Indicates that this is a continuation of a prior `ListCertificateMaps`
+   *   call, and that the system should return the next page of data.
+   * @param {string} [request.filter]
+   *   Optional. Filter expression to restrict the Certificates Maps returned.
+   * @param {string} [request.orderBy]
+   *   Optional. A list of Certificate Map field names used to specify the order
+   *   of the returned results. The default sorting order is ascending. To specify
    *   descending order for a field, add a suffix `" desc"`.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
@@ -4935,11 +5132,11 @@ export class CertificateManagerClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listCertificateMaps values %j', values);
+          this._log.debug('listCertificateMaps values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listCertificateMaps request %j', request);
+    this._log.debug('listCertificateMaps request %j', request);
     return this.innerApiCalls
       .listCertificateMaps(request, options, wrappedCallback)
       ?.then(
@@ -4948,7 +5145,7 @@ export class CertificateManagerClient {
           protos.google.cloud.certificatemanager.v1.IListCertificateMapsRequest | null,
           protos.google.cloud.certificatemanager.v1.IListCertificateMapsResponse,
         ]) => {
-          this._log.info('listCertificateMaps values %j', response);
+          this._log.debug('listCertificateMaps values %j', response);
           return [response, input, output];
         },
       );
@@ -4961,17 +5158,17 @@ export class CertificateManagerClient {
    * @param {string} request.parent
    *   Required. The project and location from which the certificate maps should
    *   be listed, specified in the format `projects/* /locations/*`.
-   * @param {number} request.pageSize
-   *   Maximum number of certificate maps to return per call.
-   * @param {string} request.pageToken
-   *   The value returned by the last `ListCertificateMapsResponse`. Indicates
-   *   that this is a continuation of a prior `ListCertificateMaps` call, and that
-   *   the system should return the next page of data.
-   * @param {string} request.filter
-   *   Filter expression to restrict the Certificates Maps returned.
-   * @param {string} request.orderBy
-   *   A list of Certificate Map field names used to specify the order of the
-   *   returned results. The default sorting order is ascending. To specify
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of certificate maps to return per call.
+   * @param {string} [request.pageToken]
+   *   Optional. The value returned by the last `ListCertificateMapsResponse`.
+   *   Indicates that this is a continuation of a prior `ListCertificateMaps`
+   *   call, and that the system should return the next page of data.
+   * @param {string} [request.filter]
+   *   Optional. Filter expression to restrict the Certificates Maps returned.
+   * @param {string} [request.orderBy]
+   *   Optional. A list of Certificate Map field names used to specify the order
+   *   of the returned results. The default sorting order is ascending. To specify
    *   descending order for a field, add a suffix `" desc"`.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
@@ -5001,7 +5198,7 @@ export class CertificateManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listCertificateMaps stream %j', request);
+    this._log.debug('listCertificateMaps stream %j', request);
     return this.descriptors.page.listCertificateMaps.createStream(
       this.innerApiCalls.listCertificateMaps as GaxCall,
       request,
@@ -5018,17 +5215,17 @@ export class CertificateManagerClient {
    * @param {string} request.parent
    *   Required. The project and location from which the certificate maps should
    *   be listed, specified in the format `projects/* /locations/*`.
-   * @param {number} request.pageSize
-   *   Maximum number of certificate maps to return per call.
-   * @param {string} request.pageToken
-   *   The value returned by the last `ListCertificateMapsResponse`. Indicates
-   *   that this is a continuation of a prior `ListCertificateMaps` call, and that
-   *   the system should return the next page of data.
-   * @param {string} request.filter
-   *   Filter expression to restrict the Certificates Maps returned.
-   * @param {string} request.orderBy
-   *   A list of Certificate Map field names used to specify the order of the
-   *   returned results. The default sorting order is ascending. To specify
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of certificate maps to return per call.
+   * @param {string} [request.pageToken]
+   *   Optional. The value returned by the last `ListCertificateMapsResponse`.
+   *   Indicates that this is a continuation of a prior `ListCertificateMaps`
+   *   call, and that the system should return the next page of data.
+   * @param {string} [request.filter]
+   *   Optional. Filter expression to restrict the Certificates Maps returned.
+   * @param {string} [request.orderBy]
+   *   Optional. A list of Certificate Map field names used to specify the order
+   *   of the returned results. The default sorting order is ascending. To specify
    *   descending order for a field, add a suffix `" desc"`.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
@@ -5059,7 +5256,7 @@ export class CertificateManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listCertificateMaps iterate %j', request);
+    this._log.debug('listCertificateMaps iterate %j', request);
     return this.descriptors.page.listCertificateMaps.asyncIterate(
       this.innerApiCalls['listCertificateMaps'] as GaxCall,
       request as {},
@@ -5075,20 +5272,21 @@ export class CertificateManagerClient {
    *   Required. The project, location and certificate map from which the
    *   certificate map entries should be listed, specified in the format
    *   `projects/* /locations/* /certificateMaps/*`.
-   * @param {number} request.pageSize
-   *   Maximum number of certificate map entries to return. The service may return
-   *   fewer than this value.
-   *   If unspecified, at most 50 certificate map entries will be returned.
-   *   The maximum value is 1000; values above 1000 will be coerced to 1000.
-   * @param {string} request.pageToken
-   *   The value returned by the last `ListCertificateMapEntriesResponse`.
-   *   Indicates that this is a continuation of a prior
-   *   `ListCertificateMapEntries` call, and that the system should return the
-   *   next page of data.
-   * @param {string} request.filter
-   *   Filter expression to restrict the returned Certificate Map Entries.
-   * @param {string} request.orderBy
-   *   A list of Certificate Map Entry field names used to specify
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of certificate map entries to return. The service
+   *   may return fewer than this value. If unspecified, at most 50 certificate
+   *   map entries will be returned. The maximum value is 1000; values above 1000
+   *   will be coerced to 1000.
+   * @param {string} [request.pageToken]
+   *   Optional. The value returned by the last
+   *   `ListCertificateMapEntriesResponse`. Indicates that this is a continuation
+   *   of a prior `ListCertificateMapEntries` call, and that the system should
+   *   return the next page of data.
+   * @param {string} [request.filter]
+   *   Optional. Filter expression to restrict the returned Certificate Map
+   *   Entries.
+   * @param {string} [request.orderBy]
+   *   Optional. A list of Certificate Map Entry field names used to specify
    *   the order of the returned results. The default sorting order is ascending.
    *   To specify descending order for a field, add a suffix `" desc"`.
    * @param {object} [options]
@@ -5187,11 +5385,11 @@ export class CertificateManagerClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listCertificateMapEntries values %j', values);
+          this._log.debug('listCertificateMapEntries values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listCertificateMapEntries request %j', request);
+    this._log.debug('listCertificateMapEntries request %j', request);
     return this.innerApiCalls
       .listCertificateMapEntries(request, options, wrappedCallback)
       ?.then(
@@ -5200,7 +5398,7 @@ export class CertificateManagerClient {
           protos.google.cloud.certificatemanager.v1.IListCertificateMapEntriesRequest | null,
           protos.google.cloud.certificatemanager.v1.IListCertificateMapEntriesResponse,
         ]) => {
-          this._log.info('listCertificateMapEntries values %j', response);
+          this._log.debug('listCertificateMapEntries values %j', response);
           return [response, input, output];
         },
       );
@@ -5214,20 +5412,21 @@ export class CertificateManagerClient {
    *   Required. The project, location and certificate map from which the
    *   certificate map entries should be listed, specified in the format
    *   `projects/* /locations/* /certificateMaps/*`.
-   * @param {number} request.pageSize
-   *   Maximum number of certificate map entries to return. The service may return
-   *   fewer than this value.
-   *   If unspecified, at most 50 certificate map entries will be returned.
-   *   The maximum value is 1000; values above 1000 will be coerced to 1000.
-   * @param {string} request.pageToken
-   *   The value returned by the last `ListCertificateMapEntriesResponse`.
-   *   Indicates that this is a continuation of a prior
-   *   `ListCertificateMapEntries` call, and that the system should return the
-   *   next page of data.
-   * @param {string} request.filter
-   *   Filter expression to restrict the returned Certificate Map Entries.
-   * @param {string} request.orderBy
-   *   A list of Certificate Map Entry field names used to specify
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of certificate map entries to return. The service
+   *   may return fewer than this value. If unspecified, at most 50 certificate
+   *   map entries will be returned. The maximum value is 1000; values above 1000
+   *   will be coerced to 1000.
+   * @param {string} [request.pageToken]
+   *   Optional. The value returned by the last
+   *   `ListCertificateMapEntriesResponse`. Indicates that this is a continuation
+   *   of a prior `ListCertificateMapEntries` call, and that the system should
+   *   return the next page of data.
+   * @param {string} [request.filter]
+   *   Optional. Filter expression to restrict the returned Certificate Map
+   *   Entries.
+   * @param {string} [request.orderBy]
+   *   Optional. A list of Certificate Map Entry field names used to specify
    *   the order of the returned results. The default sorting order is ascending.
    *   To specify descending order for a field, add a suffix `" desc"`.
    * @param {object} [options]
@@ -5258,7 +5457,7 @@ export class CertificateManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listCertificateMapEntries stream %j', request);
+    this._log.debug('listCertificateMapEntries stream %j', request);
     return this.descriptors.page.listCertificateMapEntries.createStream(
       this.innerApiCalls.listCertificateMapEntries as GaxCall,
       request,
@@ -5276,20 +5475,21 @@ export class CertificateManagerClient {
    *   Required. The project, location and certificate map from which the
    *   certificate map entries should be listed, specified in the format
    *   `projects/* /locations/* /certificateMaps/*`.
-   * @param {number} request.pageSize
-   *   Maximum number of certificate map entries to return. The service may return
-   *   fewer than this value.
-   *   If unspecified, at most 50 certificate map entries will be returned.
-   *   The maximum value is 1000; values above 1000 will be coerced to 1000.
-   * @param {string} request.pageToken
-   *   The value returned by the last `ListCertificateMapEntriesResponse`.
-   *   Indicates that this is a continuation of a prior
-   *   `ListCertificateMapEntries` call, and that the system should return the
-   *   next page of data.
-   * @param {string} request.filter
-   *   Filter expression to restrict the returned Certificate Map Entries.
-   * @param {string} request.orderBy
-   *   A list of Certificate Map Entry field names used to specify
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of certificate map entries to return. The service
+   *   may return fewer than this value. If unspecified, at most 50 certificate
+   *   map entries will be returned. The maximum value is 1000; values above 1000
+   *   will be coerced to 1000.
+   * @param {string} [request.pageToken]
+   *   Optional. The value returned by the last
+   *   `ListCertificateMapEntriesResponse`. Indicates that this is a continuation
+   *   of a prior `ListCertificateMapEntries` call, and that the system should
+   *   return the next page of data.
+   * @param {string} [request.filter]
+   *   Optional. Filter expression to restrict the returned Certificate Map
+   *   Entries.
+   * @param {string} [request.orderBy]
+   *   Optional. A list of Certificate Map Entry field names used to specify
    *   the order of the returned results. The default sorting order is ascending.
    *   To specify descending order for a field, add a suffix `" desc"`.
    * @param {object} [options]
@@ -5321,7 +5521,7 @@ export class CertificateManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listCertificateMapEntries iterate %j', request);
+    this._log.debug('listCertificateMapEntries iterate %j', request);
     return this.descriptors.page.listCertificateMapEntries.asyncIterate(
       this.innerApiCalls['listCertificateMapEntries'] as GaxCall,
       request as {},
@@ -5336,17 +5536,17 @@ export class CertificateManagerClient {
    * @param {string} request.parent
    *   Required. The project and location from which the dns authorizations should
    *   be listed, specified in the format `projects/* /locations/*`.
-   * @param {number} request.pageSize
-   *   Maximum number of dns authorizations to return per call.
-   * @param {string} request.pageToken
-   *   The value returned by the last `ListDnsAuthorizationsResponse`. Indicates
-   *   that this is a continuation of a prior `ListDnsAuthorizations` call, and
-   *   that the system should return the next page of data.
-   * @param {string} request.filter
-   *   Filter expression to restrict the Dns Authorizations returned.
-   * @param {string} request.orderBy
-   *   A list of Dns Authorization field names used to specify the order of the
-   *   returned results. The default sorting order is ascending. To specify
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of dns authorizations to return per call.
+   * @param {string} [request.pageToken]
+   *   Optional. The value returned by the last `ListDnsAuthorizationsResponse`.
+   *   Indicates that this is a continuation of a prior `ListDnsAuthorizations`
+   *   call, and that the system should return the next page of data.
+   * @param {string} [request.filter]
+   *   Optional. Filter expression to restrict the Dns Authorizations returned.
+   * @param {string} [request.orderBy]
+   *   Optional. A list of Dns Authorization field names used to specify the order
+   *   of the returned results. The default sorting order is ascending. To specify
    *   descending order for a field, add a suffix `" desc"`.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
@@ -5444,11 +5644,11 @@ export class CertificateManagerClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listDnsAuthorizations values %j', values);
+          this._log.debug('listDnsAuthorizations values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listDnsAuthorizations request %j', request);
+    this._log.debug('listDnsAuthorizations request %j', request);
     return this.innerApiCalls
       .listDnsAuthorizations(request, options, wrappedCallback)
       ?.then(
@@ -5457,7 +5657,7 @@ export class CertificateManagerClient {
           protos.google.cloud.certificatemanager.v1.IListDnsAuthorizationsRequest | null,
           protos.google.cloud.certificatemanager.v1.IListDnsAuthorizationsResponse,
         ]) => {
-          this._log.info('listDnsAuthorizations values %j', response);
+          this._log.debug('listDnsAuthorizations values %j', response);
           return [response, input, output];
         },
       );
@@ -5470,17 +5670,17 @@ export class CertificateManagerClient {
    * @param {string} request.parent
    *   Required. The project and location from which the dns authorizations should
    *   be listed, specified in the format `projects/* /locations/*`.
-   * @param {number} request.pageSize
-   *   Maximum number of dns authorizations to return per call.
-   * @param {string} request.pageToken
-   *   The value returned by the last `ListDnsAuthorizationsResponse`. Indicates
-   *   that this is a continuation of a prior `ListDnsAuthorizations` call, and
-   *   that the system should return the next page of data.
-   * @param {string} request.filter
-   *   Filter expression to restrict the Dns Authorizations returned.
-   * @param {string} request.orderBy
-   *   A list of Dns Authorization field names used to specify the order of the
-   *   returned results. The default sorting order is ascending. To specify
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of dns authorizations to return per call.
+   * @param {string} [request.pageToken]
+   *   Optional. The value returned by the last `ListDnsAuthorizationsResponse`.
+   *   Indicates that this is a continuation of a prior `ListDnsAuthorizations`
+   *   call, and that the system should return the next page of data.
+   * @param {string} [request.filter]
+   *   Optional. Filter expression to restrict the Dns Authorizations returned.
+   * @param {string} [request.orderBy]
+   *   Optional. A list of Dns Authorization field names used to specify the order
+   *   of the returned results. The default sorting order is ascending. To specify
    *   descending order for a field, add a suffix `" desc"`.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
@@ -5510,7 +5710,7 @@ export class CertificateManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDnsAuthorizations stream %j', request);
+    this._log.debug('listDnsAuthorizations stream %j', request);
     return this.descriptors.page.listDnsAuthorizations.createStream(
       this.innerApiCalls.listDnsAuthorizations as GaxCall,
       request,
@@ -5527,17 +5727,17 @@ export class CertificateManagerClient {
    * @param {string} request.parent
    *   Required. The project and location from which the dns authorizations should
    *   be listed, specified in the format `projects/* /locations/*`.
-   * @param {number} request.pageSize
-   *   Maximum number of dns authorizations to return per call.
-   * @param {string} request.pageToken
-   *   The value returned by the last `ListDnsAuthorizationsResponse`. Indicates
-   *   that this is a continuation of a prior `ListDnsAuthorizations` call, and
-   *   that the system should return the next page of data.
-   * @param {string} request.filter
-   *   Filter expression to restrict the Dns Authorizations returned.
-   * @param {string} request.orderBy
-   *   A list of Dns Authorization field names used to specify the order of the
-   *   returned results. The default sorting order is ascending. To specify
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of dns authorizations to return per call.
+   * @param {string} [request.pageToken]
+   *   Optional. The value returned by the last `ListDnsAuthorizationsResponse`.
+   *   Indicates that this is a continuation of a prior `ListDnsAuthorizations`
+   *   call, and that the system should return the next page of data.
+   * @param {string} [request.filter]
+   *   Optional. Filter expression to restrict the Dns Authorizations returned.
+   * @param {string} [request.orderBy]
+   *   Optional. A list of Dns Authorization field names used to specify the order
+   *   of the returned results. The default sorting order is ascending. To specify
    *   descending order for a field, add a suffix `" desc"`.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
@@ -5568,7 +5768,7 @@ export class CertificateManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDnsAuthorizations iterate %j', request);
+    this._log.debug('listDnsAuthorizations iterate %j', request);
     return this.descriptors.page.listDnsAuthorizations.asyncIterate(
       this.innerApiCalls['listDnsAuthorizations'] as GaxCall,
       request as {},
@@ -5583,19 +5783,19 @@ export class CertificateManagerClient {
    * @param {string} request.parent
    *   Required. The project and location from which the certificate should be
    *   listed, specified in the format `projects/* /locations/*`.
-   * @param {number} request.pageSize
-   *   Maximum number of certificate configs to return per call.
-   * @param {string} request.pageToken
-   *   The value returned by the last `ListCertificateIssuanceConfigsResponse`.
-   *   Indicates that this is a continuation of a prior
-   *   `ListCertificateIssuanceConfigs` call, and that the system should return
-   *   the next page of data.
-   * @param {string} request.filter
-   *   Filter expression to restrict the Certificates Configs returned.
-   * @param {string} request.orderBy
-   *   A list of Certificate Config field names used to specify the order of the
-   *   returned results. The default sorting order is ascending. To specify
-   *   descending order for a field, add a suffix `" desc"`.
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of certificate configs to return per call.
+   * @param {string} [request.pageToken]
+   *   Optional. The value returned by the last
+   *   `ListCertificateIssuanceConfigsResponse`. Indicates that this is a
+   *   continuation of a prior `ListCertificateIssuanceConfigs` call, and that the
+   *   system should return the next page of data.
+   * @param {string} [request.filter]
+   *   Optional. Filter expression to restrict the Certificates Configs returned.
+   * @param {string} [request.orderBy]
+   *   Optional. A list of Certificate Config field names used to specify the
+   *   order of the returned results. The default sorting order is ascending. To
+   *   specify descending order for a field, add a suffix `" desc"`.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
@@ -5692,11 +5892,11 @@ export class CertificateManagerClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listCertificateIssuanceConfigs values %j', values);
+          this._log.debug('listCertificateIssuanceConfigs values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listCertificateIssuanceConfigs request %j', request);
+    this._log.debug('listCertificateIssuanceConfigs request %j', request);
     return this.innerApiCalls
       .listCertificateIssuanceConfigs(request, options, wrappedCallback)
       ?.then(
@@ -5705,7 +5905,7 @@ export class CertificateManagerClient {
           protos.google.cloud.certificatemanager.v1.IListCertificateIssuanceConfigsRequest | null,
           protos.google.cloud.certificatemanager.v1.IListCertificateIssuanceConfigsResponse,
         ]) => {
-          this._log.info('listCertificateIssuanceConfigs values %j', response);
+          this._log.debug('listCertificateIssuanceConfigs values %j', response);
           return [response, input, output];
         },
       );
@@ -5718,19 +5918,19 @@ export class CertificateManagerClient {
    * @param {string} request.parent
    *   Required. The project and location from which the certificate should be
    *   listed, specified in the format `projects/* /locations/*`.
-   * @param {number} request.pageSize
-   *   Maximum number of certificate configs to return per call.
-   * @param {string} request.pageToken
-   *   The value returned by the last `ListCertificateIssuanceConfigsResponse`.
-   *   Indicates that this is a continuation of a prior
-   *   `ListCertificateIssuanceConfigs` call, and that the system should return
-   *   the next page of data.
-   * @param {string} request.filter
-   *   Filter expression to restrict the Certificates Configs returned.
-   * @param {string} request.orderBy
-   *   A list of Certificate Config field names used to specify the order of the
-   *   returned results. The default sorting order is ascending. To specify
-   *   descending order for a field, add a suffix `" desc"`.
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of certificate configs to return per call.
+   * @param {string} [request.pageToken]
+   *   Optional. The value returned by the last
+   *   `ListCertificateIssuanceConfigsResponse`. Indicates that this is a
+   *   continuation of a prior `ListCertificateIssuanceConfigs` call, and that the
+   *   system should return the next page of data.
+   * @param {string} [request.filter]
+   *   Optional. Filter expression to restrict the Certificates Configs returned.
+   * @param {string} [request.orderBy]
+   *   Optional. A list of Certificate Config field names used to specify the
+   *   order of the returned results. The default sorting order is ascending. To
+   *   specify descending order for a field, add a suffix `" desc"`.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Stream}
@@ -5760,7 +5960,7 @@ export class CertificateManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listCertificateIssuanceConfigs stream %j', request);
+    this._log.debug('listCertificateIssuanceConfigs stream %j', request);
     return this.descriptors.page.listCertificateIssuanceConfigs.createStream(
       this.innerApiCalls.listCertificateIssuanceConfigs as GaxCall,
       request,
@@ -5777,19 +5977,19 @@ export class CertificateManagerClient {
    * @param {string} request.parent
    *   Required. The project and location from which the certificate should be
    *   listed, specified in the format `projects/* /locations/*`.
-   * @param {number} request.pageSize
-   *   Maximum number of certificate configs to return per call.
-   * @param {string} request.pageToken
-   *   The value returned by the last `ListCertificateIssuanceConfigsResponse`.
-   *   Indicates that this is a continuation of a prior
-   *   `ListCertificateIssuanceConfigs` call, and that the system should return
-   *   the next page of data.
-   * @param {string} request.filter
-   *   Filter expression to restrict the Certificates Configs returned.
-   * @param {string} request.orderBy
-   *   A list of Certificate Config field names used to specify the order of the
-   *   returned results. The default sorting order is ascending. To specify
-   *   descending order for a field, add a suffix `" desc"`.
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of certificate configs to return per call.
+   * @param {string} [request.pageToken]
+   *   Optional. The value returned by the last
+   *   `ListCertificateIssuanceConfigsResponse`. Indicates that this is a
+   *   continuation of a prior `ListCertificateIssuanceConfigs` call, and that the
+   *   system should return the next page of data.
+   * @param {string} [request.filter]
+   *   Optional. Filter expression to restrict the Certificates Configs returned.
+   * @param {string} [request.orderBy]
+   *   Optional. A list of Certificate Config field names used to specify the
+   *   order of the returned results. The default sorting order is ascending. To
+   *   specify descending order for a field, add a suffix `" desc"`.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Object}
@@ -5820,7 +6020,7 @@ export class CertificateManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listCertificateIssuanceConfigs iterate %j', request);
+    this._log.debug('listCertificateIssuanceConfigs iterate %j', request);
     return this.descriptors.page.listCertificateIssuanceConfigs.asyncIterate(
       this.innerApiCalls['listCertificateIssuanceConfigs'] as GaxCall,
       request as {},
@@ -5835,17 +6035,17 @@ export class CertificateManagerClient {
    * @param {string} request.parent
    *   Required. The project and location from which the TrustConfigs should be
    *   listed, specified in the format `projects/* /locations/*`.
-   * @param {number} request.pageSize
-   *   Maximum number of TrustConfigs to return per call.
-   * @param {string} request.pageToken
-   *   The value returned by the last `ListTrustConfigsResponse`. Indicates
-   *   that this is a continuation of a prior `ListTrustConfigs` call, and that
-   *   the system should return the next page of data.
-   * @param {string} request.filter
-   *   Filter expression to restrict the TrustConfigs returned.
-   * @param {string} request.orderBy
-   *   A list of TrustConfig field names used to specify the order of the
-   *   returned results. The default sorting order is ascending. To specify
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of TrustConfigs to return per call.
+   * @param {string} [request.pageToken]
+   *   Optional. The value returned by the last `ListTrustConfigsResponse`.
+   *   Indicates that this is a continuation of a prior `ListTrustConfigs` call,
+   *   and that the system should return the next page of data.
+   * @param {string} [request.filter]
+   *   Optional. Filter expression to restrict the TrustConfigs returned.
+   * @param {string} [request.orderBy]
+   *   Optional. A list of TrustConfig field names used to specify the order of
+   *   the returned results. The default sorting order is ascending. To specify
    *   descending order for a field, add a suffix `" desc"`.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
@@ -5943,11 +6143,11 @@ export class CertificateManagerClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listTrustConfigs values %j', values);
+          this._log.debug('listTrustConfigs values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listTrustConfigs request %j', request);
+    this._log.debug('listTrustConfigs request %j', request);
     return this.innerApiCalls
       .listTrustConfigs(request, options, wrappedCallback)
       ?.then(
@@ -5956,7 +6156,7 @@ export class CertificateManagerClient {
           protos.google.cloud.certificatemanager.v1.IListTrustConfigsRequest | null,
           protos.google.cloud.certificatemanager.v1.IListTrustConfigsResponse,
         ]) => {
-          this._log.info('listTrustConfigs values %j', response);
+          this._log.debug('listTrustConfigs values %j', response);
           return [response, input, output];
         },
       );
@@ -5969,17 +6169,17 @@ export class CertificateManagerClient {
    * @param {string} request.parent
    *   Required. The project and location from which the TrustConfigs should be
    *   listed, specified in the format `projects/* /locations/*`.
-   * @param {number} request.pageSize
-   *   Maximum number of TrustConfigs to return per call.
-   * @param {string} request.pageToken
-   *   The value returned by the last `ListTrustConfigsResponse`. Indicates
-   *   that this is a continuation of a prior `ListTrustConfigs` call, and that
-   *   the system should return the next page of data.
-   * @param {string} request.filter
-   *   Filter expression to restrict the TrustConfigs returned.
-   * @param {string} request.orderBy
-   *   A list of TrustConfig field names used to specify the order of the
-   *   returned results. The default sorting order is ascending. To specify
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of TrustConfigs to return per call.
+   * @param {string} [request.pageToken]
+   *   Optional. The value returned by the last `ListTrustConfigsResponse`.
+   *   Indicates that this is a continuation of a prior `ListTrustConfigs` call,
+   *   and that the system should return the next page of data.
+   * @param {string} [request.filter]
+   *   Optional. Filter expression to restrict the TrustConfigs returned.
+   * @param {string} [request.orderBy]
+   *   Optional. A list of TrustConfig field names used to specify the order of
+   *   the returned results. The default sorting order is ascending. To specify
    *   descending order for a field, add a suffix `" desc"`.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
@@ -6009,7 +6209,7 @@ export class CertificateManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listTrustConfigs stream %j', request);
+    this._log.debug('listTrustConfigs stream %j', request);
     return this.descriptors.page.listTrustConfigs.createStream(
       this.innerApiCalls.listTrustConfigs as GaxCall,
       request,
@@ -6026,17 +6226,17 @@ export class CertificateManagerClient {
    * @param {string} request.parent
    *   Required. The project and location from which the TrustConfigs should be
    *   listed, specified in the format `projects/* /locations/*`.
-   * @param {number} request.pageSize
-   *   Maximum number of TrustConfigs to return per call.
-   * @param {string} request.pageToken
-   *   The value returned by the last `ListTrustConfigsResponse`. Indicates
-   *   that this is a continuation of a prior `ListTrustConfigs` call, and that
-   *   the system should return the next page of data.
-   * @param {string} request.filter
-   *   Filter expression to restrict the TrustConfigs returned.
-   * @param {string} request.orderBy
-   *   A list of TrustConfig field names used to specify the order of the
-   *   returned results. The default sorting order is ascending. To specify
+   * @param {number} [request.pageSize]
+   *   Optional. Maximum number of TrustConfigs to return per call.
+   * @param {string} [request.pageToken]
+   *   Optional. The value returned by the last `ListTrustConfigsResponse`.
+   *   Indicates that this is a continuation of a prior `ListTrustConfigs` call,
+   *   and that the system should return the next page of data.
+   * @param {string} [request.filter]
+   *   Optional. Filter expression to restrict the TrustConfigs returned.
+   * @param {string} [request.orderBy]
+   *   Optional. A list of TrustConfig field names used to specify the order of
+   *   the returned results. The default sorting order is ascending. To specify
    *   descending order for a field, add a suffix `" desc"`.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
@@ -6067,7 +6267,7 @@ export class CertificateManagerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listTrustConfigs iterate %j', request);
+    this._log.debug('listTrustConfigs iterate %j', request);
     return this.descriptors.page.listTrustConfigs.asyncIterate(
       this.innerApiCalls['listTrustConfigs'] as GaxCall,
       request as {},

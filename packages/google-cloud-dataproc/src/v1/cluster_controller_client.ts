@@ -223,6 +223,14 @@ export class ClusterControllerClient {
         new this._gaxModule.PathTemplate(
           'projects/{project}/locations/{location}/autoscalingPolicies/{autoscaling_policy}',
         ),
+      projectLocationBatchSparkApplicationsPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/batches/{batch}/sparkApplications/{application}',
+        ),
+      projectLocationSessionSparkApplicationsPathTemplate:
+        new this._gaxModule.PathTemplate(
+          'projects/{project}/locations/{location}/sessions/{session}/sparkApplications/{application}',
+        ),
       projectLocationWorkflowTemplatePathTemplate:
         new this._gaxModule.PathTemplate(
           'projects/{project}/locations/{location}/workflowTemplates/{workflow_template}',
@@ -728,7 +736,7 @@ export class ClusterControllerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getCluster request %j', request);
+    this._log.debug('getCluster request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.dataproc.v1.ICluster,
@@ -737,7 +745,7 @@ export class ClusterControllerClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getCluster response %j', response);
+          this._log.debug('getCluster response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -749,7 +757,7 @@ export class ClusterControllerClient {
           protos.google.cloud.dataproc.v1.IGetClusterRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getCluster response %j', response);
+          this._log.debug('getCluster response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -907,11 +915,11 @@ export class ClusterControllerClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createCluster response %j', rawResponse);
+          this._log.debug('createCluster response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createCluster request %j', request);
+    this._log.debug('createCluster request %j', request);
     return this.innerApiCalls
       .createCluster(request, options, wrappedCallback)
       ?.then(
@@ -923,7 +931,7 @@ export class ClusterControllerClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createCluster response %j', rawResponse);
+          this._log.debug('createCluster response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1165,11 +1173,11 @@ export class ClusterControllerClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateCluster response %j', rawResponse);
+          this._log.debug('updateCluster response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateCluster request %j', request);
+    this._log.debug('updateCluster request %j', request);
     return this.innerApiCalls
       .updateCluster(request, options, wrappedCallback)
       ?.then(
@@ -1181,7 +1189,7 @@ export class ClusterControllerClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateCluster response %j', rawResponse);
+          this._log.debug('updateCluster response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1357,11 +1365,11 @@ export class ClusterControllerClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('stopCluster response %j', rawResponse);
+          this._log.debug('stopCluster response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('stopCluster request %j', request);
+    this._log.debug('stopCluster request %j', request);
     return this.innerApiCalls
       .stopCluster(request, options, wrappedCallback)
       ?.then(
@@ -1373,7 +1381,7 @@ export class ClusterControllerClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('stopCluster response %j', rawResponse);
+          this._log.debug('stopCluster response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1549,11 +1557,11 @@ export class ClusterControllerClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('startCluster response %j', rawResponse);
+          this._log.debug('startCluster response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('startCluster request %j', request);
+    this._log.debug('startCluster request %j', request);
     return this.innerApiCalls
       .startCluster(request, options, wrappedCallback)
       ?.then(
@@ -1565,7 +1573,7 @@ export class ClusterControllerClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('startCluster response %j', rawResponse);
+          this._log.debug('startCluster response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1743,11 +1751,11 @@ export class ClusterControllerClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteCluster response %j', rawResponse);
+          this._log.debug('deleteCluster response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteCluster request %j', request);
+    this._log.debug('deleteCluster request %j', request);
     return this.innerApiCalls
       .deleteCluster(request, options, wrappedCallback)
       ?.then(
@@ -1759,7 +1767,7 @@ export class ClusterControllerClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteCluster response %j', rawResponse);
+          this._log.debug('deleteCluster response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1941,11 +1949,11 @@ export class ClusterControllerClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('diagnoseCluster response %j', rawResponse);
+          this._log.debug('diagnoseCluster response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('diagnoseCluster request %j', request);
+    this._log.debug('diagnoseCluster request %j', request);
     return this.innerApiCalls
       .diagnoseCluster(request, options, wrappedCallback)
       ?.then(
@@ -1957,7 +1965,7 @@ export class ClusterControllerClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('diagnoseCluster response %j', rawResponse);
+          this._log.debug('diagnoseCluster response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2122,11 +2130,11 @@ export class ClusterControllerClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listClusters values %j', values);
+          this._log.debug('listClusters values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listClusters request %j', request);
+    this._log.debug('listClusters request %j', request);
     return this.innerApiCalls
       .listClusters(request, options, wrappedCallback)
       ?.then(
@@ -2135,7 +2143,7 @@ export class ClusterControllerClient {
           protos.google.cloud.dataproc.v1.IListClustersRequest | null,
           protos.google.cloud.dataproc.v1.IListClustersResponse,
         ]) => {
-          this._log.info('listClusters values %j', response);
+          this._log.debug('listClusters values %j', response);
           return [response, input, output];
         },
       );
@@ -2203,7 +2211,7 @@ export class ClusterControllerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listClusters stream %j', request);
+    this._log.debug('listClusters stream %j', request);
     return this.descriptors.page.listClusters.createStream(
       this.innerApiCalls.listClusters as GaxCall,
       request,
@@ -2276,7 +2284,7 @@ export class ClusterControllerClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listClusters iterate %j', request);
+    this._log.debug('listClusters iterate %j', request);
     return this.descriptors.page.listClusters.asyncIterate(
       this.innerApiCalls['listClusters'] as GaxCall,
       request as {},
@@ -2903,6 +2911,176 @@ export class ClusterControllerClient {
     return this.pathTemplates.projectLocationAutoscalingPolicyPathTemplate.match(
       projectLocationAutoscalingPolicyName,
     ).autoscaling_policy;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationBatchSparkApplications resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} batch
+   * @param {string} application
+   * @returns {string} Resource name string.
+   */
+  projectLocationBatchSparkApplicationsPath(
+    project: string,
+    location: string,
+    batch: string,
+    application: string,
+  ) {
+    return this.pathTemplates.projectLocationBatchSparkApplicationsPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        batch: batch,
+        application: application,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationBatchSparkApplications resource.
+   *
+   * @param {string} projectLocationBatchSparkApplicationsName
+   *   A fully-qualified path representing project_location_batch_sparkApplications resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationBatchSparkApplicationsName(
+    projectLocationBatchSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationBatchSparkApplicationsPathTemplate.match(
+      projectLocationBatchSparkApplicationsName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationBatchSparkApplications resource.
+   *
+   * @param {string} projectLocationBatchSparkApplicationsName
+   *   A fully-qualified path representing project_location_batch_sparkApplications resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationBatchSparkApplicationsName(
+    projectLocationBatchSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationBatchSparkApplicationsPathTemplate.match(
+      projectLocationBatchSparkApplicationsName,
+    ).location;
+  }
+
+  /**
+   * Parse the batch from ProjectLocationBatchSparkApplications resource.
+   *
+   * @param {string} projectLocationBatchSparkApplicationsName
+   *   A fully-qualified path representing project_location_batch_sparkApplications resource.
+   * @returns {string} A string representing the batch.
+   */
+  matchBatchFromProjectLocationBatchSparkApplicationsName(
+    projectLocationBatchSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationBatchSparkApplicationsPathTemplate.match(
+      projectLocationBatchSparkApplicationsName,
+    ).batch;
+  }
+
+  /**
+   * Parse the application from ProjectLocationBatchSparkApplications resource.
+   *
+   * @param {string} projectLocationBatchSparkApplicationsName
+   *   A fully-qualified path representing project_location_batch_sparkApplications resource.
+   * @returns {string} A string representing the application.
+   */
+  matchApplicationFromProjectLocationBatchSparkApplicationsName(
+    projectLocationBatchSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationBatchSparkApplicationsPathTemplate.match(
+      projectLocationBatchSparkApplicationsName,
+    ).application;
+  }
+
+  /**
+   * Return a fully-qualified projectLocationSessionSparkApplications resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} session
+   * @param {string} application
+   * @returns {string} Resource name string.
+   */
+  projectLocationSessionSparkApplicationsPath(
+    project: string,
+    location: string,
+    session: string,
+    application: string,
+  ) {
+    return this.pathTemplates.projectLocationSessionSparkApplicationsPathTemplate.render(
+      {
+        project: project,
+        location: location,
+        session: session,
+        application: application,
+      },
+    );
+  }
+
+  /**
+   * Parse the project from ProjectLocationSessionSparkApplications resource.
+   *
+   * @param {string} projectLocationSessionSparkApplicationsName
+   *   A fully-qualified path representing project_location_session_sparkApplications resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromProjectLocationSessionSparkApplicationsName(
+    projectLocationSessionSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationSessionSparkApplicationsPathTemplate.match(
+      projectLocationSessionSparkApplicationsName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ProjectLocationSessionSparkApplications resource.
+   *
+   * @param {string} projectLocationSessionSparkApplicationsName
+   *   A fully-qualified path representing project_location_session_sparkApplications resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromProjectLocationSessionSparkApplicationsName(
+    projectLocationSessionSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationSessionSparkApplicationsPathTemplate.match(
+      projectLocationSessionSparkApplicationsName,
+    ).location;
+  }
+
+  /**
+   * Parse the session from ProjectLocationSessionSparkApplications resource.
+   *
+   * @param {string} projectLocationSessionSparkApplicationsName
+   *   A fully-qualified path representing project_location_session_sparkApplications resource.
+   * @returns {string} A string representing the session.
+   */
+  matchSessionFromProjectLocationSessionSparkApplicationsName(
+    projectLocationSessionSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationSessionSparkApplicationsPathTemplate.match(
+      projectLocationSessionSparkApplicationsName,
+    ).session;
+  }
+
+  /**
+   * Parse the application from ProjectLocationSessionSparkApplications resource.
+   *
+   * @param {string} projectLocationSessionSparkApplicationsName
+   *   A fully-qualified path representing project_location_session_sparkApplications resource.
+   * @returns {string} A string representing the application.
+   */
+  matchApplicationFromProjectLocationSessionSparkApplicationsName(
+    projectLocationSessionSparkApplicationsName: string,
+  ) {
+    return this.pathTemplates.projectLocationSessionSparkApplicationsPathTemplate.match(
+      projectLocationSessionSparkApplicationsName,
+    ).application;
   }
 
   /**

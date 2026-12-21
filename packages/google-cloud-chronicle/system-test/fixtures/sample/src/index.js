@@ -28,6 +28,7 @@ function main() {
   const dataTableServiceClient = new chronicle.DataTableServiceClient();
   const entityServiceClient = new chronicle.EntityServiceClient();
   const featuredContentNativeDashboardServiceClient = new chronicle.FeaturedContentNativeDashboardServiceClient();
+  const featuredContentRuleServiceClient = new chronicle.FeaturedContentRuleServiceClient();
   const feedsServiceClient = new chronicle.FeedsServiceClient();
   const findingsRefinementServiceClient = new chronicle.FindingsRefinementServiceClient();
   const instanceServiceClient = new chronicle.InstanceServiceClient();
@@ -35,6 +36,7 @@ function main() {
   const referenceListServiceClient = new chronicle.ReferenceListServiceClient();
   const ruleExecutionErrorServiceClient = new chronicle.RuleExecutionErrorServiceClient();
   const ruleServiceClient = new chronicle.RuleServiceClient();
+  const searchServiceClient = new chronicle.SearchServiceClient();
 }
 
 main();

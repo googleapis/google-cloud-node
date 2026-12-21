@@ -216,6 +216,9 @@ export class ProvisioningClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
+      addonPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/addons/{addon}',
+      ),
       apiPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/apis/{api}',
       ),
@@ -331,6 +334,12 @@ export class ProvisioningClient {
     const deleteApiHubInstanceMetadata = protoFilesRoot.lookup(
       '.google.cloud.apihub.v1.OperationMetadata',
     ) as gax.protobuf.Type;
+    const updateApiHubInstanceResponse = protoFilesRoot.lookup(
+      '.google.cloud.apihub.v1.ApiHubInstance',
+    ) as gax.protobuf.Type;
+    const updateApiHubInstanceMetadata = protoFilesRoot.lookup(
+      '.google.cloud.apihub.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
 
     this.descriptors.longrunning = {
       createApiHubInstance: new this._gaxModule.LongrunningDescriptor(
@@ -342,6 +351,11 @@ export class ProvisioningClient {
         this.operationsClient,
         deleteApiHubInstanceResponse.decode.bind(deleteApiHubInstanceResponse),
         deleteApiHubInstanceMetadata.decode.bind(deleteApiHubInstanceMetadata),
+      ),
+      updateApiHubInstance: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        updateApiHubInstanceResponse.decode.bind(updateApiHubInstanceResponse),
+        updateApiHubInstanceMetadata.decode.bind(updateApiHubInstanceMetadata),
       ),
     };
 
@@ -398,6 +412,7 @@ export class ProvisioningClient {
       'createApiHubInstance',
       'deleteApiHubInstance',
       'getApiHubInstance',
+      'updateApiHubInstance',
       'lookupApiHubInstance',
     ];
     for (const methodName of provisioningStubMethods) {
@@ -491,7 +506,11 @@ export class ProvisioningClient {
    * @returns {string[]} List of default scopes.
    */
   static get scopes() {
-    return ['https://www.googleapis.com/auth/cloud-platform'];
+    return [
+      'https://www.googleapis.com/auth/apihub.readonly',
+      'https://www.googleapis.com/auth/apihub.readwrite',
+      'https://www.googleapis.com/auth/cloud-platform',
+    ];
   }
 
   getProjectId(): Promise<string>;
@@ -605,7 +624,7 @@ export class ProvisioningClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getApiHubInstance request %j', request);
+    this._log.debug('getApiHubInstance request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apihub.v1.IApiHubInstance,
@@ -616,7 +635,7 @@ export class ProvisioningClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getApiHubInstance response %j', response);
+          this._log.debug('getApiHubInstance response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -628,7 +647,7 @@ export class ProvisioningClient {
           protos.google.cloud.apihub.v1.IGetApiHubInstanceRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getApiHubInstance response %j', response);
+          this._log.debug('getApiHubInstance response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -650,16 +669,16 @@ export class ProvisioningClient {
       });
   }
   /**
-   * Looks up an Api Hub instance in a given GCP project. There will always be
-   * only one Api Hub instance for a GCP project across all locations.
+   * Looks up an Api Hub instance in a given Google Cloud project. There will
+   * always be only one Api Hub instance for a Google Cloud project across all
+   * locations.
    *
    * @param {Object} request
    *   The request object that will be sent.
    * @param {string} request.parent
-   *   Required. There will always be only one Api Hub instance for a GCP project
-   *   across all locations.
-   *   The parent resource for the Api Hub instance resource.
-   *   Format: `projects/{project}/locations/{location}`
+   *   Required. There will always be only one Api Hub instance for a Google Cloud
+   *   project across all locations. The parent resource for the Api Hub instance
+   *   resource. Format: `projects/{project}/locations/{location}`
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
@@ -743,7 +762,7 @@ export class ProvisioningClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('lookupApiHubInstance request %j', request);
+    this._log.debug('lookupApiHubInstance request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apihub.v1.ILookupApiHubInstanceResponse,
@@ -754,7 +773,7 @@ export class ProvisioningClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('lookupApiHubInstance response %j', response);
+          this._log.debug('lookupApiHubInstance response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -769,7 +788,7 @@ export class ProvisioningClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('lookupApiHubInstance response %j', response);
+          this._log.debug('lookupApiHubInstance response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -914,11 +933,11 @@ export class ProvisioningClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createApiHubInstance response %j', rawResponse);
+          this._log.debug('createApiHubInstance response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createApiHubInstance request %j', request);
+    this._log.debug('createApiHubInstance request %j', request);
     return this.innerApiCalls
       .createApiHubInstance(request, options, wrappedCallback)
       ?.then(
@@ -930,7 +949,7 @@ export class ProvisioningClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createApiHubInstance response %j', rawResponse);
+          this._log.debug('createApiHubInstance response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -972,6 +991,8 @@ export class ProvisioningClient {
   }
   /**
    * Deletes the API hub instance.
+   * Deleting the API hub instance will also result in the removal of all
+   * associated runtime project attachments and the host project registration.
    *
    * @param {Object} request
    *   The request object that will be sent.
@@ -1085,11 +1106,11 @@ export class ProvisioningClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteApiHubInstance response %j', rawResponse);
+          this._log.debug('deleteApiHubInstance response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteApiHubInstance request %j', request);
+    this._log.debug('deleteApiHubInstance request %j', request);
     return this.innerApiCalls
       .deleteApiHubInstance(request, options, wrappedCallback)
       ?.then(
@@ -1101,7 +1122,7 @@ export class ProvisioningClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteApiHubInstance response %j', rawResponse);
+          this._log.debug('deleteApiHubInstance response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -1138,6 +1159,191 @@ export class ProvisioningClient {
     );
     return decodeOperation as LROperation<
       protos.google.protobuf.Empty,
+      protos.google.cloud.apihub.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Update an Api Hub instance. The following fields in the
+   * {@link protos.google.cloud.apihub.v1.ApiHubInstance|ApiHubInstance} can be updated:
+   *
+   * * {@link protos.ApiHubInstance.config.disable_search|disable_search}
+   * * {@link protos.ApiHubInstance.config.vertex_location|vertex_location}
+   * * {@link protos.ApiHubInstance.config.agent_registry_sync_config|agent_registry_sync_config}
+   *
+   * The
+   * {@link protos.google.cloud.apihub.v1.UpdateApiHubInstanceRequest.update_mask|update_mask}
+   * should be used to specify the fields being updated.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.cloud.apihub.v1.ApiHubInstance} request.apiHubInstance
+   *   Required. The ApiHub instance to update.
+   *
+   *   The ApiHub instance's `name` field is used to identify the ApiHub instance
+   *   to update.
+   *   Format:
+   *   `projects/{project}/locations/{location}/apiHubInstances/{apiHubInstance}`.
+   * @param {google.protobuf.FieldMask} request.updateMask
+   *   Required. The list of fields to update.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/provisioning.update_api_hub_instance.js</caption>
+   * region_tag:apihub_v1_generated_Provisioning_UpdateApiHubInstance_async
+   */
+  updateApiHubInstance(
+    request?: protos.google.cloud.apihub.v1.IUpdateApiHubInstanceRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.apihub.v1.IApiHubInstance,
+        protos.google.cloud.apihub.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  updateApiHubInstance(
+    request: protos.google.cloud.apihub.v1.IUpdateApiHubInstanceRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.apihub.v1.IApiHubInstance,
+        protos.google.cloud.apihub.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateApiHubInstance(
+    request: protos.google.cloud.apihub.v1.IUpdateApiHubInstanceRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.apihub.v1.IApiHubInstance,
+        protos.google.cloud.apihub.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateApiHubInstance(
+    request?: protos.google.cloud.apihub.v1.IUpdateApiHubInstanceRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.apihub.v1.IApiHubInstance,
+            protos.google.cloud.apihub.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.apihub.v1.IApiHubInstance,
+        protos.google.cloud.apihub.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.apihub.v1.IApiHubInstance,
+        protos.google.cloud.apihub.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        'api_hub_instance.name': request.apiHubInstance!.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.apihub.v1.IApiHubInstance,
+            protos.google.cloud.apihub.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug('updateApiHubInstance response %j', rawResponse);
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('updateApiHubInstance request %j', request);
+    return this.innerApiCalls
+      .updateApiHubInstance(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.apihub.v1.IApiHubInstance,
+            protos.google.cloud.apihub.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('updateApiHubInstance response %j', rawResponse);
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `updateApiHubInstance()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/provisioning.update_api_hub_instance.js</caption>
+   * region_tag:apihub_v1_generated_Provisioning_UpdateApiHubInstance_async
+   */
+  async checkUpdateApiHubInstanceProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.apihub.v1.ApiHubInstance,
+      protos.google.cloud.apihub.v1.OperationMetadata
+    >
+  > {
+    this._log.info('updateApiHubInstance long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.updateApiHubInstance,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.apihub.v1.ApiHubInstance,
       protos.google.cloud.apihub.v1.OperationMetadata
     >;
   }
@@ -1445,6 +1651,55 @@ export class ProvisioningClient {
   // --------------------
   // -- Path templates --
   // --------------------
+
+  /**
+   * Return a fully-qualified addon resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} addon
+   * @returns {string} Resource name string.
+   */
+  addonPath(project: string, location: string, addon: string) {
+    return this.pathTemplates.addonPathTemplate.render({
+      project: project,
+      location: location,
+      addon: addon,
+    });
+  }
+
+  /**
+   * Parse the project from Addon resource.
+   *
+   * @param {string} addonName
+   *   A fully-qualified path representing Addon resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAddonName(addonName: string) {
+    return this.pathTemplates.addonPathTemplate.match(addonName).project;
+  }
+
+  /**
+   * Parse the location from Addon resource.
+   *
+   * @param {string} addonName
+   *   A fully-qualified path representing Addon resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAddonName(addonName: string) {
+    return this.pathTemplates.addonPathTemplate.match(addonName).location;
+  }
+
+  /**
+   * Parse the addon from Addon resource.
+   *
+   * @param {string} addonName
+   *   A fully-qualified path representing Addon resource.
+   * @returns {string} A string representing the addon.
+   */
+  matchAddonFromAddonName(addonName: string) {
+    return this.pathTemplates.addonPathTemplate.match(addonName).addon;
+  }
 
   /**
    * Return a fully-qualified api resource name string.

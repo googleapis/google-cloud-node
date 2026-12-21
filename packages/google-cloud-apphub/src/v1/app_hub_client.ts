@@ -220,11 +220,17 @@ export class AppHubClient {
       applicationPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/applications/{application}',
       ),
+      boundaryPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/boundary',
+      ),
       discoveredServicePathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/discoveredServices/{discovered_service}',
       ),
       discoveredWorkloadPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/discoveredWorkloads/{discovered_workload}',
+      ),
+      extendedMetadataSchemaPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/extendedMetadataSchemas/{extended_metadata_schema}',
       ),
       locationPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}',
@@ -276,6 +282,11 @@ export class AppHubClient {
         'pageToken',
         'nextPageToken',
         'applications',
+      ),
+      listExtendedMetadataSchemas: new this._gaxModule.PageDescriptor(
+        'pageToken',
+        'nextPageToken',
+        'extendedMetadataSchemas',
       ),
     };
 
@@ -400,6 +411,12 @@ export class AppHubClient {
     const deleteApplicationMetadata = protoFilesRoot.lookup(
       '.google.cloud.apphub.v1.OperationMetadata',
     ) as gax.protobuf.Type;
+    const updateBoundaryResponse = protoFilesRoot.lookup(
+      '.google.cloud.apphub.v1.Boundary',
+    ) as gax.protobuf.Type;
+    const updateBoundaryMetadata = protoFilesRoot.lookup(
+      '.google.cloud.apphub.v1.OperationMetadata',
+    ) as gax.protobuf.Type;
 
     this.descriptors.longrunning = {
       createServiceProjectAttachment: new this._gaxModule.LongrunningDescriptor(
@@ -464,6 +481,11 @@ export class AppHubClient {
         this.operationsClient,
         deleteApplicationResponse.decode.bind(deleteApplicationResponse),
         deleteApplicationMetadata.decode.bind(deleteApplicationMetadata),
+      ),
+      updateBoundary: new this._gaxModule.LongrunningDescriptor(
+        this.operationsClient,
+        updateBoundaryResponse.decode.bind(updateBoundaryResponse),
+        updateBoundaryMetadata.decode.bind(updateBoundaryMetadata),
       ),
     };
 
@@ -544,6 +566,10 @@ export class AppHubClient {
       'getApplication',
       'updateApplication',
       'deleteApplication',
+      'getBoundary',
+      'updateBoundary',
+      'getExtendedMetadataSchema',
+      'listExtendedMetadataSchemas',
     ];
     for (const methodName of appHubStubMethods) {
       const callPromise = this.appHubStub.then(
@@ -760,7 +786,7 @@ export class AppHubClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('lookupServiceProjectAttachment request %j', request);
+    this._log.debug('lookupServiceProjectAttachment request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apphub.v1.ILookupServiceProjectAttachmentResponse,
@@ -771,7 +797,7 @@ export class AppHubClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info(
+          this._log.debug(
             'lookupServiceProjectAttachment response %j',
             response,
           );
@@ -789,7 +815,7 @@ export class AppHubClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'lookupServiceProjectAttachment response %j',
             response,
           );
@@ -911,7 +937,7 @@ export class AppHubClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getServiceProjectAttachment request %j', request);
+    this._log.debug('getServiceProjectAttachment request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apphub.v1.IServiceProjectAttachment,
@@ -922,7 +948,7 @@ export class AppHubClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getServiceProjectAttachment response %j', response);
+          this._log.debug('getServiceProjectAttachment response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -937,7 +963,7 @@ export class AppHubClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getServiceProjectAttachment response %j', response);
+          this._log.debug('getServiceProjectAttachment response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1058,7 +1084,7 @@ export class AppHubClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('detachServiceProjectAttachment request %j', request);
+    this._log.debug('detachServiceProjectAttachment request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apphub.v1.IDetachServiceProjectAttachmentResponse,
@@ -1069,7 +1095,7 @@ export class AppHubClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info(
+          this._log.debug(
             'detachServiceProjectAttachment response %j',
             response,
           );
@@ -1087,7 +1113,7 @@ export class AppHubClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'detachServiceProjectAttachment response %j',
             response,
           );
@@ -1203,7 +1229,7 @@ export class AppHubClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getDiscoveredService request %j', request);
+    this._log.debug('getDiscoveredService request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apphub.v1.IDiscoveredService,
@@ -1214,7 +1240,7 @@ export class AppHubClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getDiscoveredService response %j', response);
+          this._log.debug('getDiscoveredService response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1229,7 +1255,7 @@ export class AppHubClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getDiscoveredService response %j', response);
+          this._log.debug('getDiscoveredService response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1346,7 +1372,7 @@ export class AppHubClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('lookupDiscoveredService request %j', request);
+    this._log.debug('lookupDiscoveredService request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apphub.v1.ILookupDiscoveredServiceResponse,
@@ -1357,7 +1383,7 @@ export class AppHubClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('lookupDiscoveredService response %j', response);
+          this._log.debug('lookupDiscoveredService response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1372,7 +1398,7 @@ export class AppHubClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('lookupDiscoveredService response %j', response);
+          this._log.debug('lookupDiscoveredService response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1477,7 +1503,7 @@ export class AppHubClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getService request %j', request);
+    this._log.debug('getService request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apphub.v1.IService,
@@ -1486,7 +1512,7 @@ export class AppHubClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getService response %j', response);
+          this._log.debug('getService response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1498,7 +1524,7 @@ export class AppHubClient {
           protos.google.cloud.apphub.v1.IGetServiceRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getService response %j', response);
+          this._log.debug('getService response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1611,7 +1637,7 @@ export class AppHubClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getDiscoveredWorkload request %j', request);
+    this._log.debug('getDiscoveredWorkload request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apphub.v1.IDiscoveredWorkload,
@@ -1622,7 +1648,7 @@ export class AppHubClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getDiscoveredWorkload response %j', response);
+          this._log.debug('getDiscoveredWorkload response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1637,7 +1663,7 @@ export class AppHubClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getDiscoveredWorkload response %j', response);
+          this._log.debug('getDiscoveredWorkload response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1760,7 +1786,7 @@ export class AppHubClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('lookupDiscoveredWorkload request %j', request);
+    this._log.debug('lookupDiscoveredWorkload request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apphub.v1.ILookupDiscoveredWorkloadResponse,
@@ -1771,7 +1797,7 @@ export class AppHubClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('lookupDiscoveredWorkload response %j', response);
+          this._log.debug('lookupDiscoveredWorkload response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1786,7 +1812,7 @@ export class AppHubClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('lookupDiscoveredWorkload response %j', response);
+          this._log.debug('lookupDiscoveredWorkload response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1891,7 +1917,7 @@ export class AppHubClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getWorkload request %j', request);
+    this._log.debug('getWorkload request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apphub.v1.IWorkload,
@@ -1900,7 +1926,7 @@ export class AppHubClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getWorkload response %j', response);
+          this._log.debug('getWorkload response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1912,7 +1938,7 @@ export class AppHubClient {
           protos.google.cloud.apphub.v1.IGetWorkloadRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getWorkload response %j', response);
+          this._log.debug('getWorkload response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2019,7 +2045,7 @@ export class AppHubClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getApplication request %j', request);
+    this._log.debug('getApplication request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.apphub.v1.IApplication,
@@ -2030,7 +2056,7 @@ export class AppHubClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getApplication response %j', response);
+          this._log.debug('getApplication response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2042,7 +2068,280 @@ export class AppHubClient {
           protos.google.cloud.apphub.v1.IGetApplicationRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getApplication response %j', response);
+          this._log.debug('getApplication response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Gets a Boundary.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. The name of the boundary to retrieve.
+   *   Format: `projects/{project}/locations/{location}/boundary`.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.apphub.v1.Boundary|Boundary}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/app_hub.get_boundary.js</caption>
+   * region_tag:apphub_v1_generated_AppHub_GetBoundary_async
+   */
+  getBoundary(
+    request?: protos.google.cloud.apphub.v1.IGetBoundaryRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.apphub.v1.IBoundary,
+      protos.google.cloud.apphub.v1.IGetBoundaryRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  getBoundary(
+    request: protos.google.cloud.apphub.v1.IGetBoundaryRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.apphub.v1.IBoundary,
+      protos.google.cloud.apphub.v1.IGetBoundaryRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getBoundary(
+    request: protos.google.cloud.apphub.v1.IGetBoundaryRequest,
+    callback: Callback<
+      protos.google.cloud.apphub.v1.IBoundary,
+      protos.google.cloud.apphub.v1.IGetBoundaryRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getBoundary(
+    request?: protos.google.cloud.apphub.v1.IGetBoundaryRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.apphub.v1.IBoundary,
+          protos.google.cloud.apphub.v1.IGetBoundaryRequest | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.apphub.v1.IBoundary,
+      protos.google.cloud.apphub.v1.IGetBoundaryRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.apphub.v1.IBoundary,
+      protos.google.cloud.apphub.v1.IGetBoundaryRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('getBoundary request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.apphub.v1.IBoundary,
+          protos.google.cloud.apphub.v1.IGetBoundaryRequest | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('getBoundary response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .getBoundary(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.apphub.v1.IBoundary,
+          protos.google.cloud.apphub.v1.IGetBoundaryRequest | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('getBoundary response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Gets an Extended Metadata Schema.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.name
+   *   Required. Schema resource name.
+   *   Format:
+   *   `projects/{project}/locations/{location}/extendedMetadataSchemas/{extended_metadata_schema}`.
+   *
+   *   `{extended_metadata_schema}` has the format
+   *   `"apphub.googleapis.com/{SchemaName}"`.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.cloud.apphub.v1.ExtendedMetadataSchema|ExtendedMetadataSchema}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/app_hub.get_extended_metadata_schema.js</caption>
+   * region_tag:apphub_v1_generated_AppHub_GetExtendedMetadataSchema_async
+   */
+  getExtendedMetadataSchema(
+    request?: protos.google.cloud.apphub.v1.IGetExtendedMetadataSchemaRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.apphub.v1.IExtendedMetadataSchema,
+      (
+        | protos.google.cloud.apphub.v1.IGetExtendedMetadataSchemaRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  >;
+  getExtendedMetadataSchema(
+    request: protos.google.cloud.apphub.v1.IGetExtendedMetadataSchemaRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.cloud.apphub.v1.IExtendedMetadataSchema,
+      | protos.google.cloud.apphub.v1.IGetExtendedMetadataSchemaRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getExtendedMetadataSchema(
+    request: protos.google.cloud.apphub.v1.IGetExtendedMetadataSchemaRequest,
+    callback: Callback<
+      protos.google.cloud.apphub.v1.IExtendedMetadataSchema,
+      | protos.google.cloud.apphub.v1.IGetExtendedMetadataSchemaRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  getExtendedMetadataSchema(
+    request?: protos.google.cloud.apphub.v1.IGetExtendedMetadataSchemaRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.cloud.apphub.v1.IExtendedMetadataSchema,
+          | protos.google.cloud.apphub.v1.IGetExtendedMetadataSchemaRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.cloud.apphub.v1.IExtendedMetadataSchema,
+      | protos.google.cloud.apphub.v1.IGetExtendedMetadataSchemaRequest
+      | null
+      | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.apphub.v1.IExtendedMetadataSchema,
+      (
+        | protos.google.cloud.apphub.v1.IGetExtendedMetadataSchemaRequest
+        | undefined
+      ),
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        name: request.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('getExtendedMetadataSchema request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.cloud.apphub.v1.IExtendedMetadataSchema,
+          | protos.google.cloud.apphub.v1.IGetExtendedMetadataSchemaRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('getExtendedMetadataSchema response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .getExtendedMetadataSchema(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.cloud.apphub.v1.IExtendedMetadataSchema,
+          (
+            | protos.google.cloud.apphub.v1.IGetExtendedMetadataSchemaRequest
+            | undefined
+          ),
+          {} | undefined,
+        ]) => {
+          this._log.debug('getExtendedMetadataSchema response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2199,14 +2498,14 @@ export class AppHubClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info(
+          this._log.debug(
             'createServiceProjectAttachment response %j',
             rawResponse,
           );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createServiceProjectAttachment request %j', request);
+    this._log.debug('createServiceProjectAttachment request %j', request);
     return this.innerApiCalls
       .createServiceProjectAttachment(request, options, wrappedCallback)
       ?.then(
@@ -2218,7 +2517,7 @@ export class AppHubClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'createServiceProjectAttachment response %j',
             rawResponse,
           );
@@ -2390,14 +2689,14 @@ export class AppHubClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info(
+          this._log.debug(
             'deleteServiceProjectAttachment response %j',
             rawResponse,
           );
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteServiceProjectAttachment request %j', request);
+    this._log.debug('deleteServiceProjectAttachment request %j', request);
     return this.innerApiCalls
       .deleteServiceProjectAttachment(request, options, wrappedCallback)
       ?.then(
@@ -2409,7 +2708,7 @@ export class AppHubClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info(
+          this._log.debug(
             'deleteServiceProjectAttachment response %j',
             rawResponse,
           );
@@ -2588,11 +2887,11 @@ export class AppHubClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createService response %j', rawResponse);
+          this._log.debug('createService response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createService request %j', request);
+    this._log.debug('createService request %j', request);
     return this.innerApiCalls
       .createService(request, options, wrappedCallback)
       ?.then(
@@ -2604,7 +2903,7 @@ export class AppHubClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createService response %j', rawResponse);
+          this._log.debug('createService response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2649,8 +2948,8 @@ export class AppHubClient {
    *
    * @param {Object} request
    *   The request object that will be sent.
-   * @param {google.protobuf.FieldMask} request.updateMask
-   *   Required. Field mask is used to specify the fields to be overwritten in the
+   * @param {google.protobuf.FieldMask} [request.updateMask]
+   *   Optional. Field mask is used to specify the fields to be overwritten in the
    *   Service resource by the update.
    *   The fields specified in the update_mask are relative to the resource, not
    *   the full request.
@@ -2781,11 +3080,11 @@ export class AppHubClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateService response %j', rawResponse);
+          this._log.debug('updateService response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateService request %j', request);
+    this._log.debug('updateService request %j', request);
     return this.innerApiCalls
       .updateService(request, options, wrappedCallback)
       ?.then(
@@ -2797,7 +3096,7 @@ export class AppHubClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateService response %j', rawResponse);
+          this._log.debug('updateService response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -2966,11 +3265,11 @@ export class AppHubClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteService response %j', rawResponse);
+          this._log.debug('deleteService response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteService request %j', request);
+    this._log.debug('deleteService request %j', request);
     return this.innerApiCalls
       .deleteService(request, options, wrappedCallback)
       ?.then(
@@ -2982,7 +3281,7 @@ export class AppHubClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteService response %j', rawResponse);
+          this._log.debug('deleteService response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3158,11 +3457,11 @@ export class AppHubClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createWorkload response %j', rawResponse);
+          this._log.debug('createWorkload response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createWorkload request %j', request);
+    this._log.debug('createWorkload request %j', request);
     return this.innerApiCalls
       .createWorkload(request, options, wrappedCallback)
       ?.then(
@@ -3174,7 +3473,7 @@ export class AppHubClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createWorkload response %j', rawResponse);
+          this._log.debug('createWorkload response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3219,8 +3518,8 @@ export class AppHubClient {
    *
    * @param {Object} request
    *   The request object that will be sent.
-   * @param {google.protobuf.FieldMask} request.updateMask
-   *   Required. Field mask is used to specify the fields to be overwritten in the
+   * @param {google.protobuf.FieldMask} [request.updateMask]
+   *   Optional. Field mask is used to specify the fields to be overwritten in the
    *   Workload resource by the update.
    *   The fields specified in the update_mask are relative to the resource, not
    *   the full request.
@@ -3351,11 +3650,11 @@ export class AppHubClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateWorkload response %j', rawResponse);
+          this._log.debug('updateWorkload response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateWorkload request %j', request);
+    this._log.debug('updateWorkload request %j', request);
     return this.innerApiCalls
       .updateWorkload(request, options, wrappedCallback)
       ?.then(
@@ -3367,7 +3666,7 @@ export class AppHubClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateWorkload response %j', rawResponse);
+          this._log.debug('updateWorkload response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3536,11 +3835,11 @@ export class AppHubClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteWorkload response %j', rawResponse);
+          this._log.debug('deleteWorkload response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteWorkload request %j', request);
+    this._log.debug('deleteWorkload request %j', request);
     return this.innerApiCalls
       .deleteWorkload(request, options, wrappedCallback)
       ?.then(
@@ -3552,7 +3851,7 @@ export class AppHubClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteWorkload response %j', rawResponse);
+          this._log.debug('deleteWorkload response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3727,11 +4026,11 @@ export class AppHubClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('createApplication response %j', rawResponse);
+          this._log.debug('createApplication response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('createApplication request %j', request);
+    this._log.debug('createApplication request %j', request);
     return this.innerApiCalls
       .createApplication(request, options, wrappedCallback)
       ?.then(
@@ -3743,7 +4042,7 @@ export class AppHubClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('createApplication response %j', rawResponse);
+          this._log.debug('createApplication response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3788,8 +4087,8 @@ export class AppHubClient {
    *
    * @param {Object} request
    *   The request object that will be sent.
-   * @param {google.protobuf.FieldMask} request.updateMask
-   *   Required. Field mask is used to specify the fields to be overwritten in the
+   * @param {google.protobuf.FieldMask} [request.updateMask]
+   *   Optional. Field mask is used to specify the fields to be overwritten in the
    *   Application resource by the update.
    *   The fields specified in the update_mask are relative to the resource, not
    *   the full request.
@@ -3920,11 +4219,11 @@ export class AppHubClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('updateApplication response %j', rawResponse);
+          this._log.debug('updateApplication response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('updateApplication request %j', request);
+    this._log.debug('updateApplication request %j', request);
     return this.innerApiCalls
       .updateApplication(request, options, wrappedCallback)
       ?.then(
@@ -3936,7 +4235,7 @@ export class AppHubClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('updateApplication response %j', rawResponse);
+          this._log.debug('updateApplication response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4105,11 +4404,11 @@ export class AppHubClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteApplication response %j', rawResponse);
+          this._log.debug('deleteApplication response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteApplication request %j', request);
+    this._log.debug('deleteApplication request %j', request);
     return this.innerApiCalls
       .deleteApplication(request, options, wrappedCallback)
       ?.then(
@@ -4121,7 +4420,7 @@ export class AppHubClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteApplication response %j', rawResponse);
+          this._log.debug('deleteApplication response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4158,6 +4457,195 @@ export class AppHubClient {
     );
     return decodeOperation as LROperation<
       protos.google.protobuf.Empty,
+      protos.google.cloud.apphub.v1.OperationMetadata
+    >;
+  }
+  /**
+   * Updates a Boundary.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {google.protobuf.FieldMask} [request.updateMask]
+   *   Optional. Field mask is used to specify the fields to be overwritten in the
+   *   Boundary resource by the update.
+   *   The fields specified in the update_mask are relative to the resource, not
+   *   the full request. A field will be overwritten if it is in the mask. If the
+   *   user does not provide a mask then all fields will be overwritten.
+   * @param {google.cloud.apphub.v1.Boundary} request.boundary
+   *   Required. The boundary to update.
+   * @param {string} [request.requestId]
+   *   Optional. An optional request ID to identify requests. Specify a unique
+   *   request ID so that if you must retry your request, the server will know to
+   *   ignore the request if it has already been completed. The server will
+   *   guarantee that for at least 60 minutes since the first request.
+   *
+   *   For example, consider a situation where you make an initial request and the
+   *   request times out. If you make the request again with the same request
+   *   ID, the server can check if original operation with the same request ID
+   *   was received, and if so, will ignore the second request. This prevents
+   *   clients from accidentally creating duplicate commitments.
+   *
+   *   The request ID must be a valid UUID with the exception that zero UUID is
+   *   not supported (00000000-0000-0000-0000-000000000000).
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing
+   *   a long running operation. Its `promise()` method returns a promise
+   *   you can `await` for.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/app_hub.update_boundary.js</caption>
+   * region_tag:apphub_v1_generated_AppHub_UpdateBoundary_async
+   */
+  updateBoundary(
+    request?: protos.google.cloud.apphub.v1.IUpdateBoundaryRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.apphub.v1.IBoundary,
+        protos.google.cloud.apphub.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  >;
+  updateBoundary(
+    request: protos.google.cloud.apphub.v1.IUpdateBoundaryRequest,
+    options: CallOptions,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.apphub.v1.IBoundary,
+        protos.google.cloud.apphub.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateBoundary(
+    request: protos.google.cloud.apphub.v1.IUpdateBoundaryRequest,
+    callback: Callback<
+      LROperation<
+        protos.google.cloud.apphub.v1.IBoundary,
+        protos.google.cloud.apphub.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  updateBoundary(
+    request?: protos.google.cloud.apphub.v1.IUpdateBoundaryRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          LROperation<
+            protos.google.cloud.apphub.v1.IBoundary,
+            protos.google.cloud.apphub.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      LROperation<
+        protos.google.cloud.apphub.v1.IBoundary,
+        protos.google.cloud.apphub.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      LROperation<
+        protos.google.cloud.apphub.v1.IBoundary,
+        protos.google.cloud.apphub.v1.IOperationMetadata
+      >,
+      protos.google.longrunning.IOperation | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        'boundary.name': request.boundary!.name ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | Callback<
+          LROperation<
+            protos.google.cloud.apphub.v1.IBoundary,
+            protos.google.cloud.apphub.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | null | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, rawResponse, _) => {
+          this._log.debug('updateBoundary response %j', rawResponse);
+          callback!(error, response, rawResponse, _); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('updateBoundary request %j', request);
+    return this.innerApiCalls
+      .updateBoundary(request, options, wrappedCallback)
+      ?.then(
+        ([response, rawResponse, _]: [
+          LROperation<
+            protos.google.cloud.apphub.v1.IBoundary,
+            protos.google.cloud.apphub.v1.IOperationMetadata
+          >,
+          protos.google.longrunning.IOperation | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('updateBoundary response %j', rawResponse);
+          return [response, rawResponse, _];
+        },
+      );
+  }
+  /**
+   * Check the status of the long running operation returned by `updateBoundary()`.
+   * @param {String} name
+   *   The operation name that will be passed.
+   * @returns {Promise} - The promise which resolves to an object.
+   *   The decoded operation object has result and metadata field to get information from.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#long-running-operations | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/app_hub.update_boundary.js</caption>
+   * region_tag:apphub_v1_generated_AppHub_UpdateBoundary_async
+   */
+  async checkUpdateBoundaryProgress(
+    name: string,
+  ): Promise<
+    LROperation<
+      protos.google.cloud.apphub.v1.Boundary,
+      protos.google.cloud.apphub.v1.OperationMetadata
+    >
+  > {
+    this._log.info('updateBoundary long-running');
+    const request =
+      new this._gaxModule.operationsProtos.google.longrunning.GetOperationRequest(
+        {name},
+      );
+    const [operation] = await this.operationsClient.getOperation(request);
+    const decodeOperation = new this._gaxModule.Operation(
+      operation,
+      this.descriptors.longrunning.updateBoundary,
+      this._gaxModule.createDefaultBackoffSettings(),
+    );
+    return decodeOperation as LROperation<
+      protos.google.cloud.apphub.v1.Boundary,
       protos.google.cloud.apphub.v1.OperationMetadata
     >;
   }
@@ -4275,11 +4763,11 @@ export class AppHubClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listServiceProjectAttachments values %j', values);
+          this._log.debug('listServiceProjectAttachments values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listServiceProjectAttachments request %j', request);
+    this._log.debug('listServiceProjectAttachments request %j', request);
     return this.innerApiCalls
       .listServiceProjectAttachments(request, options, wrappedCallback)
       ?.then(
@@ -4288,7 +4776,7 @@ export class AppHubClient {
           protos.google.cloud.apphub.v1.IListServiceProjectAttachmentsRequest | null,
           protos.google.cloud.apphub.v1.IListServiceProjectAttachmentsResponse,
         ]) => {
-          this._log.info('listServiceProjectAttachments values %j', response);
+          this._log.debug('listServiceProjectAttachments values %j', response);
           return [response, input, output];
         },
       );
@@ -4339,7 +4827,7 @@ export class AppHubClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listServiceProjectAttachments stream %j', request);
+    this._log.debug('listServiceProjectAttachments stream %j', request);
     return this.descriptors.page.listServiceProjectAttachments.createStream(
       this.innerApiCalls.listServiceProjectAttachments as GaxCall,
       request,
@@ -4395,7 +4883,7 @@ export class AppHubClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listServiceProjectAttachments iterate %j', request);
+    this._log.debug('listServiceProjectAttachments iterate %j', request);
     return this.descriptors.page.listServiceProjectAttachments.asyncIterate(
       this.innerApiCalls['listServiceProjectAttachments'] as GaxCall,
       request as {},
@@ -4516,11 +5004,11 @@ export class AppHubClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listDiscoveredServices values %j', values);
+          this._log.debug('listDiscoveredServices values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listDiscoveredServices request %j', request);
+    this._log.debug('listDiscoveredServices request %j', request);
     return this.innerApiCalls
       .listDiscoveredServices(request, options, wrappedCallback)
       ?.then(
@@ -4529,7 +5017,7 @@ export class AppHubClient {
           protos.google.cloud.apphub.v1.IListDiscoveredServicesRequest | null,
           protos.google.cloud.apphub.v1.IListDiscoveredServicesResponse,
         ]) => {
-          this._log.info('listDiscoveredServices values %j', response);
+          this._log.debug('listDiscoveredServices values %j', response);
           return [response, input, output];
         },
       );
@@ -4579,7 +5067,7 @@ export class AppHubClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDiscoveredServices stream %j', request);
+    this._log.debug('listDiscoveredServices stream %j', request);
     return this.descriptors.page.listDiscoveredServices.createStream(
       this.innerApiCalls.listDiscoveredServices as GaxCall,
       request,
@@ -4634,7 +5122,7 @@ export class AppHubClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDiscoveredServices iterate %j', request);
+    this._log.debug('listDiscoveredServices iterate %j', request);
     return this.descriptors.page.listDiscoveredServices.asyncIterate(
       this.innerApiCalls['listDiscoveredServices'] as GaxCall,
       request as {},
@@ -4749,11 +5237,11 @@ export class AppHubClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listServices values %j', values);
+          this._log.debug('listServices values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listServices request %j', request);
+    this._log.debug('listServices request %j', request);
     return this.innerApiCalls
       .listServices(request, options, wrappedCallback)
       ?.then(
@@ -4762,7 +5250,7 @@ export class AppHubClient {
           protos.google.cloud.apphub.v1.IListServicesRequest | null,
           protos.google.cloud.apphub.v1.IListServicesResponse,
         ]) => {
-          this._log.info('listServices values %j', response);
+          this._log.debug('listServices values %j', response);
           return [response, input, output];
         },
       );
@@ -4813,7 +5301,7 @@ export class AppHubClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listServices stream %j', request);
+    this._log.debug('listServices stream %j', request);
     return this.descriptors.page.listServices.createStream(
       this.innerApiCalls.listServices as GaxCall,
       request,
@@ -4869,7 +5357,7 @@ export class AppHubClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listServices iterate %j', request);
+    this._log.debug('listServices iterate %j', request);
     return this.descriptors.page.listServices.asyncIterate(
       this.innerApiCalls['listServices'] as GaxCall,
       request as {},
@@ -4990,11 +5478,11 @@ export class AppHubClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listDiscoveredWorkloads values %j', values);
+          this._log.debug('listDiscoveredWorkloads values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listDiscoveredWorkloads request %j', request);
+    this._log.debug('listDiscoveredWorkloads request %j', request);
     return this.innerApiCalls
       .listDiscoveredWorkloads(request, options, wrappedCallback)
       ?.then(
@@ -5003,7 +5491,7 @@ export class AppHubClient {
           protos.google.cloud.apphub.v1.IListDiscoveredWorkloadsRequest | null,
           protos.google.cloud.apphub.v1.IListDiscoveredWorkloadsResponse,
         ]) => {
-          this._log.info('listDiscoveredWorkloads values %j', response);
+          this._log.debug('listDiscoveredWorkloads values %j', response);
           return [response, input, output];
         },
       );
@@ -5053,7 +5541,7 @@ export class AppHubClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDiscoveredWorkloads stream %j', request);
+    this._log.debug('listDiscoveredWorkloads stream %j', request);
     return this.descriptors.page.listDiscoveredWorkloads.createStream(
       this.innerApiCalls.listDiscoveredWorkloads as GaxCall,
       request,
@@ -5108,7 +5596,7 @@ export class AppHubClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listDiscoveredWorkloads iterate %j', request);
+    this._log.debug('listDiscoveredWorkloads iterate %j', request);
     return this.descriptors.page.listDiscoveredWorkloads.asyncIterate(
       this.innerApiCalls['listDiscoveredWorkloads'] as GaxCall,
       request as {},
@@ -5223,11 +5711,11 @@ export class AppHubClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listWorkloads values %j', values);
+          this._log.debug('listWorkloads values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listWorkloads request %j', request);
+    this._log.debug('listWorkloads request %j', request);
     return this.innerApiCalls
       .listWorkloads(request, options, wrappedCallback)
       ?.then(
@@ -5236,7 +5724,7 @@ export class AppHubClient {
           protos.google.cloud.apphub.v1.IListWorkloadsRequest | null,
           protos.google.cloud.apphub.v1.IListWorkloadsResponse,
         ]) => {
-          this._log.info('listWorkloads values %j', response);
+          this._log.debug('listWorkloads values %j', response);
           return [response, input, output];
         },
       );
@@ -5287,7 +5775,7 @@ export class AppHubClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listWorkloads stream %j', request);
+    this._log.debug('listWorkloads stream %j', request);
     return this.descriptors.page.listWorkloads.createStream(
       this.innerApiCalls.listWorkloads as GaxCall,
       request,
@@ -5343,7 +5831,7 @@ export class AppHubClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listWorkloads iterate %j', request);
+    this._log.debug('listWorkloads iterate %j', request);
     return this.descriptors.page.listWorkloads.asyncIterate(
       this.innerApiCalls['listWorkloads'] as GaxCall,
       request as {},
@@ -5463,11 +5951,11 @@ export class AppHubClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listApplications values %j', values);
+          this._log.debug('listApplications values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listApplications request %j', request);
+    this._log.debug('listApplications request %j', request);
     return this.innerApiCalls
       .listApplications(request, options, wrappedCallback)
       ?.then(
@@ -5476,7 +5964,7 @@ export class AppHubClient {
           protos.google.cloud.apphub.v1.IListApplicationsRequest | null,
           protos.google.cloud.apphub.v1.IListApplicationsResponse,
         ]) => {
-          this._log.info('listApplications values %j', response);
+          this._log.debug('listApplications values %j', response);
           return [response, input, output];
         },
       );
@@ -5526,7 +6014,7 @@ export class AppHubClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listApplications stream %j', request);
+    this._log.debug('listApplications stream %j', request);
     return this.descriptors.page.listApplications.createStream(
       this.innerApiCalls.listApplications as GaxCall,
       request,
@@ -5581,12 +6069,238 @@ export class AppHubClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listApplications iterate %j', request);
+    this._log.debug('listApplications iterate %j', request);
     return this.descriptors.page.listApplications.asyncIterate(
       this.innerApiCalls['listApplications'] as GaxCall,
       request as {},
       callSettings,
     ) as AsyncIterable<protos.google.cloud.apphub.v1.IApplication>;
+  }
+  /**
+   * Lists Extended Metadata Schemas available in a host project and location.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Project and location to list Extended Metadata Schemas on.
+   *   Expected format: `projects/{project}/locations/{location}`.
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server may return fewer items than
+   *   requested. If unspecified, server will pick an appropriate default.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is Array of {@link protos.google.cloud.apphub.v1.ExtendedMetadataSchema|ExtendedMetadataSchema}.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed and will merge results from all the pages into this array.
+   *   Note that it can affect your quota.
+   *   We recommend using `listExtendedMetadataSchemasAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listExtendedMetadataSchemas(
+    request?: protos.google.cloud.apphub.v1.IListExtendedMetadataSchemasRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.cloud.apphub.v1.IExtendedMetadataSchema[],
+      protos.google.cloud.apphub.v1.IListExtendedMetadataSchemasRequest | null,
+      protos.google.cloud.apphub.v1.IListExtendedMetadataSchemasResponse,
+    ]
+  >;
+  listExtendedMetadataSchemas(
+    request: protos.google.cloud.apphub.v1.IListExtendedMetadataSchemasRequest,
+    options: CallOptions,
+    callback: PaginationCallback<
+      protos.google.cloud.apphub.v1.IListExtendedMetadataSchemasRequest,
+      | protos.google.cloud.apphub.v1.IListExtendedMetadataSchemasResponse
+      | null
+      | undefined,
+      protos.google.cloud.apphub.v1.IExtendedMetadataSchema
+    >,
+  ): void;
+  listExtendedMetadataSchemas(
+    request: protos.google.cloud.apphub.v1.IListExtendedMetadataSchemasRequest,
+    callback: PaginationCallback<
+      protos.google.cloud.apphub.v1.IListExtendedMetadataSchemasRequest,
+      | protos.google.cloud.apphub.v1.IListExtendedMetadataSchemasResponse
+      | null
+      | undefined,
+      protos.google.cloud.apphub.v1.IExtendedMetadataSchema
+    >,
+  ): void;
+  listExtendedMetadataSchemas(
+    request?: protos.google.cloud.apphub.v1.IListExtendedMetadataSchemasRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | PaginationCallback<
+          protos.google.cloud.apphub.v1.IListExtendedMetadataSchemasRequest,
+          | protos.google.cloud.apphub.v1.IListExtendedMetadataSchemasResponse
+          | null
+          | undefined,
+          protos.google.cloud.apphub.v1.IExtendedMetadataSchema
+        >,
+    callback?: PaginationCallback<
+      protos.google.cloud.apphub.v1.IListExtendedMetadataSchemasRequest,
+      | protos.google.cloud.apphub.v1.IListExtendedMetadataSchemasResponse
+      | null
+      | undefined,
+      protos.google.cloud.apphub.v1.IExtendedMetadataSchema
+    >,
+  ): Promise<
+    [
+      protos.google.cloud.apphub.v1.IExtendedMetadataSchema[],
+      protos.google.cloud.apphub.v1.IListExtendedMetadataSchemasRequest | null,
+      protos.google.cloud.apphub.v1.IListExtendedMetadataSchemasResponse,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    this.initialize().catch(err => {
+      throw err;
+    });
+    const wrappedCallback:
+      | PaginationCallback<
+          protos.google.cloud.apphub.v1.IListExtendedMetadataSchemasRequest,
+          | protos.google.cloud.apphub.v1.IListExtendedMetadataSchemasResponse
+          | null
+          | undefined,
+          protos.google.cloud.apphub.v1.IExtendedMetadataSchema
+        >
+      | undefined = callback
+      ? (error, values, nextPageRequest, rawResponse) => {
+          this._log.debug('listExtendedMetadataSchemas values %j', values);
+          callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    this._log.debug('listExtendedMetadataSchemas request %j', request);
+    return this.innerApiCalls
+      .listExtendedMetadataSchemas(request, options, wrappedCallback)
+      ?.then(
+        ([response, input, output]: [
+          protos.google.cloud.apphub.v1.IExtendedMetadataSchema[],
+          protos.google.cloud.apphub.v1.IListExtendedMetadataSchemasRequest | null,
+          protos.google.cloud.apphub.v1.IListExtendedMetadataSchemasResponse,
+        ]) => {
+          this._log.debug('listExtendedMetadataSchemas values %j', response);
+          return [response, input, output];
+        },
+      );
+  }
+
+  /**
+   * Equivalent to `listExtendedMetadataSchemas`, but returns a NodeJS Stream object.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Project and location to list Extended Metadata Schemas on.
+   *   Expected format: `projects/{project}/locations/{location}`.
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server may return fewer items than
+   *   requested. If unspecified, server will pick an appropriate default.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Stream}
+   *   An object stream which emits an object representing {@link protos.google.cloud.apphub.v1.ExtendedMetadataSchema|ExtendedMetadataSchema} on 'data' event.
+   *   The client library will perform auto-pagination by default: it will call the API as many
+   *   times as needed. Note that it can affect your quota.
+   *   We recommend using `listExtendedMetadataSchemasAsync()`
+   *   method described below for async iteration which you can stop as needed.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   */
+  listExtendedMetadataSchemasStream(
+    request?: protos.google.cloud.apphub.v1.IListExtendedMetadataSchemasRequest,
+    options?: CallOptions,
+  ): Transform {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listExtendedMetadataSchemas'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listExtendedMetadataSchemas stream %j', request);
+    return this.descriptors.page.listExtendedMetadataSchemas.createStream(
+      this.innerApiCalls.listExtendedMetadataSchemas as GaxCall,
+      request,
+      callSettings,
+    );
+  }
+
+  /**
+   * Equivalent to `listExtendedMetadataSchemas`, but returns an iterable object.
+   *
+   * `for`-`await`-`of` syntax is used with the iterable to get response elements on-demand.
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {string} request.parent
+   *   Required. Project and location to list Extended Metadata Schemas on.
+   *   Expected format: `projects/{project}/locations/{location}`.
+   * @param {number} [request.pageSize]
+   *   Optional. Requested page size. Server may return fewer items than
+   *   requested. If unspecified, server will pick an appropriate default.
+   * @param {string} [request.pageToken]
+   *   Optional. A token identifying a page of results the server should return.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Object}
+   *   An iterable Object that allows {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols | async iteration }.
+   *   When you iterate the returned iterable, each element will be an object representing
+   *   {@link protos.google.cloud.apphub.v1.ExtendedMetadataSchema|ExtendedMetadataSchema}. The API will be called under the hood as needed, once per the page,
+   *   so you can stop the iteration when you don't need more results.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#auto-pagination | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/app_hub.list_extended_metadata_schemas.js</caption>
+   * region_tag:apphub_v1_generated_AppHub_ListExtendedMetadataSchemas_async
+   */
+  listExtendedMetadataSchemasAsync(
+    request?: protos.google.cloud.apphub.v1.IListExtendedMetadataSchemasRequest,
+    options?: CallOptions,
+  ): AsyncIterable<protos.google.cloud.apphub.v1.IExtendedMetadataSchema> {
+    request = request || {};
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    options.otherArgs.headers['x-goog-request-params'] =
+      this._gaxModule.routingHeader.fromParams({
+        parent: request.parent ?? '',
+      });
+    const defaultCallSettings = this._defaults['listExtendedMetadataSchemas'];
+    const callSettings = defaultCallSettings.merge(options);
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('listExtendedMetadataSchemas iterate %j', request);
+    return this.descriptors.page.listExtendedMetadataSchemas.asyncIterate(
+      this.innerApiCalls['listExtendedMetadataSchemas'] as GaxCall,
+      request as {},
+      callSettings,
+    ) as AsyncIterable<protos.google.cloud.apphub.v1.IExtendedMetadataSchema>;
   }
   /**
    * Gets the access control policy for a resource. Returns an empty policy
@@ -6083,6 +6797,42 @@ export class AppHubClient {
   }
 
   /**
+   * Return a fully-qualified boundary resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @returns {string} Resource name string.
+   */
+  boundaryPath(project: string, location: string) {
+    return this.pathTemplates.boundaryPathTemplate.render({
+      project: project,
+      location: location,
+    });
+  }
+
+  /**
+   * Parse the project from Boundary resource.
+   *
+   * @param {string} boundaryName
+   *   A fully-qualified path representing Boundary resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromBoundaryName(boundaryName: string) {
+    return this.pathTemplates.boundaryPathTemplate.match(boundaryName).project;
+  }
+
+  /**
+   * Parse the location from Boundary resource.
+   *
+   * @param {string} boundaryName
+   *   A fully-qualified path representing Boundary resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromBoundaryName(boundaryName: string) {
+    return this.pathTemplates.boundaryPathTemplate.match(boundaryName).location;
+  }
+
+  /**
    * Return a fully-qualified discoveredService resource name string.
    *
    * @param {string} project
@@ -6202,6 +6952,71 @@ export class AppHubClient {
     return this.pathTemplates.discoveredWorkloadPathTemplate.match(
       discoveredWorkloadName,
     ).discovered_workload;
+  }
+
+  /**
+   * Return a fully-qualified extendedMetadataSchema resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} extended_metadata_schema
+   * @returns {string} Resource name string.
+   */
+  extendedMetadataSchemaPath(
+    project: string,
+    location: string,
+    extendedMetadataSchema: string,
+  ) {
+    return this.pathTemplates.extendedMetadataSchemaPathTemplate.render({
+      project: project,
+      location: location,
+      extended_metadata_schema: extendedMetadataSchema,
+    });
+  }
+
+  /**
+   * Parse the project from ExtendedMetadataSchema resource.
+   *
+   * @param {string} extendedMetadataSchemaName
+   *   A fully-qualified path representing ExtendedMetadataSchema resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromExtendedMetadataSchemaName(
+    extendedMetadataSchemaName: string,
+  ) {
+    return this.pathTemplates.extendedMetadataSchemaPathTemplate.match(
+      extendedMetadataSchemaName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from ExtendedMetadataSchema resource.
+   *
+   * @param {string} extendedMetadataSchemaName
+   *   A fully-qualified path representing ExtendedMetadataSchema resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromExtendedMetadataSchemaName(
+    extendedMetadataSchemaName: string,
+  ) {
+    return this.pathTemplates.extendedMetadataSchemaPathTemplate.match(
+      extendedMetadataSchemaName,
+    ).location;
+  }
+
+  /**
+   * Parse the extended_metadata_schema from ExtendedMetadataSchema resource.
+   *
+   * @param {string} extendedMetadataSchemaName
+   *   A fully-qualified path representing ExtendedMetadataSchema resource.
+   * @returns {string} A string representing the extended_metadata_schema.
+   */
+  matchExtendedMetadataSchemaFromExtendedMetadataSchemaName(
+    extendedMetadataSchemaName: string,
+  ) {
+    return this.pathTemplates.extendedMetadataSchemaPathTemplate.match(
+      extendedMetadataSchemaName,
+    ).extended_metadata_schema;
   }
 
   /**

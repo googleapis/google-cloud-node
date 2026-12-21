@@ -272,6 +272,8 @@ export class IngestionServiceClient {
       'removeAudienceMembers',
       'removeAllAudienceMembers',
       'ingestEvents',
+      'ingestUsers',
+      'removeUsers',
       'ingestAdEvents',
       'retrieveRequestStatus',
     ];
@@ -509,7 +511,7 @@ export class IngestionServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('ingestAudienceMembers request %j', request);
+    this._log.debug('ingestAudienceMembers request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.ads.datamanager.v1.IIngestAudienceMembersResponse,
@@ -520,7 +522,7 @@ export class IngestionServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('ingestAudienceMembers response %j', response);
+          this._log.debug('ingestAudienceMembers response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -535,7 +537,7 @@ export class IngestionServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('ingestAudienceMembers response %j', response);
+          this._log.debug('ingestAudienceMembers response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -665,7 +667,7 @@ export class IngestionServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('removeAudienceMembers request %j', request);
+    this._log.debug('removeAudienceMembers request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.ads.datamanager.v1.IRemoveAudienceMembersResponse,
@@ -676,7 +678,7 @@ export class IngestionServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('removeAudienceMembers response %j', response);
+          this._log.debug('removeAudienceMembers response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -691,7 +693,7 @@ export class IngestionServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('removeAudienceMembers response %j', response);
+          this._log.debug('removeAudienceMembers response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -811,7 +813,7 @@ export class IngestionServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('removeAllAudienceMembers request %j', request);
+    this._log.debug('removeAllAudienceMembers request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.ads.datamanager.v1.IRemoveAllAudienceMembersResponse,
@@ -822,7 +824,7 @@ export class IngestionServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('removeAllAudienceMembers response %j', response);
+          this._log.debug('removeAllAudienceMembers response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -837,7 +839,7 @@ export class IngestionServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('removeAllAudienceMembers response %j', response);
+          this._log.debug('removeAllAudienceMembers response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -965,7 +967,7 @@ export class IngestionServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('ingestEvents request %j', request);
+    this._log.debug('ingestEvents request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.ads.datamanager.v1.IIngestEventsResponse,
@@ -976,7 +978,7 @@ export class IngestionServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('ingestEvents response %j', response);
+          this._log.debug('ingestEvents response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -988,7 +990,285 @@ export class IngestionServiceClient {
           protos.google.ads.datamanager.v1.IIngestEventsRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('ingestEvents response %j', response);
+          this._log.debug('ingestEvents response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Uploads a list of users to the provided destinations. Unlike
+   * {@link protos.google.ads.datamanager.v1.IngestionService.IngestAudienceMembers|IngestAudienceMembers}
+   * (which adds users to specific advertiser audience lists for targeting),
+   * `IngestUsers` ingests account level identity linkage data (for example,
+   * user identifiers linked to mobile IDs) independent of specific audience
+   * segments.
+   *
+   * This feature is only available to accounts on an allowlist.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {number[]} request.destinations
+   *   Required. The list of possible ingestion destinations.
+   * @param {number[]} request.users
+   *   Required. The list of users to ingest.
+   * @param {google.ads.datamanager.v1.EncryptionInfo} [request.encryptionInfo]
+   *   Optional. Encryption information about encryption keys which are used to
+   *   encrypt the data.
+   * @param {boolean} [request.validateOnly]
+   *   Optional. If `true`, the request is validated but not executed.
+   * @param {google.ads.datamanager.v1.Encoding} request.encoding
+   *   Required. The encoding type of the user identifiers. For encrypted user
+   *   identifiers, this only applies to the outer encoding.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.ads.datamanager.v1.IngestUsersResponse|IngestUsersResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/ingestion_service.ingest_users.js</caption>
+   * region_tag:datamanager_v1_generated_IngestionService_IngestUsers_async
+   */
+  ingestUsers(
+    request?: protos.google.ads.datamanager.v1.IIngestUsersRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.ads.datamanager.v1.IIngestUsersResponse,
+      protos.google.ads.datamanager.v1.IIngestUsersRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  ingestUsers(
+    request: protos.google.ads.datamanager.v1.IIngestUsersRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.ads.datamanager.v1.IIngestUsersResponse,
+      protos.google.ads.datamanager.v1.IIngestUsersRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  ingestUsers(
+    request: protos.google.ads.datamanager.v1.IIngestUsersRequest,
+    callback: Callback<
+      protos.google.ads.datamanager.v1.IIngestUsersResponse,
+      protos.google.ads.datamanager.v1.IIngestUsersRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  ingestUsers(
+    request?: protos.google.ads.datamanager.v1.IIngestUsersRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.ads.datamanager.v1.IIngestUsersResponse,
+          | protos.google.ads.datamanager.v1.IIngestUsersRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.ads.datamanager.v1.IIngestUsersResponse,
+      protos.google.ads.datamanager.v1.IIngestUsersRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.ads.datamanager.v1.IIngestUsersResponse,
+      protos.google.ads.datamanager.v1.IIngestUsersRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('ingestUsers request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.ads.datamanager.v1.IIngestUsersResponse,
+          | protos.google.ads.datamanager.v1.IIngestUsersRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('ingestUsers response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .ingestUsers(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.ads.datamanager.v1.IIngestUsersResponse,
+          protos.google.ads.datamanager.v1.IIngestUsersRequest | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('ingestUsers response %j', response);
+          return [response, options, rawResponse];
+        },
+      )
+      .catch((error: any) => {
+        if (
+          error &&
+          'statusDetails' in error &&
+          error.statusDetails instanceof Array
+        ) {
+          const protos = this._gaxModule.protobuf.Root.fromJSON(
+            jsonProtos,
+          ) as unknown as gax.protobuf.Type;
+          error.statusDetails = decodeAnyProtosInArray(
+            error.statusDetails,
+            protos,
+          );
+        }
+        throw error;
+      });
+  }
+  /**
+   * Removes a list of users from the provided destinations.
+   *
+   * This feature is only available to accounts on an allowlist.
+   *
+   * @param {Object} request
+   *   The request object that will be sent.
+   * @param {number[]} request.destinations
+   *   Required. The list of possible ingestion destinations.
+   * @param {number[]} request.userData
+   *   Required. The individual bits of UserData that act as keys for the users to
+   *   remove.
+   * @param {google.ads.datamanager.v1.EncryptionInfo} [request.encryptionInfo]
+   *   Optional. Encryption information about encryption keys which are used to
+   *   encrypt the data.
+   * @param {boolean} [request.validateOnly]
+   *   Optional. If `true`, the request is validated but not executed.
+   * @param {google.ads.datamanager.v1.Encoding} request.encoding
+   *   Required. The encoding type of the user identifiers. For encrypted user
+   *   identifiers, this only applies to the outer encoding.
+   * @param {object} [options]
+   *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
+   * @returns {Promise} - The promise which resolves to an array.
+   *   The first element of the array is an object representing {@link protos.google.ads.datamanager.v1.RemoveUsersResponse|RemoveUsersResponse}.
+   *   Please see the {@link https://github.com/googleapis/gax-nodejs/blob/master/client-libraries.md#regular-methods | documentation }
+   *   for more details and examples.
+   * @example <caption>include:samples/generated/v1/ingestion_service.remove_users.js</caption>
+   * region_tag:datamanager_v1_generated_IngestionService_RemoveUsers_async
+   */
+  removeUsers(
+    request?: protos.google.ads.datamanager.v1.IRemoveUsersRequest,
+    options?: CallOptions,
+  ): Promise<
+    [
+      protos.google.ads.datamanager.v1.IRemoveUsersResponse,
+      protos.google.ads.datamanager.v1.IRemoveUsersRequest | undefined,
+      {} | undefined,
+    ]
+  >;
+  removeUsers(
+    request: protos.google.ads.datamanager.v1.IRemoveUsersRequest,
+    options: CallOptions,
+    callback: Callback<
+      protos.google.ads.datamanager.v1.IRemoveUsersResponse,
+      protos.google.ads.datamanager.v1.IRemoveUsersRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  removeUsers(
+    request: protos.google.ads.datamanager.v1.IRemoveUsersRequest,
+    callback: Callback<
+      protos.google.ads.datamanager.v1.IRemoveUsersResponse,
+      protos.google.ads.datamanager.v1.IRemoveUsersRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): void;
+  removeUsers(
+    request?: protos.google.ads.datamanager.v1.IRemoveUsersRequest,
+    optionsOrCallback?:
+      | CallOptions
+      | Callback<
+          protos.google.ads.datamanager.v1.IRemoveUsersResponse,
+          | protos.google.ads.datamanager.v1.IRemoveUsersRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >,
+    callback?: Callback<
+      protos.google.ads.datamanager.v1.IRemoveUsersResponse,
+      protos.google.ads.datamanager.v1.IRemoveUsersRequest | null | undefined,
+      {} | null | undefined
+    >,
+  ): Promise<
+    [
+      protos.google.ads.datamanager.v1.IRemoveUsersResponse,
+      protos.google.ads.datamanager.v1.IRemoveUsersRequest | undefined,
+      {} | undefined,
+    ]
+  > | void {
+    request = request || {};
+    let options: CallOptions;
+    if (typeof optionsOrCallback === 'function' && callback === undefined) {
+      callback = optionsOrCallback;
+      options = {};
+    } else {
+      options = optionsOrCallback as CallOptions;
+    }
+    options = options || {};
+    options.otherArgs = options.otherArgs || {};
+    options.otherArgs.headers = options.otherArgs.headers || {};
+    this.initialize().catch(err => {
+      throw err;
+    });
+    this._log.debug('removeUsers request %j', request);
+    const wrappedCallback:
+      | Callback<
+          protos.google.ads.datamanager.v1.IRemoveUsersResponse,
+          | protos.google.ads.datamanager.v1.IRemoveUsersRequest
+          | null
+          | undefined,
+          {} | null | undefined
+        >
+      | undefined = callback
+      ? (error, response, options, rawResponse) => {
+          this._log.debug('removeUsers response %j', response);
+          callback!(error, response, options, rawResponse); // We verified callback above.
+        }
+      : undefined;
+    return this.innerApiCalls
+      .removeUsers(request, options, wrappedCallback)
+      ?.then(
+        ([response, options, rawResponse]: [
+          protos.google.ads.datamanager.v1.IRemoveUsersResponse,
+          protos.google.ads.datamanager.v1.IRemoveUsersRequest | undefined,
+          {} | undefined,
+        ]) => {
+          this._log.debug('removeUsers response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1015,6 +1295,15 @@ export class IngestionServiceClient {
    * Analytics.
    *
    * This feature is only available to accounts on an allowlist.
+   *
+   * Authorization Headers:
+   *
+   * This method also requires the following header to define how the API
+   * authorizes access for the request:
+   *
+   * * `login-account`: (Required) The resource name of the Data Partner account
+   *   where the Google Account of the credentials is a user. Format:
+   *   `accountTypes/DATA_PARTNER/accounts/{loginAccountId}`
    *
    * @param {Object} request
    *   The request object that will be sent.
@@ -1105,7 +1394,7 @@ export class IngestionServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('ingestAdEvents request %j', request);
+    this._log.debug('ingestAdEvents request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.ads.datamanager.v1.IIngestAdEventsResponse,
@@ -1116,7 +1405,7 @@ export class IngestionServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('ingestAdEvents response %j', response);
+          this._log.debug('ingestAdEvents response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1128,7 +1417,7 @@ export class IngestionServiceClient {
           protos.google.ads.datamanager.v1.IIngestAdEventsRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('ingestAdEvents response %j', response);
+          this._log.debug('ingestAdEvents response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -1241,7 +1530,7 @@ export class IngestionServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('retrieveRequestStatus request %j', request);
+    this._log.debug('retrieveRequestStatus request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.ads.datamanager.v1.IRetrieveRequestStatusResponse,
@@ -1252,7 +1541,7 @@ export class IngestionServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('retrieveRequestStatus response %j', response);
+          this._log.debug('retrieveRequestStatus response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -1267,7 +1556,7 @@ export class IngestionServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('retrieveRequestStatus response %j', response);
+          this._log.debug('retrieveRequestStatus response %j', response);
           return [response, options, rawResponse];
         },
       )

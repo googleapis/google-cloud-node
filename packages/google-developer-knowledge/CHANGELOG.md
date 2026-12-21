@@ -1,5 +1,47 @@
 # Changelog
 
+## [0.12.1](https://github.com/googleapis/google-cloud-node/compare/developer-knowledge-v0.12.0...developer-knowledge-v0.12.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** Bump google-gax minimum version to ^6.18.1 ([#10142](https://github.com/googleapis/google-cloud-node/issues/10142)) ([c148008](https://github.com/googleapis/google-cloud-node/commit/c14800842c5fa7243b348d75bcd10656648b11c2))
+
+## [0.12.0](https://github.com/googleapis/google-cloud-node/compare/developer-knowledge-v0.11.0...developer-knowledge-v0.12.0) (2026-12-15)
+
+
+### Features
+
+* Update API sources and regenerate ([#10129](https://github.com/googleapis/google-cloud-node/issues/10129)) ([8fb0eda](https://github.com/googleapis/google-cloud-node/commit/8fb0edae864917bfcf016f2477c4d27d86450c18))
+
+## [0.11.0](https://github.com/googleapis/google-cloud-node/compare/developer-knowledge-v0.10.1...developer-knowledge-v0.11.0) (2026-12-07)
+
+
+### Features
+
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+
+## [0.10.1](https://github.com/googleapis/google-cloud-node/compare/developer-knowledge-v0.10.0...developer-knowledge-v0.10.1) (2026-10-21)
+
+
+### Bug Fixes
+
+* Remove compile-protos from prepare script in pubsub-api and developer-knowledge ([#9666](https://github.com/googleapis/google-cloud-node/issues/9666)) ([3fb024d](https://github.com/googleapis/google-cloud-node/commit/3fb024d6f3613c923b0b8dd8bc34b3990017c2c3))
+
+## [0.10.0](https://github.com/googleapis/google-cloud-node/compare/developer-knowledge-v0.9.0...developer-knowledge-v0.10.0) (2026-10-19)
+
+
+### Features
+
+* Update API sources and regenerate ([#9620](https://github.com/googleapis/google-cloud-node/issues/9620)) ([c812bc3](https://github.com/googleapis/google-cloud-node/commit/c812bc38fd5af3d710057ec9aa4a19eeff621175))
+
+## [0.9.0](https://github.com/googleapis/google-cloud-node/compare/developer-knowledge-v0.8.0...developer-knowledge-v0.9.0) (2026-10-08)
+
+
+### Features
+
+* Update API sources and regenerate ([#9554](https://github.com/googleapis/google-cloud-node/issues/9554)) ([8b6837a](https://github.com/googleapis/google-cloud-node/commit/8b6837a9757cc8bb281e0611b173cb19b58d4ac5))
+
 ## [0.8.0](https://github.com/googleapis/google-cloud-node/compare/developer-knowledge-v0.7.0...developer-knowledge-v0.8.0) (2026-09-08)
 
 

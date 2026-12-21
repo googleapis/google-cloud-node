@@ -17,18 +17,22 @@
 // ** All changes to this file may be overwritten. **
 
 import {
-  AdBreakServiceClient,
+  AdCategoryServiceClient,
+  AdProductServiceClient,
   AdReviewCenterAdServiceClient,
   AdRuleServiceClient,
   AdSpotServiceClient,
   AdUnitServiceClient,
   ApplicationServiceClient,
+  AudienceSegmentCategoryServiceClient,
   AudienceSegmentServiceClient,
   BandwidthGroupServiceClient,
+  BidderServiceClient,
   BreakTemplateServiceClient,
   BrowserLanguageServiceClient,
   BrowserServiceClient,
   CdnConfigServiceClient,
+  ChangeEventServiceClient,
   ChildPublisherServiceClient,
   CmsMetadataKeyServiceClient,
   CmsMetadataValueServiceClient,
@@ -37,6 +41,7 @@ import {
   ContentBundleServiceClient,
   ContentLabelServiceClient,
   ContentServiceClient,
+  CreativeServiceClient,
   CreativeSetServiceClient,
   CreativeTemplateServiceClient,
   CreativeWrapperServiceClient,
@@ -50,9 +55,15 @@ import {
   DeviceCategoryServiceClient,
   DeviceManufacturerServiceClient,
   EntitySignalsMappingServiceClient,
+  ExchangeAdvertiserServiceClient,
+  ExchangeBrandServiceClient,
+  ForecastAdjustmentServiceClient,
+  ForecastServiceClient,
   GeoTargetServiceClient,
   LabelServiceClient,
+  LineItemCreativeAssociationServiceClient,
   LineItemServiceClient,
+  LineItemTemplateServiceClient,
   LinkedDeviceServiceClient,
   LiveStreamServiceClient,
   McmEarningsServiceClient,
@@ -66,9 +77,12 @@ import {
   OrderServiceClient,
   PartnerServiceClient,
   PlacementServiceClient,
+  PricingRuleServiceClient,
   PrivateAuctionDealServiceClient,
   PrivateAuctionServiceClient,
   ProgrammaticBuyerServiceClient,
+  ProposalLineItemServiceClient,
+  ProposalServiceClient,
   ReportServiceClient,
   RichMediaAdsCompanyServiceClient,
   RoleServiceClient,
@@ -79,12 +93,18 @@ import {
   TaxonomyCategoryServiceClient,
   TeamServiceClient,
   ThirdPartyCompanyServiceClient,
+  TrafficForecastSegmentServiceClient,
   UserServiceClient,
   ViewabilityProviderServiceClient,
+  YieldGroupServiceClient,
+  YieldPartnerServiceClient,
 } from '@google-ads/admanager';
 
 // check that the client class type name can be used
-function doStuffWithAdBreakServiceClient(client: AdBreakServiceClient) {
+function doStuffWithAdCategoryServiceClient(client: AdCategoryServiceClient) {
+  client.close();
+}
+function doStuffWithAdProductServiceClient(client: AdProductServiceClient) {
   client.close();
 }
 function doStuffWithAdReviewCenterAdServiceClient(
@@ -104,6 +124,11 @@ function doStuffWithAdUnitServiceClient(client: AdUnitServiceClient) {
 function doStuffWithApplicationServiceClient(client: ApplicationServiceClient) {
   client.close();
 }
+function doStuffWithAudienceSegmentCategoryServiceClient(
+  client: AudienceSegmentCategoryServiceClient,
+) {
+  client.close();
+}
 function doStuffWithAudienceSegmentServiceClient(
   client: AudienceSegmentServiceClient,
 ) {
@@ -112,6 +137,9 @@ function doStuffWithAudienceSegmentServiceClient(
 function doStuffWithBandwidthGroupServiceClient(
   client: BandwidthGroupServiceClient,
 ) {
+  client.close();
+}
+function doStuffWithBidderServiceClient(client: BidderServiceClient) {
   client.close();
 }
 function doStuffWithBreakTemplateServiceClient(
@@ -128,6 +156,9 @@ function doStuffWithBrowserServiceClient(client: BrowserServiceClient) {
   client.close();
 }
 function doStuffWithCdnConfigServiceClient(client: CdnConfigServiceClient) {
+  client.close();
+}
+function doStuffWithChangeEventServiceClient(client: ChangeEventServiceClient) {
   client.close();
 }
 function doStuffWithChildPublisherServiceClient(
@@ -162,6 +193,9 @@ function doStuffWithContentLabelServiceClient(
   client.close();
 }
 function doStuffWithContentServiceClient(client: ContentServiceClient) {
+  client.close();
+}
+function doStuffWithCreativeServiceClient(client: CreativeServiceClient) {
   client.close();
 }
 function doStuffWithCreativeSetServiceClient(client: CreativeSetServiceClient) {
@@ -223,13 +257,41 @@ function doStuffWithEntitySignalsMappingServiceClient(
 ) {
   client.close();
 }
+function doStuffWithExchangeAdvertiserServiceClient(
+  client: ExchangeAdvertiserServiceClient,
+) {
+  client.close();
+}
+function doStuffWithExchangeBrandServiceClient(
+  client: ExchangeBrandServiceClient,
+) {
+  client.close();
+}
+function doStuffWithForecastAdjustmentServiceClient(
+  client: ForecastAdjustmentServiceClient,
+) {
+  client.close();
+}
+function doStuffWithForecastServiceClient(client: ForecastServiceClient) {
+  client.close();
+}
 function doStuffWithGeoTargetServiceClient(client: GeoTargetServiceClient) {
   client.close();
 }
 function doStuffWithLabelServiceClient(client: LabelServiceClient) {
   client.close();
 }
+function doStuffWithLineItemCreativeAssociationServiceClient(
+  client: LineItemCreativeAssociationServiceClient,
+) {
+  client.close();
+}
 function doStuffWithLineItemServiceClient(client: LineItemServiceClient) {
+  client.close();
+}
+function doStuffWithLineItemTemplateServiceClient(
+  client: LineItemTemplateServiceClient,
+) {
   client.close();
 }
 function doStuffWithLinkedDeviceServiceClient(
@@ -283,6 +345,9 @@ function doStuffWithPartnerServiceClient(client: PartnerServiceClient) {
 function doStuffWithPlacementServiceClient(client: PlacementServiceClient) {
   client.close();
 }
+function doStuffWithPricingRuleServiceClient(client: PricingRuleServiceClient) {
+  client.close();
+}
 function doStuffWithPrivateAuctionDealServiceClient(
   client: PrivateAuctionDealServiceClient,
 ) {
@@ -296,6 +361,14 @@ function doStuffWithPrivateAuctionServiceClient(
 function doStuffWithProgrammaticBuyerServiceClient(
   client: ProgrammaticBuyerServiceClient,
 ) {
+  client.close();
+}
+function doStuffWithProposalLineItemServiceClient(
+  client: ProposalLineItemServiceClient,
+) {
+  client.close();
+}
+function doStuffWithProposalServiceClient(client: ProposalServiceClient) {
   client.close();
 }
 function doStuffWithReportServiceClient(client: ReportServiceClient) {
@@ -338,6 +411,11 @@ function doStuffWithThirdPartyCompanyServiceClient(
 ) {
   client.close();
 }
+function doStuffWithTrafficForecastSegmentServiceClient(
+  client: TrafficForecastSegmentServiceClient,
+) {
+  client.close();
+}
 function doStuffWithUserServiceClient(client: UserServiceClient) {
   client.close();
 }
@@ -346,11 +424,22 @@ function doStuffWithViewabilityProviderServiceClient(
 ) {
   client.close();
 }
+function doStuffWithYieldGroupServiceClient(client: YieldGroupServiceClient) {
+  client.close();
+}
+function doStuffWithYieldPartnerServiceClient(
+  client: YieldPartnerServiceClient,
+) {
+  client.close();
+}
 
 function main() {
   // check that the client instance can be created
-  const adBreakServiceClient = new AdBreakServiceClient();
-  doStuffWithAdBreakServiceClient(adBreakServiceClient);
+  const adCategoryServiceClient = new AdCategoryServiceClient();
+  doStuffWithAdCategoryServiceClient(adCategoryServiceClient);
+  // check that the client instance can be created
+  const adProductServiceClient = new AdProductServiceClient();
+  doStuffWithAdProductServiceClient(adProductServiceClient);
   // check that the client instance can be created
   const adReviewCenterAdServiceClient = new AdReviewCenterAdServiceClient();
   doStuffWithAdReviewCenterAdServiceClient(adReviewCenterAdServiceClient);
@@ -367,11 +456,20 @@ function main() {
   const applicationServiceClient = new ApplicationServiceClient();
   doStuffWithApplicationServiceClient(applicationServiceClient);
   // check that the client instance can be created
+  const audienceSegmentCategoryServiceClient =
+    new AudienceSegmentCategoryServiceClient();
+  doStuffWithAudienceSegmentCategoryServiceClient(
+    audienceSegmentCategoryServiceClient,
+  );
+  // check that the client instance can be created
   const audienceSegmentServiceClient = new AudienceSegmentServiceClient();
   doStuffWithAudienceSegmentServiceClient(audienceSegmentServiceClient);
   // check that the client instance can be created
   const bandwidthGroupServiceClient = new BandwidthGroupServiceClient();
   doStuffWithBandwidthGroupServiceClient(bandwidthGroupServiceClient);
+  // check that the client instance can be created
+  const bidderServiceClient = new BidderServiceClient();
+  doStuffWithBidderServiceClient(bidderServiceClient);
   // check that the client instance can be created
   const breakTemplateServiceClient = new BreakTemplateServiceClient();
   doStuffWithBreakTemplateServiceClient(breakTemplateServiceClient);
@@ -384,6 +482,9 @@ function main() {
   // check that the client instance can be created
   const cdnConfigServiceClient = new CdnConfigServiceClient();
   doStuffWithCdnConfigServiceClient(cdnConfigServiceClient);
+  // check that the client instance can be created
+  const changeEventServiceClient = new ChangeEventServiceClient();
+  doStuffWithChangeEventServiceClient(changeEventServiceClient);
   // check that the client instance can be created
   const childPublisherServiceClient = new ChildPublisherServiceClient();
   doStuffWithChildPublisherServiceClient(childPublisherServiceClient);
@@ -408,6 +509,9 @@ function main() {
   // check that the client instance can be created
   const contentServiceClient = new ContentServiceClient();
   doStuffWithContentServiceClient(contentServiceClient);
+  // check that the client instance can be created
+  const creativeServiceClient = new CreativeServiceClient();
+  doStuffWithCreativeServiceClient(creativeServiceClient);
   // check that the client instance can be created
   const creativeSetServiceClient = new CreativeSetServiceClient();
   doStuffWithCreativeSetServiceClient(creativeSetServiceClient);
@@ -457,14 +561,35 @@ function main() {
     entitySignalsMappingServiceClient,
   );
   // check that the client instance can be created
+  const exchangeAdvertiserServiceClient = new ExchangeAdvertiserServiceClient();
+  doStuffWithExchangeAdvertiserServiceClient(exchangeAdvertiserServiceClient);
+  // check that the client instance can be created
+  const exchangeBrandServiceClient = new ExchangeBrandServiceClient();
+  doStuffWithExchangeBrandServiceClient(exchangeBrandServiceClient);
+  // check that the client instance can be created
+  const forecastAdjustmentServiceClient = new ForecastAdjustmentServiceClient();
+  doStuffWithForecastAdjustmentServiceClient(forecastAdjustmentServiceClient);
+  // check that the client instance can be created
+  const forecastServiceClient = new ForecastServiceClient();
+  doStuffWithForecastServiceClient(forecastServiceClient);
+  // check that the client instance can be created
   const geoTargetServiceClient = new GeoTargetServiceClient();
   doStuffWithGeoTargetServiceClient(geoTargetServiceClient);
   // check that the client instance can be created
   const labelServiceClient = new LabelServiceClient();
   doStuffWithLabelServiceClient(labelServiceClient);
   // check that the client instance can be created
+  const lineItemCreativeAssociationServiceClient =
+    new LineItemCreativeAssociationServiceClient();
+  doStuffWithLineItemCreativeAssociationServiceClient(
+    lineItemCreativeAssociationServiceClient,
+  );
+  // check that the client instance can be created
   const lineItemServiceClient = new LineItemServiceClient();
   doStuffWithLineItemServiceClient(lineItemServiceClient);
+  // check that the client instance can be created
+  const lineItemTemplateServiceClient = new LineItemTemplateServiceClient();
+  doStuffWithLineItemTemplateServiceClient(lineItemTemplateServiceClient);
   // check that the client instance can be created
   const linkedDeviceServiceClient = new LinkedDeviceServiceClient();
   doStuffWithLinkedDeviceServiceClient(linkedDeviceServiceClient);
@@ -511,6 +636,9 @@ function main() {
   const placementServiceClient = new PlacementServiceClient();
   doStuffWithPlacementServiceClient(placementServiceClient);
   // check that the client instance can be created
+  const pricingRuleServiceClient = new PricingRuleServiceClient();
+  doStuffWithPricingRuleServiceClient(pricingRuleServiceClient);
+  // check that the client instance can be created
   const privateAuctionDealServiceClient = new PrivateAuctionDealServiceClient();
   doStuffWithPrivateAuctionDealServiceClient(privateAuctionDealServiceClient);
   // check that the client instance can be created
@@ -519,6 +647,12 @@ function main() {
   // check that the client instance can be created
   const programmaticBuyerServiceClient = new ProgrammaticBuyerServiceClient();
   doStuffWithProgrammaticBuyerServiceClient(programmaticBuyerServiceClient);
+  // check that the client instance can be created
+  const proposalLineItemServiceClient = new ProposalLineItemServiceClient();
+  doStuffWithProposalLineItemServiceClient(proposalLineItemServiceClient);
+  // check that the client instance can be created
+  const proposalServiceClient = new ProposalServiceClient();
+  doStuffWithProposalServiceClient(proposalServiceClient);
   // check that the client instance can be created
   const reportServiceClient = new ReportServiceClient();
   doStuffWithReportServiceClient(reportServiceClient);
@@ -551,12 +685,24 @@ function main() {
   const thirdPartyCompanyServiceClient = new ThirdPartyCompanyServiceClient();
   doStuffWithThirdPartyCompanyServiceClient(thirdPartyCompanyServiceClient);
   // check that the client instance can be created
+  const trafficForecastSegmentServiceClient =
+    new TrafficForecastSegmentServiceClient();
+  doStuffWithTrafficForecastSegmentServiceClient(
+    trafficForecastSegmentServiceClient,
+  );
+  // check that the client instance can be created
   const userServiceClient = new UserServiceClient();
   doStuffWithUserServiceClient(userServiceClient);
   // check that the client instance can be created
   const viewabilityProviderServiceClient =
     new ViewabilityProviderServiceClient();
   doStuffWithViewabilityProviderServiceClient(viewabilityProviderServiceClient);
+  // check that the client instance can be created
+  const yieldGroupServiceClient = new YieldGroupServiceClient();
+  doStuffWithYieldGroupServiceClient(yieldGroupServiceClient);
+  // check that the client instance can be created
+  const yieldPartnerServiceClient = new YieldPartnerServiceClient();
+  doStuffWithYieldPartnerServiceClient(yieldPartnerServiceClient);
 }
 
 main();

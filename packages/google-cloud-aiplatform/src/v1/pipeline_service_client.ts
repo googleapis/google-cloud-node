@@ -219,6 +219,15 @@ export class PipelineServiceClient {
     // identifiers to uniquely identify resources within the API.
     // Create useful helper objects for these.
     this.pathTemplates = {
+      agentAnomalyDetectionScopePathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/agentAnomalyDetectionScopes/{agent_anomaly_detection_scope}',
+      ),
+      analyzedInvocationPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}/analyzedSessions/{analyzed_session}/analyzedInvocations/{analyzed_invocation}',
+      ),
+      analyzedSessionPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}/analyzedSessions/{analyzed_session}',
+      ),
       annotationPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/datasets/{dataset}/dataItems/{data_item}/annotations/{annotation}',
       ),
@@ -307,6 +316,9 @@ export class PipelineServiceClient {
       modelEvaluationSlicePathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/models/{model}/evaluations/{evaluation}/slices/{slice}',
       ),
+      monitoredAgentPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/monitoredAgents/{monitored_agent}',
+      ),
       nasJobPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/nasJobs/{nas_job}',
       ),
@@ -366,6 +378,9 @@ export class PipelineServiceClient {
       ),
       schedulePathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/schedules/{schedule}',
+      ),
+      semanticGovernancePolicyPathTemplate: new this._gaxModule.PathTemplate(
+        'projects/{project}/locations/{location}/semanticGovernancePolicies/{semantic_governance_policy}',
       ),
       sessionPathTemplate: new this._gaxModule.PathTemplate(
         'projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/sessions/{session}',
@@ -716,6 +731,9 @@ export class PipelineServiceClient {
               post: '/ui/{name=projects/*/locations/*/ragEngineConfig/operations/*}:cancel',
             },
             {
+              post: '/ui/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}:cancel',
+            },
+            {
               post: '/ui/{name=projects/*/locations/*/specialistPools/*/operations/*}:cancel',
             },
             {
@@ -831,6 +849,9 @@ export class PipelineServiceClient {
               post: '/v1/{name=projects/*/locations/*/reasoningEngines/*/sessions/*/operations/*}:cancel',
             },
             {
+              post: '/v1/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}:cancel',
+            },
+            {
               post: '/v1/{name=projects/*/locations/*/studies/*/operations/*}:cancel',
             },
             {
@@ -862,6 +883,9 @@ export class PipelineServiceClient {
             },
             {
               post: '/v1/{name=reasoningEngines/*/sessions/*/operations/*}:cancel',
+            },
+            {
+              post: '/v1/{name=semanticGovernancePolicies/*/operations/*}:cancel',
             },
           ],
         },
@@ -1011,6 +1035,10 @@ export class PipelineServiceClient {
             {
               delete:
                 '/ui/{name=projects/*/locations/*/schedules/*/operations/*}',
+            },
+            {
+              delete:
+                '/ui/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}',
             },
             {
               delete:
@@ -1180,6 +1208,10 @@ export class PipelineServiceClient {
             },
             {
               delete:
+                '/v1/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}',
+            },
+            {
+              delete:
                 '/v1/{name=projects/*/locations/*/studies/*/operations/*}',
             },
             {
@@ -1239,6 +1271,7 @@ export class PipelineServiceClient {
                 '/v1/{name=projects/*/locations/*/featureOnlineStores/*/featureViews/*/operations/*}',
             },
             {delete: '/v1/{name=reasoningEngines/*/sessions/*/operations/*}'},
+            {delete: '/v1/{name=semanticGovernancePolicies/*/operations/*}'},
           ],
         },
         {
@@ -1352,6 +1385,9 @@ export class PipelineServiceClient {
               get: '/ui/{name=projects/*/locations/*/ragEngineConfig/operations/*}',
             },
             {get: '/ui/{name=projects/*/locations/*/schedules/*/operations/*}'},
+            {
+              get: '/ui/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}',
+            },
             {
               get: '/ui/{name=projects/*/locations/*/specialistPools/*/operations/*}',
             },
@@ -1471,6 +1507,9 @@ export class PipelineServiceClient {
             {
               get: '/v1/{name=projects/*/locations/*/reasoningEngines/*/sessions/*/operations/*}',
             },
+            {
+              get: '/v1/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}',
+            },
             {get: '/v1/{name=projects/*/locations/*/studies/*/operations/*}'},
             {
               get: '/v1/{name=projects/*/locations/*/studies/*/trials/*/operations/*}',
@@ -1513,6 +1552,7 @@ export class PipelineServiceClient {
               get: '/v1/{name=projects/*/locations/*/featureGroups/*/features/*/operations/*}',
             },
             {get: '/v1/{name=reasoningEngines/*/sessions/*/operations/*}'},
+            {get: '/v1/{name=semanticGovernancePolicies/*/operations/*}'},
           ],
         },
         {
@@ -1615,6 +1655,9 @@ export class PipelineServiceClient {
               get: '/ui/{name=projects/*/locations/*/ragEngineConfig}/operations',
             },
             {get: '/ui/{name=projects/*/locations/*/schedules/*}/operations'},
+            {
+              get: '/ui/{name=projects/*/locations/*/semanticGovernancePolicies/*}/operations',
+            },
             {
               get: '/ui/{name=projects/*/locations/*/specialistPools/*}/operations',
             },
@@ -1721,6 +1764,9 @@ export class PipelineServiceClient {
             {
               get: '/v1/{name=projects/*/locations/*/reasoningEngines/*/sessions/*}/operations',
             },
+            {
+              get: '/v1/{name=projects/*/locations/*/semanticGovernancePolicies/*}/operations',
+            },
             {get: '/v1/{name=projects/*/locations/*/studies/*}/operations'},
             {
               get: '/v1/{name=projects/*/locations/*/studies/*/trials/*}/operations',
@@ -1770,6 +1816,7 @@ export class PipelineServiceClient {
               get: '/v1/{name=projects/*/locations/*/featureGroups/*/features/*/operations/*}:wait',
             },
             {get: '/v1/{name=reasoningEngines/*/sessions/*}/operations'},
+            {get: '/v1/{name=semanticGovernancePolicies/*}/operations'},
           ],
         },
         {
@@ -1892,6 +1939,9 @@ export class PipelineServiceClient {
             },
             {
               post: '/ui/{name=projects/*/locations/*/schedules/*/operations/*}:wait',
+            },
+            {
+              post: '/ui/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}:wait',
             },
             {
               post: '/ui/{name=projects/*/locations/*/specialistPools/*/operations/*}:wait',
@@ -2021,6 +2071,9 @@ export class PipelineServiceClient {
               post: '/v1/{name=projects/*/locations/*/reasoningEngines/*/sessions/*/operations/*}:wait',
             },
             {
+              post: '/v1/{name=projects/*/locations/*/semanticGovernancePolicies/*/operations/*}:wait',
+            },
+            {
               post: '/v1/{name=projects/*/locations/*/studies/*/operations/*}:wait',
             },
             {
@@ -2068,6 +2121,7 @@ export class PipelineServiceClient {
             {
               post: '/v1/{name=reasoningEngines/*/sessions/*/operations/*}:wait',
             },
+            {post: '/v1/{name=semanticGovernancePolicies/*/operations/*}:wait'},
           ],
         },
       ];
@@ -2414,7 +2468,7 @@ export class PipelineServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createTrainingPipeline request %j', request);
+    this._log.debug('createTrainingPipeline request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.ITrainingPipeline,
@@ -2425,7 +2479,7 @@ export class PipelineServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createTrainingPipeline response %j', response);
+          this._log.debug('createTrainingPipeline response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2440,7 +2494,7 @@ export class PipelineServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('createTrainingPipeline response %j', response);
+          this._log.debug('createTrainingPipeline response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2553,7 +2607,7 @@ export class PipelineServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getTrainingPipeline request %j', request);
+    this._log.debug('getTrainingPipeline request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.ITrainingPipeline,
@@ -2564,7 +2618,7 @@ export class PipelineServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getTrainingPipeline response %j', response);
+          this._log.debug('getTrainingPipeline response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2579,7 +2633,7 @@ export class PipelineServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('getTrainingPipeline response %j', response);
+          this._log.debug('getTrainingPipeline response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2711,7 +2765,7 @@ export class PipelineServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('cancelTrainingPipeline request %j', request);
+    this._log.debug('cancelTrainingPipeline request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.protobuf.IEmpty,
@@ -2722,7 +2776,7 @@ export class PipelineServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('cancelTrainingPipeline response %j', response);
+          this._log.debug('cancelTrainingPipeline response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2737,7 +2791,7 @@ export class PipelineServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('cancelTrainingPipeline response %j', response);
+          this._log.debug('cancelTrainingPipeline response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2858,7 +2912,7 @@ export class PipelineServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('createPipelineJob request %j', request);
+    this._log.debug('createPipelineJob request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IPipelineJob,
@@ -2869,7 +2923,7 @@ export class PipelineServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('createPipelineJob response %j', response);
+          this._log.debug('createPipelineJob response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -2884,7 +2938,7 @@ export class PipelineServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('createPipelineJob response %j', response);
+          this._log.debug('createPipelineJob response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -2997,7 +3051,7 @@ export class PipelineServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('getPipelineJob request %j', request);
+    this._log.debug('getPipelineJob request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.aiplatform.v1.IPipelineJob,
@@ -3008,7 +3062,7 @@ export class PipelineServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('getPipelineJob response %j', response);
+          this._log.debug('getPipelineJob response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3020,7 +3074,7 @@ export class PipelineServiceClient {
           protos.google.cloud.aiplatform.v1.IGetPipelineJobRequest | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('getPipelineJob response %j', response);
+          this._log.debug('getPipelineJob response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3145,7 +3199,7 @@ export class PipelineServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('cancelPipelineJob request %j', request);
+    this._log.debug('cancelPipelineJob request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.protobuf.IEmpty,
@@ -3156,7 +3210,7 @@ export class PipelineServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('cancelPipelineJob response %j', response);
+          this._log.debug('cancelPipelineJob response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -3171,7 +3225,7 @@ export class PipelineServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('cancelPipelineJob response %j', response);
+          this._log.debug('cancelPipelineJob response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -3308,11 +3362,11 @@ export class PipelineServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deleteTrainingPipeline response %j', rawResponse);
+          this._log.debug('deleteTrainingPipeline response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deleteTrainingPipeline request %j', request);
+    this._log.debug('deleteTrainingPipeline request %j', request);
     return this.innerApiCalls
       .deleteTrainingPipeline(request, options, wrappedCallback)
       ?.then(
@@ -3324,7 +3378,7 @@ export class PipelineServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deleteTrainingPipeline response %j', rawResponse);
+          this._log.debug('deleteTrainingPipeline response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3479,11 +3533,11 @@ export class PipelineServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('deletePipelineJob response %j', rawResponse);
+          this._log.debug('deletePipelineJob response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('deletePipelineJob request %j', request);
+    this._log.debug('deletePipelineJob request %j', request);
     return this.innerApiCalls
       .deletePipelineJob(request, options, wrappedCallback)
       ?.then(
@@ -3495,7 +3549,7 @@ export class PipelineServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('deletePipelineJob response %j', rawResponse);
+          this._log.debug('deletePipelineJob response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3656,11 +3710,11 @@ export class PipelineServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('batchDeletePipelineJobs response %j', rawResponse);
+          this._log.debug('batchDeletePipelineJobs response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('batchDeletePipelineJobs request %j', request);
+    this._log.debug('batchDeletePipelineJobs request %j', request);
     return this.innerApiCalls
       .batchDeletePipelineJobs(request, options, wrappedCallback)
       ?.then(
@@ -3672,7 +3726,7 @@ export class PipelineServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('batchDeletePipelineJobs response %j', rawResponse);
+          this._log.debug('batchDeletePipelineJobs response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -3837,11 +3891,11 @@ export class PipelineServiceClient {
         >
       | undefined = callback
       ? (error, response, rawResponse, _) => {
-          this._log.info('batchCancelPipelineJobs response %j', rawResponse);
+          this._log.debug('batchCancelPipelineJobs response %j', rawResponse);
           callback!(error, response, rawResponse, _); // We verified callback above.
         }
       : undefined;
-    this._log.info('batchCancelPipelineJobs request %j', request);
+    this._log.debug('batchCancelPipelineJobs request %j', request);
     return this.innerApiCalls
       .batchCancelPipelineJobs(request, options, wrappedCallback)
       ?.then(
@@ -3853,7 +3907,7 @@ export class PipelineServiceClient {
           protos.google.longrunning.IOperation | undefined,
           {} | undefined,
         ]) => {
-          this._log.info('batchCancelPipelineJobs response %j', rawResponse);
+          this._log.debug('batchCancelPipelineJobs response %j', rawResponse);
           return [response, rawResponse, _];
         },
       );
@@ -4029,11 +4083,11 @@ export class PipelineServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listTrainingPipelines values %j', values);
+          this._log.debug('listTrainingPipelines values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listTrainingPipelines request %j', request);
+    this._log.debug('listTrainingPipelines request %j', request);
     return this.innerApiCalls
       .listTrainingPipelines(request, options, wrappedCallback)
       ?.then(
@@ -4042,7 +4096,7 @@ export class PipelineServiceClient {
           protos.google.cloud.aiplatform.v1.IListTrainingPipelinesRequest | null,
           protos.google.cloud.aiplatform.v1.IListTrainingPipelinesResponse,
         ]) => {
-          this._log.info('listTrainingPipelines values %j', response);
+          this._log.debug('listTrainingPipelines values %j', response);
           return [response, input, output];
         },
       );
@@ -4115,7 +4169,7 @@ export class PipelineServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listTrainingPipelines stream %j', request);
+    this._log.debug('listTrainingPipelines stream %j', request);
     return this.descriptors.page.listTrainingPipelines.createStream(
       this.innerApiCalls.listTrainingPipelines as GaxCall,
       request,
@@ -4193,7 +4247,7 @@ export class PipelineServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listTrainingPipelines iterate %j', request);
+    this._log.debug('listTrainingPipelines iterate %j', request);
     return this.descriptors.page.listTrainingPipelines.asyncIterate(
       this.innerApiCalls['listTrainingPipelines'] as GaxCall,
       request as {},
@@ -4364,11 +4418,11 @@ export class PipelineServiceClient {
         >
       | undefined = callback
       ? (error, values, nextPageRequest, rawResponse) => {
-          this._log.info('listPipelineJobs values %j', values);
+          this._log.debug('listPipelineJobs values %j', values);
           callback!(error, values, nextPageRequest, rawResponse); // We verified callback above.
         }
       : undefined;
-    this._log.info('listPipelineJobs request %j', request);
+    this._log.debug('listPipelineJobs request %j', request);
     return this.innerApiCalls
       .listPipelineJobs(request, options, wrappedCallback)
       ?.then(
@@ -4377,7 +4431,7 @@ export class PipelineServiceClient {
           protos.google.cloud.aiplatform.v1.IListPipelineJobsRequest | null,
           protos.google.cloud.aiplatform.v1.IListPipelineJobsResponse,
         ]) => {
-          this._log.info('listPipelineJobs values %j', response);
+          this._log.debug('listPipelineJobs values %j', response);
           return [response, input, output];
         },
       );
@@ -4478,7 +4532,7 @@ export class PipelineServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listPipelineJobs stream %j', request);
+    this._log.debug('listPipelineJobs stream %j', request);
     return this.descriptors.page.listPipelineJobs.createStream(
       this.innerApiCalls.listPipelineJobs as GaxCall,
       request,
@@ -4584,7 +4638,7 @@ export class PipelineServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('listPipelineJobs iterate %j', request);
+    this._log.debug('listPipelineJobs iterate %j', request);
     return this.descriptors.page.listPipelineJobs.asyncIterate(
       this.innerApiCalls['listPipelineJobs'] as GaxCall,
       request as {},
@@ -5032,6 +5086,243 @@ export class PipelineServiceClient {
   // --------------------
   // -- Path templates --
   // --------------------
+
+  /**
+   * Return a fully-qualified agentAnomalyDetectionScope resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} agent_anomaly_detection_scope
+   * @returns {string} Resource name string.
+   */
+  agentAnomalyDetectionScopePath(
+    project: string,
+    location: string,
+    agentAnomalyDetectionScope: string,
+  ) {
+    return this.pathTemplates.agentAnomalyDetectionScopePathTemplate.render({
+      project: project,
+      location: location,
+      agent_anomaly_detection_scope: agentAnomalyDetectionScope,
+    });
+  }
+
+  /**
+   * Parse the project from AgentAnomalyDetectionScope resource.
+   *
+   * @param {string} agentAnomalyDetectionScopeName
+   *   A fully-qualified path representing AgentAnomalyDetectionScope resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAgentAnomalyDetectionScopeName(
+    agentAnomalyDetectionScopeName: string,
+  ) {
+    return this.pathTemplates.agentAnomalyDetectionScopePathTemplate.match(
+      agentAnomalyDetectionScopeName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from AgentAnomalyDetectionScope resource.
+   *
+   * @param {string} agentAnomalyDetectionScopeName
+   *   A fully-qualified path representing AgentAnomalyDetectionScope resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAgentAnomalyDetectionScopeName(
+    agentAnomalyDetectionScopeName: string,
+  ) {
+    return this.pathTemplates.agentAnomalyDetectionScopePathTemplate.match(
+      agentAnomalyDetectionScopeName,
+    ).location;
+  }
+
+  /**
+   * Parse the agent_anomaly_detection_scope from AgentAnomalyDetectionScope resource.
+   *
+   * @param {string} agentAnomalyDetectionScopeName
+   *   A fully-qualified path representing AgentAnomalyDetectionScope resource.
+   * @returns {string} A string representing the agent_anomaly_detection_scope.
+   */
+  matchAgentAnomalyDetectionScopeFromAgentAnomalyDetectionScopeName(
+    agentAnomalyDetectionScopeName: string,
+  ) {
+    return this.pathTemplates.agentAnomalyDetectionScopePathTemplate.match(
+      agentAnomalyDetectionScopeName,
+    ).agent_anomaly_detection_scope;
+  }
+
+  /**
+   * Return a fully-qualified analyzedInvocation resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} monitored_agent
+   * @param {string} analyzed_session
+   * @param {string} analyzed_invocation
+   * @returns {string} Resource name string.
+   */
+  analyzedInvocationPath(
+    project: string,
+    location: string,
+    monitoredAgent: string,
+    analyzedSession: string,
+    analyzedInvocation: string,
+  ) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.render({
+      project: project,
+      location: location,
+      monitored_agent: monitoredAgent,
+      analyzed_session: analyzedSession,
+      analyzed_invocation: analyzedInvocation,
+    });
+  }
+
+  /**
+   * Parse the project from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAnalyzedInvocationName(analyzedInvocationName: string) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAnalyzedInvocationName(analyzedInvocationName: string) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).location;
+  }
+
+  /**
+   * Parse the monitored_agent from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the monitored_agent.
+   */
+  matchMonitoredAgentFromAnalyzedInvocationName(
+    analyzedInvocationName: string,
+  ) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).monitored_agent;
+  }
+
+  /**
+   * Parse the analyzed_session from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the analyzed_session.
+   */
+  matchAnalyzedSessionFromAnalyzedInvocationName(
+    analyzedInvocationName: string,
+  ) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).analyzed_session;
+  }
+
+  /**
+   * Parse the analyzed_invocation from AnalyzedInvocation resource.
+   *
+   * @param {string} analyzedInvocationName
+   *   A fully-qualified path representing AnalyzedInvocation resource.
+   * @returns {string} A string representing the analyzed_invocation.
+   */
+  matchAnalyzedInvocationFromAnalyzedInvocationName(
+    analyzedInvocationName: string,
+  ) {
+    return this.pathTemplates.analyzedInvocationPathTemplate.match(
+      analyzedInvocationName,
+    ).analyzed_invocation;
+  }
+
+  /**
+   * Return a fully-qualified analyzedSession resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} monitored_agent
+   * @param {string} analyzed_session
+   * @returns {string} Resource name string.
+   */
+  analyzedSessionPath(
+    project: string,
+    location: string,
+    monitoredAgent: string,
+    analyzedSession: string,
+  ) {
+    return this.pathTemplates.analyzedSessionPathTemplate.render({
+      project: project,
+      location: location,
+      monitored_agent: monitoredAgent,
+      analyzed_session: analyzedSession,
+    });
+  }
+
+  /**
+   * Parse the project from AnalyzedSession resource.
+   *
+   * @param {string} analyzedSessionName
+   *   A fully-qualified path representing AnalyzedSession resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromAnalyzedSessionName(analyzedSessionName: string) {
+    return this.pathTemplates.analyzedSessionPathTemplate.match(
+      analyzedSessionName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from AnalyzedSession resource.
+   *
+   * @param {string} analyzedSessionName
+   *   A fully-qualified path representing AnalyzedSession resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromAnalyzedSessionName(analyzedSessionName: string) {
+    return this.pathTemplates.analyzedSessionPathTemplate.match(
+      analyzedSessionName,
+    ).location;
+  }
+
+  /**
+   * Parse the monitored_agent from AnalyzedSession resource.
+   *
+   * @param {string} analyzedSessionName
+   *   A fully-qualified path representing AnalyzedSession resource.
+   * @returns {string} A string representing the monitored_agent.
+   */
+  matchMonitoredAgentFromAnalyzedSessionName(analyzedSessionName: string) {
+    return this.pathTemplates.analyzedSessionPathTemplate.match(
+      analyzedSessionName,
+    ).monitored_agent;
+  }
+
+  /**
+   * Parse the analyzed_session from AnalyzedSession resource.
+   *
+   * @param {string} analyzedSessionName
+   *   A fully-qualified path representing AnalyzedSession resource.
+   * @returns {string} A string representing the analyzed_session.
+   */
+  matchAnalyzedSessionFromAnalyzedSessionName(analyzedSessionName: string) {
+    return this.pathTemplates.analyzedSessionPathTemplate.match(
+      analyzedSessionName,
+    ).analyzed_session;
+  }
 
   /**
    * Return a fully-qualified annotation resource name string.
@@ -6876,6 +7167,65 @@ export class PipelineServiceClient {
   }
 
   /**
+   * Return a fully-qualified monitoredAgent resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} monitored_agent
+   * @returns {string} Resource name string.
+   */
+  monitoredAgentPath(
+    project: string,
+    location: string,
+    monitoredAgent: string,
+  ) {
+    return this.pathTemplates.monitoredAgentPathTemplate.render({
+      project: project,
+      location: location,
+      monitored_agent: monitoredAgent,
+    });
+  }
+
+  /**
+   * Parse the project from MonitoredAgent resource.
+   *
+   * @param {string} monitoredAgentName
+   *   A fully-qualified path representing MonitoredAgent resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromMonitoredAgentName(monitoredAgentName: string) {
+    return this.pathTemplates.monitoredAgentPathTemplate.match(
+      monitoredAgentName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from MonitoredAgent resource.
+   *
+   * @param {string} monitoredAgentName
+   *   A fully-qualified path representing MonitoredAgent resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromMonitoredAgentName(monitoredAgentName: string) {
+    return this.pathTemplates.monitoredAgentPathTemplate.match(
+      monitoredAgentName,
+    ).location;
+  }
+
+  /**
+   * Parse the monitored_agent from MonitoredAgent resource.
+   *
+   * @param {string} monitoredAgentName
+   *   A fully-qualified path representing MonitoredAgent resource.
+   * @returns {string} A string representing the monitored_agent.
+   */
+  matchMonitoredAgentFromMonitoredAgentName(monitoredAgentName: string) {
+    return this.pathTemplates.monitoredAgentPathTemplate.match(
+      monitoredAgentName,
+    ).monitored_agent;
+  }
+
+  /**
    * Return a fully-qualified nasJob resource name string.
    *
    * @param {string} project
@@ -8032,6 +8382,71 @@ export class PipelineServiceClient {
    */
   matchScheduleFromScheduleName(scheduleName: string) {
     return this.pathTemplates.schedulePathTemplate.match(scheduleName).schedule;
+  }
+
+  /**
+   * Return a fully-qualified semanticGovernancePolicy resource name string.
+   *
+   * @param {string} project
+   * @param {string} location
+   * @param {string} semantic_governance_policy
+   * @returns {string} Resource name string.
+   */
+  semanticGovernancePolicyPath(
+    project: string,
+    location: string,
+    semanticGovernancePolicy: string,
+  ) {
+    return this.pathTemplates.semanticGovernancePolicyPathTemplate.render({
+      project: project,
+      location: location,
+      semantic_governance_policy: semanticGovernancePolicy,
+    });
+  }
+
+  /**
+   * Parse the project from SemanticGovernancePolicy resource.
+   *
+   * @param {string} semanticGovernancePolicyName
+   *   A fully-qualified path representing SemanticGovernancePolicy resource.
+   * @returns {string} A string representing the project.
+   */
+  matchProjectFromSemanticGovernancePolicyName(
+    semanticGovernancePolicyName: string,
+  ) {
+    return this.pathTemplates.semanticGovernancePolicyPathTemplate.match(
+      semanticGovernancePolicyName,
+    ).project;
+  }
+
+  /**
+   * Parse the location from SemanticGovernancePolicy resource.
+   *
+   * @param {string} semanticGovernancePolicyName
+   *   A fully-qualified path representing SemanticGovernancePolicy resource.
+   * @returns {string} A string representing the location.
+   */
+  matchLocationFromSemanticGovernancePolicyName(
+    semanticGovernancePolicyName: string,
+  ) {
+    return this.pathTemplates.semanticGovernancePolicyPathTemplate.match(
+      semanticGovernancePolicyName,
+    ).location;
+  }
+
+  /**
+   * Parse the semantic_governance_policy from SemanticGovernancePolicy resource.
+   *
+   * @param {string} semanticGovernancePolicyName
+   *   A fully-qualified path representing SemanticGovernancePolicy resource.
+   * @returns {string} A string representing the semantic_governance_policy.
+   */
+  matchSemanticGovernancePolicyFromSemanticGovernancePolicyName(
+    semanticGovernancePolicyName: string,
+  ) {
+    return this.pathTemplates.semanticGovernancePolicyPathTemplate.match(
+      semanticGovernancePolicyName,
+    ).semantic_governance_policy;
   }
 
   /**

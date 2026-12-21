@@ -1,4 +1,5 @@
 [
+  "../../protos/google/cloud/apihub/v1/addon_service.proto",
   "../../protos/google/cloud/apihub/v1/apihub_service.proto",
   "../../protos/google/cloud/apihub/v1/collect_service.proto",
   "../../protos/google/cloud/apihub/v1/common_fields.proto",

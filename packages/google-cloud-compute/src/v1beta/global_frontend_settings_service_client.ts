@@ -369,6 +369,7 @@ export class GlobalFrontendSettingsServiceClient {
    * @param {Object} request
    *   The request object that will be sent.
    * @param {string} request.project
+   *   Required. Project ID for this request.
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
@@ -458,7 +459,7 @@ export class GlobalFrontendSettingsServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('get request %j', request);
+    this._log.debug('get request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1beta.IGlobalFrontendSettings,
@@ -469,7 +470,7 @@ export class GlobalFrontendSettingsServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('get response %j', response);
+          this._log.debug('get response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -484,7 +485,7 @@ export class GlobalFrontendSettingsServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('get response %j', response);
+          this._log.debug('get response %j', response);
           return [response, options, rawResponse];
         },
       )
@@ -513,9 +514,11 @@ export class GlobalFrontendSettingsServiceClient {
    * @param {google.cloud.compute.v1beta.GlobalFrontendSettings} request.globalFrontendSettingsResource
    *   The body resource for this request
    * @param {string} request.project
+   *   Required. Project ID for this request.
    * @param {string} request.requestId
+   *   An optional request ID to identify requests.
    * @param {string} request.updateMask
-   *   e.g., "type"
+   *   Field mask to support patch. E.g., "type".
    * @param {object} [options]
    *   Call options. See {@link https://googleapis.dev/nodejs/google-gax/latest/interfaces/CallOptions.html|CallOptions} for more details.
    * @returns {Promise} - The promise which resolves to an array.
@@ -605,7 +608,7 @@ export class GlobalFrontendSettingsServiceClient {
     this.initialize().catch(err => {
       throw err;
     });
-    this._log.info('patch request %j', request);
+    this._log.debug('patch request %j', request);
     const wrappedCallback:
       | Callback<
           protos.google.cloud.compute.v1beta.IGlobalFrontendSettingsPatchResponse,
@@ -616,7 +619,7 @@ export class GlobalFrontendSettingsServiceClient {
         >
       | undefined = callback
       ? (error, response, options, rawResponse) => {
-          this._log.info('patch response %j', response);
+          this._log.debug('patch response %j', response);
           callback!(error, response, options, rawResponse); // We verified callback above.
         }
       : undefined;
@@ -631,7 +634,7 @@ export class GlobalFrontendSettingsServiceClient {
           ),
           {} | undefined,
         ]) => {
-          this._log.info('patch response %j', response);
+          this._log.debug('patch response %j', response);
           return [response, options, rawResponse];
         },
       )

@@ -24,6 +24,8 @@ import "google/chat/v1/annotation.proto";
 import "google/chat/v1/attachment.proto";
 import "google/chat/v1/contextual_addon.proto";
 import "google/chat/v1/deletion_metadata.proto";
+import "google/chat/v1/elements.proto";
+import "google/chat/v1/icon.proto";
 import "google/chat/v1/markup_syntax.proto";
 import "google/chat/v1/matched_url.proto";
 import "google/chat/v1/reaction.proto";
@@ -70,9 +72,11 @@ message Message {
   // Output only. The user who created the message.
   // If your Chat app [authenticates as a
   // user](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user),
-  // the output populates the
+  // the output only populates the
   // [user](https://developers.google.com/workspace/chat/api/reference/rest/v1/User)
-  // `name` and `type`.
+  // `name` and `type` fields for both internal and external users, unless they
+  // are members of the space or have a prior affinity, like a direct message
+  // (DM) conversation, with the calling user.
   User sender = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
 
   // Optional. Immutable. For spaces created in Chat, the time at which the
@@ -279,6 +283,22 @@ message Message {
   repeated AccessoryWidget accessory_widgets = 44
       [(google.api.field_behavior) = OPTIONAL];
 
+  // Optional. Additional message components, including inline `citations`
+  // (where each citation is associated with a specific portion of the message
+  // text) and `cited_sources` (which are general references used to generate
+  // the response and are not directly linked to specific segments of the text).
+  //
+  // On input, provide `elements` when creating or updating a message. On
+  // output, both `citations` and `cited_sources` are populated when reading a
+  // message that contains them. Callers can read structured citation metadata
+  // from `elements`, while `formatted_text` also includes inline citation tags
+  // or source links depending on `markup_syntax`.
+  //
+  // These differ from `annotations`, which are output-only and offer
+  // supplementary information tied to message fragments or the entire message
+  // text.
+  Elements elements = 45 [(google.api.field_behavior) = OPTIONAL];
+
   // Optional. Specifies how the server interprets the message `text` field
   // content.
   MarkupSyntax markup_syntax = 47 [(google.api.field_behavior) = OPTIONAL];
@@ -431,6 +451,29 @@ message Thread {
   // thread created by a person or another Chat app, specify the thread `name`
   // field instead.
   string thread_key = 3 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Thread metadata for rendering and managing this thread as a
+  // session. For details, see [Organize conversations into
+  // sessions](https://developers.google.com/workspace/chat/sessions).
+  ThreadMetadata thread_metadata = 5 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Thread metadata used to render and manage a session in Google Chat.
+// Only applicable to agentic features enabled apps.
+message ThreadMetadata {
+  // Optional. Title of the thread. A title describing the session's topic.
+  //
+  // The maximum length is 1024 characters.
+  //
+  // If not specified, it defaults to the first message in the session.
+  string title = 1 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Icon of the thread. An icon displayed next to the session title.
+  //
+  // Only material icons are supported. If not specified, it defaults to the
+  // [Notes](https://fonts.google.com/icons?selected=Material+Symbols+Outlined:notes)
+  // Material Icon.
+  Icon icon = 2 [(google.api.field_behavior) = OPTIONAL];
 }
 
 // Parameters that a Chat app can use to configure how its response is posted.
@@ -873,7 +916,31 @@ message CardWithId {
 
   // A card. Maximum size is 32 KB.
   google.apps.card.v1.Card card = 2;
+
+  // Output only. The app that owns the card.
+  User owner_user = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
 }
+
+// Request message for ReplaceMessageCards API method.
+message ReplaceMessageCardsRequest {
+  // Required. The resource name of the message.
+  //
+  // Format: `spaces/{space}/messages/{message}`
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = { type: "chat.googleapis.com/Message" }
+  ];
+
+  // Optional. An array of
+  // [cards](https://developers.google.com/workspace/chat/api/reference/rest/v1/cards)
+  // to be included in the message. These cards will replace the existing cards
+  // of the message. If empty, the original cards included in the message will
+  // be cleared.
+  repeated CardWithId cards_v2 = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Response message for ReplaceMessageCards API.
+message ReplaceMessageCardsResponse {}
 
 // Request message for searching messages.
 message SearchMessagesRequest {

@@ -5,6 +5,74 @@
   "protoPackage": "google.cloud.sql.v1",
   "libraryPackage": "@google-cloud/sql",
   "services": {
+    "BlueGreenDeploymentsService": {
+      "clients": {
+        "grpc": {
+          "libraryClient": "BlueGreenDeploymentsServiceClient",
+          "rpcs": {
+            "CreateBlueGreenDeployment": {
+              "methods": [
+                "createBlueGreenDeployment"
+              ]
+            },
+            "GetBlueGreenDeployment": {
+              "methods": [
+                "getBlueGreenDeployment"
+              ]
+            },
+            "SwitchoverBlueGreenDeployment": {
+              "methods": [
+                "switchoverBlueGreenDeployment"
+              ]
+            },
+            "DeleteBlueGreenDeployment": {
+              "methods": [
+                "deleteBlueGreenDeployment"
+              ]
+            },
+            "ListBlueGreenDeployments": {
+              "methods": [
+                "listBlueGreenDeployments",
+                "listBlueGreenDeploymentsStream",
+                "listBlueGreenDeploymentsAsync"
+              ]
+            }
+          }
+        },
+        "grpc-fallback": {
+          "libraryClient": "BlueGreenDeploymentsServiceClient",
+          "rpcs": {
+            "CreateBlueGreenDeployment": {
+              "methods": [
+                "createBlueGreenDeployment"
+              ]
+            },
+            "GetBlueGreenDeployment": {
+              "methods": [
+                "getBlueGreenDeployment"
+              ]
+            },
+            "SwitchoverBlueGreenDeployment": {
+              "methods": [
+                "switchoverBlueGreenDeployment"
+              ]
+            },
+            "DeleteBlueGreenDeployment": {
+              "methods": [
+                "deleteBlueGreenDeployment"
+              ]
+            },
+            "ListBlueGreenDeployments": {
+              "methods": [
+                "listBlueGreenDeployments",
+                "listBlueGreenDeploymentsStream",
+                "listBlueGreenDeploymentsAsync"
+              ]
+            }
+          }
+        }
+      }
+    },
     "SqlAvailableDatabaseVersionsService": {
       "clients": {
         "grpc": {
@@ -444,6 +512,16 @@
                 "restart"
               ]
             },
+            "Start": {
+              "methods": [
+                "start"
+              ]
+            },
+            "Stop": {
+              "methods": [
+                "stop"
+              ]
+            },
             "RestoreBackup": {
               "methods": [
                 "restoreBackup"
@@ -524,6 +602,11 @@
                 "getLatestRecoveryTime"
               ]
             },
+            "ExecuteSqlReadOnly": {
+              "methods": [
+                "executeSqlReadOnly"
+              ]
+            },
             "ExecuteSql": {
               "methods": [
                 "executeSql"
@@ -547,6 +630,11 @@
             "PointInTimeRestore": {
               "methods": [
                 "pointInTimeRestore"
+              ]
+            },
+            "ReconcileNetworking": {
+              "methods": [
+                "reconcileNetworking"
               ]
             }
           }
@@ -664,6 +752,16 @@
                 "restart"
               ]
             },
+            "Start": {
+              "methods": [
+                "start"
+              ]
+            },
+            "Stop": {
+              "methods": [
+                "stop"
+              ]
+            },
             "RestoreBackup": {
               "methods": [
                 "restoreBackup"
@@ -744,6 +842,11 @@
                 "getLatestRecoveryTime"
               ]
             },
+            "ExecuteSqlReadOnly": {
+              "methods": [
+                "executeSqlReadOnly"
+              ]
+            },
             "ExecuteSql": {
               "methods": [
                 "executeSql"
@@ -767,6 +870,11 @@
             "PointInTimeRestore": {
               "methods": [
                 "pointInTimeRestore"
+              ]
+            },
+            "ReconcileNetworking": {
+              "methods": [
+                "reconcileNetworking"
               ]
             }
           }
@@ -853,6 +961,21 @@
               "methods": [
                 "list"
               ]
+            },
+            "UpdateCustomerManagedCertificate": {
+              "methods": [
+                "updateCustomerManagedCertificate"
+              ]
+            },
+            "DeleteCustomerManagedCertificate": {
+              "methods": [
+                "deleteCustomerManagedCertificate"
+              ]
+            },
+            "ListCustomerManagedCertificates": {
+              "methods": [
+                "listCustomerManagedCertificates"
+              ]
             }
           }
         },
@@ -877,6 +1000,21 @@
             "List": {
               "methods": [
                 "list"
+              ]
+            },
+            "UpdateCustomerManagedCertificate": {
+              "methods": [
+                "updateCustomerManagedCertificate"
+              ]
+            },
+            "DeleteCustomerManagedCertificate": {
+              "methods": [
+                "deleteCustomerManagedCertificate"
+              ]
+            },
+            "ListCustomerManagedCertificates": {
+              "methods": [
+                "listCustomerManagedCertificates"
               ]
             }
           }
@@ -965,6 +1103,70 @@
             "Update": {
               "methods": [
                 "update"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "SqlWorkloadCapturesService": {
+      "clients": {
+        "grpc": {
+          "libraryClient": "SqlWorkloadCapturesServiceClient",
+          "rpcs": {
+            "Start": {
+              "methods": [
+                "start"
+              ]
+            },
+            "Stop": {
+              "methods": [
+                "stop"
+              ]
+            },
+            "StartReplay": {
+              "methods": [
+                "startReplay"
+              ]
+            },
+            "StopReplay": {
+              "methods": [
+                "stopReplay"
+              ]
+            },
+            "List": {
+              "methods": [
+                "list"
+              ]
+            }
+          }
+        },
+        "grpc-fallback": {
+          "libraryClient": "SqlWorkloadCapturesServiceClient",
+          "rpcs": {
+            "Start": {
+              "methods": [
+                "start"
+              ]
+            },
+            "Stop": {
+              "methods": [
+                "stop"
+              ]
+            },
+            "StartReplay": {
+              "methods": [
+                "startReplay"
+              ]
+            },
+            "StopReplay": {
+              "methods": [
+                "stopReplay"
+              ]
+            },
+            "List": {
+              "methods": [
+                "list"
               ]
             }
           }

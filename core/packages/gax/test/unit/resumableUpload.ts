@@ -17,10 +17,22 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import assert from 'assert';
+import * as fs from 'fs';
+import {
+  Compute,
+  GoogleAuth,
+  OAuth2Client,
+  PassThroughClient,
+} from 'google-auth-library';
+import * as googleProtoFiles from 'google-proto-files';
 import {afterEach, describe, it} from 'mocha';
+import * as Module from 'module';
+import * as path from 'path';
 import * as protobuf from 'protobufjs';
 import {Readable} from 'stream';
 import * as sinon from 'sinon';
+import * as ts from 'typescript';
+import * as vm from 'vm';
 
 import * as gax from '../../src';
 import {createApiCall} from '../../src/createApiCall';
@@ -289,7 +301,7 @@ describe('resumable upload', () => {
       const command = commandOf(opts);
       if (command === 'start') {
         return resumableUploadResponse(200, {
-          'x-goog-upload-url': SESSION_URL,
+          'x-goog-upload-url': 'https://example.com:8443/upload/session-123',
           'x-goog-upload-status': 'active',
         });
       }
@@ -1663,5 +1675,1169 @@ describe('resumable upload', () => {
       }),
       /did not include a x-goog-upload-size-received header/i,
     );
+  });
+
+  it('applies x-goog-upload-chunk-granularity from a recovery query when resuming', async () => {
+    const requests: MockRequestOptions[] = [];
+    const observedChunkSizes: Array<number | null> = [];
+    const auth = mockAuth(async opts => {
+      requests.push(opts);
+      const command = commandOf(opts);
+      if (command === 'query') {
+        return resumableUploadResponse(200, {
+          'x-goog-upload-status': 'active',
+          'x-goog-upload-size-received': String(GRANULARITY),
+          'x-goog-upload-chunk-granularity': String(GRANULARITY),
+        });
+      }
+      if (command === 'upload') {
+        if (bodyLength(opts) % GRANULARITY !== 0) {
+          return resumableUploadResponse(400, {
+            'x-goog-upload-status': 'active',
+          });
+        }
+        return resumableUploadResponse(200, {'x-goog-upload-status': 'active'});
+      }
+      if (command === 'upload, finalize') {
+        return resumableUploadResponse(
+          200,
+          {'x-goog-upload-status': 'final'},
+          JSON.stringify({name: 'complete'}),
+        );
+      }
+      throw new Error(`Unexpected command: ${command}`);
+    });
+
+    const payload = Buffer.alloc(2 * GRANULARITY + 128, 0x5a);
+    const helper = new gax.ResumableUploadSession(buildContext(auth));
+    await helper.start({
+      uploadSource: bufferSource(payload).source,
+      chunkSize: GRANULARITY / 2,
+      resumeUrl: SESSION_URL,
+      onProgress: () => {
+        observedChunkSizes.push(helper.chunkSize);
+      },
+    });
+    assert.strictEqual(helper.chunkSize, GRANULARITY);
+    const response = await helper.finished();
+    assert.deepStrictEqual(response, {name: 'complete'});
+    assert.ok(
+      observedChunkSizes.every(size => size === GRANULARITY),
+      `expected all onProgress calls to observe chunkSize=${GRANULARITY}, got ${JSON.stringify(observedChunkSizes)}`,
+    );
+    assert.deepStrictEqual(
+      requests.map(r => commandOf(r)),
+      ['query', 'upload', 'upload, finalize'],
+    );
+    assert.strictEqual(offsetOf(requests[1]), GRANULARITY);
+    assert.strictEqual(bodyLength(requests[1]), GRANULARITY);
+    assert.strictEqual(offsetOf(requests[2]), 2 * GRANULARITY);
+    assert.strictEqual(bodyLength(requests[2]), 128);
+  });
+
+  it('resumes across sessions using the negotiated chunkSize when query omits granularity', async () => {
+    const requests: MockRequestOptions[] = [];
+    let committed = 0;
+    const payload = Buffer.alloc(2 * GRANULARITY + 64, 0x3c);
+
+    const auth = mockAuth(async opts => {
+      requests.push(opts);
+      const command = commandOf(opts);
+      if (command === 'start') {
+        return resumableUploadResponse(200, {
+          'x-goog-upload-url': SESSION_URL,
+          'x-goog-upload-status': 'active',
+          'x-goog-upload-chunk-granularity': String(GRANULARITY),
+        });
+      }
+      if (command === 'query') {
+        // Server does not repeat x-goog-upload-chunk-granularity on query.
+        return resumableUploadResponse(200, {
+          'x-goog-upload-status': 'active',
+          'x-goog-upload-size-received': String(committed),
+        });
+      }
+      if (command === 'upload') {
+        const len = bodyLength(opts);
+        if (len % GRANULARITY !== 0) {
+          return resumableUploadResponse(400, {
+            'x-goog-upload-status': 'active',
+          });
+        }
+        committed += len;
+        return resumableUploadResponse(200, {'x-goog-upload-status': 'active'});
+      }
+      if (command === 'upload, finalize') {
+        committed += bodyLength(opts);
+        return resumableUploadResponse(
+          200,
+          {'x-goog-upload-status': 'final'},
+          JSON.stringify({name: 'complete'}),
+        );
+      }
+      throw new Error(`Unexpected command: ${command}`);
+    });
+
+    const session1 = new gax.ResumableUploadSession(buildContext(auth));
+    let pausedHandle: {uploadUrl: string; chunkSize: number} | null = null;
+    await session1.start({
+      uploadSource: bufferSource(payload).source,
+      chunkSize: GRANULARITY / 2,
+      onProgress: progress => {
+        if (progress.bytesUploaded >= GRANULARITY && !pausedHandle) {
+          pausedHandle = {
+            uploadUrl: progress.uploadUrl,
+            chunkSize: session1.chunkSize!,
+          };
+          throw new Error('user pause');
+        }
+      },
+    });
+    await assert.rejects(session1.finished(), /user pause/);
+    assert.ok(pausedHandle);
+    const handle = pausedHandle as {uploadUrl: string; chunkSize: number};
+    assert.strictEqual(handle.chunkSize, GRANULARITY);
+
+    const session2 = new gax.ResumableUploadSession(buildContext(auth));
+    await session2.start({
+      uploadSource: bufferSource(payload).source,
+      resumeUrl: handle.uploadUrl,
+      chunkSize: handle.chunkSize,
+    });
+    const response = await session2.finished();
+    assert.deepStrictEqual(response, {name: 'complete'});
+    assert.strictEqual(committed, payload.length);
+  });
+
+  it('restarts chunk transmission with the aligned chunk size when a mid-transfer recovery query returns granularity', async () => {
+    const requests: MockRequestOptions[] = [];
+    let firstUploadFailed = false;
+    const auth = mockAuth(async opts => {
+      requests.push(opts);
+      const command = commandOf(opts);
+      if (command === 'start') {
+        return resumableUploadResponse(200, {
+          'x-goog-upload-url': SESSION_URL,
+          'x-goog-upload-status': 'active',
+        });
+      }
+      if (command === 'upload') {
+        if (!firstUploadFailed && bodyLength(opts) < GRANULARITY) {
+          firstUploadFailed = true;
+          return resumableUploadResponse(400, {
+            'x-goog-upload-status': 'active',
+          });
+        }
+        return resumableUploadResponse(200, {'x-goog-upload-status': 'active'});
+      }
+      if (command === 'query') {
+        return resumableUploadResponse(200, {
+          'x-goog-upload-status': 'active',
+          'x-goog-upload-size-received': '0',
+          'x-goog-upload-chunk-granularity': String(GRANULARITY),
+        });
+      }
+      if (command === 'upload, finalize') {
+        return resumableUploadResponse(
+          200,
+          {'x-goog-upload-status': 'final'},
+          JSON.stringify({name: 'complete'}),
+        );
+      }
+      throw new Error(`Unexpected command: ${command}`);
+    });
+
+    const payload = Buffer.alloc(GRANULARITY + 32, 0x77);
+    const helper = new gax.ResumableUploadSession(buildContext(auth));
+    await helper.start({
+      uploadSource: bufferSource(payload).source,
+      chunkSize: GRANULARITY / 2,
+    });
+    const response = await helper.finished();
+    assert.deepStrictEqual(response, {name: 'complete'});
+    assert.strictEqual(helper.chunkSize, GRANULARITY);
+    assert.deepStrictEqual(
+      requests.map(r => commandOf(r)),
+      ['start', 'upload', 'query', 'upload', 'upload, finalize'],
+    );
+    assert.strictEqual(bodyLength(requests[1]), GRANULARITY / 2);
+    assert.strictEqual(bodyLength(requests[3]), GRANULARITY);
+    assert.strictEqual(bodyLength(requests[4]), 32);
+  });
+
+  it('retries the start command when the response is missing both status and url headers or has an empty url header', async () => {
+    const requests: MockRequestOptions[] = [];
+    let startAttempts = 0;
+    const auth = mockAuth(async opts => {
+      requests.push(opts);
+      const command = commandOf(opts);
+      if (command === 'start') {
+        startAttempts += 1;
+        if (startAttempts === 1) {
+          return resumableUploadResponse(200, {});
+        }
+        if (startAttempts === 2) {
+          return resumableUploadResponse(200, {'x-goog-upload-url': ''});
+        }
+        return resumableUploadResponse(200, {
+          'x-goog-upload-url': SESSION_URL,
+          'x-goog-upload-status': 'active',
+        });
+      }
+      if (command === 'upload, finalize') {
+        return resumableUploadResponse(
+          200,
+          {'x-goog-upload-status': 'final'},
+          JSON.stringify({name: 'complete'}),
+        );
+      }
+      throw new Error(`Unexpected command: ${command}`);
+    });
+
+    const helper = new gax.ResumableUploadSession(buildContext(auth));
+    await helper.start({
+      uploadSource: bufferSource(Buffer.alloc(64)).source,
+      chunkSize: GRANULARITY,
+      retry: {
+        backoffSettings: {
+          maxRetries: 2,
+          initialRetryDelayMillis: 1,
+          retryDelayMultiplier: 1.0,
+          maxRetryDelayMillis: 5,
+          initialRpcTimeoutMillis: 1000,
+          rpcTimeoutMultiplier: 1.0,
+          maxRpcTimeoutMillis: 1000,
+          totalTimeoutMillis: 10000,
+        },
+      },
+    });
+    const response = await helper.finished();
+    assert.deepStrictEqual(response, {name: 'complete'});
+    assert.strictEqual(startAttempts, 3);
+    assert.deepStrictEqual(
+      requests.map(r => commandOf(r)),
+      ['start', 'start', 'start', 'upload, finalize'],
+    );
+  });
+
+  it('includes the underlying failure message when retries are exhausted', async () => {
+    const fastRetry = {
+      backoffSettings: {
+        maxRetries: 1,
+        initialRetryDelayMillis: 1,
+        retryDelayMultiplier: 1.0,
+        maxRetryDelayMillis: 1,
+        initialRpcTimeoutMillis: 1000,
+        rpcTimeoutMultiplier: 1.0,
+        maxRpcTimeoutMillis: 1000,
+        totalTimeoutMillis: 10000,
+      },
+    };
+
+    // 1. sendCommandWithRetry exhaustion on start
+    const startAuth = mockAuth(async () => {
+      throw new Error('Could not load the default credentials');
+    });
+    const startHelper = new gax.ResumableUploadSession(buildContext(startAuth));
+    await assert.rejects(
+      startHelper.start({
+        uploadSource: bufferSource(Buffer.alloc(64)).source,
+        chunkSize: GRANULARITY,
+        retry: fastRetry,
+      }),
+      /^Error: Exceeded the maximum number of retries \(1\) while sending the resumable upload command "start": Could not load the default credentials$/,
+    );
+
+    // 2. transmitChunk recovery retry exhaustion
+    const chunkAuth = mockAuth(async opts => {
+      const command = commandOf(opts);
+      if (command === 'start') {
+        return resumableUploadResponse(200, {
+          'x-goog-upload-url': SESSION_URL,
+          'x-goog-upload-status': 'active',
+        });
+      }
+      if (command === 'upload, finalize') {
+        return resumableUploadResponse(412, {'x-goog-upload-status': 'active'});
+      }
+      if (command === 'query') {
+        return resumableUploadResponse(200, {
+          'x-goog-upload-status': 'active',
+          'x-goog-upload-size-received': '0',
+        });
+      }
+      throw new Error(`Unexpected command: ${command}`);
+    });
+    const chunkHelper = new gax.ResumableUploadSession(buildContext(chunkAuth));
+    await chunkHelper.start({
+      uploadSource: bufferSource(Buffer.alloc(64)).source,
+      chunkSize: GRANULARITY,
+      retry: fastRetry,
+    });
+    await assert.rejects(
+      chunkHelper.finished(),
+      /^Error: Exceeded the maximum number of recovery retries \(1\) without forward progress at byte offset 0: Resumable upload state mismatch: HTTP 412\.$/,
+    );
+
+    // 3. transmitFinalize recovery retry exhaustion
+    const finalizeAuth = mockAuth(async opts => {
+      const command = commandOf(opts);
+      if (command === 'start') {
+        return resumableUploadResponse(200, {
+          'x-goog-upload-url': SESSION_URL,
+          'x-goog-upload-status': 'active',
+        });
+      }
+      if (command === 'finalize') {
+        return resumableUploadResponse(412, {'x-goog-upload-status': 'active'});
+      }
+      if (command === 'query') {
+        return resumableUploadResponse(200, {
+          'x-goog-upload-status': 'active',
+          'x-goog-upload-size-received': '0',
+        });
+      }
+      throw new Error(`Unexpected command: ${command}`);
+    });
+    const finalizeHelper = new gax.ResumableUploadSession(
+      buildContext(finalizeAuth),
+    );
+    await finalizeHelper.start({
+      uploadSource: bufferSource(Buffer.alloc(0)).source,
+      chunkSize: GRANULARITY,
+      retry: fastRetry,
+    });
+    await assert.rejects(
+      finalizeHelper.finished(),
+      /^Error: Exceeded the maximum number of recovery retries \(1\) while finalizing at byte offset 0: Resumable upload state mismatch: HTTP 412\.$/,
+    );
+  });
+
+  it('ignores zero x-goog-upload-chunk-granularity header values', async () => {
+    const auth = mockAuth(async opts => {
+      const command = commandOf(opts);
+      if (command === 'start') {
+        return resumableUploadResponse(200, {
+          'x-goog-upload-url': SESSION_URL,
+          'x-goog-upload-status': 'active',
+          'x-goog-upload-chunk-granularity': String(GRANULARITY),
+        });
+      }
+      if (command === 'upload') {
+        if (offsetOf(opts) === 0) {
+          return resumableUploadResponse(412, {
+            'x-goog-upload-status': 'active',
+          });
+        }
+        return resumableUploadResponse(200, {'x-goog-upload-status': 'active'});
+      }
+      if (command === 'query') {
+        return resumableUploadResponse(200, {
+          'x-goog-upload-status': 'active',
+          'x-goog-upload-size-received': String(GRANULARITY),
+          'x-goog-upload-chunk-granularity': '0',
+        });
+      }
+      if (command === 'upload, finalize') {
+        return resumableUploadResponse(
+          200,
+          {'x-goog-upload-status': 'final'},
+          JSON.stringify({name: 'complete'}),
+        );
+      }
+      throw new Error(`Unexpected command: ${command}`);
+    });
+
+    const payload = Buffer.alloc(GRANULARITY + 32, 0x33);
+    const helper = new gax.ResumableUploadSession(buildContext(auth));
+    await helper.start({
+      uploadSource: bufferSource(payload).source,
+      chunkSize: GRANULARITY / 2,
+    });
+    const response = await helper.finished();
+    assert.deepStrictEqual(response, {name: 'complete'});
+    assert.strictEqual(helper.chunkSize, GRANULARITY);
+  });
+
+  it('restarts on unaligned partial commit and preserves aligned partial-commit tail across retries without duplicate progress', async () => {
+    // Part 1: Partial commit with newly negotiated granularity that leaves an
+    // unaligned tail must restart from serverOffset instead of sending the tail.
+    const requests1: MockRequestOptions[] = [];
+    const progress1: number[] = [];
+    let firstUpload1 = true;
+    const auth1 = mockAuth(async opts => {
+      requests1.push(opts);
+      const command = commandOf(opts);
+      if (command === 'start') {
+        return resumableUploadResponse(200, {
+          'x-goog-upload-url': SESSION_URL,
+          'x-goog-upload-status': 'active',
+        });
+      }
+      if (command === 'upload') {
+        if (firstUpload1) {
+          firstUpload1 = false;
+          return resumableUploadResponse(412, {
+            'x-goog-upload-status': 'active',
+          });
+        }
+        return resumableUploadResponse(200, {'x-goog-upload-status': 'active'});
+      }
+      if (command === 'query') {
+        return resumableUploadResponse(200, {
+          'x-goog-upload-status': 'active',
+          'x-goog-upload-size-received': '100',
+          'x-goog-upload-chunk-granularity': String(GRANULARITY),
+        });
+      }
+      if (command === 'upload, finalize') {
+        return resumableUploadResponse(
+          200,
+          {'x-goog-upload-status': 'final'},
+          JSON.stringify({name: 'complete'}),
+        );
+      }
+      throw new Error(`Unexpected command: ${command}`);
+    });
+
+    const payload1 = Buffer.alloc(100 + GRANULARITY * 2 + 32, 0x44);
+    const src1 = bufferSource(payload1);
+    const helper1 = new gax.ResumableUploadSession(buildContext(auth1));
+    await helper1.start({
+      uploadSource: src1.source,
+      chunkSize: GRANULARITY * 2,
+      onProgress: status => {
+        progress1.push(status.bytesUploaded);
+      },
+    });
+    await helper1.finished();
+    assert.strictEqual(src1.streams.length, 2);
+    assert.strictEqual(bodyLength(requests1[3]), GRANULARITY * 2);
+    // Progress at offset 100 is reported once (not duplicated by RestartUploadError).
+    assert.deepStrictEqual(progress1, [
+      100,
+      100 + GRANULARITY * 2,
+      payload1.length,
+    ]);
+
+    // Part 2: Valid aligned partial-commit tail (768 bytes with granularity 256
+    // and chunkSize 1024) that subsequently fails at the same offset does NOT
+    // trigger a false RestartUploadError.
+    let uploadCalls2 = 0;
+    const auth2 = mockAuth(async opts => {
+      const command = commandOf(opts);
+      if (command === 'start') {
+        return resumableUploadResponse(200, {
+          'x-goog-upload-url': SESSION_URL,
+          'x-goog-upload-status': 'active',
+          'x-goog-upload-chunk-granularity': String(GRANULARITY),
+        });
+      }
+      if (command === 'upload') {
+        uploadCalls2 += 1;
+        if (uploadCalls2 <= 2) {
+          return resumableUploadResponse(412, {
+            'x-goog-upload-status': 'active',
+          });
+        }
+        return resumableUploadResponse(200, {'x-goog-upload-status': 'active'});
+      }
+      if (command === 'query') {
+        return resumableUploadResponse(200, {
+          'x-goog-upload-status': 'active',
+          'x-goog-upload-size-received': String(GRANULARITY),
+          'x-goog-upload-chunk-granularity': String(GRANULARITY),
+        });
+      }
+      if (command === 'upload, finalize') {
+        return resumableUploadResponse(
+          200,
+          {'x-goog-upload-status': 'final'},
+          JSON.stringify({name: 'complete'}),
+        );
+      }
+      throw new Error(`Unexpected command: ${command}`);
+    });
+
+    const payload2 = Buffer.alloc(GRANULARITY * 4 + 32, 0x55);
+    const src2 = bufferSource(payload2);
+    const helper2 = new gax.ResumableUploadSession(buildContext(auth2));
+    await helper2.start({
+      uploadSource: src2.source,
+      chunkSize: GRANULARITY * 4,
+      retry: {
+        backoffSettings: {
+          maxRetries: 2,
+          initialRetryDelayMillis: 1,
+          retryDelayMultiplier: 1.0,
+          maxRetryDelayMillis: 1,
+          initialRpcTimeoutMillis: 1000,
+          rpcTimeoutMultiplier: 1.0,
+          maxRpcTimeoutMillis: 1000,
+          totalTimeoutMillis: 10000,
+        },
+      },
+    });
+    await helper2.finished();
+    // Stream was only opened once (at offset 0), never reopened at offset 256.
+    assert.strictEqual(src2.streams.length, 1);
+  });
+
+  it('validates universeDomain parity in start()', async () => {
+    const startParams = () => ({
+      uploadSource: bufferSource(Buffer.alloc(16)).source,
+      chunkSize: GRANULARITY,
+    });
+    const cases: Array<{
+      auth: GoogleAuth | OAuth2Client;
+      universeDomain?: string;
+      expected: RegExp;
+    }> = [
+      {
+        auth: new GoogleAuth({
+          authClient: new OAuth2Client({universeDomain: 'googleapis.com'}),
+        }),
+        universeDomain: 'custom.example.com',
+        expected:
+          /configured universe domain \(custom\.example\.com\) does not match.*\(googleapis\.com\)/,
+      },
+      {
+        auth: new GoogleAuth({
+          authClient: new OAuth2Client({universeDomain: 'custom.example.com'}),
+        }),
+        expected:
+          /configured universe domain \(googleapis\.com\) does not match.*\(custom\.example\.com\)/,
+      },
+      {
+        auth: new OAuth2Client({universeDomain: 'custom.example.com'}),
+        universeDomain: 'googleapis.com',
+        expected:
+          /configured universe domain \(googleapis\.com\) does not match.*\(custom\.example\.com\)/,
+      },
+    ];
+    for (const {auth, universeDomain, expected} of cases) {
+      const reqStub = sinon.stub(auth, 'request');
+      const helper = new gax.ResumableUploadSession(
+        buildContext(auth, {universeDomain}),
+      );
+      const finished = helper.finished();
+      const isUniverseMismatch = (err: unknown) =>
+        err instanceof gax.GoogleError &&
+        err.code === Status.UNAUTHENTICATED &&
+        expected.test(err.message);
+      await assert.rejects(helper.start(startParams()), isUniverseMismatch);
+      await assert.rejects(finished, isUniverseMismatch);
+      assert.strictEqual(reqStub.callCount, 0);
+    }
+
+    const okClients = [
+      new OAuth2Client({universeDomain: 'custom.example.com'}),
+      new Compute(),
+      new PassThroughClient(),
+    ];
+    for (const authClient of okClients) {
+      const auth = new GoogleAuth({authClient});
+      sinon.stub(auth, 'request').callsFake(async (opts: any) => {
+        if (commandOf(opts) === 'start') {
+          return resumableUploadResponse(200, {
+            'x-goog-upload-url': SESSION_URL,
+            'x-goog-upload-status': 'active',
+          }) as any;
+        }
+        return resumableUploadResponse(
+          200,
+          {'x-goog-upload-status': 'final'},
+          JSON.stringify({name: 'ok'}),
+        ) as any;
+      });
+      const helper = new gax.ResumableUploadSession(
+        buildContext(auth, {universeDomain: 'custom.example.com'}),
+      );
+      await helper.start(startParams());
+      assert.deepStrictEqual(await helper.finished(), {name: 'ok'});
+    }
+  });
+
+  it('fails fast on invalid resumeUrl before fetching credentials', async () => {
+    const auth = new GoogleAuth({
+      authClient: new OAuth2Client({universeDomain: 'googleapis.com'}),
+    });
+    const getClientSpy = sinon.spy(auth, 'getClient');
+    const getUniverseSpy = sinon.spy(auth, 'getUniverseDomain');
+    const reqStub = sinon.stub(auth, 'request');
+    const helper = new gax.ResumableUploadSession(buildContext(auth));
+    await assert.rejects(
+      helper.start({
+        uploadSource: bufferSource(Buffer.alloc(16)).source,
+        chunkSize: GRANULARITY,
+        resumeUrl: 'https://evil.com/upload/session-123',
+      }),
+      (err: unknown) =>
+        err instanceof gax.GoogleError && err.code === Status.INVALID_ARGUMENT,
+    );
+    assert.strictEqual(getClientSpy.callCount, 0);
+    assert.strictEqual(getUniverseSpy.callCount, 0);
+    assert.strictEqual(reqStub.callCount, 0);
+  });
+
+  it('aborts before start or query when cancelled or past deadline during universeDomain validation', async () => {
+    let unhandledCount = 0;
+    const onUnhandled = () => {
+      unhandledCount += 1;
+    };
+    process.on('unhandledRejection', onUnhandled);
+    try {
+      for (const resumeUrl of [undefined, SESSION_URL]) {
+        const auth = new GoogleAuth({
+          authClient: new OAuth2Client({universeDomain: 'googleapis.com'}),
+        });
+        let resolveClient!: (client: OAuth2Client) => void;
+        let enteredGetClient!: () => void;
+        const entered = new Promise<void>(resolve => {
+          enteredGetClient = resolve;
+        });
+        const clientPromise = new Promise<OAuth2Client>(resolve => {
+          resolveClient = resolve;
+        });
+        sinon.stub(auth, 'getClient').callsFake(() => {
+          enteredGetClient();
+          return clientPromise;
+        });
+        const reqStub = sinon.stub(auth, 'request');
+        const helper = new gax.ResumableUploadSession(buildContext(auth));
+        const startPromise = helper.start({
+          uploadSource: bufferSource(Buffer.alloc(16)).source,
+          chunkSize: GRANULARITY,
+          resumeUrl,
+        });
+        await entered;
+        helper.cancel();
+        resolveClient(new OAuth2Client({universeDomain: 'googleapis.com'}));
+        await assert.rejects(
+          startPromise,
+          (err: unknown) =>
+            err instanceof gax.GoogleError && err.code === Status.CANCELLED,
+        );
+        await assert.rejects(
+          helper.finished(),
+          (err: unknown) =>
+            err instanceof gax.GoogleError && err.code === Status.CANCELLED,
+        );
+        assert.strictEqual(reqStub.callCount, 0);
+      }
+
+      for (const resumeUrl of [undefined, SESSION_URL]) {
+        const auth = new GoogleAuth({
+          authClient: new OAuth2Client({universeDomain: 'googleapis.com'}),
+        });
+        const client = new OAuth2Client({universeDomain: 'googleapis.com'});
+        const delayedClient = sleep(40).then(() => client);
+        sinon.stub(auth, 'getClient').callsFake(() => delayedClient);
+        const reqStub = sinon.stub(auth, 'request');
+        const helper = new gax.ResumableUploadSession(buildContext(auth));
+        await assert.rejects(
+          helper.start({
+            uploadSource: bufferSource(Buffer.alloc(16)).source,
+            chunkSize: GRANULARITY,
+            globalDeadlineMs: 10,
+            resumeUrl,
+          }),
+          (err: unknown) =>
+            err instanceof gax.GoogleError &&
+            err.code === Status.DEADLINE_EXCEEDED,
+        );
+        await assert.rejects(
+          helper.finished(),
+          (err: unknown) =>
+            err instanceof gax.GoogleError &&
+            err.code === Status.DEADLINE_EXCEEDED,
+        );
+        assert.strictEqual(reqStub.callCount, 0);
+      }
+
+      await sleep(10);
+      assert.strictEqual(unhandledCount, 0);
+    } finally {
+      process.removeListener('unhandledRejection', onUnhandled);
+    }
+  });
+
+  it('validates server-returned uploadUrl scheme, host, port, and credentials', async () => {
+    const badUrls = [
+      'http://example.com/upload/session-123',
+      'file:///etc/passwd',
+      'blob:https://example.com/upload/session-123',
+      'https://example.com:8443/upload/session-123',
+      'https://evil.com/upload/session-123',
+      'https://example.com.evil.com/upload/session-123',
+      'https://user:pass@example.com/upload/session-123',
+      'not-a-valid-url',
+    ];
+    for (const badUrl of badUrls) {
+      const requests: MockRequestOptions[] = [];
+      const auth = mockAuth(async opts => {
+        requests.push(opts);
+        return resumableUploadResponse(200, {'x-goog-upload-url': badUrl});
+      });
+      const helper = new gax.ResumableUploadSession(buildContext(auth));
+      await assert.rejects(
+        helper.start({
+          uploadSource: bufferSource(Buffer.alloc(16)).source,
+          chunkSize: GRANULARITY,
+        }),
+        (err: gax.GoogleError) => err.code === Status.INVALID_ARGUMENT,
+      );
+      helper.cancel();
+      assert.strictEqual(helper.uploadUrl, null);
+      assert.deepStrictEqual(
+        requests.map(r => commandOf(r)),
+        ['start'],
+      );
+    }
+
+    const httpAuth = mockAuth(async opts => {
+      if (commandOf(opts) === 'start') {
+        return resumableUploadResponse(200, {
+          'x-goog-upload-url': 'http://example.com/upload/session-123',
+          'x-goog-upload-status': 'active',
+        });
+      }
+      return resumableUploadResponse(
+        200,
+        {'x-goog-upload-status': 'final'},
+        JSON.stringify({name: 'http-ok'}),
+      );
+    });
+    const httpHelper = new gax.ResumableUploadSession(
+      buildContext(httpAuth, {protocol: 'http', servicePort: 80}),
+    );
+    await httpHelper.start({
+      uploadSource: bufferSource(Buffer.alloc(16)).source,
+      chunkSize: GRANULARITY,
+    });
+    assert.deepStrictEqual(await httpHelper.finished(), {name: 'http-ok'});
+
+    const upgradeAuth = mockAuth(async () =>
+      resumableUploadResponse(200, {'x-goog-upload-url': SESSION_URL}),
+    );
+    const upgradeHelper = new gax.ResumableUploadSession(
+      buildContext(upgradeAuth, {protocol: 'http', servicePort: 80}),
+    );
+    await assert.rejects(
+      upgradeHelper.start({
+        uploadSource: bufferSource(Buffer.alloc(16)).source,
+        chunkSize: GRANULARITY,
+      }),
+      (err: gax.GoogleError) => err.code === Status.INVALID_ARGUMENT,
+    );
+
+    const normalizedRequests: MockRequestOptions[] = [];
+    const normalizedAuth = mockAuth(async opts => {
+      normalizedRequests.push(opts);
+      const command = commandOf(opts);
+      if (command === 'start') {
+        // Omit x-goog-upload-status so sendStart() also runs queryOffset().
+        return resumableUploadResponse(200, {
+          'x-goog-upload-url':
+            '\x00https://EXAMPLE.COM:443/upload/session-123\x01',
+        });
+      }
+      if (command === 'query') {
+        return resumableUploadResponse(200, {
+          'x-goog-upload-status': 'active',
+          'x-goog-upload-size-received': '0',
+        });
+      }
+      return resumableUploadResponse(
+        200,
+        {'x-goog-upload-status': 'final'},
+        JSON.stringify({name: 'normalized-ok'}),
+      );
+    });
+    const normalizedHelper = new gax.ResumableUploadSession(
+      buildContext(normalizedAuth),
+    );
+    await normalizedHelper.start({
+      uploadSource: bufferSource(Buffer.alloc(16)).source,
+      chunkSize: GRANULARITY,
+    });
+    assert.strictEqual(normalizedHelper.uploadUrl, SESSION_URL);
+    assert.deepStrictEqual(await normalizedHelper.finished(), {
+      name: 'normalized-ok',
+    });
+    assert.deepStrictEqual(
+      normalizedRequests.slice(1).map(r => r.url),
+      [SESSION_URL, SESSION_URL],
+    );
+  });
+
+  it('validates resumeUrl and configured endpoint before sending requests', async () => {
+    const noRequestAuth = () =>
+      mockAuth(async () => {
+        throw new Error('Unexpected outbound request');
+      });
+    const badResumeUrls = [
+      '',
+      'not-a-url',
+      '/upload/session-123',
+      'http://127.0.0.1:63981/upload/session-123',
+      'file:///etc/passwd',
+      'blob:https://127.0.0.1:63981/upload/session-123',
+      'https://localhost:65101/upload/session-123',
+      'https://127.0.0.1:65101/upload/session-123',
+      'https://evil.com/upload/session-123',
+      'https://127.0.0.1.evil.com/upload/session-123',
+      'https://user:pass@127.0.0.1:63981/upload/session-123',
+      'https://127.0.0.1:63981\\@evil.com/upload/session-123',
+    ];
+    for (const resumeUrl of badResumeUrls) {
+      const auth = noRequestAuth();
+      const helper = new gax.ResumableUploadSession(
+        buildContext(auth, {
+          servicePath: '127.0.0.1:63981',
+          servicePort: 63981,
+          protocol: 'https',
+        }),
+      );
+      await assert.rejects(
+        helper.start({
+          uploadSource: bufferSource(Buffer.alloc(16)).source,
+          chunkSize: GRANULARITY,
+          resumeUrl,
+        }),
+        (err: gax.GoogleError) => err.code === Status.INVALID_ARGUMENT,
+      );
+      assert.strictEqual(auth.request.callCount, 0);
+      assert.strictEqual(helper.uploadUrl, null);
+    }
+
+    const badEndpoints: Array<Partial<ResumableUploadContext>> = [
+      {servicePath: 'user:pass@example.com'},
+      {servicePath: 'example.com/evil'},
+      {servicePath: 'example.com?foo=bar'},
+      {servicePath: 'example.com#frag'},
+      {protocol: 'ftp'},
+    ];
+    for (const overrides of badEndpoints) {
+      const auth = noRequestAuth();
+      const helper = new gax.ResumableUploadSession(
+        buildContext(auth, overrides),
+      );
+      await assert.rejects(
+        helper.start({
+          uploadSource: bufferSource(Buffer.alloc(16)).source,
+          chunkSize: GRANULARITY,
+        }),
+        (err: gax.GoogleError) => err.code === Status.INVALID_ARGUMENT,
+      );
+      assert.strictEqual(auth.request.callCount, 0);
+    }
+
+    const okRequests: MockRequestOptions[] = [];
+    const okAuth = mockAuth(async opts => {
+      okRequests.push(opts);
+      if (commandOf(opts) === 'query') {
+        return resumableUploadResponse(200, {
+          'x-goog-upload-status': 'active',
+          'x-goog-upload-size-received': '0',
+        });
+      }
+      return resumableUploadResponse(
+        200,
+        {'x-goog-upload-status': 'final'},
+        JSON.stringify({name: 'resumed-ok'}),
+      );
+    });
+    const okHelper = new gax.ResumableUploadSession(buildContext(okAuth));
+    await okHelper.start({
+      uploadSource: bufferSource(Buffer.alloc(16)).source,
+      chunkSize: GRANULARITY,
+      resumeUrl: '\x00https://EXAMPLE.COM:443/upload/session-123\x01',
+    });
+    assert.strictEqual(okHelper.uploadUrl, SESSION_URL);
+    assert.deepStrictEqual(await okHelper.finished(), {name: 'resumed-ok'});
+    assert.deepStrictEqual(
+      okRequests.map(r => r.url),
+      [SESSION_URL, SESSION_URL],
+    );
+  });
+
+  it('exercises generated fixture client auth sharing, initialize gating, and universeDomain forwarding', async () => {
+    const fixtureClientPath = fs.existsSync(
+      path.resolve(
+        __dirname,
+        '../showcase-resumable-upload/fixtures/src/v1beta1/resumable_upload_service_client.ts',
+      ),
+    )
+      ? path.resolve(
+          __dirname,
+          '../showcase-resumable-upload/fixtures/src/v1beta1/resumable_upload_service_client.ts',
+        )
+      : path.resolve(
+          __dirname,
+          '../../../test/showcase-resumable-upload/fixtures/src/v1beta1/resumable_upload_service_client.ts',
+        );
+    const fixtureRootDir = path.resolve(
+      path.dirname(fixtureClientPath),
+      '../..',
+    );
+    const protoRootDir = googleProtoFiles.getProtoPath('..');
+    const fixtureProtoRoot = new protobuf.Root();
+    const origResolvePath = fixtureProtoRoot.resolvePath;
+    fixtureProtoRoot.resolvePath = (origin, target) => {
+      if (path.isAbsolute(target) && fs.existsSync(target)) {
+        return target;
+      }
+      const localPath = path.join(fixtureRootDir, 'protos', target);
+      if (fs.existsSync(localPath)) {
+        return localPath;
+      }
+      const gpfPath = path.join(protoRootDir, target);
+      if (fs.existsSync(gpfPath)) {
+        return gpfPath;
+      }
+      return origResolvePath.call(fixtureProtoRoot, origin, target);
+    };
+    fixtureProtoRoot.loadSync(
+      path.join(
+        fixtureRootDir,
+        'protos/google/showcase/v1beta1/resumable_upload.proto',
+      ),
+    );
+    const fixtureJsonProtos = fixtureProtoRoot.toJSON();
+    const transpiled = ts.transpileModule(
+      fs.readFileSync(fixtureClientPath, 'utf8'),
+      {
+        compilerOptions: {
+          module: ts.ModuleKind.CommonJS,
+          target: ts.ScriptTarget.ES2022,
+          esModuleInterop: true,
+        },
+        fileName: fixtureClientPath,
+      },
+    );
+    const moduleObj: {exports: any} = {exports: {}};
+    const clientDir = path.dirname(fixtureClientPath);
+    const customRequire = (id: string) => {
+      if (id === 'google-gax') {
+        return gax;
+      }
+      if (id === '../../protos/protos.json') {
+        return fixtureJsonProtos;
+      }
+      if (id === '../../../package.json') {
+        return require(path.join(fixtureRootDir, 'package.json'));
+      }
+      if (id.startsWith('.')) {
+        return require(path.resolve(clientDir, id));
+      }
+      return require(id);
+    };
+    const compiled = vm.runInThisContext(Module.wrap(transpiled.outputText), {
+      filename: fixtureClientPath,
+    });
+    compiled(
+      moduleObj.exports,
+      customRequire,
+      moduleObj,
+      fixtureClientPath,
+      clientDir,
+    );
+    const GeneratedClient = moduleObj.exports.ResumableUploadServiceClient;
+
+    const stubSuccessfulUpload = (auth: GoogleAuth) =>
+      sinon.stub(auth, 'request').callsFake(async (opts: any) => {
+        if (commandOf(opts) === 'start') {
+          return resumableUploadResponse(200, {
+            'x-goog-upload-url': SESSION_URL,
+            'x-goog-upload-status': 'active',
+          }) as any;
+        }
+        return resumableUploadResponse(
+          200,
+          {'x-goog-upload-status': 'final'},
+          JSON.stringify({name: 'fixture-ok', size: 16}),
+        ) as any;
+      });
+
+    // 1. Direct `this.auth` sharing in gRPC mode without allocating a separate fallback GrpcClient.
+    {
+      const fallbackGrpcSpy = sinon.spy(gax.fallback, 'GrpcClient');
+      const auth = new GoogleAuth({
+        authClient: new OAuth2Client({universeDomain: 'googleapis.com'}),
+      });
+      const reqStub = stubSuccessfulUpload(auth);
+      const client = new GeneratedClient(
+        {
+          auth,
+          servicePath: 'example.com',
+          port: 443,
+          protocol: 'https',
+          fallback: false,
+        },
+        gax,
+      );
+      try {
+        assert.strictEqual(fallbackGrpcSpy.callCount, 0);
+        assert.strictEqual('_fallbackRest' in client, false);
+        assert.strictEqual(client.auth, auth);
+        const session = await client.uploadMedia({name: 'test'});
+        await session.start({
+          uploadSource: bufferSource(Buffer.alloc(16)).source,
+          chunkSize: GRANULARITY,
+        });
+        assert.deepStrictEqual(await session.finished(), {
+          name: 'fixture-ok',
+          size: '16',
+        });
+        assert.strictEqual(reqStub.callCount, 2);
+      } finally {
+        await client.close();
+        fallbackGrpcSpy.restore();
+      }
+    }
+
+    // 2. `await this.initialize()` & stub-gated rejection without unhandled rejections.
+    let unhandledCount = 0;
+    const onUnhandled = () => {
+      unhandledCount += 1;
+    };
+    process.on('unhandledRejection', onUnhandled);
+    try {
+      for (const fallback of [false, true]) {
+        const auth = new GoogleAuth({
+          authClient: new OAuth2Client({universeDomain: 'googleapis.com'}),
+        });
+        const reqStub = sinon.stub(auth, 'request');
+        const client = new GeneratedClient(
+          {
+            auth,
+            universeDomain: 'custom.example.com',
+            servicePath: 'example.com',
+            port: 443,
+            protocol: 'https',
+            fallback,
+          },
+          gax,
+        );
+        await assert.rejects(
+          client.uploadMedia({name: 'test'}),
+          /configured universe domain \(custom\.example\.com\) does not match.*\(googleapis\.com\)/,
+        );
+        await assert.rejects(
+          client.uploadMedia({name: 'test'}),
+          /configured universe domain \(custom\.example\.com\) does not match.*\(googleapis\.com\)/,
+        );
+        assert.strictEqual(reqStub.callCount, 0);
+
+        // Also verify pre-calling initialize() does not emit unhandled rejections.
+        const client2 = new GeneratedClient(
+          {
+            auth,
+            universeDomain: 'custom.example.com',
+            servicePath: 'example.com',
+            port: 443,
+            protocol: 'https',
+            fallback,
+          },
+          gax,
+        );
+        await assert.rejects(
+          client2.initialize(),
+          /configured universe domain \(custom\.example\.com\) does not match.*\(googleapis\.com\)/,
+        );
+        await sleep(10);
+        await assert.rejects(
+          client2.uploadMedia({name: 'test'}),
+          /configured universe domain \(custom\.example\.com\) does not match.*\(googleapis\.com\)/,
+        );
+      }
+      await sleep(10);
+      assert.strictEqual(unhandledCount, 0);
+    } finally {
+      process.removeListener('unhandledRejection', onUnhandled);
+    }
+
+    // 3. `universeDomain` forwarding from generated client to ResumableUploadSession.
+    for (const fallback of [false, true]) {
+      const auth = new GoogleAuth({
+        authClient: new OAuth2Client({universeDomain: 'custom.example.com'}),
+      });
+      const getUniverseStub = sinon.stub(auth, 'getUniverseDomain');
+      getUniverseStub.onFirstCall().resolves('custom.example.com');
+      getUniverseStub.onSecondCall().resolves('other.example.com');
+      const reqStub = sinon.stub(auth, 'request');
+      const client = new GeneratedClient(
+        {
+          auth,
+          universeDomain: 'custom.example.com',
+          servicePath: 'example.com',
+          port: 443,
+          protocol: 'https',
+          fallback,
+        },
+        gax,
+      );
+      try {
+        const session = await client.uploadMedia({name: 'test'});
+        await assert.rejects(
+          session.start({
+            uploadSource: bufferSource(Buffer.alloc(16)).source,
+            chunkSize: GRANULARITY,
+          }),
+          (err: unknown) =>
+            err instanceof gax.GoogleError &&
+            err.code === Status.UNAUTHENTICATED &&
+            /configured universe domain \(custom\.example\.com\) does not match.*\(other\.example\.com\)/.test(
+              err.message,
+            ),
+        );
+        assert.strictEqual(reqStub.callCount, 0);
+      } finally {
+        await client.close();
+      }
+    }
+
+    // 4. Empty GOOGLE_CLOUD_UNIVERSE_DOMAIN env var resolves via this._opts.universeDomain.
+    const prevUniverseEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+    process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '';
+    try {
+      for (const fallback of [false, true]) {
+        const auth = new GoogleAuth({
+          authClient: new OAuth2Client({universeDomain: 'googleapis.com'}),
+        });
+        const reqStub = stubSuccessfulUpload(auth);
+        const client = new GeneratedClient(
+          {
+            auth,
+            servicePath: 'example.com',
+            port: 443,
+            protocol: 'https',
+            fallback,
+          },
+          gax,
+        );
+        try {
+          const session = await client.uploadMedia({name: 'test'});
+          await session.start({
+            uploadSource: bufferSource(Buffer.alloc(16)).source,
+            chunkSize: GRANULARITY,
+          });
+          assert.deepStrictEqual(await session.finished(), {
+            name: 'fixture-ok',
+            size: '16',
+          });
+          assert.strictEqual(reqStub.callCount, 2);
+        } finally {
+          await client.close();
+        }
+      }
+    } finally {
+      if (prevUniverseEnv === undefined) {
+        delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+      } else {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = prevUniverseEnv;
+      }
+    }
   });
 });

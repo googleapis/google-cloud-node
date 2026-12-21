@@ -1,7 +1,7 @@
 {
   "name": "@google-cloud/speech",
   "description": "Cloud Speech Client Library for Node.js",
-  "version": "8.1.0",
+  "version": "8.3.1",
   "license": "Apache-2.0",
   "author": "Google Inc.",
   "engines": {
@@ -40,17 +40,17 @@
     "docs": "jsdoc -c .jsdoc.js",
     "fix": "gts fix",
     "lint": "gts check",
-    "prepare": "npm run compile-protos && npm run compile",
+    "prepare": "npm run compile",
     "prelint": "cd samples; npm link ../; npm i",
     "postpack": "minifyProtoJson",
     "samples-test": "cd samples/ && npm link ../ && npm i && npm test",
-    "system-test": "c8 mocha --config ../../.mocharc.cjs --no-parallel build/system-test",
-    "test": "c8 mocha --config ../../.mocharc.cjs build/test"
+    "system-test": "node ../../bin/run-test.cjs --config ../../.mocharc.cjs --no-parallel build/system-test",
+    "test": "node ../../bin/run-test.cjs --config ../../.mocharc.cjs build/test"
   },
   "dependencies": {
-    "@google-cloud/common": "^8.0.1",
+    "@google-cloud/common": "^8.2.2",
     "@types/pumpify": "^1.4.4",
-    "google-gax": "^6.0.0",
+    "google-gax": "^6.18.1",
     "pumpify": "^2.0.1",
     "stream-events": "^1.0.5"
   },
