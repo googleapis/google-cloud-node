@@ -15,6 +15,8 @@
  */
 
 import assert from 'assert';
+import http from 'http';
+import {AddressInfo} from 'net';
 
 import {GaxiosError} from 'gaxios';
 import * as logging from 'google-logging-utils';
@@ -238,6 +240,117 @@ describe('unit test', () => {
     assert(await gcp.universe(PROPERTY), VALUE);
 
     scope.done();
+  });
+
+  it('should reject 3xx redirects from the metadata service without retrying', async () => {
+    const metadataScope = nock(HOST)
+      .get(`${PATH}/${TYPE}/${PROPERTY}`)
+      .reply(302, '', {
+        location: 'http://127.0.0.1/computeMetadata/v1/instance/property',
+      });
+    const redirectedScope = nock('http://127.0.0.1')
+      .get(`${PATH}/${TYPE}/${PROPERTY}`)
+      .reply(200, 'forged-token', HEADERS);
+
+    await assert.rejects(
+      gcp.instance({property: PROPERTY}),
+      (err: GaxiosError) => {
+        assert(err instanceof GaxiosError);
+        assert.strictEqual(err.status, 302);
+        assert(!err.message.includes('127.0.0.1'));
+        return true;
+      },
+    );
+    metadataScope.done();
+    assert.strictEqual(redirectedScope.isDone(), false);
+  });
+
+  it('should reject 3xx redirects against real loopback servers without contacting target', async () => {
+    residency.stubs.processEnv?.restore();
+    const savedEnv: Record<string, string | undefined> = {
+      HTTP_PROXY: process.env.HTTP_PROXY,
+      http_proxy: process.env.http_proxy,
+      HTTPS_PROXY: process.env.HTTPS_PROXY,
+      https_proxy: process.env.https_proxy,
+      NO_PROXY: process.env.NO_PROXY,
+    };
+    delete process.env.HTTP_PROXY;
+    delete process.env.http_proxy;
+    delete process.env.HTTPS_PROXY;
+    delete process.env.https_proxy;
+    process.env.NO_PROXY = '127.0.0.1';
+
+    let originHits = 0;
+    let targetHits = 0;
+    let currentStatus = 302;
+    let targetOrigin = '';
+
+    const targetServer = http.createServer((req, res) => {
+      targetHits++;
+      req.resume();
+      res.writeHead(200, {
+        ...HEADERS,
+        connection: 'close',
+      });
+      res.end('forged-token');
+    });
+    const originServer = http.createServer((req, res) => {
+      originHits++;
+      req.resume();
+      res.writeHead(currentStatus, {
+        location: `${targetOrigin}${PATH}/${TYPE}/${PROPERTY}`,
+        connection: 'close',
+      });
+      res.end();
+    });
+
+    await Promise.all([
+      new Promise<void>(resolve =>
+        targetServer.listen(0, '127.0.0.1', resolve),
+      ),
+      new Promise<void>(resolve =>
+        originServer.listen(0, '127.0.0.1', resolve),
+      ),
+    ]);
+    targetOrigin = `http://127.0.0.1:${(targetServer.address() as AddressInfo).port}`;
+    process.env.GCE_METADATA_HOST = `127.0.0.1:${(originServer.address() as AddressInfo).port}`;
+
+    nock.enableNetConnect('127.0.0.1');
+    try {
+      for (const status of [301, 302, 303, 307, 308]) {
+        originHits = 0;
+        targetHits = 0;
+        currentStatus = status;
+
+        await assert.rejects(
+          gcp.instance({property: PROPERTY}),
+          (err: GaxiosError) => {
+            assert(err instanceof GaxiosError);
+            assert.strictEqual(err.status, status);
+            assert(!err.message.includes(targetOrigin));
+            return true;
+          },
+        );
+        assert.strictEqual(originHits, 1);
+        assert.strictEqual(targetHits, 0);
+      }
+    } finally {
+      delete process.env.GCE_METADATA_HOST;
+      for (const [key, value] of Object.entries(savedEnv)) {
+        if (value === undefined) {
+          delete process.env[key];
+        } else {
+          process.env[key] = value;
+        }
+      }
+      nock.disableNetConnect();
+      originServer.closeAllConnections?.();
+      targetServer.closeAllConnections?.();
+      await Promise.all([
+        new Promise<void>(resolve => originServer.close(() => resolve())),
+        new Promise<void>(resolve => targetServer.close(() => resolve())),
+      ]);
+    }
   });
 
   it('should return error when flavor header is incorrect', async () => {
