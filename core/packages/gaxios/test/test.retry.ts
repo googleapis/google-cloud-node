@@ -427,4 +427,32 @@ describe('🛸 retry & exponential backoff', () => {
 
     scope.done();
   });
+
+  it('should not retry on status 0 (e.g., browser opaqueredirect)', async () => {
+    let calls = 0;
+    const opaqueRedirectResponse = {
+      status: 0,
+      statusText: '',
+      type: 'opaqueredirect',
+      ok: false,
+      headers: new Headers(),
+      text: async () => '',
+    } as unknown as Response;
+
+    await assert.rejects(
+      request({
+        url,
+        retry: true,
+        fetchImplementation: async () => {
+          calls++;
+          return opaqueRedirectResponse;
+        },
+      }),
+      (e: Error) => {
+        const cfg = getConfig(e);
+        return cfg!.currentRetryAttempt === 0;
+      },
+    );
+    assert.strictEqual(calls, 1);
+  });
 });
