@@ -167,6 +167,7 @@ async function metadataAccessor<T>(
     params,
     responseType: 'text',
     timeout: requestTimeout(),
+    redirect: 'manual',
   } as GaxiosOptions;
   log.debug('instance request %j', req);
 
