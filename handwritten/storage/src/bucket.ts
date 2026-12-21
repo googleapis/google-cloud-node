@@ -4828,6 +4828,30 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
     return this.id!;
   }
 
+  /**
+   * @deprecated No longer used internally; methods compute per-request retry
+   * limits without mutating shared `storage.retryOptions.autoRetry`.
+   */
+  disableAutoRetryConditionallyIdempotent_(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    coreOpts: any,
+    methodType: AvailableServiceObjectMethods,
+    localPreconditionOptions?: PreconditionOptions,
+  ): void {
+    if (
+      this.shouldDisableAutoRetryConditionallyIdempotent_(
+        coreOpts,
+        methodType,
+        localPreconditionOptions,
+      )
+    ) {
+      this.storage.retryOptions.autoRetry = false;
+    }
+  }
+
+  /**
+   * @internal
+   */
   shouldDisableAutoRetryConditionallyIdempotent_(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     coreOpts: any,

@@ -5014,6 +5014,30 @@ class File extends ServiceObject<File, FileMetadata> {
       .catch(err => dup.destroy(err));
   }
 
+  /**
+   * @deprecated No longer used internally; methods compute per-request retry
+   * limits without mutating shared `storage.retryOptions.autoRetry`.
+   */
+  disableAutoRetryConditionallyIdempotent_(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    coreOpts: any,
+    methodType: AvailableServiceObjectMethods,
+    localPreconditionOptions?: PreconditionOptions,
+  ): void {
+    if (
+      this.shouldDisableAutoRetryConditionallyIdempotent_(
+        coreOpts,
+        methodType,
+        localPreconditionOptions,
+      )
+    ) {
+      this.storage.retryOptions.autoRetry = false;
+    }
+  }
+
+  /**
+   * @internal
+   */
   shouldDisableAutoRetryConditionallyIdempotent_(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     coreOpts: any,
