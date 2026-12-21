@@ -12,9 +12,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+import {EventEmitter} from 'events';
 import * as http from 'http';
 import {AddressInfo} from 'net';
-import {PassThrough, Readable} from 'stream';
+import {PassThrough, Readable, getDefaultHighWaterMark} from 'stream';
 import {describe} from 'mocha';
 import nock from 'nock';
 import {
@@ -30,6 +31,7 @@ import {
   Gaxios,
   GaxiosError,
   GaxiosInterceptor,
+  GaxiosOptions,
   GaxiosOptionsPrepared,
   GaxiosResponse,
 } from 'gaxios';
@@ -1008,7 +1010,7 @@ describe('Storage Transport', () => {
     }
 
     function captureAddedListeners(
-      stream: PassThrough,
+      stream: EventEmitter,
       events: ReadonlyArray<string>,
       fn: () => void,
     ): Map<string, Array<(...args: unknown[]) => void>> {
@@ -1031,7 +1033,7 @@ describe('Storage Transport', () => {
     }
 
     function assertListenersRemoved(
-      stream: PassThrough,
+      stream: EventEmitter,
       addedListeners: Map<string, Array<(...args: unknown[]) => void>>,
     ): void {
       for (const [event, captured] of addedListeners) {
@@ -1081,22 +1083,29 @@ describe('Storage Transport', () => {
         const liveTransport = createLiveTransport(endpoint);
         const media = new PassThrough();
 
-        const reqPromise = liveTransport.makeRequest<{name: string}>({
-          url: '/upload/storage/v1/b/test-bucket/o',
-          method: 'POST',
-          queryParameters: {name: 'streamed.txt', uploadType: 'multipart'},
-          responseType: 'json',
-          multipart: [
-            {
-              headers: new Headers({'Content-Type': 'application/json'}),
-              content: JSON.stringify({name: 'streamed.txt'}),
-            },
-            {
-              headers: new Headers({'Content-Type': 'text/plain'}),
-              content: media,
-            },
-          ],
-        });
+        let reqPromise!: Promise<GaxiosResponse<{name: string}>>;
+        const addedListeners = captureAddedListeners(
+          media,
+          ['error', 'close', 'end'],
+          () => {
+            reqPromise = liveTransport.makeRequest<{name: string}>({
+              url: '/upload/storage/v1/b/test-bucket/o',
+              method: 'POST',
+              queryParameters: {name: 'streamed.txt', uploadType: 'multipart'},
+              responseType: 'json',
+              multipart: [
+                {
+                  headers: new Headers({'Content-Type': 'application/json'}),
+                  content: JSON.stringify({name: 'streamed.txt'}),
+                },
+                {
+                  headers: new Headers({'Content-Type': 'text/plain'}),
+                  content: media,
+                },
+              ],
+            });
+          },
+        );
 
         media.write(Buffer.from('first-chunk-payload-'));
         // Proves streaming: server must receive the first chunk before media ends.
@@ -1130,9 +1139,7 @@ describe('Storage Transport', () => {
           parts[1].body.toString('utf8'),
           'first-chunk-payload-second-chunk-payload',
         );
-        assert.strictEqual(media.listenerCount('error'), 0);
-        assert.strictEqual(media.listenerCount('close'), 0);
-        assert.strictEqual(media.listenerCount('end'), 0);
+        assertListenersRemoved(media, addedListeners);
       } finally {
         await closeServer(server);
       }
@@ -1200,7 +1207,7 @@ describe('Storage Transport', () => {
       }
     });
 
-    it('should support plain-object part headers, Buffer/Uint8Array parts, empty streams, and strip stale Content-Length', async () => {
+    it('should support plain-object part headers, Buffer/Uint8Array/ArrayBuffer parts, empty streams, and strip stale Content-Length', async () => {
       let receivedHeaders: http.IncomingHttpHeaders = {};
       let parsedParts: Array<{headers: string; body: Buffer}> = [];
 
@@ -1220,6 +1227,7 @@ describe('Storage Transport', () => {
 
       try {
         const liveTransport = createLiveTransport(endpoint);
+        const arrayBuf = new Uint8Array([68, 69, 70]).buffer;
         const resp = await liveTransport.makeRequest({
           url: '/upload',
           method: 'POST',
@@ -1245,6 +1253,12 @@ describe('Storage Transport', () => {
               content: new Uint8Array([65, 66, 67]) as unknown as Readable,
             },
             {
+              headers: new Headers({
+                'Content-Type': 'application/octet-stream',
+              }),
+              content: arrayBuf as unknown as Readable,
+            },
+            {
               headers: new Headers({'Content-Type': 'text/plain'}),
               content: Readable.from([]),
             },
@@ -1254,7 +1268,7 @@ describe('Storage Transport', () => {
         assert.strictEqual(resp.status, 200);
         assert.strictEqual(receivedHeaders['content-length'], undefined);
         assert.strictEqual(receivedHeaders['transfer-encoding'], 'chunked');
-        assert.strictEqual(parsedParts.length, 4);
+        assert.strictEqual(parsedParts.length, 5);
         assert.strictEqual(
           parsedParts[0].headers,
           'Content-Type: application/json',
@@ -1265,7 +1279,8 @@ describe('Storage Transport', () => {
         );
         assert.strictEqual(parsedParts[1].body.toString('utf8'), 'buf-part');
         assert.strictEqual(parsedParts[2].body.toString('utf8'), 'ABC');
-        assert.strictEqual(parsedParts[3].body.length, 0);
+        assert.strictEqual(parsedParts[3].body.toString('utf8'), 'DEF');
+        assert.strictEqual(parsedParts[4].body.length, 0);
       } finally {
         await closeServer(server);
       }
@@ -1423,19 +1438,89 @@ describe('Storage Transport', () => {
       }
     });
 
-    it('should abort a streaming multipart upload when the caller AbortSignal aborts mid-upload', async () => {
-      let resolveFirstChunk!: () => void;
-      const firstChunkReceived = new Promise<void>(resolve => {
-        resolveFirstChunk = resolve;
+    it('should not leak listeners when a Readable part emits error synchronously inside _read()', async () => {
+      // Test both when signal abort synchronously destroys multipartStream
+      // (exercising the post-read `destroyed` guard) and when it does not
+      // (exercising the post-read `earlyErrors.get(stream)` guard).
+      for (const destroyOnAbort of [false, true]) {
+        const syncErr = new Error(
+          `sync _read boom (destroyOnAbort=${destroyOnAbort})`,
+        );
+        let readCalled = false;
+        const syncErrStream = new Readable({
+          read() {
+            if (!readCalled) {
+              readCalled = true;
+              this.emit('error', syncErr);
+            }
+          },
+        });
+
+        const requestStub = authClientStub.request as sinon.SinonStub;
+        requestStub.callsFake(async (opts: GaxiosOptions) => {
+          const body = opts.body as unknown as Readable;
+          if (destroyOnAbort) {
+            opts.signal?.addEventListener('abort', () => {
+              body.destroy(opts.signal?.reason as Error);
+            });
+          }
+          for await (const chunk of body) {
+            assert.ok(chunk);
+          }
+          if (opts.signal?.aborted) {
+            throw opts.signal.reason;
+          }
+          return {status: 200, data: {}, headers: new Headers()};
+        });
+
+        try {
+          let reqPromise!: Promise<GaxiosResponse>;
+          const addedListeners = captureAddedListeners(
+            syncErrStream,
+            ['error', 'close', 'end'],
+            () => {
+              reqPromise = transport.makeRequest({
+                url: '/upload',
+                method: 'POST',
+                responseType: 'json',
+                multipart: [
+                  {
+                    headers: new Headers({'Content-Type': 'application/json'}),
+                    content: '{}',
+                  },
+                  {
+                    headers: new Headers({
+                      'Content-Type': 'application/octet-stream',
+                    }),
+                    content: syncErrStream,
+                  },
+                ],
+              });
+            },
+          );
+
+          await assert.rejects(reqPromise, err => err === syncErr);
+          assert.strictEqual(readCalled, true);
+          assertListenersRemoved(syncErrStream, addedListeners);
+        } finally {
+          syncErrStream.destroy();
+        }
+      }
+    });
+
+    it('should abort a streaming multipart upload across >64 KiB chunks when the caller AbortSignal aborts mid-upload', async () => {
+      let resolveEnoughData!: () => void;
+      const enoughDataReceived = new Promise<void>(resolve => {
+        resolveEnoughData = resolve;
       });
       let serverSawEnd = false;
-      let serverBody = '';
+      let serverBytes = 0;
 
       const {server, endpoint} = await startServer((req, res) => {
         req.on('data', (chunk: Buffer) => {
-          serverBody += chunk.toString('utf8');
-          if (serverBody.includes('caller-abort-payload')) {
-            resolveFirstChunk();
+          serverBytes += chunk.length;
+          if (serverBytes >= 16 * 1024) {
+            resolveEnoughData();
           }
         });
         req.on('end', () => {
@@ -1476,8 +1561,13 @@ describe('Storage Transport', () => {
           },
         );
 
-        media.write(Buffer.from('caller-abort-payload'));
-        await firstChunkReceived;
+        // Write >64 KiB across multiple chunks to exceed highWaterMark and
+        // exercise mid-drain pauses in readReadablePart.
+        const chunkSize = 32 * 1024;
+        for (let i = 0; i < 4; i++) {
+          media.write(Buffer.alloc(chunkSize, 0x61 + i));
+        }
+        await enoughDataReceived;
 
         const abortReason = new Error('caller aborted upload');
         controller.abort(abortReason);
@@ -1500,8 +1590,17 @@ describe('Storage Transport', () => {
         // Verify subsequent writes to media are preserved rather than dropped
         // by a lingering multipart reader.
         const nextChunk = Buffer.from('after-abort-payload');
-        media.write(nextChunk);
-        assert.deepStrictEqual(media.read(), nextChunk);
+        media.end(nextChunk);
+        const remaining: Buffer[] = [];
+        for await (const chunk of media) {
+          remaining.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+        }
+        assert.ok(
+          Buffer.concat(remaining)
+            .subarray(-nextChunk.length)
+            .equals(nextChunk),
+          'Expected post-abort write to remain readable at end of media stream',
+        );
       } finally {
         media.destroy();
         await closeServer(server);
@@ -1569,6 +1668,487 @@ describe('Storage Transport', () => {
       }
     });
 
+    it('should stream raw AsyncIterable parts incrementally and invoke iterator.return() on abort and errors', async () => {
+      let resolveFirstChunk!: () => void;
+      const firstChunkReceived = new Promise<void>(resolve => {
+        resolveFirstChunk = resolve;
+      });
+      let resolveAbortChunk!: () => void;
+      const abortChunkReceived = new Promise<void>(resolve => {
+        resolveAbortChunk = resolve;
+      });
+      let requestNum = 0;
+      let streamedMedia = '';
+
+      const {server, endpoint} = await startServer((req, res) => {
+        const idx = ++requestNum;
+        const chunks: Buffer[] = [];
+        let acc = '';
+        req.on('data', (chunk: Buffer) => {
+          chunks.push(chunk);
+          acc += chunk.toString('utf8');
+          if (idx === 1 && acc.includes('async-iter-1-')) {
+            resolveFirstChunk();
+          }
+          if (idx === 2 && acc.includes('async-abort-1')) {
+            resolveAbortChunk();
+          }
+        });
+        req.on('end', () => {
+          if (idx === 1) {
+            const ctMatch =
+              req.headers['content-type']?.match(UUID_BOUNDARY_REGEX);
+            assert.ok(ctMatch);
+            const parts = parseMultipartParts(
+              Buffer.concat(chunks),
+              ctMatch[1],
+            );
+            streamedMedia = parts[1].body.toString('utf8');
+          }
+          res.writeHead(200, {'Content-Type': 'application/json'});
+          res.end(JSON.stringify({ok: true}));
+        });
+      });
+
+      try {
+        const liveTransport = createLiveTransport(endpoint);
+
+        // 1. Happy path: raw AsyncIterable streams incrementally.
+        const healthyIterable: AsyncIterable<Buffer> = {
+          async *[Symbol.asyncIterator]() {
+            yield Buffer.from('async-iter-1-');
+            await firstChunkReceived;
+            yield Buffer.from('async-iter-2');
+          },
+        };
+        const resp = await liveTransport.makeRequest({
+          url: '/upload',
+          method: 'POST',
+          responseType: 'json',
+          multipart: [
+            {
+              headers: new Headers({'Content-Type': 'application/json'}),
+              content: '{}',
+            },
+            {
+              headers: new Headers({'Content-Type': 'text/plain'}),
+              content: healthyIterable as unknown as Readable,
+            },
+          ],
+        });
+        assert.strictEqual(resp.status, 200);
+        assert.strictEqual(streamedMedia, 'async-iter-1-async-iter-2');
+
+        // 2. Mid-upload abort invokes iterator.return() once and tolerates
+        // a synchronous throw from iterator.return() without skipping cleanup.
+        let returnCalls = 0;
+        let step = 0;
+        const syncThrowReturnIterable: AsyncIterable<Buffer> = {
+          [Symbol.asyncIterator]() {
+            return {
+              next() {
+                step++;
+                if (step === 1) {
+                  return Promise.resolve({
+                    done: false,
+                    value: Buffer.from('async-abort-1'),
+                  });
+                }
+                return new Promise(() => {});
+              },
+              return() {
+                returnCalls++;
+                throw new Error('sync return throw');
+              },
+            };
+          },
+        };
+
+        const controller = new AbortController();
+        const abortReason = new Error('abort async iterable');
+        const abortReq = liveTransport.makeRequest({
+          url: '/upload',
+          method: 'POST',
+          responseType: 'json',
+          signal: controller.signal,
+          multipart: [
+            {
+              headers: new Headers({'Content-Type': 'application/json'}),
+              content: '{}',
+            },
+            {
+              headers: new Headers({'Content-Type': 'text/plain'}),
+              content: syncThrowReturnIterable as unknown as Readable,
+            },
+          ],
+        });
+
+        await abortChunkReceived;
+        controller.abort(abortReason);
+
+        await assert.rejects(abortReq, (err: GaxiosError) => {
+          assert.ok(err instanceof GaxiosError);
+          assert.strictEqual(err.code, 'AbortError');
+          assert.strictEqual(err.config?.signal?.reason, abortReason);
+          assert.ok(err.config?.body instanceof Readable);
+          assert.strictEqual(err.config.body.destroyed, true);
+          return true;
+        });
+        assert.strictEqual(returnCalls, 1);
+
+        // 3. Loop error invokes iterator.return() once via finally and guards
+        // a synchronous throw from iterator.return().
+        let errReturnCalls = 0;
+        const failingIterable: AsyncIterable<unknown> = {
+          [Symbol.asyncIterator]() {
+            return {
+              next() {
+                return Promise.reject(new Error('iter next failed'));
+              },
+              return() {
+                errReturnCalls++;
+                throw new Error('sync return throw on error');
+              },
+            };
+          },
+        };
+
+        const failingStreamReq = liveTransport.makeRequest({
+          url: '/upload',
+          method: 'POST',
+          responseType: 'json',
+          multipart: [
+            {
+              headers: new Headers({'Content-Type': 'application/json'}),
+              content: '{}',
+            },
+            {
+              headers: new Headers({'Content-Type': 'text/plain'}),
+              content: failingIterable as unknown as Readable,
+            },
+          ],
+        });
+
+        await assert.rejects(failingStreamReq, /iter next failed/);
+        assert.strictEqual(errReturnCalls, 1);
+      } finally {
+        await closeServer(server);
+      }
+    });
+
+    it('should stream legacy EventEmitter streams directly, respect early errors, and detach listeners on abort', async () => {
+      let resolveFirstChunk!: () => void;
+      const firstChunkReceived = new Promise<void>(resolve => {
+        resolveFirstChunk = resolve;
+      });
+      let serverSawEnd = false;
+      let serverBody = '';
+
+      const {server, endpoint} = await startServer((req, res) => {
+        req.on('data', (chunk: Buffer) => {
+          serverBody += chunk.toString('utf8');
+          if (serverBody.includes('legacy-chunk-1')) {
+            resolveFirstChunk();
+          }
+        });
+        req.on('end', () => {
+          serverSawEnd = true;
+          res.writeHead(200, {'Content-Type': 'application/json'});
+          res.end('{}');
+        });
+      });
+
+      // Plain EventEmitter with pipe/pause/resume (not instanceof Readable, no Symbol.asyncIterator).
+      class LegacyStream extends EventEmitter {
+        paused = false;
+        pipe<T extends NodeJS.WritableStream>(dest: T): T {
+          return dest;
+        }
+        pause() {
+          this.paused = true;
+          return this;
+        }
+        resume() {
+          this.paused = false;
+          return this;
+        }
+      }
+
+      try {
+        const liveTransport = createLiveTransport(endpoint);
+        const legacy = new LegacyStream();
+        const controller = new AbortController();
+
+        let reqPromise!: Promise<GaxiosResponse>;
+        const addedListeners = captureAddedListeners(
+          legacy,
+          ['error', 'close', 'end'],
+          () => {
+            reqPromise = liveTransport.makeRequest({
+              url: '/upload',
+              method: 'POST',
+              responseType: 'json',
+              signal: controller.signal,
+              multipart: [
+                {
+                  headers: new Headers({'Content-Type': 'application/json'}),
+                  content: '{}',
+                },
+                {
+                  headers: new Headers({
+                    'Content-Type': 'application/octet-stream',
+                  }),
+                  content: legacy as unknown as Readable,
+                },
+              ],
+            });
+          },
+        );
+
+        // Wait a tick for createMultipartStream to attach its 'data' listener.
+        await new Promise(resolve => setImmediate(resolve));
+        legacy.emit('data', Buffer.from('legacy-chunk-1'));
+        await firstChunkReceived;
+
+        const abortReason = new Error('abort legacy stream');
+        controller.abort(abortReason);
+
+        await assert.rejects(reqPromise, (err: GaxiosError) => {
+          assert.ok(err instanceof GaxiosError);
+          assert.strictEqual(err.code, 'AbortError');
+          assert.strictEqual(err.config?.signal?.reason, abortReason);
+          assert.ok(err.config?.body instanceof Readable);
+          assert.strictEqual(err.config.body.destroyed, true);
+          return true;
+        });
+
+        assert.strictEqual(serverSawEnd, false);
+        assert.strictEqual(legacy.paused, true);
+        assertListenersRemoved(legacy, addedListeners);
+
+        // Emitting a subsequent error on the detached legacy stream must only
+        // reach the caller's own error listener (no lingering wrapper crashes).
+        const laterErr = new Error('later legacy error');
+        let observedLaterErr: Error | undefined;
+        legacy.once('error', (err: Error) => {
+          observedLaterErr = err;
+        });
+        legacy.emit('error', laterErr);
+        assert.strictEqual(observedLaterErr, laterErr);
+
+        // Verify early error on a legacy stream during pre-request awaits is
+        // surfaced cleanly without leaking listeners.
+        const auth = new GoogleAuth();
+        const requestStub = sandbox.stub(auth, 'request');
+        sandbox.stub(auth, 'getClient').resolves();
+        sandbox.stub(auth, 'getProjectId').callsFake(async () => {
+          await new Promise(resolve => setTimeout(resolve, 20));
+          return 'project-id';
+        });
+        const delayedTransport = new StorageTransport({
+          apiEndpoint: baseUrl,
+          baseUrl,
+          authClient: auth,
+          retryOptions: {
+            maxRetries: 3,
+            retryableErrorFn: RETRYABLE_ERR_FN_DEFAULT,
+          },
+          scopes: ['https://www.googleapis.com/auth/cloud-platform'],
+          packageJson: {name: 'test-package', version: '1.0.0'},
+        });
+        const earlyLegacy = new LegacyStream();
+        let earlyReqPromise!: Promise<GaxiosResponse>;
+        const earlyAdded = captureAddedListeners(
+          earlyLegacy,
+          ['error', 'close', 'end'],
+          () => {
+            earlyReqPromise = delayedTransport.makeRequest({
+              url: '/upload',
+              method: 'POST',
+              multipart: [
+                {
+                  headers: new Headers({'Content-Type': 'application/json'}),
+                  content: '{}',
+                },
+                {
+                  headers: new Headers({
+                    'Content-Type': 'application/octet-stream',
+                  }),
+                  content: earlyLegacy as unknown as Readable,
+                },
+              ],
+            });
+          },
+        );
+        earlyLegacy.emit('error', new Error('early legacy boom'));
+        await assert.rejects(earlyReqPromise, /early legacy boom/);
+        assert.strictEqual(requestStub.called, false);
+        assertListenersRemoved(earlyLegacy, earlyAdded);
+      } finally {
+        await closeServer(server);
+      }
+    });
+
+    it('should detach media listeners and destroy unfinished multipartStream on early HTTP 200 response', async () => {
+      const {server, endpoint} = await startServer((req, res) => {
+        let received = '';
+        let responded = false;
+        req.on('data', (chunk: Buffer) => {
+          if (responded) {
+            return;
+          }
+          received += chunk.toString('utf8');
+          if (received.includes('early-200-chunk')) {
+            responded = true;
+            res.writeHead(200, {'Content-Type': 'application/json'});
+            res.end(JSON.stringify({name: 'early.txt'}));
+          }
+        });
+      });
+
+      const media = new PassThrough();
+      try {
+        const liveTransport = createLiveTransport(endpoint);
+        let reqPromise!: Promise<GaxiosResponse<{name: string}>>;
+        const addedListeners = captureAddedListeners(
+          media,
+          ['error', 'close', 'end'],
+          () => {
+            reqPromise = liveTransport.makeRequest<{name: string}>({
+              url: '/upload',
+              method: 'POST',
+              responseType: 'json',
+              multipart: [
+                {
+                  headers: new Headers({'Content-Type': 'application/json'}),
+                  content: '{}',
+                },
+                {
+                  headers: new Headers({
+                    'Content-Type': 'application/octet-stream',
+                  }),
+                  content: media,
+                },
+              ],
+            });
+          },
+        );
+
+        media.write(Buffer.from('early-200-chunk'));
+        const resp = await reqPromise;
+
+        assert.strictEqual(resp.status, 200);
+        assert.strictEqual(resp.data.name, 'early.txt');
+        assert.strictEqual(media.destroyed, false);
+        assertListenersRemoved(media, addedListeners);
+
+        const nextChunk = Buffer.from('post-early-200');
+        media.write(nextChunk);
+        assert.deepStrictEqual(media.read(), nextChunk);
+
+        // Also verify via stubbed transport that resolves 200 without draining
+        // opts.body so finally's multipartStream.destroy() is deterministically covered.
+        const stubMedia = new PassThrough();
+        let capturedBody: Readable | undefined;
+        const requestStub = authClientStub.request as sinon.SinonStub;
+        requestStub.callsFake(async (opts: GaxiosOptions) => {
+          capturedBody = opts.body as unknown as Readable;
+          stubMedia.write(Buffer.from('stub-early-200'));
+          await new Promise<void>(resolve => {
+            const onData = (chunk: Buffer) => {
+              if (chunk.toString('utf8').includes('stub-early-200')) {
+                capturedBody!.removeListener('data', onData);
+                capturedBody!.pause();
+                resolve();
+              }
+            };
+            capturedBody!.on('data', onData);
+          });
+          return {
+            status: 200,
+            data: {name: 'stub-early.txt'},
+            headers: new Headers(),
+          };
+        });
+
+        let stubReqPromise!: Promise<GaxiosResponse>;
+        const stubAdded = captureAddedListeners(
+          stubMedia,
+          ['error', 'close', 'end'],
+          () => {
+            stubReqPromise = transport.makeRequest({
+              url: '/upload',
+              method: 'POST',
+              multipart: [
+                {
+                  headers: new Headers({'Content-Type': 'application/json'}),
+                  content: '{}',
+                },
+                {
+                  headers: new Headers({
+                    'Content-Type': 'application/octet-stream',
+                  }),
+                  content: stubMedia,
+                },
+              ],
+            });
+          },
+        );
+
+        const stubResp = await stubReqPromise;
+        assert.strictEqual(stubResp.status, 200);
+        assert.ok(capturedBody instanceof Readable);
+        assert.strictEqual(capturedBody.destroyed, true);
+        assert.strictEqual(stubMedia.destroyed, false);
+        assertListenersRemoved(stubMedia, stubAdded);
+        stubMedia.destroy();
+      } finally {
+        media.destroy();
+        await closeServer(server);
+      }
+    });
+
+    it('should clean up multipartStream and part listeners when synchronous request setup throws', async () => {
+      const media = new PassThrough();
+      try {
+        let reqPromise!: Promise<GaxiosResponse>;
+        const addedListeners = captureAddedListeners(
+          media,
+          ['error', 'close', 'end'],
+          () => {
+            reqPromise = transport.makeRequest({
+              url: '/upload',
+              method: 'POST',
+              // Triggers synchronous TypeError inside AbortSignal.any() after
+              // multipartStream has been created.
+              signal: {} as unknown as AbortSignal,
+              multipart: [
+                {
+                  headers: new Headers({'Content-Type': 'application/json'}),
+                  content: '{}',
+                },
+                {
+                  headers: new Headers({
+                    'Content-Type': 'application/octet-stream',
+                  }),
+                  content: media,
+                },
+              ],
+            });
+          },
+        );
+
+        await assert.rejects(reqPromise, TypeError);
+        assert.strictEqual(
+          (authClientStub.request as sinon.SinonStub).called,
+          false,
+        );
+        assertListenersRemoved(media, addedListeners);
+      } finally {
+        media.destroy();
+      }
+    });
+
     it('should reject without calling authClient.request if a stream part errors during pre-request awaits', async () => {
       const auth = new GoogleAuth();
       const requestStub = sandbox.stub(auth, 'request').resolves({
@@ -1594,26 +2174,35 @@ describe('Storage Transport', () => {
       });
 
       const media = new PassThrough();
-      const reqPromise = delayedTransport.makeRequest({
-        url: '/upload',
-        method: 'POST',
-        multipart: [
-          {
-            headers: new Headers({'Content-Type': 'application/json'}),
-            content: '{}',
-          },
-          {
-            headers: new Headers({'Content-Type': 'application/octet-stream'}),
-            content: media,
-          },
-        ],
-      });
+      let reqPromise!: Promise<GaxiosResponse>;
+      const addedListeners = captureAddedListeners(
+        media,
+        ['error', 'close', 'end'],
+        () => {
+          reqPromise = delayedTransport.makeRequest({
+            url: '/upload',
+            method: 'POST',
+            multipart: [
+              {
+                headers: new Headers({'Content-Type': 'application/json'}),
+                content: '{}',
+              },
+              {
+                headers: new Headers({
+                  'Content-Type': 'application/octet-stream',
+                }),
+                content: media,
+              },
+            ],
+          });
+        },
+      );
 
       media.destroy(new Error('early stream failure'));
 
       await assert.rejects(reqPromise, /early stream failure/);
       assert.strictEqual(requestStub.called, false);
-      assert.strictEqual(media.listenerCount('error'), 0);
+      assertListenersRemoved(media, addedListeners);
     });
 
     it('should disable gaxios retries on stream bodies while preserving hasPrecondition and setting byte-mode Readable', async () => {
@@ -1647,6 +2236,10 @@ describe('Storage Transport', () => {
       assert.strictEqual(calledWith.multipart, undefined);
       assert.ok(calledWith.body instanceof Readable);
       assert.strictEqual(calledWith.body.readableObjectMode, false);
+      assert.strictEqual(
+        calledWith.body.readableHighWaterMark,
+        getDefaultHighWaterMark(false),
+      );
       assert.strictEqual(calledWith.data, calledWith.body);
       assert.strictEqual(calledWith.hasPrecondition, true);
       assert.strictEqual(calledWith.retryConfig.retry, 0);
@@ -1773,6 +2366,467 @@ describe('Storage Transport', () => {
       } finally {
         await closeServer(server);
       }
+    });
+  });
+
+  describe('dot-segment path validation', () => {
+    for (const badUrl of [
+      '/storage/v1/b/my-bucket/o/../acl',
+      '/storage/v1/b/my-bucket/o/./acl',
+      '/storage/v1/b/my-bucket/o/../restore',
+      '/storage/v1/b/my-bucket/o/%2E%2E/acl',
+      '/storage/v1/b/my-bucket/o/%2E/acl',
+      '/storage/v1/b/my-bucket/o/.%2e/restore',
+      '/storage/v1/b/my-bucket/o/..',
+      'storage/v1/b/my-bucket/o/../acl',
+      '..',
+      '\\..\\acl',
+      '\t/../acl',
+      '//../acl',
+      '//storage.googleapis.com/storage/v1/b/my-bucket/o/../acl',
+      'https://storage.googleapis.com/storage/v1/b/my-bucket/o/../acl',
+      'https://storage.googleapis.com/storage/v1/b/my-bucket/o/%2E%2E/restore',
+    ]) {
+      it(`should reject request URL containing dot path segment before authClient.request: ${JSON.stringify(badUrl)}`, async () => {
+        const requestStub = authClientStub.request as sinon.SinonStub;
+        const getClientStub = authClientStub.getClient as sinon.SinonStub;
+        requestStub.resolves({data: {}, headers: new Map()});
+
+        await assert.rejects(transport.makeRequest({url: badUrl}), {
+          message:
+            "Invalid request URL: path cannot contain '.' or '..' segments.",
+        });
+        assert.strictEqual(requestStub.called, false);
+        assert.strictEqual(getClientStub.called, false);
+      });
+    }
+
+    for (const validName of ['.gitignore', 'folder/../file']) {
+      it(`should allow encoded dot-containing object name "${validName}" and resolve under /o/`, async () => {
+        const requestStub = authClientStub.request as sinon.SinonStub;
+        requestStub.resolves({data: {}, headers: new Map()});
+        const encoded = encodeURIComponent(validName);
+
+        await transport.makeRequest({
+          url: `/storage/v1/b/my-bucket/o/${encoded}/acl`,
+        });
+
+        assert.strictEqual(requestStub.calledOnce, true);
+        assert.strictEqual(
+          requestStub.firstCall.args[0].url,
+          `${baseUrl}/storage/v1/b/my-bucket/o/${encoded}/acl`,
+        );
+      });
+    }
+  });
+
+  describe('callback mode error handling', () => {
+    let unhandledRejections: unknown[];
+    const onUnhandledRejection = (reason: unknown) => {
+      unhandledRejections.push(reason);
+    };
+
+    beforeEach(() => {
+      unhandledRejections = [];
+      process.on('unhandledRejection', onUnhandledRejection);
+    });
+
+    afterEach(() => {
+      process.off('unhandledRejection', onUnhandledRejection);
+    });
+
+    const flushMacroTask = () =>
+      new Promise<void>(resolve => setImmediate(resolve));
+
+    it('should invoke callback once with decorated data and resolve undefined on success', async () => {
+      const headers = new Headers({'content-type': 'application/json'});
+      const body = {id: 'my-bucket'};
+      const response = {
+        data: body,
+        headers,
+        status: 200,
+        statusText: 'OK',
+      } as unknown as GaxiosResponse<{id: string}>;
+
+      (authClientStub.request as sinon.SinonStub).resolves(response);
+
+      let calls = 0;
+      let capturedErr: GaxiosError | null | undefined;
+      let capturedData: {id: string} | null | undefined;
+      let capturedResp: GaxiosResponse | undefined;
+
+      const result = await transport.makeRequest<{id: string}>(
+        {url: '/b/my-bucket'},
+        (err, data, resp) => {
+          calls++;
+          capturedErr = err;
+          capturedData = data;
+          capturedResp = resp;
+        },
+      );
+      await flushMacroTask();
+
+      assert.strictEqual(result, undefined);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(capturedErr, null);
+      assert.strictEqual(capturedData, body);
+      assert.strictEqual(
+        (capturedData as unknown as {headers?: Headers}).headers,
+        headers,
+      );
+      assert.strictEqual(
+        (capturedData as unknown as {status?: number}).status,
+        200,
+      );
+      assert.strictEqual(capturedResp, response);
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should invoke callback once and resolve undefined when metadata decoration throws', async () => {
+      const frozenData = Object.freeze({id: 'my-bucket'});
+      (authClientStub.request as sinon.SinonStub).resolves({
+        data: frozenData,
+        headers: new Headers(),
+        status: 200,
+        statusText: 'OK',
+      });
+
+      let calls = 0;
+      let capturedErr: GaxiosError | null = null as GaxiosError | null;
+      let capturedData: unknown;
+      let capturedResp: GaxiosResponse | undefined;
+
+      const result = await transport.makeRequest(
+        {url: '/b/my-bucket'},
+        (err, data, resp) => {
+          calls++;
+          capturedErr = err;
+          capturedData = data;
+          capturedResp = resp;
+        },
+      );
+      await flushMacroTask();
+
+      assert.strictEqual(result, undefined);
+      assert.strictEqual(calls, 1);
+      assert.ok(capturedErr instanceof TypeError);
+      assert.strictEqual(capturedData, null);
+      assert.strictEqual(capturedResp, undefined);
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should invoke callback once and not reject on HTTP error', async () => {
+      const config = {
+        url: new URL('https://storage.googleapis.com/b/my-bucket'),
+        headers: new Headers(),
+        responseType: 'json',
+      } as GaxiosOptionsPrepared;
+      const response = {
+        status: 404,
+        data: {error: {code: 404, message: 'Not Found'}},
+        headers: new Headers({'content-type': 'application/json'}),
+        config,
+      } as unknown as GaxiosResponse;
+      const gaxiosError = new GaxiosError(
+        'Request failed with status code 404',
+        config,
+        response,
+      );
+      gaxiosError.status = 404;
+
+      (authClientStub.request as sinon.SinonStub).rejects(gaxiosError);
+
+      let calls = 0;
+      let capturedErr: GaxiosError | null = null as GaxiosError | null;
+      let capturedData: unknown;
+      let capturedResp: GaxiosResponse | undefined;
+
+      const result = await transport.makeRequest(
+        {url: '/b/my-bucket'},
+        (err, data, resp) => {
+          calls++;
+          capturedErr = err;
+          capturedData = data;
+          capturedResp = resp;
+        },
+      );
+      await flushMacroTask();
+
+      assert.strictEqual(result, undefined);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(capturedErr, gaxiosError);
+      assert.strictEqual(capturedErr!.code, 404);
+      assert.strictEqual(capturedErr!.message, 'Not Found');
+      assert.strictEqual(capturedData, null);
+      assert.strictEqual(capturedResp, response);
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should invoke callback once and not reject on pre-request failure', async () => {
+      const projectIdErr = new Error('Unable to detect project ID');
+      const noProjectAuth = new GoogleAuth();
+      const requestStub = sandbox.stub(noProjectAuth, 'request');
+      sandbox.stub(noProjectAuth, 'getClient').resolves();
+      sandbox.stub(noProjectAuth, 'getProjectId').rejects(projectIdErr);
+
+      const noProjectTransport = new StorageTransport({
+        apiEndpoint: baseUrl,
+        baseUrl,
+        authClient: noProjectAuth,
+        retryOptions: {autoRetry: false},
+        scopes: ['https://www.googleapis.com/auth/cloud-platform'],
+        packageJson: {name: 'test-package', version: '1.0.0'},
+      });
+
+      let calls = 0;
+      let capturedErr: GaxiosError | null = null as GaxiosError | null;
+      let capturedData: unknown;
+      let capturedResp: GaxiosResponse | undefined;
+
+      const result = await noProjectTransport.makeRequest(
+        {url: '/b/my-bucket'},
+        (err, data, resp) => {
+          calls++;
+          capturedErr = err;
+          capturedData = data;
+          capturedResp = resp;
+        },
+      );
+      await flushMacroTask();
+
+      assert.strictEqual(result, undefined);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(capturedErr, projectIdErr);
+      assert.strictEqual(capturedData, null);
+      assert.strictEqual(capturedResp, undefined);
+      assert.strictEqual('code' in capturedErr!, false);
+      assert.strictEqual(requestStub.called, false);
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should invoke callback once without throwing when decorating DOMException, frozen, or circular errors', async () => {
+      const domErr = new DOMException(
+        'The operation was aborted',
+        'AbortError',
+      );
+      Object.defineProperty(domErr, 'status', {value: 499});
+
+      const frozenResponse = {
+        status: 500,
+        data: {
+          error: {
+            message: 'Frozen Server Error',
+            errors: [{reason: 'backendError'}],
+          },
+        },
+      } as unknown as GaxiosResponse;
+      const frozenErr = Object.freeze(
+        Object.assign(new Error('Frozen failure'), {
+          status: 500,
+          response: frozenResponse,
+        }),
+      );
+
+      const circularMessage: Record<string, unknown> = {};
+      circularMessage.self = circularMessage;
+      const circularApiError = {
+        code: 500,
+        message: circularMessage,
+        errors: [{reason: 'backendError'}],
+      };
+      const circularResponse = {
+        status: 502,
+        data: {error: circularApiError},
+      } as unknown as GaxiosResponse;
+      const circularErr = Object.assign(new Error('Circular failure'), {
+        response: circularResponse,
+      });
+
+      for (const [thrownErr, expectedResp] of [
+        [domErr, undefined],
+        [frozenErr, frozenResponse],
+        [circularErr, circularResponse],
+      ] as const) {
+        (authClientStub.request as sinon.SinonStub).rejects(thrownErr);
+
+        let calls = 0;
+        let capturedErr: unknown;
+        let capturedData: unknown;
+        let capturedResp: GaxiosResponse | undefined;
+
+        const result = await transport.makeRequest(
+          {url: '/b/my-bucket'},
+          (err, data, resp) => {
+            calls++;
+            capturedErr = err;
+            capturedData = data;
+            capturedResp = resp;
+          },
+        );
+        await flushMacroTask();
+
+        assert.strictEqual(result, undefined);
+        assert.strictEqual(calls, 1);
+        assert.strictEqual(capturedErr, thrownErr);
+        assert.strictEqual(capturedData, null);
+        assert.strictEqual(capturedResp, expectedResp);
+      }
+
+      const decoratedCircularErr = circularErr as unknown as Error & {
+        code?: unknown;
+        errors?: unknown;
+      };
+      assert.strictEqual(decoratedCircularErr.code, circularResponse.status);
+      assert.deepStrictEqual(
+        decoratedCircularErr.errors,
+        circularApiError.errors,
+      );
+      assert.strictEqual(decoratedCircularErr.message, 'Circular failure');
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should still enrich writable fields when error code is read-only', async () => {
+      const apiErrors = [{reason: 'conflict'}];
+      const partialResponse = {
+        status: 409,
+        data: {
+          error: {
+            code: 409,
+            message: 'Conflict details',
+            errors: apiErrors,
+          },
+        },
+      } as unknown as GaxiosResponse;
+      const partialErr: Error & {
+        response: GaxiosResponse;
+        code?: unknown;
+        errors?: unknown;
+      } = Object.assign(new Error('Original conflict'), {
+        response: partialResponse,
+      });
+      Object.defineProperty(partialErr, 'code', {
+        value: 'READ_ONLY',
+        writable: false,
+        enumerable: true,
+        configurable: true,
+      });
+
+      (authClientStub.request as sinon.SinonStub).rejects(partialErr);
+
+      let calls = 0;
+      let capturedErr: typeof partialErr | null | undefined;
+      let capturedData: unknown;
+      let capturedResp: GaxiosResponse | undefined;
+
+      const result = await transport.makeRequest(
+        {url: '/b/my-bucket'},
+        (err, data, resp) => {
+          calls++;
+          capturedErr = err as unknown as typeof partialErr;
+          capturedData = data;
+          capturedResp = resp;
+        },
+      );
+      await flushMacroTask();
+
+      assert.strictEqual(result, undefined);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(capturedErr, partialErr);
+      assert.strictEqual(capturedData, null);
+      assert.strictEqual(capturedResp, partialResponse);
+      assert.strictEqual(capturedErr!.code, 'READ_ONLY');
+      assert.deepStrictEqual(capturedErr!.errors, apiErrors);
+      assert.strictEqual(capturedErr!.message, 'Conflict details');
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should still enrich writable fields when error errors is read-only', async () => {
+      const originalErrors = [{reason: 'existing'}];
+      const apiErrors = [{reason: 'conflict'}];
+      const partialResponse = {
+        status: 409,
+        data: {
+          error: {
+            code: 409,
+            message: 'Conflict details',
+            errors: apiErrors,
+          },
+        },
+      } as unknown as GaxiosResponse;
+      const partialErr: Error & {
+        response: GaxiosResponse;
+        code?: unknown;
+        errors?: unknown;
+      } = Object.assign(new Error('Original conflict'), {
+        response: partialResponse,
+      });
+      Object.defineProperty(partialErr, 'errors', {
+        value: originalErrors,
+        writable: false,
+        enumerable: true,
+        configurable: true,
+      });
+
+      (authClientStub.request as sinon.SinonStub).rejects(partialErr);
+
+      let calls = 0;
+      let capturedErr: typeof partialErr | null | undefined;
+      let capturedData: unknown;
+      let capturedResp: GaxiosResponse | undefined;
+
+      const result = await transport.makeRequest(
+        {url: '/b/my-bucket'},
+        (err, data, resp) => {
+          calls++;
+          capturedErr = err as unknown as typeof partialErr;
+          capturedData = data;
+          capturedResp = resp;
+        },
+      );
+      await flushMacroTask();
+
+      assert.strictEqual(result, undefined);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(capturedErr, partialErr);
+      assert.strictEqual(capturedData, null);
+      assert.strictEqual(capturedResp, partialResponse);
+      assert.strictEqual(capturedErr!.code, partialResponse.status);
+      assert.strictEqual(capturedErr!.errors, originalErrors);
+      assert.strictEqual(capturedErr!.message, 'Conflict details');
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should not invoke error callback path when success callback throws synchronously', async () => {
+      (authClientStub.request as sinon.SinonStub).resolves({
+        data: {id: 'my-bucket'},
+        headers: new Headers(),
+        status: 200,
+        statusText: 'OK',
+      });
+
+      const callbackErr = new Error('User callback threw');
+      let calls = 0;
+
+      await assert.rejects(
+        transport.makeRequest({url: '/b/my-bucket'}, err => {
+          calls++;
+          assert.strictEqual(err, null);
+          throw callbackErr;
+        }),
+        callbackErr,
+      );
+
+      assert.strictEqual(calls, 1);
+    });
+
+    it('should still reject returned promise when no callback is provided', async () => {
+      const syncErr = new Error('Sync failure without callback');
+      (authClientStub.request as sinon.SinonStub).throws(syncErr);
+
+      await assert.rejects(
+        transport.makeRequest({url: '/b/my-bucket'}),
+        syncErr,
+      );
     });
   });
 });

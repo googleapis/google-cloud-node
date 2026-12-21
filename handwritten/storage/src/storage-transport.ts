@@ -13,7 +13,7 @@
 // limitations under the License.
 
 import {randomUUID} from 'crypto';
-import {Readable} from 'stream';
+import {Readable, getDefaultHighWaterMark} from 'stream';
 import {
   Gaxios,
   GaxiosError,
@@ -29,6 +29,7 @@ import {
   GoogleAuthOptions,
 } from 'google-auth-library';
 import {
+  assertNoDotPathSegments,
   assertUniverseDomain,
   buildGoogleAuthOptions,
   normalizeUniverseDomain,
@@ -55,6 +56,8 @@ interface EventEmitterStreamLike {
   destroyed?: boolean;
   errored?: Error | null;
   readableEnded?: boolean;
+  pause?: () => unknown;
+  resume?: () => unknown;
   on(event: string, listener: (...args: unknown[]) => void): unknown;
   once(event: string, listener: (...args: unknown[]) => void): unknown;
   removeListener(
@@ -200,6 +203,13 @@ function createMultipartStream(
         chunk = stream.read();
       }
 
+      if (destroyed) {
+        return;
+      }
+      const postReadEarlyErr = earlyErrors.get(stream);
+      if (postReadEarlyErr) {
+        throw postReadEarlyErr;
+      }
       if (stream.errored) {
         throw stream.errored;
       }
@@ -207,7 +217,7 @@ function createMultipartStream(
         return;
       }
       if (stream.destroyed) {
-        throw earlyErrors.get(stream) ?? createPrematureCloseError();
+        throw createPrematureCloseError();
       }
 
       const signal = await new Promise<'readable' | 'end' | 'detached'>(
@@ -265,33 +275,72 @@ function createMultipartStream(
   async function* readAsyncIterablePart(
     iterable: AsyncIterable<unknown>,
   ): AsyncGenerator<Buffer> {
+    if (destroyed) {
+      return;
+    }
     const iterator = iterable[Symbol.asyncIterator]();
     const DETACHED = Symbol('detached');
-    let resolveDetach: ((value: typeof DETACHED) => void) | undefined;
-    const detachPromise = new Promise<typeof DETACHED>(resolve => {
-      resolveDetach = resolve;
-    });
+    let iteratorDone = false;
+    let iteratorClosed = false;
+    let resolvePendingDetach: ((value: typeof DETACHED) => void) | undefined;
+
+    const closeIterator = () => {
+      if (iteratorDone || iteratorClosed) {
+        return;
+      }
+      iteratorClosed = true;
+      if (typeof iterator.return === 'function') {
+        try {
+          void Promise.resolve(iterator.return()).catch(() => {});
+        } catch {
+          // Best-effort iterator cleanup; never block stream destruction.
+        }
+      }
+    };
 
     const onDetach = () => {
       if (detachActivePart === onDetach) {
         detachActivePart = undefined;
       }
-      resolveDetach?.(DETACHED);
-      if (typeof iterator.return === 'function') {
-        void Promise.resolve(iterator.return()).catch(() => {});
-      }
+      const resolve = resolvePendingDetach;
+      resolvePendingDetach = undefined;
+      resolve?.(DETACHED);
+      closeIterator();
     };
     detachActivePart = onDetach;
 
     try {
       while (!destroyed) {
         const nextPromise = iterator.next();
-        nextPromise.catch(() => {});
-        const result = await Promise.race([nextPromise, detachPromise]);
+        const result = await new Promise<
+          IteratorResult<unknown> | typeof DETACHED
+        >((resolve, reject) => {
+          if (destroyed) {
+            void Promise.resolve(nextPromise).catch(() => {});
+            resolve(DETACHED);
+            return;
+          }
+          resolvePendingDetach = resolve;
+          void (async () => {
+            try {
+              const res = await nextPromise;
+              if (resolvePendingDetach === resolve) {
+                resolvePendingDetach = undefined;
+              }
+              resolve(res);
+            } catch (err) {
+              if (resolvePendingDetach === resolve) {
+                resolvePendingDetach = undefined;
+              }
+              reject(err);
+            }
+          })();
+        });
         if (result === DETACHED || destroyed) {
           return;
         }
         if (result.done) {
+          iteratorDone = true;
           return;
         }
         const buf = normalizeChunk(result.value);
@@ -300,9 +349,138 @@ function createMultipartStream(
         }
       }
     } finally {
+      resolvePendingDetach = undefined;
       if (detachActivePart === onDetach) {
         detachActivePart = undefined;
       }
+      closeIterator();
+    }
+  }
+
+  async function* readLegacyStreamPart(
+    stream: EventEmitterStreamLike,
+  ): AsyncGenerator<Buffer> {
+    if (destroyed) {
+      return;
+    }
+    const initialEarlyErr = earlyErrors.get(stream);
+    if (initialEarlyErr) {
+      throw initialEarlyErr;
+    }
+    if (stream.errored) {
+      throw stream.errored;
+    }
+    if (stream.readableEnded) {
+      return;
+    }
+    if (stream.destroyed) {
+      throw createPrematureCloseError();
+    }
+
+    const queue: Buffer[] = [];
+    let ended = false;
+    let streamError: Error | undefined;
+    let notifyWaiter: (() => void) | undefined;
+
+    const wake = () => {
+      const fn = notifyWaiter;
+      notifyWaiter = undefined;
+      fn?.();
+    };
+
+    const cleanup = () => {
+      stream.removeListener('data', onData);
+      stream.removeListener('end', onEnd);
+      stream.removeListener('error', onError);
+      stream.removeListener('close', onClose);
+      if (detachActivePart === onDetach) {
+        detachActivePart = undefined;
+      }
+    };
+
+    const onData = (chunk: unknown) => {
+      const buf = normalizeChunk(chunk);
+      if (buf.length > 0) {
+        queue.push(buf);
+      }
+      if (typeof stream.pause === 'function') {
+        stream.pause();
+      }
+      wake();
+    };
+    const onEnd = () => {
+      ended = true;
+      cleanup();
+      wake();
+    };
+    const onError = (err: unknown) => {
+      streamError = err instanceof Error ? err : new Error(String(err));
+      cleanup();
+      wake();
+    };
+    const onClose = () => {
+      if (!ended && !stream.readableEnded) {
+        streamError ??=
+          stream.errored ??
+          earlyErrors.get(stream) ??
+          createPrematureCloseError();
+      } else {
+        ended = true;
+      }
+      cleanup();
+      wake();
+    };
+    const onDetach = () => {
+      cleanup();
+      if (typeof stream.pause === 'function') {
+        stream.pause();
+      }
+      wake();
+    };
+
+    detachActivePart = onDetach;
+    stream.once('end', onEnd);
+    stream.once('error', onError);
+    stream.once('close', onClose);
+    stream.on('data', onData);
+
+    try {
+      while (!destroyed) {
+        while (queue.length > 0) {
+          const buf = queue.shift()!;
+          yield buf;
+          if (destroyed) {
+            return;
+          }
+        }
+        const earlyErr = earlyErrors.get(stream);
+        if (earlyErr) {
+          throw earlyErr;
+        }
+        if (streamError) {
+          throw streamError;
+        }
+        if (ended) {
+          return;
+        }
+        if (typeof stream.resume === 'function') {
+          stream.resume();
+        }
+        if (
+          queue.length > 0 ||
+          ended ||
+          streamError ||
+          earlyErrors.has(stream) ||
+          destroyed
+        ) {
+          continue;
+        }
+        await new Promise<void>(resolve => {
+          notifyWaiter = resolve;
+        });
+      }
+    } finally {
+      cleanup();
     }
   }
 
@@ -352,6 +530,8 @@ function createMultipartStream(
           ] === 'function'
         ) {
           yield* readAsyncIterablePart(content as AsyncIterable<unknown>);
+        } else if (isEventEmitterStream(content)) {
+          yield* readLegacyStreamPart(content);
         } else {
           const wrapped = new Readable().wrap(content as NodeJS.ReadableStream);
           yield* readReadablePart(wrapped);
@@ -370,6 +550,7 @@ function createMultipartStream(
 
   const multipartStream = Readable.from(generateMultipartChunks(), {
     objectMode: false,
+    highWaterMark: getDefaultHighWaterMark(false),
   });
   const origDestroy = multipartStream._destroy.bind(multipartStream);
   multipartStream._destroy = (err, cb) => {
@@ -604,9 +785,60 @@ export class StorageTransport {
     this.useAuthWithCustomEndpoint = options.useAuthWithCustomEndpoint;
   }
 
+  /**
+   * Executes an authenticated HTTP request to the Cloud Storage API.
+   *
+   * Error contract:
+   * - Without `callback` (`makeRequest<T>(reqOpts)`): resolves
+   *   `Promise<GaxiosResponse<T>>` and rejects on setup or request errors.
+   * - With `callback` (`makeRequest<T>(reqOpts, callback)`): invokes
+   *   `callback(err, data, resp)` once and resolves `Promise<void>` on setup,
+   *   request, or metadata-decoration errors (only rejecting if `callback`
+   *   itself throws).
+   */
+  makeRequest<T>(reqOpts: StorageRequestOptions): Promise<GaxiosResponse<T>>;
+  makeRequest<T>(
+    reqOpts: StorageRequestOptions,
+    callback: StorageTransportCallback<T>,
+  ): Promise<void>;
+  makeRequest<T>(
+    reqOpts: StorageRequestOptions,
+    callback?: StorageTransportCallback<T>,
+  ): Promise<GaxiosResponse<T> | void>;
   async makeRequest<T>(
     reqOpts: StorageRequestOptions,
     callback?: StorageTransportCallback<T>,
+  ): Promise<GaxiosResponse<T> | void> {
+    let resp: GaxiosResponse<T>;
+    let decoratedData: T | undefined;
+    try {
+      resp = await this.#executeRequest<T>(reqOpts);
+      if (callback) {
+        decoratedData = this.#decorateMetadata(resp);
+      }
+    } catch (e: unknown) {
+      const err = this.#decorateError(e);
+      if (callback) {
+        callback(
+          err as GaxiosError,
+          null,
+          (err as {response?: GaxiosResponse} | null | undefined)?.response,
+        );
+        return;
+      }
+      throw err;
+    }
+
+    if (callback) {
+      callback(null, decoratedData, resp);
+      return;
+    }
+
+    return resp;
+  }
+
+  async #executeRequest<T>(
+    reqOpts: StorageRequestOptions,
   ): Promise<GaxiosResponse<T>> {
     // Attach early error and premature-close listeners to any multipart stream
     // parts synchronously before awaiting auth/project resolution so stream
@@ -615,6 +847,7 @@ export class StorageTransport {
     const partCleanupFns: Array<() => void> = [];
     let multipartAbortController: AbortController | undefined;
     let firstEarlyError: Error | undefined;
+    let multipartStream: Readable | undefined;
 
     if (reqOpts.multipart && Array.isArray(reqOpts.multipart)) {
       for (const part of reqOpts.multipart as MultipartPartLike[]) {
@@ -675,6 +908,12 @@ export class StorageTransport {
     };
 
     try {
+      const urlString = reqOpts.url?.toString() || '';
+      const isAbsolute = this.#isValidUrl(urlString);
+      const normalizedUrl =
+        !isAbsolute && !urlString.startsWith('/') ? `/${urlString}` : urlString;
+      assertNoDotPathSegments(normalizedUrl, isAbsolute);
+
       await assertUniverseDomain(this.authClient, this.universeDomain);
 
       // Project ID Resolution
@@ -682,164 +921,126 @@ export class StorageTransport {
         this.projectId =
           reqOpts.projectId || (await this.authClient.getProjectId());
       }
-    } catch (e) {
-      cleanupPartListeners();
-      throw e;
-    }
 
-    if (reqOpts.queryParameters && 'project' in reqOpts.queryParameters) {
-      reqOpts.queryParameters.project = this.projectId;
-    }
+      if (reqOpts.queryParameters && 'project' in reqOpts.queryParameters) {
+        reqOpts.queryParameters.project = this.projectId;
+      }
 
-    const requestOpts: StorageRequestOptions = {...reqOpts};
-    let multipartBoundary: string | undefined;
-    let multipartStream: Readable | undefined;
+      const requestOpts: StorageRequestOptions = {...reqOpts};
+      let multipartBoundary: string | undefined;
 
-    if (requestOpts.multipart && Array.isArray(requestOpts.multipart)) {
-      multipartBoundary = randomUUID();
-      multipartStream = createMultipartStream(
-        requestOpts.multipart as MultipartPartLike[],
-        multipartBoundary,
-        earlyErrors,
-      );
-      requestOpts.body = multipartStream as unknown as GaxiosOptions['body'];
-      requestOpts.data = multipartStream;
-      delete requestOpts.multipart;
-    }
+      if (requestOpts.multipart && Array.isArray(requestOpts.multipart)) {
+        multipartBoundary = randomUUID();
+        multipartStream = createMultipartStream(
+          requestOpts.multipart as MultipartPartLike[],
+          multipartBoundary,
+          earlyErrors,
+        );
+        requestOpts.body = multipartStream as unknown as GaxiosOptions['body'];
+        requestOpts.data = multipartStream;
+        delete requestOpts.multipart;
+      }
 
-    // Header Construction
-    const headers = this.#prepareHeaders(requestOpts);
-    if (multipartBoundary) {
-      for (const key of Object.keys(headers)) {
-        const lower = key.toLowerCase();
-        if (lower === 'content-type' || lower === 'content-length') {
-          delete headers[key];
+      // Header Construction
+      const headers = this.#prepareHeaders(requestOpts);
+      if (multipartBoundary) {
+        for (const key of Object.keys(headers)) {
+          const lower = key.toLowerCase();
+          if (lower === 'content-type' || lower === 'content-length') {
+            delete headers[key];
+          }
         }
+        headers['Content-Type'] =
+          `multipart/related; boundary="${multipartBoundary}"`;
       }
-      headers['Content-Type'] =
-        `multipart/related; boundary="${multipartBoundary}"`;
-    }
 
-    // Interceptor Management
-    const requestGaxiosInstance = requestOpts.interceptors
-      ? new Gaxios()
-      : this.gaxiosInstance;
+      // Interceptor Management
+      const requestGaxiosInstance = requestOpts.interceptors
+        ? new Gaxios()
+        : this.gaxiosInstance;
 
-    if (this.sharedInterceptors) {
-      for (const inter of this.sharedInterceptors) {
-        if (!requestGaxiosInstance.interceptors.request.has(inter)) {
-          requestGaxiosInstance.interceptors.request.add(inter);
-        }
-      }
-    }
-
-    if (requestOpts.interceptors) {
-      for (const inter of requestOpts.interceptors) {
-        requestGaxiosInstance.interceptors.request.add(inter);
-      }
-    }
-
-    const urlString = requestOpts.url?.toString() || '';
-    const isAbsolute = this.#isValidUrl(urlString);
-    const normalizedUrl =
-      !isAbsolute && !urlString.startsWith('/') ? `/${urlString}` : urlString;
-
-    // Determine the base URL for the request
-    const requestUrl = isAbsolute
-      ? urlString
-      : new URL(normalizedUrl, this.baseUrl).toString();
-
-    let hasEtagInBody = !!(
-      (requestOpts.body as {etag?: unknown})?.etag ||
-      (requestOpts.data as {etag?: unknown})?.etag
-    );
-    if (
-      !hasEtagInBody &&
-      typeof requestOpts.body === 'string' &&
-      requestOpts.body.includes('"etag"')
-    ) {
-      try {
-        const parsed = JSON.parse(requestOpts.body);
-        hasEtagInBody = Boolean(parsed && parsed.etag);
-      } catch {
-        hasEtagInBody = false;
-      }
-    }
-
-    // Compute the final hasPrecondition flag
-    const hasPrecondition = !!(
-      this.retryOptions.idempotencyStrategy ===
-        IdempotencyStrategy.RetryAlways ||
-      requestOpts.hasPrecondition ||
-      requestOpts.queryParameters?.ifGenerationMatch !== undefined ||
-      requestOpts.queryParameters?.ifMetagenerationMatch !== undefined ||
-      requestOpts.queryParameters?.ifSourceGenerationMatch !== undefined ||
-      hasEtagInBody
-    );
-
-    // Helper to enrich GaxiosError objects with legacy ApiError properties
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const decorateError = (err: any) => {
-      if (err && typeof err === 'object') {
-        err.code = err.response?.status || err.status || err.code;
-        if (err.response?.data?.error) {
-          const apiError = err.response.data.error;
-          if (typeof apiError === 'string') {
-            err.message = apiError;
-          } else if (apiError && typeof apiError === 'object') {
-            if (typeof apiError.message === 'string') {
-              err.message = apiError.message;
-            } else if (
-              apiError.message &&
-              typeof apiError.message === 'object'
-            ) {
-              err.message =
-                apiError.message.error?.message ||
-                apiError.message.message ||
-                JSON.stringify(apiError.message);
-            }
-            if (apiError.errors) err.errors = apiError.errors;
+      if (this.sharedInterceptors) {
+        for (const inter of this.sharedInterceptors) {
+          if (!requestGaxiosInstance.interceptors.request.has(inter)) {
+            requestGaxiosInstance.interceptors.request.add(inter);
           }
         }
       }
-      return err;
-    };
 
-    const isStreamBody =
-      Boolean(multipartStream) ||
-      isStreamLike(requestOpts.body) ||
-      isStreamLike(requestOpts.data);
-    const isBinaryBody =
-      isBinaryValue(requestOpts.body) || isBinaryValue(requestOpts.data);
+      if (requestOpts.interceptors) {
+        for (const inter of requestOpts.interceptors) {
+          requestGaxiosInstance.interceptors.request.add(inter);
+        }
+      }
 
-    const isRetryDisabled =
-      this.retryOptions.autoRetry === false ||
-      this.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryNever;
-    const maxRetries =
-      isRetryDisabled || isStreamBody
-        ? 0
-        : (requestOpts.maxRetries ?? this.retryOptions.maxRetries ?? 3);
+      // Determine the base URL for the request
+      const requestUrl = isAbsolute
+        ? urlString
+        : new URL(normalizedUrl, this.baseUrl).toString();
 
-    let signal = requestOpts.signal ?? undefined;
-    if (multipartAbortController) {
-      signal = signal
-        ? AbortSignal.any([signal, multipartAbortController.signal])
-        : multipartAbortController.signal;
-    }
+      let hasEtagInBody = !!(
+        (requestOpts.body as {etag?: unknown})?.etag ||
+        (requestOpts.data as {etag?: unknown})?.etag
+      );
+      if (
+        !hasEtagInBody &&
+        typeof requestOpts.body === 'string' &&
+        requestOpts.body.includes('"etag"')
+      ) {
+        try {
+          const parsed = JSON.parse(requestOpts.body);
+          hasEtagInBody = Boolean(parsed && parsed.etag);
+        } catch {
+          hasEtagInBody = false;
+        }
+      }
 
-    const errorRedactor =
-      requestOpts.errorRedactor !== undefined
-        ? requestOpts.errorRedactor
-        : isStreamBody || isBinaryBody
-          ? redactStorageError
-          : undefined;
+      // Compute the final hasPrecondition flag
+      const hasPrecondition = !!(
+        this.retryOptions.idempotencyStrategy ===
+          IdempotencyStrategy.RetryAlways ||
+        requestOpts.hasPrecondition ||
+        requestOpts.queryParameters?.ifGenerationMatch !== undefined ||
+        requestOpts.queryParameters?.ifMetagenerationMatch !== undefined ||
+        requestOpts.queryParameters?.ifSourceGenerationMatch !== undefined ||
+        hasEtagInBody
+      );
 
-    try {
+      const isStreamBody =
+        Boolean(multipartStream) ||
+        isStreamLike(requestOpts.body) ||
+        isStreamLike(requestOpts.data);
+      const isBinaryBody =
+        isBinaryValue(requestOpts.body) || isBinaryValue(requestOpts.data);
+
+      const isRetryDisabled =
+        this.retryOptions.autoRetry === false ||
+        this.retryOptions.idempotencyStrategy ===
+          IdempotencyStrategy.RetryNever;
+      const maxRetries =
+        isRetryDisabled || isStreamBody
+          ? 0
+          : (requestOpts.maxRetries ?? this.retryOptions.maxRetries ?? 3);
+
+      let signal = requestOpts.signal ?? undefined;
+      if (multipartAbortController) {
+        signal = signal
+          ? AbortSignal.any([signal, multipartAbortController.signal])
+          : multipartAbortController.signal;
+      }
+
+      const errorRedactor =
+        requestOpts.errorRedactor !== undefined
+          ? requestOpts.errorRedactor
+          : isStreamBody || isBinaryBody
+            ? redactStorageError
+            : undefined;
+
       if (firstEarlyError) {
         throw firstEarlyError;
       }
 
-      const requestPromise = this.authClient.request<T>({
+      return await this.authClient.request<T>({
         adapter: async (opts: GaxiosOptions) => {
           const urlHasParams = opts.url
             ? opts.url.toString() !== requestUrl
@@ -881,97 +1082,122 @@ export class StorageTransport {
           );
         },
       } as unknown as GaxiosOptions);
-
-      // Helper to decorate plain JSON objects with metadata for backward-compatibility callbacks
-      const decorateMetadata = (resp: GaxiosResponse<T>) => {
-        const data = resp.data;
-        const isPlainObject = (obj: unknown): boolean =>
-          obj !== null &&
-          typeof obj === 'object' &&
-          !(obj instanceof Buffer) &&
-          !(typeof (obj as {on?: unknown}).on === 'function') &&
-          !Array.isArray(obj);
-
-        if (isPlainObject(data)) {
-          Object.defineProperties(data, {
-            headers: {
-              value: resp.headers,
-              writable: true,
-              configurable: true,
-              enumerable: false,
-            },
-            status: {
-              value: resp.status,
-              writable: true,
-              configurable: true,
-              enumerable: false,
-            },
-          });
-          return data;
-        }
-
-        const isBufferOrStream =
-          data instanceof Buffer ||
-          (data !== null &&
-            typeof data === 'object' &&
-            typeof (data as {on?: unknown}).on === 'function');
-
-        if (isBufferOrStream) {
-          return data;
-        }
-
-        return resp as unknown as T;
-      };
-
-      const enrichedPromise = requestPromise
-        .catch(err => {
-          if (multipartStream && !multipartStream.destroyed) {
-            multipartStream.destroy();
-          }
-          throw decorateError(err);
-        })
-        .finally(() => {
-          if (
-            multipartStream &&
-            !multipartStream.destroyed &&
-            !multipartStream.readableEnded
-          ) {
-            multipartStream.destroy();
-          }
-          cleanupPartListeners();
-        });
-
-      if (callback) {
-        void (async () => {
-          let resp: GaxiosResponse<T>;
-          try {
-            resp = await enrichedPromise;
-          } catch (err: unknown) {
-            callback(
-              err as GaxiosError,
-              null,
-              (err as {response?: GaxiosResponse}).response,
-            );
-            return;
-          }
-          callback(null, decorateMetadata(resp), resp);
-        })();
-        return enrichedPromise;
-      }
-
-      return enrichedPromise;
     } catch (e) {
       if (multipartStream && !multipartStream.destroyed) {
         multipartStream.destroy();
       }
-      cleanupPartListeners();
-      const err = decorateError(e);
-      if (callback) {
-        callback(err as GaxiosError);
-        return Promise.reject(err);
+      throw e;
+    } finally {
+      if (
+        multipartStream &&
+        !multipartStream.destroyed &&
+        !multipartStream.readableEnded
+      ) {
+        multipartStream.destroy();
       }
-      throw err;
+      cleanupPartListeners();
     }
+  }
+
+  // Helper to enrich GaxiosError objects with legacy ApiError properties
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  #decorateError(err: any) {
+    try {
+      if (err && typeof err === 'object') {
+        const code = err.response?.status || err.status || err.code;
+        if (code !== undefined && err.code !== code) {
+          try {
+            err.code = code;
+          } catch {
+            // Best-effort enrichment for read-only/frozen error objects.
+          }
+        }
+        if (err.response?.data?.error) {
+          const apiError = err.response.data.error;
+          let message: string | undefined;
+          if (typeof apiError === 'string') {
+            message = apiError;
+          } else if (apiError && typeof apiError === 'object') {
+            if (typeof apiError.message === 'string') {
+              message = apiError.message;
+            } else if (
+              apiError.message &&
+              typeof apiError.message === 'object'
+            ) {
+              if (apiError.message.error?.message) {
+                message = apiError.message.error.message;
+              } else if (apiError.message.message) {
+                message = apiError.message.message;
+              } else {
+                try {
+                  message = JSON.stringify(apiError.message);
+                } catch {
+                  // Leave err.message unchanged for non-serializable objects.
+                }
+              }
+            }
+            if (apiError.errors) {
+              try {
+                err.errors = apiError.errors;
+              } catch {
+                // Best-effort enrichment for read-only/frozen error objects.
+              }
+            }
+          }
+          if (message !== undefined) {
+            try {
+              err.message = message;
+            } catch {
+              // Best-effort enrichment for read-only/frozen error objects.
+            }
+          }
+        }
+      }
+    } catch {
+      // Best-effort enrichment; never suppress the original failure.
+    }
+    return err;
+  }
+
+  // Helper to decorate plain JSON objects with metadata for backward-compatibility callbacks
+  #decorateMetadata<T>(resp: GaxiosResponse<T>): T {
+    const data = resp?.data;
+    const isPlainObject = (obj: unknown): boolean =>
+      obj !== null &&
+      typeof obj === 'object' &&
+      !(obj instanceof Buffer) &&
+      !(typeof (obj as {on?: unknown}).on === 'function') &&
+      !Array.isArray(obj);
+
+    if (isPlainObject(data)) {
+      Object.defineProperties(data, {
+        headers: {
+          value: resp.headers,
+          writable: true,
+          configurable: true,
+          enumerable: false,
+        },
+        status: {
+          value: resp.status,
+          writable: true,
+          configurable: true,
+          enumerable: false,
+        },
+      });
+      return data;
+    }
+
+    const isBufferOrStream =
+      data instanceof Buffer ||
+      (data !== null &&
+        typeof data === 'object' &&
+        typeof (data as {on?: unknown}).on === 'function');
+
+    if (isBufferOrStream) {
+      return data;
+    }
+
+    return resp as unknown as T;
   }
 
   #prepareHeaders(reqOpts: StorageRequestOptions): Record<string, string> {
