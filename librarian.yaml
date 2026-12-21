@@ -1657,6 +1657,7 @@ libraries:
         '@google-cloud/promisify': ^6.2.0
         arrify: ^2.0.0
         extend: ^3.0.2
+        google-auth-library: ^11.3.1
         is-html: ^2.0.0
   - name: google-cloud-universalledger
     version: 0.3.1
