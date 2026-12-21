@@ -132,12 +132,18 @@ describe('Bucket', () => {
         await bucket.create(options);
       });
 
-      it('should return an error if the request fails', async () => {
+      it('should return an error if the request fails', done => {
         const error = new GaxiosError('err', {} as GaxiosOptionsPrepared);
 
-        STORAGE.storageTransport.makeRequest = sandbox.stub().rejects(error);
-        await bucket.create((err: GaxiosError | null) => {
+        STORAGE.storageTransport.makeRequest = sandbox
+          .stub()
+          .callsFake((_reqOpts, callback) => {
+            callback(error);
+            return Promise.resolve();
+          });
+        void bucket.create((err: GaxiosError | null) => {
           assert.strictEqual(err, error);
+          done();
         });
       });
     });
@@ -161,12 +167,18 @@ describe('Bucket', () => {
         });
       });
 
-      it('should return an error if the request fails', async () => {
+      it('should return an error if the request fails', done => {
         const error = new GaxiosError('err', {} as GaxiosOptionsPrepared);
 
-        STORAGE.storageTransport.makeRequest = sandbox.stub().rejects(error);
-        await bucket.delete((err: GaxiosError | null) => {
+        STORAGE.storageTransport.makeRequest = sandbox
+          .stub()
+          .callsFake((_reqOpts, callback) => {
+            callback(error);
+            return Promise.resolve();
+          });
+        void bucket.delete((err: GaxiosError | null) => {
           assert.strictEqual(err, error);
+          done();
         });
       });
     });
@@ -190,12 +202,18 @@ describe('Bucket', () => {
         });
       });
 
-      it('should return an error if the request fails', async () => {
+      it('should return an error if the request fails', done => {
         const error = new GaxiosError('err', {} as GaxiosOptionsPrepared);
 
-        STORAGE.storageTransport.makeRequest = sandbox.stub().rejects(error);
-        await bucket.exists((err: GaxiosError | null) => {
+        STORAGE.storageTransport.makeRequest = sandbox
+          .stub()
+          .callsFake((_reqOpts, callback) => {
+            callback(error);
+            return Promise.resolve();
+          });
+        void bucket.exists((err: GaxiosError | null) => {
           assert.strictEqual(err, error);
+          done();
         });
       });
     });
@@ -219,12 +237,18 @@ describe('Bucket', () => {
         });
       });
 
-      it('should return an error if the request fails', () => {
+      it('should return an error if the request fails', done => {
         const error = new GaxiosError('err', {} as GaxiosOptionsPrepared);
 
-        STORAGE.storageTransport.makeRequest = sandbox.stub().rejects(error);
+        STORAGE.storageTransport.makeRequest = sandbox
+          .stub()
+          .callsFake((_reqOpts, callback) => {
+            callback(error);
+            return Promise.resolve();
+          });
         bucket.get((err: GaxiosError | null) => {
           assert.strictEqual(err, error);
+          done();
         });
       });
     });
@@ -248,12 +272,18 @@ describe('Bucket', () => {
         });
       });
 
-      it('should return an error if the request fails', async () => {
+      it('should return an error if the request fails', done => {
         const error = new GaxiosError('err', {} as GaxiosOptionsPrepared);
 
-        STORAGE.storageTransport.makeRequest = sandbox.stub().rejects(error);
-        await bucket.getMetadata((err: GaxiosError | null) => {
+        STORAGE.storageTransport.makeRequest = sandbox
+          .stub()
+          .callsFake((_reqOpts, callback) => {
+            callback(error);
+            return Promise.resolve();
+          });
+        void bucket.getMetadata((err: GaxiosError | null) => {
           assert.strictEqual(err, error);
+          done();
         });
       });
     });
@@ -1148,14 +1178,18 @@ describe('Bucket', () => {
       beforeEach(() => {
         bucket.storageTransport.makeRequest = sandbox
           .stub()
-          .rejects({error, apiResponse});
+          .callsFake((_reqOpts, callback) => {
+            callback(error, null, apiResponse);
+            return Promise.resolve();
+          });
       });
 
-      it('should execute callback with error & API response', () => {
+      it('should execute callback with error & API response', done => {
         bucket.createChannel(ID, CONFIG, {}, (err, channel, apiResponse_) => {
           assert.strictEqual(err, error);
           assert.strictEqual(channel, null);
           assert.strictEqual(apiResponse_, apiResponse);
+          done();
         });
       });
     });
@@ -1307,18 +1341,22 @@ describe('Bucket', () => {
       bucket.createNotification(TOPIC, options, assert.ifError);
     });
 
-    it('should return errors to the callback', () => {
+    it('should return errors to the callback', done => {
       const error = new GaxiosError('err', {} as GaxiosOptionsPrepared);
       const response = {};
 
       bucket.storageTransport.makeRequest = sandbox
         .stub()
-        .rejects({error, response});
+        .callsFake((_reqOpts, callback) => {
+          callback(error, null, response);
+          return Promise.resolve();
+        });
 
       bucket.createNotification(TOPIC, {}, (err, notification, resp) => {
         assert.strictEqual(err, error);
         assert.strictEqual(notification, null);
         assert.strictEqual(resp, response);
+        done();
       });
     });
 
@@ -2008,20 +2046,27 @@ describe('Bucket', () => {
       });
     });
 
-    it('should execute callback with error & API response', () => {
+    it('should execute callback with error & API response', done => {
       const error = new GaxiosError('Error.', {} as GaxiosOptionsPrepared);
       const apiResponse = {};
 
       bucket.storageTransport.makeRequest = sandbox
         .stub()
-        .rejects({error, apiResponse});
+        .callsFake((_reqOpts, callback) => {
+          callback(error, null, apiResponse);
+          return Promise.resolve();
+        });
 
-      bucket.getFiles((err, files, nextQuery, apiResponse_) => {
-        assert.strictEqual(err, error);
-        assert.strictEqual(files, null);
-        assert.strictEqual(nextQuery, null);
-        assert.strictEqual(apiResponse_, apiResponse);
-      });
+      bucket.getFiles(
+        {autoPaginate: false},
+        (err, files, nextQuery, apiResponse_) => {
+          assert.strictEqual(err, error);
+          assert.strictEqual(files, null);
+          assert.strictEqual(nextQuery, null);
+          assert.strictEqual(apiResponse_, apiResponse);
+          done();
+        },
+      );
     });
 
     it('should populate returned File object with metadata', () => {
@@ -2265,18 +2310,22 @@ describe('Bucket', () => {
       bucket.getNotifications(assert.ifError);
     });
 
-    it('should return any errors to the callback', () => {
+    it('should return any errors to the callback', done => {
       const error = new GaxiosError('err', {} as GaxiosOptionsPrepared);
       const response = {};
 
       bucket.storageTransport.makeRequest = sandbox
         .stub()
-        .rejects({error, response});
+        .callsFake((_reqOpts, callback) => {
+          callback(error, null, response);
+          return Promise.resolve();
+        });
 
       bucket.getNotifications((err, notifications, resp) => {
         assert.strictEqual(err, error);
         assert.strictEqual(notifications, null);
         assert.strictEqual(resp, response);
+        done();
       });
     });
 
