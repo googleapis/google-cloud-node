@@ -519,16 +519,17 @@ describe('teeny', () => {
 
       const redirectScope = nock(uri)
         .get('/old')
-        .reply(302, '', {Location: `${uri}/new`})
+        .reply(302, '', {Location: `${uri}/new`});
+      const redirectTargetScope = nock(uri)
         .get('/new')
         .reply(200, {redirected: true});
       await new Promise<void>((resolve, reject) => {
-        teenyRequest({uri: `${uri}/old`}, (err, res, body) => {
+        teenyRequest({uri: `${uri}/old`}, (err, res) => {
           if (err) return reject(err);
           try {
-            assert.strictEqual(res.statusCode, 200);
-            assert.deepStrictEqual(body, {redirected: true});
+            assert.strictEqual(res.statusCode, 302);
             redirectScope.done();
+            assert.strictEqual(redirectTargetScope.isDone(), false);
             resolve();
           } catch (e) {
             reject(e);
@@ -600,13 +601,9 @@ describe('teeny', () => {
       const crossOriginRedirectScope = nock(uri)
         .get('/cross')
         .reply(302, '', {Location: 'https://other.example.com/target'});
-      const otherOriginScope = nock('https://other.example.com', {
-        badheaders: ['authorization', 'proxy-authorization', 'cookie'],
-      })
+      const otherOriginScope = nock('https://other.example.com')
         .get('/target')
-        .reply(200, JSON.stringify({compactJson: true}), {
-          'content-type': 'application/json;charset=utf-8',
-        });
+        .reply(200, {leaked: true});
       await new Promise<void>((resolve, reject) => {
         teenyRequest(
           {
@@ -615,21 +612,40 @@ describe('teeny', () => {
               Authorization: 'Bearer secret',
               'Proxy-Authorization': 'Basic proxy-secret',
               Cookie: 'sid=123',
+              'x-goog-api-key': 'secret-api-key',
             },
           },
-          (err, res, body) => {
+          (err, res) => {
             if (err) return reject(err);
             try {
-              assert.strictEqual(res.statusCode, 200);
-              assert.deepStrictEqual(body, {compactJson: true});
+              assert.strictEqual(res.statusCode, 302);
               crossOriginRedirectScope.done();
-              otherOriginScope.done();
+              assert.strictEqual(otherOriginScope.isDone(), false);
               resolve();
             } catch (e) {
               reject(e);
             }
           },
         );
+      });
+
+      const compactJsonScope = nock(uri)
+        .get('/compact-json')
+        .reply(200, JSON.stringify({compactJson: true}), {
+          'content-type': 'application/json;charset=utf-8',
+        });
+      await new Promise<void>((resolve, reject) => {
+        teenyRequest({uri: `${uri}/compact-json`}, (err, res, body) => {
+          if (err) return reject(err);
+          try {
+            assert.strictEqual(res.statusCode, 200);
+            assert.deepStrictEqual(body, {compactJson: true});
+            compactJsonScope.done();
+            resolve();
+          } catch (e) {
+            reject(e);
+          }
+        });
       });
 
       const timeoutScope = nock(uri).get('/').delayConnection(100).reply(200);
@@ -756,6 +772,122 @@ describe('teeny', () => {
       if (!hadBun) {
         delete globalRecord.Bun;
       }
+    }
+  });
+
+  it('should not follow 3xx redirects against real loopback servers on Node and Bun', async () => {
+    const http = await import('http');
+    const globalRecord = globalThis as Record<string, unknown>;
+    const hadBun = 'Bun' in globalRecord;
+    const prevHttpProxy = process.env.HTTP_PROXY;
+    const prevHttpProxyLower = process.env.http_proxy;
+    const prevNoProxy = process.env.NO_PROXY;
+    delete process.env.HTTP_PROXY;
+    delete process.env.http_proxy;
+    process.env.NO_PROXY = '127.0.0.1';
+
+    let originHits = 0;
+    let targetHits = 0;
+    let currentStatus = 302;
+    let targetOrigin = '';
+
+    const targetServer = http.createServer((req, res) => {
+      targetHits++;
+      req.resume();
+      res.writeHead(200, {
+        'content-type': 'application/json',
+        connection: 'close',
+      });
+      res.end(JSON.stringify({leaked: true}));
+    });
+    const originServer = http.createServer((req, res) => {
+      originHits++;
+      req.resume();
+      res.writeHead(currentStatus, {
+        location: `${targetOrigin}/redirect-target`,
+        connection: 'close',
+      });
+      res.end();
+    });
+
+    await Promise.all([
+      new Promise<void>(resolve =>
+        targetServer.listen(0, '127.0.0.1', resolve),
+      ),
+      new Promise<void>(resolve =>
+        originServer.listen(0, '127.0.0.1', resolve),
+      ),
+    ]);
+    targetOrigin = `http://127.0.0.1:${(targetServer.address() as {port: number}).port}`;
+    const originBase = `http://127.0.0.1:${(originServer.address() as {port: number}).port}`;
+
+    nock.enableNetConnect('127.0.0.1');
+    try {
+      const modes = hadBun ? [true] : [false, true];
+      for (const simulateBun of modes) {
+        if (!hadBun) {
+          if (simulateBun) {
+            globalRecord.Bun = {};
+          } else {
+            delete globalRecord.Bun;
+          }
+        }
+        for (const status of [301, 302, 303, 307, 308]) {
+          originHits = 0;
+          targetHits = 0;
+          currentStatus = status;
+
+          await new Promise<void>((resolve, reject) => {
+            teenyRequest(
+              {
+                uri: `${originBase}/resource`,
+                method: status === 307 || status === 308 ? 'POST' : 'GET',
+                json:
+                  status === 307 || status === 308
+                    ? {secret: 'top-secret'}
+                    : undefined,
+                headers: {
+                  'x-goog-api-key': 'secret-api-key',
+                  'x-goog-encryption-key': 'csek-secret',
+                },
+              },
+              (err, res) => {
+                if (err) return reject(err);
+                try {
+                  assert.strictEqual(res.statusCode, status);
+                  assert.strictEqual(originHits, 1);
+                  assert.strictEqual(targetHits, 0);
+                  resolve();
+                } catch (e) {
+                  reject(e);
+                }
+              },
+            );
+          });
+        }
+      }
+    } finally {
+      if (!hadBun) {
+        delete globalRecord.Bun;
+      }
+      if (prevHttpProxy !== undefined) {
+        process.env.HTTP_PROXY = prevHttpProxy;
+      }
+      if (prevHttpProxyLower !== undefined) {
+        process.env.http_proxy = prevHttpProxyLower;
+      }
+      if (prevNoProxy === undefined) {
+        delete process.env.NO_PROXY;
+      } else {
+        process.env.NO_PROXY = prevNoProxy;
+      }
+      nock.disableNetConnect();
+      originServer.closeAllConnections?.();
+      targetServer.closeAllConnections?.();
+      await Promise.all([
+        new Promise<void>(resolve => originServer.close(() => resolve())),
+        new Promise<void>(resolve => targetServer.close(() => resolve())),
+      ]);
     }
   });
 });
