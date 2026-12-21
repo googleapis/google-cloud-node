@@ -1720,5 +1720,54 @@ describe('Storage Transport', () => {
       await assert.rejects(storage.bucket('b').file('o').getMetadata());
       assert.strictEqual(hits, 1);
     });
+
+    it('should bound retries on File#createReadStream and emit error once after retry limit is reached', async () => {
+      const warnings: string[] = [];
+      const onWarning = (w: Error) => warnings.push(`${w.name}: ${w.message}`);
+      process.on('warning', onWarning);
+
+      const readUntilError = (storage: Storage) =>
+        new Promise<{errors: Array<{code?: number}>}>((resolve, reject) => {
+          const errors: Array<{code?: number}> = [];
+          const stream = storage.bucket('b').file('o').createReadStream();
+          stream.on('error', (err: {code?: number}) => {
+            errors.push(err);
+            // Allow any microtask (.catch -> destroy) to settle so duplicate
+            // error emissions would be caught.
+            setImmediate(() => resolve({errors}));
+          });
+          stream.on('end', () =>
+            reject(new Error('Expected createReadStream to emit error')),
+          );
+          stream.resume();
+        });
+
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {maxRetries: 2},
+      });
+
+      try {
+        const {errors} = await readUntilError(storage);
+        assert.strictEqual(errors.length, 1);
+        assert.strictEqual(errors[0].code, 503);
+        assert.strictEqual(hits, 3);
+        assert.deepStrictEqual(
+          warnings.filter(w => w.includes('TimeoutNegativeWarning')),
+          [],
+        );
+
+        hits = 0;
+        storage.retryOptions.autoRetry = false;
+        const {errors: noRetryErrors} = await readUntilError(storage);
+        assert.strictEqual(noRetryErrors.length, 1);
+        assert.strictEqual(noRetryErrors[0].code, 503);
+        assert.strictEqual(hits, 1);
+      } finally {
+        process.removeListener('warning', onWarning);
+      }
+    });
   });
 });
