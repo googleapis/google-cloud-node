@@ -12,38 +12,90 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# Adds the label that starts the Kokoro presubmit jobs to pull requests from
-# Dependabot and release-please. Kokoro starts a job by itself only for pull
-# requests from repository collaborators, so a bot pull request gets no
-# "Kokoro - Airlock Dependencies" check without this label. Kokoro removes the
-# label when a job starts.
-name: Kokoro label for bot pull requests
+# Adds the kokoro:run label to in-repo pull requests targeting main when the
+# "Kokoro - Airlock Dependencies" status is missing. This covers bot pull
+# requests, contributors not automatically matched by Kokoro's collaborator
+# check, and stacked pull requests retargeted to main.
+name: Kokoro label for pull requests
 
 on:
   pull_request:
-    types: [opened, reopened, synchronize]
+    types: [opened, reopened, synchronize, edited]
     branches: [main]
 
 permissions: {}
 
 jobs:
   label:
-    # Both bots open pull requests from branches in this repository. The token
-    # is read-only for a pull request from a fork, so the job skips forks.
+    # Skip fork pull requests, where GITHUB_TOKEN is read-only. On edited
+    # events, only run when the base branch changed.
     if: >-
+      github.event.pull_request.state == 'open' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      (github.event.pull_request.user.login == 'dependabot[bot]' ||
-       github.event.pull_request.user.login == 'release-please[bot]')
+      (github.event.action != 'edited' ||
+       github.event.changes.base.ref.from)
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       pull-requests: write
+      statuses: read
     steps:
-      - name: Add the kokoro:force-run label
+      - name: Ensure Kokoro check is triggered
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          EVENT_ACTION: ${{ github.event.action }}
         run: |
+          set -euo pipefail
+
+          pr_fields="$(
+            gh api "repos/${GH_REPO}/pulls/${PR_NUMBER}" \
+              --jq '.state, .base.ref, (.head.repo.full_name // ""), .head.sha, (if ([(.labels // [])[] | select(.name == "kokoro:run")] | length > 0) then "true" else "false" end)'
+          )"
+          {
+            IFS= read -r pr_state
+            IFS= read -r base_ref
+            IFS= read -r head_repo
+            IFS= read -r head_sha
+            IFS= read -r has_label
+          } <<< "${pr_fields}"
+
+          if [[ "${pr_state}" != "open" || "${base_ref}" != "main" || "${head_repo}" != "${GH_REPO}" ]]; then
+            echo "PR #${PR_NUMBER} is no longer an open in-repo PR targeting main (state=${pr_state}, base=${base_ref}, head_repo=${head_repo}); skipping."
+            exit 0
+          fi
+          if [[ -z "${head_sha}" ]]; then
+            echo "Missing live head SHA for PR #${PR_NUMBER}." >&2
+            exit 1
+          fi
+
+          existing_status="$(
+            gh api --paginate "repos/${GH_REPO}/commits/${head_sha}/statuses?per_page=100" \
+              --jq '.[] | select(.context == "Kokoro - Airlock Dependencies") | .state'
+          )"
+          if [[ -n "${existing_status}" ]]; then
+            echo "Kokoro - Airlock Dependencies status already present on ${head_sha}; skipping."
+            exit 0
+          fi
+
+          if [[ "${has_label}" == "true" ]]; then
+            if [[ "${EVENT_ACTION}" != "edited" ]]; then
+              echo "kokoro:run label already present on PR #${PR_NUMBER}; skipping."
+              exit 0
+            fi
+            # Kokoro ignores edited events, so remove and re-add kokoro:run to
+            # emit a fresh labeled webhook event.
+            if ! del_out="$(gh api --method DELETE "repos/${GH_REPO}/issues/${PR_NUMBER}/labels/kokoro%3Arun" 2>&1)"; then
+              if [[ "${del_out}" != *"HTTP 404"* ]]; then
+                echo "${del_out}" >&2
+                exit 1
+              fi
+            fi
+          fi
+
           gh api --method POST "repos/${GH_REPO}/issues/${PR_NUMBER}/labels" \
-            -f "labels[]=kokoro:force-run" --jq '[.[].name] | join(", ")'
+            -f "labels[]=kokoro:run" --jq '[.[].name] | join(", ")'
