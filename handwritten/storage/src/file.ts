@@ -59,9 +59,12 @@ import {
   PassThroughShim,
   handleContextValidation,
   getMime,
+  assertNoDotPathSegments,
   assertUniverseDomain,
   assertUniverseDomainIfKnown,
   signBlob,
+  encodeObjectName,
+  normalizeObjectName,
 } from './util.js';
 import {CRC32C, CRC32CValidatorGenerator} from './crc32c.js';
 import {HashStreamValidator} from './hash-stream-validator.js';
@@ -693,6 +696,7 @@ export enum FileExceptionMessages {
   MD5_RESUMED_UPLOAD = 'MD5 cannot be used with a continued resumable upload as MD5 cannot be extended from an existing value',
   MISSING_RESUME_CRC32C_FINAL_UPLOAD = 'The CRC32C is missing for the final portion of a resumed upload, which is required for validation. Please provide `resumeCRC32C` if validation is required, or disable `validation`.',
   STREAM_NOT_AVAILABLE = 'Stream was not provided.',
+  INVALID_FILE_NAME = "Invalid file name: object names cannot be '.' or '..'.",
 }
 
 /**
@@ -871,6 +875,9 @@ class File extends ServiceObject<File, FileMetadata> {
    * ```
    */
   constructor(bucket: Bucket, name: string, options: FileOptions = {}) {
+    const normalizedName = normalizeObjectName(name);
+    const encodedName = encodeURIComponent(normalizedName);
+
     const requestQueryObject: {
       generation?: number;
       userProject?: string;
@@ -1199,7 +1206,7 @@ class File extends ServiceObject<File, FileMetadata> {
       storageTransport: bucket.storage.storageTransport,
       parent: bucket,
       baseUrl: '/o',
-      id: encodeURIComponent(name),
+      id: encodedName,
       methods,
     });
 
@@ -1222,7 +1229,7 @@ class File extends ServiceObject<File, FileMetadata> {
     this.kmsKeyName = options.kmsKeyName;
     this.userProject = userProject;
 
-    this.name = name;
+    this.name = normalizedName;
 
     if (options.encryptionKey !== undefined) {
       this.setEncryptionKey(options.encryptionKey);
@@ -1256,9 +1263,10 @@ class File extends ServiceObject<File, FileMetadata> {
    * ```
    */
   get cloudStorageURI(): URL {
+    const normalizedName = normalizeObjectName(this.name);
     const uri = this.bucket.cloudStorageURI;
 
-    uri.pathname = this.name;
+    uri.pathname = normalizedName;
 
     return uri;
   }
@@ -1462,6 +1470,7 @@ class File extends ServiceObject<File, FileMetadata> {
       if (validationError) return validationError;
     }
 
+    const userCallback = callback;
     callback = callback || util.noop;
 
     let destBucket: Bucket;
@@ -1504,7 +1513,19 @@ class File extends ServiceObject<File, FileMetadata> {
       delete options.predefinedAcl;
     }
 
-    newFile = newFile! || destBucket.file(destName);
+    let encodedSourceName: string;
+    let encodedDestName: string;
+    try {
+      newFile = newFile! || destBucket.file(destName);
+      encodedSourceName = encodeObjectName(this.name);
+      encodedDestName = encodeObjectName(newFile.name);
+    } catch (err) {
+      if (userCallback) {
+        userCallback(err as Error);
+        return;
+      }
+      throw err;
+    }
 
     const headers = new Headers();
 
@@ -1575,9 +1596,9 @@ class File extends ServiceObject<File, FileMetadata> {
     void this.storageTransport.makeRequest<RewriteResponse>(
       {
         method: 'POST',
-        url: `/storage/v1/b/${this.bucket.name}/o/${encodeURIComponent(this.name)}/rewriteTo/b/${
+        url: `/storage/v1/b/${this.bucket.name}/o/${encodedSourceName}/rewriteTo/b/${
           destBucket.name
-        }/o/${encodeURIComponent(newFile.name)}`,
+        }/o/${encodedDestName}`,
         queryParameters: query as unknown as StorageQueryParameters,
         body: JSON.stringify(options),
         headers,
@@ -1898,8 +1919,16 @@ class File extends ServiceObject<File, FileMetadata> {
         headers.Range = `bytes=${tailRequest ? end : `${start}-${end}`}`;
       }
 
+      let encodedName: string;
+      try {
+        encodedName = encodeObjectName(this.name);
+      } catch (err) {
+        throughStream.destroy(err as Error);
+        return;
+      }
+
       const reqOpts: StorageRequestOptions = {
-        url: `/storage/v1/b/${this.bucket.name}/o/${encodeURIComponent(this.name)}`,
+        url: `/storage/v1/b/${this.bucket.name}/o/${encodedName}`,
         headers,
         queryParameters: query as unknown as StorageQueryParameters,
         responseType: 'stream',
@@ -3633,8 +3662,6 @@ class File extends ServiceObject<File, FileMetadata> {
       ? this.storage.apiEndpoint
       : `https://${this.storage.apiEndpoint}`;
 
-    const url = `${baseUrl}/storage/v1/b/${this.bucket.name}/o/${encodeURIComponent(this.name)}`;
-
     const gaxios = new Gaxios();
     const storageInterceptors = this.storage?.interceptors || [];
     const fileInterceptors = this.interceptors || [];
@@ -3646,6 +3673,8 @@ class File extends ServiceObject<File, FileMetadata> {
     // eslint-disable-next-line @typescript-eslint/no-floating-promises
     (async () => {
       try {
+        const url = `${baseUrl}/storage/v1/b/${this.bucket.name}/o/${encodeObjectName(this.name)}`;
+        assertNoDotPathSegments(url);
         // The request is sent without credentials, but credentials of another
         // universe domain are still reported like for the other requests.
         await assertUniverseDomainIfKnown(
@@ -3850,7 +3879,7 @@ class File extends ServiceObject<File, FileMetadata> {
   publicUrl(): string {
     return `${this.storage.apiEndpoint}/${
       this.bucket.name
-    }/${encodeURIComponent(this.name)}`;
+    }/${encodeObjectName(this.name)}`;
   }
 
   moveFileAtomic(
@@ -3984,6 +4013,7 @@ class File extends ServiceObject<File, FileMetadata> {
       options = {...optionsOrCallback};
     }
 
+    const userCallback = callback;
     callback = callback || util.noop;
 
     let destName: string;
@@ -4003,7 +4033,19 @@ class File extends ServiceObject<File, FileMetadata> {
       throw noDestinationError;
     }
 
-    newFile = newFile! || this.bucket.file(destName);
+    let encodedSourceName: string;
+    let encodedDestName: string;
+    try {
+      newFile = newFile! || this.bucket.file(destName);
+      encodedSourceName = encodeObjectName(this.name);
+      encodedDestName = encodeObjectName(newFile.name);
+    } catch (err) {
+      if (userCallback) {
+        userCallback(err as Error);
+        return;
+      }
+      throw err;
+    }
 
     if (
       !this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(
@@ -4025,7 +4067,7 @@ class File extends ServiceObject<File, FileMetadata> {
     void this.storageTransport.makeRequest(
       {
         method: 'POST',
-        url: `/storage/v1/b/${this.bucket.name}/o/${encodeURIComponent(this.name)}/moveTo/o/${encodeURIComponent(newFile.name)}`,
+        url: `/storage/v1/b/${this.bucket.name}/o/${encodedSourceName}/moveTo/o/${encodedDestName}`,
         queryParameters: query as StorageQueryParameters,
         body: JSON.stringify(options),
       },
@@ -4361,7 +4403,7 @@ class File extends ServiceObject<File, FileMetadata> {
   async restore(options: RestoreOptions): Promise<File> {
     const response = await this.storageTransport.makeRequest<File>({
       method: 'POST',
-      url: `/storage/v1/b/${this.bucket.name}/o/${encodeURIComponent(this.name)}/restore`,
+      url: `/storage/v1/b/${this.bucket.name}/o/${encodeObjectName(this.name)}/restore`,
       queryParameters: options as unknown as StorageQueryParameters,
     });
     return response.data as File;

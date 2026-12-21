@@ -1629,6 +1629,7 @@ describe('Transfer Manager', () => {
 
         for (const badFileName of [
           '.',
+          '..',
           './foo',
           '../other-bucket/secret.txt',
           'a/../b',
@@ -1639,12 +1640,14 @@ describe('Transfer Manager', () => {
           );
         }
 
-        await assert.rejects(
-          customTransferManager.uploadFileInChunks(filePath, {
-            uploadName: 'a/../b',
-          }),
-          /XML multipart upload does not support "\." or "\.\." path segments/,
-        );
+        for (const badUploadName of ['..', 'a/../b']) {
+          await assert.rejects(
+            customTransferManager.uploadFileInChunks(filePath, {
+              uploadName: badUploadName,
+            }),
+            /XML multipart upload does not support "\." or "\.\." path segments/,
+          );
+        }
         assert.strictEqual(requestStub.called, false);
       });
 
