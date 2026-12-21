@@ -2470,6 +2470,35 @@ describe('resumable-upload', () => {
       assert.ok(token1);
       assert.strictEqual(token1, token2);
     });
+
+    it('should enforce maxRetries when maxRetryDelay is 0 in checkUploadStatus', async () => {
+      up.timeOfFirstRequest = Date.now();
+      up.numRetries = 0;
+      up.retryOptions = {
+        ...RETRY_OPTIONS,
+        maxRetries: 2,
+        maxRetryDelay: 0,
+        totalTimeout: 600,
+        retryableErrorFn: () => true,
+      };
+      let calls = 0;
+      up.makeRequest = async () => {
+        calls++;
+        throw new Error('transient');
+      };
+
+      await assert.rejects(up.checkUploadStatus(), /transient/);
+      assert.strictEqual(calls, 3);
+      assert.strictEqual(up.numRetries, 2);
+
+      // maxRetries: 0 must not retry at all even with maxRetryDelay: 0
+      up.numRetries = 0;
+      up.retryOptions.maxRetries = 0;
+      calls = 0;
+      await assert.rejects(up.checkUploadStatus(), /transient/);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(up.numRetries, 0);
+    });
   });
 
   describe('#getAndSetOffset', () => {
@@ -3672,6 +3701,76 @@ describe('resumable-upload', () => {
       const stream = await up.makeRequestStream(REQ_OPTS);
       assert.strictEqual(stream, null);
     });
+
+    it('should reject a uri containing /o/../x before sending any HTTP request and restore error listeners', async () => {
+      const requestStub = sinon.stub().resolves({status: 200});
+      up.authClient = {
+        request: requestStub,
+        getClient: sinon.stub().resolves(),
+      };
+      const baselineListeners = up.listenerCount('error');
+
+      await assert.rejects(
+        up.makeRequestStream({
+          url: `${BASE_URI}/${BUCKET}/o/../x`,
+        }),
+        {
+          message:
+            "Invalid request URL: path cannot contain '.' or '..' segments.",
+        },
+      );
+      assert.strictEqual(requestStub.called, false);
+      assert.strictEqual(up.listenerCount('error'), baselineListeners);
+    });
+
+    it('should allow a uri with dot segments only in query parameters and restore error listeners', async () => {
+      const response = {status: 200};
+      const requestStub = sinon.stub().resolves(response);
+      up.authClient = {
+        request: requestStub,
+        getClient: sinon.stub().resolves(),
+      };
+      up.onResponse = () => true;
+      const baselineListeners = up.listenerCount('error');
+
+      const result = await up.makeRequestStream({
+        url: `${BASE_URI}/${BUCKET}/o?upload_id=..`,
+      });
+      assert.strictEqual(result, response);
+      assert.strictEqual(requestStub.calledOnce, true);
+      assert.strictEqual(up.listenerCount('error'), baselineListeners);
+    });
+
+    it('should not retry when maxRetries > 0 and makeRequestStream validation fails', async () => {
+      const requestStub = sinon.stub().resolves({status: 200});
+      const retryingUpload = upload({
+        bucket: BUCKET,
+        file: FILE,
+        uri: `${BASE_URI}/${BUCKET}/o/../x`,
+        authClient: {
+          request: requestStub,
+          getClient: sinon.stub().resolves(),
+        },
+        retryOptions: {...RETRY_OPTIONS, maxRetries: 3},
+      });
+      const attemptRetrySpy = sinon.spy(retryingUpload, 'attemptDelayedRetry');
+      retryingUpload.writeBuffers = [Buffer.alloc(16)];
+      retryingUpload.offset = 0;
+
+      const emittedError = await new Promise<Error>((resolve, reject) => {
+        retryingUpload.once('error', (err: Error) => resolve(err));
+        retryingUpload.startUploading().catch(reject);
+      });
+
+      assert.strictEqual(
+        emittedError.message,
+        "Invalid request URL: path cannot contain '.' or '..' segments.",
+      );
+      assert.strictEqual(requestStub.called, false);
+      assert.strictEqual(attemptRetrySpy.called, false);
+      assert.strictEqual(retryingUpload.numRetries, 0);
+      assert.strictEqual(retryingUpload.listenerCount('error'), 0);
+    });
   });
 
   describe('#onResponse', () => {
@@ -4815,6 +4914,27 @@ describe('resumable-upload', () => {
         });
         upstreamBuffer.pipe(up);
       });
+    });
+
+    it('should reject dot-only bucket path traversal before sending an upload request', async () => {
+      const requestStub = sinon.stub().resolves({data: {}, headers: new Map()});
+      const authClient = {
+        request: requestStub,
+        getClient: sinon.stub().resolves(),
+      };
+      const up = upload({
+        bucket: '..',
+        file: 'safe-file',
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        authClient: authClient as any,
+        retryOptions: {...RETRY_OPTIONS, maxRetries: 0},
+      });
+
+      await assert.rejects(up.createURI(), {
+        message:
+          "Invalid request URL: path cannot contain '.' or '..' segments.",
+      });
+      assert.strictEqual(requestStub.called, false);
     });
   });
 });

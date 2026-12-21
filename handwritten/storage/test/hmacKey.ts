@@ -108,7 +108,7 @@ describe('HmacKey', () => {
   });
 
   describe('setMetadata', () => {
-    it('should pass maxRetries: 0 when etag is absent without mutating shared autoRetry and allow retries when etag is provided', async () => {
+    it('should pass maxRetries: 0 based on etag and idempotencyStrategy without mutating shared autoRetry', async () => {
       const storage = {
         projectId: 'my-project',
         retryOptions: {
@@ -128,13 +128,25 @@ describe('HmacKey', () => {
           return [{} as HmacKeyMetadata];
         });
 
+      // RetryConditional: absent etag disables retries; present etag allows retries
       await realHmacKey.setMetadata({state: 'INACTIVE'});
       assert.strictEqual(storage.retryOptions.autoRetry, true);
 
       await realHmacKey.setMetadata({state: 'INACTIVE', etag: 'test-etag'});
       assert.strictEqual(storage.retryOptions.autoRetry, true);
 
-      assert.deepStrictEqual(seenMaxRetries, [0, undefined]);
+      // RetryAlways: absent etag still allows retries
+      storage.retryOptions.idempotencyStrategy =
+        IdempotencyStrategy.RetryAlways;
+      await realHmacKey.setMetadata({state: 'INACTIVE'});
+      assert.strictEqual(storage.retryOptions.autoRetry, true);
+
+      // RetryNever: even present etag disables retries
+      storage.retryOptions.idempotencyStrategy = IdempotencyStrategy.RetryNever;
+      await realHmacKey.setMetadata({state: 'INACTIVE', etag: 'test-etag'});
+      assert.strictEqual(storage.retryOptions.autoRetry, true);
+
+      assert.deepStrictEqual(seenMaxRetries, [0, undefined, undefined, 0]);
     });
   });
 });

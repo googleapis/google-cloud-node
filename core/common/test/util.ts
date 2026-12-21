@@ -51,6 +51,9 @@ import {
   MakeRequestConfig,
   ParsedHttpRespMessage,
   Util,
+  deliverRequestError,
+  isAbsoluteHttpUri,
+  validateAbsoluteUriOrigin,
 } from '../src/util';
 import {DEFAULT_PROJECT_ID_TOKEN} from '../src/service';
 
@@ -2316,6 +2319,211 @@ describe('common/util', () => {
       );
       assert.strictEqual(opts, optionsOrCallback);
       assert.strictEqual(cb, callback);
+    });
+  });
+
+  describe('isAbsoluteHttpUri', () => {
+    it('should detect http and https URIs across case and whitespace variants', () => {
+      assert.strictEqual(isAbsoluteHttpUri('http://api.example.com/v1'), true);
+      assert.strictEqual(isAbsoluteHttpUri('https://api.example.com/v1'), true);
+      assert.strictEqual(isAbsoluteHttpUri('HTTP://api.example.com/v1'), true);
+      assert.strictEqual(isAbsoluteHttpUri('HTTPS://api.example.com/v1'), true);
+      assert.strictEqual(
+        isAbsoluteHttpUri('  https://api.example.com/v1'),
+        true,
+      );
+      assert.strictEqual(
+        isAbsoluteHttpUri('ht\ttp://api.example.com/v1'),
+        true,
+      );
+      assert.strictEqual(
+        isAbsoluteHttpUri('h\rt\ntps://api.example.com/v1'),
+        true,
+      );
+      assert.strictEqual(isAbsoluteHttpUri('http:api.example.com/v1'), true);
+      assert.strictEqual(isAbsoluteHttpUri('http:/api.example.com/v1'), true);
+    });
+
+    it('should return false for relative paths, malformed URIs, and non-HTTP schemes', () => {
+      assert.strictEqual(isAbsoluteHttpUri(''), false);
+      assert.strictEqual(isAbsoluteHttpUri('   '), false);
+      assert.strictEqual(isAbsoluteHttpUri('/items/1'), false);
+      assert.strictEqual(isAbsoluteHttpUri('http-checks/123'), false);
+      assert.strictEqual(isAbsoluteHttpUri('https_service'), false);
+      assert.strictEqual(isAbsoluteHttpUri('events:report'), false);
+      assert.strictEqual(isAbsoluteHttpUri('/http://api.example.com'), false);
+      assert.strictEqual(isAbsoluteHttpUri('ftp://api.example.com/v1'), false);
+      assert.strictEqual(isAbsoluteHttpUri('http ://api.example.com'), false);
+      assert.strictEqual(isAbsoluteHttpUri('http://'), false);
+    });
+  });
+
+  describe('validateAbsoluteUriOrigin', () => {
+    it('should accept matching HTTPS and HTTP origins', () => {
+      const httpsUrl = validateAbsoluteUriOrigin(
+        'https://API.EXAMPLE.COM:443/v2/items',
+        'https://api.example.com/v1',
+      );
+      assert.strictEqual(httpsUrl.origin, 'https://api.example.com');
+
+      const httpUrl = validateAbsoluteUriOrigin(
+        'http://localhost:9050/upload/v1/items',
+        'http://localhost:9050/v1',
+      );
+      assert.strictEqual(httpUrl.origin, 'http://localhost:9050');
+    });
+
+    it('should reject cross-origin, protocol-mismatch, port-mismatch, embedded-credential, and disallowed-character URIs', () => {
+      const base = 'https://api.example.com/v1';
+      assert.throws(
+        () => validateAbsoluteUriOrigin('https://other.example.com/v1', base),
+        /does not match configured baseUrl origin/,
+      );
+      assert.throws(
+        () => validateAbsoluteUriOrigin('http://api.example.com/v1', base),
+        /does not match configured baseUrl origin/,
+      );
+      assert.throws(
+        () =>
+          validateAbsoluteUriOrigin('https://api.example.com:8443/v1', base),
+        /does not match configured baseUrl origin/,
+      );
+      assert.throws(
+        () =>
+          validateAbsoluteUriOrigin(
+            'https://api.example.com.other.example/v1',
+            base,
+          ),
+        /does not match configured baseUrl origin/,
+      );
+      assert.throws(
+        () =>
+          validateAbsoluteUriOrigin(
+            'https://api.example.com@other.example.com/v1',
+            base,
+          ),
+        /does not match configured baseUrl origin/,
+      );
+      assert.throws(
+        () =>
+          validateAbsoluteUriOrigin(
+            'https://user:pass@api.example.com/v1',
+            base,
+          ),
+        /must not contain embedded credentials/,
+      );
+      assert.throws(
+        () =>
+          validateAbsoluteUriOrigin(
+            'https://user:pass@api.example.com/v1',
+            'https://user:pass@api.example.com/v1',
+          ),
+        /must not contain embedded credentials/,
+      );
+      assert.throws(
+        () => validateAbsoluteUriOrigin('  https://api.example.com/v1', base),
+        /must not contain whitespace, control characters, or backslashes/,
+      );
+      assert.throws(
+        () => validateAbsoluteUriOrigin('ht\ttp://api.example.com/v1', base),
+        /must not contain whitespace, control characters, or backslashes/,
+      );
+      assert.throws(
+        () => validateAbsoluteUriOrigin('https://api.example.com\\v1', base),
+        /must not contain whitespace, control characters, or backslashes/,
+      );
+      assert.throws(
+        () => validateAbsoluteUriOrigin('\x00https://api.example.com/v1', base),
+        /must not contain whitespace, control characters, or backslashes/,
+      );
+      assert.throws(
+        () => validateAbsoluteUriOrigin('ftp://api.example.com/v1', base),
+        /Unsupported protocol "ftp:"/,
+      );
+      assert.throws(
+        () => validateAbsoluteUriOrigin('file:///etc/passwd', base),
+        /Unsupported protocol "file:"/,
+      );
+      assert.throws(
+        () => validateAbsoluteUriOrigin('ws://api.example.com/v1', base),
+        /Unsupported protocol "ws:"/,
+      );
+      assert.throws(
+        () => validateAbsoluteUriOrigin('//other.example.com/v1', base),
+        /Invalid absolute request URI/,
+      );
+      assert.throws(
+        () => validateAbsoluteUriOrigin('http://', base),
+        /Invalid absolute request URI/,
+      );
+      assert.throws(
+        () =>
+          validateAbsoluteUriOrigin('https://api.example.com/v1', 'base-url'),
+        /require a valid HTTP\(S\) baseUrl/,
+      );
+      assert.throws(
+        () =>
+          validateAbsoluteUriOrigin(
+            'https://api.example.com/v1',
+            'ftp://api.example.com/v1',
+          ),
+        /require a valid HTTP\(S\) baseUrl/,
+      );
+      assert.throws(
+        () => validateAbsoluteUriOrigin('https://api.example.com/v1', ''),
+        /require a valid HTTP\(S\) baseUrl/,
+      );
+    });
+  });
+
+  describe('deliverRequestError', () => {
+    it('should invoke the callback asynchronously when provided', done => {
+      const expectedErr = new Error('invalid uri');
+      let synchronous = true;
+      deliverRequestError(expectedErr, {uri: ''}, err => {
+        assert.strictEqual(synchronous, false);
+        assert.strictEqual(err, expectedErr);
+        done();
+      });
+      synchronous = false;
+    });
+
+    it('should destroy the returned stream asynchronously in stream mode', done => {
+      const expectedErr = new Error('invalid uri');
+      const reqStream = deliverRequestError(expectedErr, {
+        uri: '',
+        shouldReturnStream: true,
+      });
+      assert(reqStream);
+      reqStream.on('error', err => {
+        assert.strictEqual(err, expectedErr);
+        done();
+      });
+    });
+
+    it('should not emit error if stream is destroyed before setImmediate runs', done => {
+      const expectedErr = new Error('invalid uri');
+      const reqStream = deliverRequestError(expectedErr, {
+        uri: '',
+        shouldReturnStream: true,
+      });
+      assert(reqStream);
+      let errored = false;
+      reqStream.on('error', () => {
+        errored = true;
+      });
+      reqStream.destroy();
+      setImmediate(() => {
+        assert.strictEqual(errored, false);
+        done();
+      });
+    });
+
+    it('should throw when neither callback nor stream mode is used', () => {
+      const expectedErr = new Error('invalid uri');
+      assert.throws(() => {
+        deliverRequestError(expectedErr, {uri: ''});
+      }, expectedErr);
     });
   });
 });

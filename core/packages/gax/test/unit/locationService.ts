@@ -862,6 +862,7 @@ describe('LocationsClient', () => {
 
       const apiKeyGrpc = new OriginalGrpcClient({
         apiKey: 'test-key',
+        projectId: 'test-project',
         universeDomain: 'example.com',
       });
       await assert.rejects(
@@ -883,6 +884,7 @@ describe('LocationsClient', () => {
 
       const apiKeyFallback = new fallback.GrpcClient({
         apiKey: 'test-key',
+        projectId: 'test-project',
         fallback: true,
         universeDomain: 'example.com',
       });
@@ -920,6 +922,7 @@ describe('LocationsClient', () => {
 
       const apiKeyGrpc = new OriginalGrpcClient({
         apiKey: 'test-key',
+        projectId: 'test-project',
         universeDomain: 'example.com',
       });
       const apiKeyLocations = new LocationsClient(apiKeyGrpc, {

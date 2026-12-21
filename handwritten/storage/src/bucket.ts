@@ -32,6 +32,7 @@ import AsyncRetry from 'async-retry';
 import {randomUUID} from 'crypto';
 import {
   convertObjKeysToSnakeCase,
+  encodeObjectName,
   handleContextValidation,
   getMime,
   getPLimit,
@@ -932,7 +933,6 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
   }
   signer?: URLSigner;
 
-  private instanceRetryValue?: boolean;
   instancePreconditionOpts?: PreconditionOptions;
 
   /**
@@ -1378,7 +1378,6 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
 
     this.getFilesStream = paginator.streamify('getFiles');
 
-    this.instanceRetryValue = storage.retryOptions.autoRetry;
     this.instancePreconditionOpts = options?.preconditionOpts;
   }
 
@@ -1772,9 +1771,22 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
       return this.file(file);
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    sources = (sources as any).map(convertToFile);
-    const destinationFile = convertToFile(destination);
+    const userCallback = callback;
+    let destinationFile: File;
+    let encodedDestinationName: string;
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      sources = (sources as any).map(convertToFile);
+      destinationFile = convertToFile(destination);
+      encodedDestinationName = encodeObjectName(destinationFile.name);
+    } catch (err) {
+      if (userCallback) {
+        userCallback(err as Error, null, null);
+        return;
+      }
+      throw err;
+    }
+
     callback = callback || util.noop;
 
     void (async () => {
@@ -1862,54 +1874,52 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
         };
 
         // Make the request from the destination File object.
-        destinationFile.storageTransport
-          .makeRequest(
-            {
-              method: 'POST',
-              url: `/storage/v1/b/${this.name}/o/${encodeURIComponent(destinationFile.name)}/compose`,
-              maxRetries,
-              body: JSON.stringify({
-                destination: {
-                  contentType: destinationFile.metadata.contentType,
-                  contentEncoding: destinationFile.metadata.contentEncoding,
-                  contexts:
-                    requestQueryObject.contexts ||
-                    destinationFile.metadata.contexts,
-                },
-                sourceObjects: (sources as File[]).map(source => {
-                  const sourceObject = {
-                    name: source.name,
-                  } as SourceObject;
-
-                  const generation =
-                    source.generation ?? source.metadata?.generation;
-                  if (generation !== undefined) {
-                    sourceObject.generation = parseInt(generation.toString());
-                  }
-
-                  return sourceObject;
-                }),
-              }),
-              headers: {
-                'Content-Type': 'application/json',
+        void destinationFile.storageTransport.makeRequest(
+          {
+            method: 'POST',
+            url: `/storage/v1/b/${this.name}/o/${encodedDestinationName}/compose`,
+            maxRetries,
+            body: JSON.stringify({
+              destination: {
+                contentType: destinationFile.metadata.contentType,
+                contentEncoding: destinationFile.metadata.contentEncoding,
+                contexts:
+                  requestQueryObject.contexts ||
+                  destinationFile.metadata.contexts,
               },
-              queryParameters:
-                requestQueryObject as unknown as StorageQueryParameters,
-            },
-            (err, resp) => {
-              if (err) {
-                callback!(err, null, resp);
-                return;
-              }
+              sourceObjects: (sources as File[]).map(source => {
+                const sourceObject = {
+                  name: source.name,
+                } as SourceObject;
 
-              if (deleteSourceObjects) {
-                cleanupSourceObjects(resp);
-              } else {
-                callback!(null, destinationFile, resp);
-              }
+                const generation =
+                  source.generation ?? source.metadata?.generation;
+                if (generation !== undefined) {
+                  sourceObject.generation = parseInt(generation.toString());
+                }
+
+                return sourceObject;
+              }),
+            }),
+            headers: {
+              'Content-Type': 'application/json',
             },
-          )
-          ?.catch(err => callback!(err, null, null));
+            queryParameters:
+              requestQueryObject as unknown as StorageQueryParameters,
+          },
+          (err, resp) => {
+            if (err) {
+              callback!(err, null, resp);
+              return;
+            }
+
+            if (deleteSourceObjects) {
+              cleanupSourceObjects(resp);
+            } else {
+              callback!(null, destinationFile, resp);
+            }
+          },
+        );
       } catch (err) {
         callback!(err as Error, null, null);
       }
@@ -2043,44 +2053,42 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
       options = optionsOrCallback;
     }
 
-    this.storageTransport
-      .makeRequest<CreateChannel>(
-        {
-          method: 'POST',
-          url: `${this.baseUrl}/${this.name}/o/watch`,
-          body: JSON.stringify(
-            Object.assign(
-              {
-                id,
-                type: 'web_hook',
-              },
-              config,
-            ),
+    void this.storageTransport.makeRequest<CreateChannel>(
+      {
+        method: 'POST',
+        url: `${this.baseUrl}/${this.name}/o/watch`,
+        body: JSON.stringify(
+          Object.assign(
+            {
+              id,
+              type: 'web_hook',
+            },
+            config,
           ),
-          queryParameters: options as unknown as StorageQueryParameters,
-        },
-        (err, data, resp) => {
-          if (err) {
-            callback!(err, null, resp);
-            return;
-          }
-          if (data && data.resourceId) {
-            const resourceId = data.resourceId;
-            const channel = this.storage.channel(id, resourceId);
+        ),
+        queryParameters: options as unknown as StorageQueryParameters,
+      },
+      (err, data, resp) => {
+        if (err) {
+          callback!(err, null, resp);
+          return;
+        }
+        if (data && data.resourceId) {
+          const resourceId = data.resourceId;
+          const channel = this.storage.channel(id, resourceId);
 
-            channel.metadata = data as BaseMetadata;
+          channel.metadata = data as BaseMetadata;
 
-            callback!(null, channel, resp);
-            return;
-          }
-          callback!(
-            new Error(BucketExceptionMessages.INVALID_CHANNEL_RESPONSE),
-            null,
-            resp,
-          );
-        },
-      )
-      .catch(err => callback!(err, null, null));
+          callback!(null, channel, resp);
+          return;
+        }
+        callback!(
+          new Error(BucketExceptionMessages.INVALID_CHANNEL_RESPONSE),
+          null,
+          resp,
+        );
+      },
+    );
   }
 
   createNotification(
@@ -2241,32 +2249,30 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
       delete body.userProject;
     }
 
-    this.storageTransport
-      .makeRequest(
-        {
-          method: 'POST',
-          url: `${this.baseUrl}/${this.name}/notificationConfigs`,
-          body: JSON.stringify(convertObjKeysToSnakeCase(body)),
-          queryParameters: query as unknown as StorageQueryParameters,
-          retry: false,
-          headers: {
-            'Content-Type': 'application/json',
-          },
+    void this.storageTransport.makeRequest(
+      {
+        method: 'POST',
+        url: `${this.baseUrl}/${this.name}/notificationConfigs`,
+        body: JSON.stringify(convertObjKeysToSnakeCase(body)),
+        queryParameters: query as unknown as StorageQueryParameters,
+        retry: false,
+        headers: {
+          'Content-Type': 'application/json',
         },
-        (err, data, resp) => {
-          if (err) {
-            callback!(err, null, resp);
-            return;
-          }
+      },
+      (err, data, resp) => {
+        if (err) {
+          callback!(err, null, resp);
+          return;
+        }
 
-          const notification = this.notification(
-            (data as NotificationMetadata).id!,
-          );
-          notification.metadata = data as NotificationMetadata;
-          callback!(null, notification, resp);
-        },
-      )
-      .catch(err => callback!(err, null, null));
+        const notification = this.notification(
+          (data as NotificationMetadata).id!,
+        );
+        notification.metadata = data as NotificationMetadata;
+        callback!(null, notification, resp);
+      },
+    );
   }
 
   deleteFiles(query?: DeleteFilesOptions): Promise<void>;
@@ -3092,20 +3098,21 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
       query.fields = `${query.fields},nextPageToken`;
     }
 
-    this.storageTransport
-      .makeRequest<GetFilesResponseData>(
-        {
-          url: `${this.baseUrl}/${this.name}/o`,
-          queryParameters: query as unknown as StorageQueryParameters,
-        },
-        (err, data, resp) => {
-          if (err) {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            (callback as any)(err, null, null, resp);
-            return;
-          }
-          const itemsArray = data?.items ?? [];
-          const files = itemsArray.map((file: FileMetadata) => {
+    void this.storageTransport.makeRequest<GetFilesResponseData>(
+      {
+        url: `${this.baseUrl}/${this.name}/o`,
+        queryParameters: query as unknown as StorageQueryParameters,
+      },
+      (err, data, resp) => {
+        if (err) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (callback as any)(err, null, null, resp);
+          return;
+        }
+        const itemsArray = data?.items ?? [];
+        let files: Array<File | FileMetadata>;
+        try {
+          files = itemsArray.map((file: FileMetadata) => {
             const options = {} as FileOptions;
 
             if (query.fields) {
@@ -3126,18 +3133,22 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
 
             return fileInstance;
           });
-
-          let nextQuery: object | null = null;
-          if (data?.nextPageToken) {
-            nextQuery = Object.assign({}, query, {
-              pageToken: data.nextPageToken,
-            });
-          }
+        } catch (mapErr) {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          (callback as any)(null, files, nextQuery, resp);
-        },
-      )
-      .catch(err => callback!(err));
+          (callback as any)(mapErr, null, null, resp);
+          return;
+        }
+
+        let nextQuery: object | null = null;
+        if (data?.nextPageToken) {
+          nextQuery = Object.assign({}, query, {
+            pageToken: data.nextPageToken,
+          });
+        }
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (callback as any)(null, files, nextQuery, resp);
+      },
+    );
   }
 
   getLabels(options?: GetLabelsOptions): Promise<GetLabelsResponse>;
@@ -3295,28 +3306,26 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
       options = optionsOrCallback;
     }
 
-    this.storageTransport
-      .makeRequest<GetNotificationsResponseData>(
-        {
-          url: `${this.baseUrl}/${this.name}/notificationConfigs`,
-          queryParameters: options as unknown as StorageQueryParameters,
-        },
-        (err, data, resp) => {
-          if (err) {
-            callback!(err, null, resp);
-            return;
-          }
-          const itemsArray = data?.items ?? [];
-          const notifications = itemsArray.map(notification => {
-            const notificationInstance = this.notification(notification.id!);
-            notificationInstance.metadata = notification;
-            return notificationInstance;
-          });
+    void this.storageTransport.makeRequest<GetNotificationsResponseData>(
+      {
+        url: `${this.baseUrl}/${this.name}/notificationConfigs`,
+        queryParameters: options as unknown as StorageQueryParameters,
+      },
+      (err, data, resp) => {
+        if (err) {
+          callback!(err, null, resp);
+          return;
+        }
+        const itemsArray = data?.items ?? [];
+        const notifications = itemsArray.map(notification => {
+          const notificationInstance = this.notification(notification.id!);
+          notificationInstance.metadata = notification;
+          return notificationInstance;
+        });
 
-          callback!(null, notifications, resp);
-        },
-      )
-      .catch(err => callback!(err, null, null));
+        callback!(null, notifications, resp);
+      },
+    );
   }
 
   getSignedUrl(cfg: GetBucketSignedUrlConfig): Promise<GetSignedUrlResponse>;
@@ -3548,18 +3557,16 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
       throw new Error(BucketExceptionMessages.METAGENERATION_NOT_PROVIDED);
     }
 
-    this.storageTransport
-      .makeRequest(
-        {
-          method: 'POST',
-          url: `${this.baseUrl}/${this.name}/lockRetentionPolicy`,
-          queryParameters: {
-            ifMetagenerationMatch: metageneration,
-          },
+    void this.storageTransport.makeRequest(
+      {
+        method: 'POST',
+        url: `${this.baseUrl}/${this.name}/lockRetentionPolicy`,
+        queryParameters: {
+          ifMetagenerationMatch: metageneration,
         },
-        callback!,
-      )
-      .catch(err => callback!(err));
+      },
+      callback!,
+    );
   }
 
   /**
@@ -4626,9 +4633,12 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
   ): Promise<UploadResponse> | void {
     const persistentInvocationId = randomUUID();
     const upload = (numberOfRetries: number | undefined) => {
+      // For resumable uploads (`resumable !== false`), Upload handles its own
+      // session/chunk retries; only let outer AsyncRetry retry simple uploads.
+      const outerRetries = options.resumable === false ? numberOfRetries : 0;
       const asyncRetryOptions = buildAsyncRetryOptions(
         this.storage.retryOptions,
-        numberOfRetries,
+        outerRetries,
       );
       const returnValue = AsyncRetry(
         async (bail: (err: GaxiosError | Error) => void) => {
@@ -4843,7 +4853,7 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
     return this.id!;
   }
 
-  shouldDisableAutoRetryConditionallyIdempotent_(
+  private shouldDisableAutoRetryConditionallyIdempotent_(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     coreOpts: any,
     methodType: AvailableServiceObjectMethods,

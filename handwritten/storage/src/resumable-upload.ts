@@ -26,11 +26,16 @@ import {
 } from 'google-auth-library';
 import {Readable, Writable, WritableOptions} from 'stream';
 import AsyncRetry from 'async-retry';
-import {RetryOptions, PreconditionOptions} from './storage.js';
+import {
+  MAX_RETRY_DEFAULT,
+  PreconditionOptions,
+  RetryOptions,
+} from './storage.js';
 import {buildAsyncRetryOptions} from './storage-transport.js';
 import * as crypto from 'crypto';
 import {GCCL_GCS_CMD_KEY, decorateHeaders} from './nodejs-common/util.js';
 import {
+  assertNoDotPathSegments,
   assertUniverseDomain,
   buildGoogleAuthOptions,
   isCustomEndpoint,
@@ -1314,11 +1319,21 @@ export class Upload extends Writable {
         throw e;
       }
 
+      const maxRetries =
+        this.retryOptions.autoRetry === false
+          ? 0
+          : (this.retryOptions.maxRetries ?? MAX_RETRY_DEFAULT);
+      if (this.numRetries >= maxRetries) {
+        throw e;
+      }
+
       const retryDelay = this.getRetryDelay();
 
       if (retryDelay < 0) {
         throw e;
       }
+
+      this.numRetries++;
 
       await new Promise(resolve => setTimeout(resolve, retryDelay));
 
@@ -1402,6 +1417,10 @@ export class Upload extends Writable {
       }
     }
 
+    if (combinedReqOpts.url) {
+      assertNoDotPathSegments(combinedReqOpts.url.toString());
+    }
+
     await assertUniverseDomain(this.authClient, this.universeDomain);
     const res = await this.authClient.request<{error?: object}>(
       combinedReqOpts,
@@ -1446,12 +1465,19 @@ export class Upload extends Writable {
       }
     }
 
-    await assertUniverseDomain(this.authClient, this.universeDomain);
-    const res = await this.authClient.request(combinedReqOpts);
-    const successfulRequest = await this.onResponse(res);
-    this.removeListener('error', errorCallback);
+    try {
+      if (combinedReqOpts.url) {
+        assertNoDotPathSegments(combinedReqOpts.url.toString());
+      }
 
-    return successfulRequest ? res : null;
+      await assertUniverseDomain(this.authClient, this.universeDomain);
+      const res = await this.authClient.request(combinedReqOpts);
+      const successfulRequest = await this.onResponse(res);
+
+      return successfulRequest ? res : null;
+    } finally {
+      this.removeListener('error', errorCallback);
+    }
   }
 
   /**

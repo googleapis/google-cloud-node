@@ -84,7 +84,6 @@ export class HmacKey extends ServiceObject<HmacKey, HmacKeyMetadata> {
    * @type {Storage}
    */
   storage: Storage;
-  private instanceRetryValue?: boolean;
   secret?: string;
 
   /**
@@ -367,7 +366,6 @@ export class HmacKey extends ServiceObject<HmacKey, HmacKeyMetadata> {
     });
 
     this.storage = storage;
-    this.instanceRetryValue = storage.retryOptions.autoRetry;
   }
 
   /**
