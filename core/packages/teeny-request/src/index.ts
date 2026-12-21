@@ -396,6 +396,7 @@ interface Headers {
 function requestToFetchOptions(reqOpts: Options) {
   const options: f.RequestInit = {
     method: reqOpts.method || 'GET',
+    redirect: 'manual',
     ...(reqOpts.timeout && {timeout: reqOpts.timeout}),
     ...(typeof reqOpts.gzip === 'boolean' && {compress: reqOpts.gzip}),
   };
