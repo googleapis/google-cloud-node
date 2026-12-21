@@ -21,7 +21,7 @@ import {AuthClient, GoogleAuth, OAuth2Client} from 'google-auth-library';
 import sinon, {createSandbox} from 'sinon';
 import assert from 'assert';
 import {GCCL_GCS_CMD_KEY} from '../src/nodejs-common/util.js';
-import {RETRYABLE_ERR_FN_DEFAULT} from '../src/storage.js';
+import {IdempotencyStrategy, RETRYABLE_ERR_FN_DEFAULT} from '../src/storage.js';
 import {
   Gaxios,
   GaxiosError,
@@ -629,6 +629,81 @@ describe('Storage Transport', () => {
           },
         } as unknown as GaxiosError),
         false,
+      );
+    });
+
+    it('should forward explicitRetryConditional and disable default retries for unpreconditioned object operations when RetryConditional is explicit', async () => {
+      const requestStub = authClientStub.request as sinon.SinonStub;
+      requestStub.resolves({data: {}, headers: new Map()});
+
+      const explicitTransport = new StorageTransport({
+        apiEndpoint: baseUrl,
+        baseUrl,
+        authClient: authClientStub,
+        projectId: 'project-id',
+        retryOptions: {
+          idempotencyStrategy: IdempotencyStrategy.RetryConditional,
+          maxRetries: 3,
+          retryDelayMultiplier: 2,
+          maxRetryDelay: 100,
+          totalTimeout: 1000,
+          retryableErrorFn: RETRYABLE_ERR_FN_DEFAULT,
+        },
+        scopes: ['https://www.googleapis.com/auth/cloud-platform'],
+        packageJson: {name: 'test-package', version: '1.0.0'},
+      });
+
+      const unpreconditionedOps: Array<StorageRequestOptions> = [
+        {method: 'DELETE', url: '/storage/v1/b/bucket/o/object'},
+        {method: 'PATCH', url: '/storage/v1/b/bucket/o/object'},
+        {method: 'POST', url: '/upload/storage/v1/b/bucket/o'},
+      ];
+
+      for (const reqOpts of unpreconditionedOps) {
+        requestStub.resetHistory();
+        await explicitTransport.makeRequest(reqOpts);
+        const explicitCallArgs = requestStub.getCall(0).args[0];
+
+        assert.strictEqual(explicitCallArgs.explicitRetryConditional, true);
+        assert.strictEqual(
+          explicitCallArgs.retryConfig.shouldRetry({
+            response: {status: 503},
+            config: explicitCallArgs,
+          } as unknown as GaxiosError),
+          false,
+        );
+
+        // Contrast with default transport where idempotencyStrategy is omitted
+        requestStub.resetHistory();
+        await transport.makeRequest(reqOpts);
+        const defaultCallArgs = requestStub.getCall(0).args[0];
+
+        assert.strictEqual(defaultCallArgs.explicitRetryConditional, false);
+        assert.strictEqual(
+          defaultCallArgs.retryConfig.shouldRetry({
+            response: {status: 503},
+            config: defaultCallArgs,
+          } as unknown as GaxiosError),
+          true,
+        );
+      }
+
+      // With explicit RetryConditional AND a precondition, retries remain enabled
+      requestStub.resetHistory();
+      await explicitTransport.makeRequest({
+        method: 'DELETE',
+        url: '/storage/v1/b/bucket/o/object',
+        queryParameters: {ifGenerationMatch: 1},
+      });
+      const preconditionedCallArgs = requestStub.getCall(0).args[0];
+      assert.strictEqual(preconditionedCallArgs.explicitRetryConditional, true);
+      assert.strictEqual(preconditionedCallArgs.hasPrecondition, true);
+      assert.strictEqual(
+        preconditionedCallArgs.retryConfig.shouldRetry({
+          response: {status: 503},
+          config: preconditionedCallArgs,
+        } as unknown as GaxiosError),
+        true,
       );
     });
 

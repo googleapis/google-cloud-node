@@ -300,8 +300,8 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
       DeleteCallback
     >(optionsOrCallback, cb);
 
-    const ignoreNotFound = options.ignoreNotFound!;
-    delete options.ignoreNotFound;
+    const {ignoreNotFound, maxRetries, ...queryOptions} =
+      options as DeleteOptions & {maxRetries?: number};
 
     const methodConfig =
       (typeof this.methods.delete === 'object' && this.methods.delete) || {};
@@ -318,9 +318,10 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
       responseType: 'json',
       url,
       ...methodConfig.reqOpts,
+      ...(maxRetries !== undefined ? {maxRetries} : {}),
       queryParameters: {
         ...methodConfig.reqOpts?.queryParameters,
-        ...options,
+        ...queryOptions,
       },
     };
 
@@ -562,15 +563,20 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
 
     const body = Object.assign({}, methodConfig.reqOpts?.body, metadata);
 
+    const {maxRetries, ...queryOptions} = options as SetMetadataOptions & {
+      maxRetries?: number;
+    };
+
     const req: StorageRequestOptions = {
       method: 'PATCH',
       responseType: 'json',
       url,
       ...methodConfig.reqOpts,
+      ...(maxRetries !== undefined ? {maxRetries} : {}),
       body: JSON.stringify(body),
       queryParameters: {
         ...methodConfig.reqOpts?.queryParameters,
-        ...options,
+        ...queryOptions,
       },
       headers: {
         'Content-Type': 'application/json',

@@ -45,6 +45,8 @@ import {
   GetHmacKeysOptions,
   IdempotencyStrategy,
   isExplicitIdempotencyStrategy,
+  isRequestIdempotent,
+  RETRYABLE_ERR_FN_DEFAULT,
   Storage,
   StorageExceptionMessages,
 } from '../src/storage.js';
@@ -325,6 +327,126 @@ describe('Storage', () => {
       error.code = 'some error message';
 
       assert.strictEqual(storage.retryOptions.retryableErrorFn!(error), false);
+    });
+
+    it('should return false from RETRYABLE_ERR_FN_DEFAULT when err.config is missing', () => {
+      assert.strictEqual(RETRYABLE_ERR_FN_DEFAULT(undefined), false);
+      assert.strictEqual(
+        RETRYABLE_ERR_FN_DEFAULT({
+          response: {status: 503},
+        } as unknown as GaxiosError),
+        false,
+      );
+      assert.strictEqual(
+        RETRYABLE_ERR_FN_DEFAULT({
+          code: 'ECONNRESET',
+        } as unknown as GaxiosError),
+        false,
+      );
+    });
+
+    it('should anchor ACL URL matching so objects named acl or defaultObjectAcl follow normal object retry rules', () => {
+      // Objects literally named `acl` or `defaultObjectAcl` should retry by default
+      for (const objectUrl of [
+        'https://storage.googleapis.com/storage/v1/b/my-bucket/o/acl',
+        'https://storage.googleapis.com/storage/v1/b/my-bucket/o/acl?userProject=p',
+        'https://storage.googleapis.com/storage/v1/b/my-bucket/o/defaultObjectAcl',
+        'https://storage.googleapis.com/storage/v1/b/my-bucket/o/defaultObjectAcl?userProject=p',
+      ]) {
+        assert.strictEqual(
+          isRequestIdempotent({method: 'DELETE', url: objectUrl}),
+          true,
+        );
+        assert.strictEqual(
+          isRequestIdempotent({method: 'PATCH', url: objectUrl}),
+          true,
+        );
+        // With explicit RetryConditional and no preconditions, objects should NOT retry
+        assert.strictEqual(
+          isRequestIdempotent({
+            method: 'DELETE',
+            url: objectUrl,
+            explicitRetryConditional: true,
+          }),
+          false,
+        );
+        assert.strictEqual(
+          isRequestIdempotent({
+            method: 'PATCH',
+            url: objectUrl,
+            explicitRetryConditional: true,
+          }),
+          false,
+        );
+        // With explicit RetryConditional AND precondition, objects SHOULD retry
+        assert.strictEqual(
+          isRequestIdempotent({
+            method: 'DELETE',
+            url: objectUrl,
+            params: {ifGenerationMatch: 1},
+            explicitRetryConditional: true,
+          }),
+          true,
+        );
+      }
+
+      // Bucket literally named `acl` and objects inside it
+      assert.strictEqual(
+        isRequestIdempotent({
+          method: 'DELETE',
+          url: 'https://storage.googleapis.com/storage/v1/b/acl',
+        }),
+        true,
+      );
+      assert.strictEqual(
+        isRequestIdempotent({
+          method: 'DELETE',
+          url: 'https://storage.googleapis.com/storage/v1/b/acl',
+          explicitRetryConditional: true,
+        }),
+        true,
+      );
+      assert.strictEqual(
+        isRequestIdempotent({
+          method: 'DELETE',
+          url: 'https://storage.googleapis.com/storage/v1/b/acl/o/my-object',
+        }),
+        true,
+      );
+      assert.strictEqual(
+        isRequestIdempotent({
+          method: 'DELETE',
+          url: 'https://storage.googleapis.com/storage/v1/b/acl/o/my-object',
+          explicitRetryConditional: true,
+        }),
+        false,
+      );
+
+      // Actual bucket ACL, defaultObjectAcl, and object ACL endpoints must NOT retry
+      for (const aclUrl of [
+        'https://storage.googleapis.com/storage/v1/b/my-bucket/acl',
+        'https://storage.googleapis.com/storage/v1/b/my-bucket/acl/allUsers',
+        'https://storage.googleapis.com/storage/v1/b/my-bucket/acl/allUsers?userProject=p',
+        'https://storage.googleapis.com/storage/v1/b/my-bucket/defaultObjectAcl',
+        'https://storage.googleapis.com/storage/v1/b/my-bucket/defaultObjectAcl/allUsers',
+        'https://storage.googleapis.com/storage/v1/b/my-bucket/o/my-object/acl',
+        'https://storage.googleapis.com/storage/v1/b/my-bucket/o/my-object/acl/allUsers',
+        'https://storage.googleapis.com/storage/v1/b/my-bucket/o/acl/acl/allUsers',
+        'https://storage.googleapis.com/storage/v1/b/my-bucket/o/defaultObjectAcl/acl/allUsers',
+      ]) {
+        assert.strictEqual(
+          isRequestIdempotent({method: 'DELETE', url: aclUrl}),
+          false,
+        );
+        assert.strictEqual(
+          isRequestIdempotent({
+            method: 'DELETE',
+            url: aclUrl,
+            explicitRetryConditional: true,
+          }),
+          false,
+        );
+      }
     });
 
     it('should retry a 999 error if dictated by custom function', () => {

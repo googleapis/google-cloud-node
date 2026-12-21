@@ -135,11 +135,16 @@ export class StorageTransport {
     }
     this.providedUserAgent = options.userAgent;
     this.packageJson = getPackageJSON();
+    const hasExplicitFlag =
+      options.retryOptions !== undefined &&
+      EXPLICIT_IDEMPOTENCY_STRATEGY in options.retryOptions;
+    const explicitIdempotencyStrategy = hasExplicitFlag
+      ? isExplicitIdempotencyStrategy(options.retryOptions)
+      : options.retryOptions?.idempotencyStrategy !== undefined;
+
     this.retryOptions = {
       ...options.retryOptions,
-      [EXPLICIT_IDEMPOTENCY_STRATEGY]: isExplicitIdempotencyStrategy(
-        options.retryOptions,
-      ),
+      [EXPLICIT_IDEMPOTENCY_STRATEGY]: explicitIdempotencyStrategy,
       retryableErrorFn:
         options.retryOptions?.retryableErrorFn || RETRYABLE_ERR_FN_DEFAULT,
     };

@@ -273,6 +273,21 @@ describe('ServiceObject', () => {
       serviceObject.delete(options, assert.ifError);
     });
 
+    it('should forward maxRetries on request options and omit it from queryParameters', done => {
+      const options = {userProject: 'proj-1', maxRetries: 0};
+      serviceObject.storageTransport.makeRequest = sandbox
+        .stub()
+        .callsFake(reqOpts => {
+          assert.strictEqual(reqOpts.maxRetries, 0);
+          assert.deepStrictEqual(reqOpts.queryParameters, {
+            userProject: 'proj-1',
+          });
+          done();
+          return Promise.resolve();
+        });
+      serviceObject.delete(options, assert.ifError);
+    });
+
     it('should not require a callback', () => {
       serviceObject.storageTransport.makeRequest = sandbox
         .stub()
@@ -594,6 +609,22 @@ describe('ServiceObject', () => {
         .stub()
         .callsFake(reqOpts => {
           assert.deepStrictEqual(reqOpts.queryParameters, options);
+          done();
+          return Promise.resolve();
+        });
+      serviceObject.setMetadata(metadata, options, () => {});
+    });
+
+    it('should forward maxRetries on request options and omit it from queryParameters', done => {
+      const metadata = {foo: 'bar'};
+      const options = {userProject: 'proj-1', maxRetries: 0};
+      serviceObject.storageTransport.makeRequest = sandbox
+        .stub()
+        .callsFake(reqOpts => {
+          assert.strictEqual(reqOpts.maxRetries, 0);
+          assert.deepStrictEqual(reqOpts.queryParameters, {
+            userProject: 'proj-1',
+          });
           done();
           return Promise.resolve();
         });

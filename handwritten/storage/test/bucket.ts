@@ -1460,11 +1460,12 @@ describe('Bucket', () => {
       void bucket.disableRequesterPays();
     });
 
-    it('should set autoRetry to false when ifMetagenerationMatch is undefined', done => {
+    it('should pass maxRetries: 0 without mutating autoRetry when ifMetagenerationMatch is undefined', done => {
       const setMetadataStub = sandbox
         .stub(Object.getPrototypeOf(Bucket.prototype), 'setMetadata')
-        .callsFake(() => {
-          assert.strictEqual(bucket.storage.retryOptions.autoRetry, false);
+        .callsFake((_metadata, reqOpts) => {
+          assert.strictEqual((reqOpts as {maxRetries?: number}).maxRetries, 0);
+          assert.strictEqual(bucket.storage.retryOptions.autoRetry, true);
           return Promise.resolve([]);
         });
 
@@ -3049,6 +3050,88 @@ describe('Bucket', () => {
           done();
         });
       });
+
+      it('should not leak autoRetry = false across concurrent bucket.upload calls on the same Storage client', async () => {
+        const storage = new Storage({
+          projectId: 'project-id',
+          retryOptions: {
+            autoRetry: true,
+            maxRetries: 2,
+            idempotencyStrategy: IdempotencyStrategy.RetryConditional,
+            retryableErrorFn: () => true,
+          },
+        });
+        const sharedBucket = new Bucket(storage, 'shared-bucket');
+        const unpreconditionedFile = new File(sharedBucket, 'upload-a');
+        const preconditionedFile = new File(sharedBucket, 'upload-b');
+
+        let unpreconditionedAttempts = 0;
+        let preconditionedAttempts = 0;
+        let capturedUnpreconditionedMaxRetries: number | undefined;
+        let capturedPreconditionedMaxRetries: number | undefined;
+
+        const textfilepath = path.join(
+          getDirName(),
+          '../../../test/testdata/textfile.txt',
+        );
+        let releaseUnpreconditioned!: () => void;
+        const unpreconditionedGate = new Promise<void>(resolve => {
+          releaseUnpreconditioned = resolve;
+        });
+        const unpreconditionedStarted = new Promise<void>(resolve => {
+          unpreconditionedFile.createWriteStream = opts => {
+            unpreconditionedAttempts++;
+            capturedUnpreconditionedMaxRetries = (
+              opts as CreateWriteStreamOptionsInternal
+            )?.maxRetries;
+            assert.strictEqual(storage.retryOptions.autoRetry, true);
+            resolve();
+            return new stream.Writable({
+              write(_chunk, _enc, cb) {
+                cb();
+              },
+              final(cb) {
+                void (async () => {
+                  await unpreconditionedGate;
+                  cb(new HTTPError('transient upload error', 500));
+                })();
+              },
+            });
+          };
+        });
+
+        preconditionedFile.createWriteStream = opts => {
+          preconditionedAttempts++;
+          capturedPreconditionedMaxRetries = (
+            opts as CreateWriteStreamOptionsInternal
+          )?.maxRetries;
+          assert.strictEqual(storage.retryOptions.autoRetry, true);
+          return new DelayedStream500Error(preconditionedAttempts);
+        };
+
+        const unpreconditionedPromise = sharedBucket.upload(textfilepath, {
+          destination: unpreconditionedFile,
+          resumable: false,
+        });
+        await unpreconditionedStarted;
+
+        const preconditionedPromise = sharedBucket.upload(textfilepath, {
+          destination: preconditionedFile,
+          resumable: false,
+          preconditionOpts: {ifGenerationMatch: 0},
+        });
+
+        releaseUnpreconditioned();
+
+        await assert.rejects(unpreconditionedPromise, /transient upload error/);
+        await preconditionedPromise;
+
+        assert.strictEqual(unpreconditionedAttempts, 1);
+        assert.strictEqual(capturedUnpreconditionedMaxRetries, 0);
+        assert.strictEqual(preconditionedAttempts, 2);
+        assert.strictEqual(capturedPreconditionedMaxRetries, undefined);
+        assert.strictEqual(storage.retryOptions.autoRetry, true);
+      });
     });
 
     it('should destroy the local read stream if write stream fails', done => {
@@ -3295,38 +3378,42 @@ describe('Bucket', () => {
     });
   });
 
-  describe('disableAutoRetryConditionallyIdempotent_', () => {
+  describe('shouldDisableAutoRetryConditionallyIdempotent_', () => {
     beforeEach(() => {
       bucket.storage.retryOptions.autoRetry = true;
       STORAGE.retryOptions.idempotencyStrategy =
         IdempotencyStrategy.RetryConditional;
     });
 
-    it('should set autoRetry to false when IdempotencyStrategy is set to RetryNever', done => {
+    it('should return true without mutating autoRetry when IdempotencyStrategy is set to RetryNever', done => {
       STORAGE.retryOptions.idempotencyStrategy = IdempotencyStrategy.RetryNever;
       bucket = new Bucket(STORAGE, BUCKET_NAME, {
         preconditionOpts: {
           ifMetagenerationMatch: 100,
         },
       });
-      bucket.disableAutoRetryConditionallyIdempotent_(
-        bucket.delete,
-        AvailableServiceObjectMethods.delete,
-      );
-      assert.strictEqual(bucket.storage.retryOptions.autoRetry, false);
+      const shouldDisable =
+        bucket.shouldDisableAutoRetryConditionallyIdempotent_(
+          bucket.delete,
+          AvailableServiceObjectMethods.delete,
+        );
+      assert.strictEqual(shouldDisable, true);
+      assert.strictEqual(bucket.storage.retryOptions.autoRetry, true);
       done();
     });
 
-    it('autoRetry should remain true when ifMetagenerationMatch is not undefined', done => {
+    it('should return false when ifMetagenerationMatch is not undefined', done => {
       bucket = new Bucket(STORAGE, BUCKET_NAME, {
         preconditionOpts: {
           ifMetagenerationMatch: 100,
         },
       });
-      bucket.disableAutoRetryConditionallyIdempotent_(
-        bucket.delete,
-        AvailableServiceObjectMethods.delete,
-      );
+      const shouldDisable =
+        bucket.shouldDisableAutoRetryConditionallyIdempotent_(
+          bucket.delete,
+          AvailableServiceObjectMethods.delete,
+        );
+      assert.strictEqual(shouldDisable, false);
       assert.strictEqual(bucket.storage.retryOptions.autoRetry, true);
       done();
     });

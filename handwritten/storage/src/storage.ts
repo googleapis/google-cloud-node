@@ -482,12 +482,15 @@ export function isRequestIdempotent(
   }
 
   if (method === 'DELETE') {
-    if (explicitRetryConditional) {
-      return (
-        !url.includes('/o/') && !/\/(defaultObjectAcl|acl)(\/|\?|$)/.test(url)
+    const pathname = url.split(/[?#]/, 1)[0];
+    const isAclEndpoint =
+      /\/b\/[^/]+\/(?:(?:defaultObjectAcl|acl)|o\/[^/]+\/acl)(?:\/|$)/.test(
+        pathname,
       );
+    if (explicitRetryConditional) {
+      return !pathname.includes('/o/') && !isAclEndpoint;
     }
-    return !/\/(defaultObjectAcl|acl)(\/|\?|$)/.test(url);
+    return !isAclEndpoint;
   }
 
   if (method === 'POST') {
@@ -508,9 +511,8 @@ export function isRequestIdempotent(
 }
 
 export const RETRYABLE_ERR_FN_DEFAULT = function (err?: GaxiosError) {
-  if (!err) return false;
-  if (err.config && !isRequestIdempotent(err.config)) return false;
-  return isTransientError(err);
+  if (!err || !err.config) return false;
+  return isRequestIdempotent(err.config) && isTransientError(err);
 };
 
 /*! Developer Documentation

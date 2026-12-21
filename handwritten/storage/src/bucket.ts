@@ -1757,12 +1757,6 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
       if (validationError) return validationError;
     }
 
-    this.disableAutoRetryConditionallyIdempotent_(
-      this.methods.setMetadata, // Not relevant but param is required
-      AvailableServiceObjectMethods.setMetadata, // Same as above
-      options,
-    );
-
     const convertToFile = (file: string | File): File => {
       if (file instanceof File) {
         return file;
@@ -1895,7 +1889,6 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
                 requestQueryObject as unknown as StorageQueryParameters,
             },
             (err, resp) => {
-              this.storage.retryOptions.autoRetry = this.instanceRetryValue;
               if (err) {
                 callback!(err, null, resp);
                 return;
@@ -4057,21 +4050,20 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
         ? (optionsOrCallback as MetadataCallback<BucketMetadata>)
         : cb;
 
-    this.disableAutoRetryConditionallyIdempotent_(
+    const disableRetry = this.shouldDisableAutoRetryConditionallyIdempotent_(
       this.methods.setMetadata,
       AvailableServiceObjectMethods.setMetadata,
       options,
     );
+    const reqOpts = disableRetry ? {...options, maxRetries: 0} : options;
 
     void (async () => {
       let resp;
       try {
-        resp = await super.setMetadata(metadata, options);
+        resp = await super.setMetadata(metadata, reqOpts);
       } catch (err) {
         cb!(err as GaxiosError);
         return;
-      } finally {
-        this.storage.retryOptions.autoRetry = this.instanceRetryValue;
       }
       cb!(null, ...resp);
     })();
@@ -4613,18 +4605,15 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
   ): Promise<UploadResponse> | void {
     const persistentInvocationId = randomUUID();
     const upload = (numberOfRetries: number | undefined) => {
+      const allowRetry =
+        this.storage.retryOptions.autoRetry !== false && numberOfRetries !== 0;
       const returnValue = AsyncRetry(
         async (bail: (err: GaxiosError | Error) => void) => {
           await new Promise<void>((resolve, reject) => {
-            if (
-              numberOfRetries === 0 &&
-              newFile?.storage?.retryOptions?.autoRetry
-            ) {
-              newFile.storage.retryOptions.autoRetry = false;
-            }
             const writable = newFile.createWriteStream({
               ...options,
               invocationId: persistentInvocationId,
+              ...(allowRetry ? {} : {maxRetries: 0}),
             } as CreateWriteStreamOptionsInternal);
             if (options.onUploadProgress) {
               writable.on('progress', options.onUploadProgress);
@@ -4640,7 +4629,7 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
               .on('error', err => {
                 readStream.destroy();
                 if (
-                  this.storage.retryOptions.autoRetry &&
+                  allowRetry &&
                   this.storage.retryOptions.retryableErrorFn!(
                     err as GaxiosError,
                   )
@@ -4656,16 +4645,12 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
           });
         },
         {
-          retries: numberOfRetries,
+          retries: allowRetry ? numberOfRetries : 0,
           factor: this.storage.retryOptions.retryDelayMultiplier,
           maxTimeout: this.storage.retryOptions.maxRetryDelay! * 1000, //convert to milliseconds
           maxRetryTime: this.storage.retryOptions.totalTimeout! * 1000, //convert to milliseconds
         },
-      ).finally(() => {
-        if (newFile?.storage?.retryOptions) {
-          newFile.storage.retryOptions.autoRetry = this.instanceRetryValue;
-        }
-      });
+      );
 
       if (!callback) {
         return returnValue;
@@ -4699,23 +4684,6 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
       options,
     );
 
-    // Do not retry if precondition option ifGenerationMatch is not set
-    // and idempotencyStrategy is explicitly set to RetryConditional
-    const isExplicitConditional =
-      this.storage.retryOptions.idempotencyStrategy ===
-        IdempotencyStrategy.RetryConditional &&
-      isExplicitIdempotencyStrategy(this.storage.retryOptions);
-    let maxRetries = this.storage.retryOptions.maxRetries;
-    if (
-      (options?.preconditionOpts?.ifGenerationMatch === undefined &&
-        this.instancePreconditionOpts?.ifGenerationMatch === undefined &&
-        isExplicitConditional) ||
-      this.storage.retryOptions.idempotencyStrategy ===
-        IdempotencyStrategy.RetryNever
-    ) {
-      maxRetries = 0;
-    }
-
     let newFile: File;
     if (options.destination instanceof File) {
       newFile = options.destination;
@@ -4737,6 +4705,24 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
         kmsKeyName: options.kmsKeyName,
         preconditionOpts: this.instancePreconditionOpts,
       });
+    }
+
+    // Do not retry if precondition option ifGenerationMatch is not set
+    // and idempotencyStrategy is explicitly set to RetryConditional
+    const isExplicitConditional =
+      this.storage.retryOptions.idempotencyStrategy ===
+        IdempotencyStrategy.RetryConditional &&
+      isExplicitIdempotencyStrategy(this.storage.retryOptions);
+    let maxRetries = this.storage.retryOptions.maxRetries;
+    if (
+      (options?.preconditionOpts?.ifGenerationMatch === undefined &&
+        this.instancePreconditionOpts?.ifGenerationMatch === undefined &&
+        newFile.instancePreconditionOpts?.ifGenerationMatch === undefined &&
+        isExplicitConditional) ||
+      this.storage.retryOptions.idempotencyStrategy ===
+        IdempotencyStrategy.RetryNever
+    ) {
+      maxRetries = 0;
     }
 
     // eslint-disable-next-line @typescript-eslint/no-floating-promises
@@ -4842,12 +4828,12 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
     return this.id!;
   }
 
-  disableAutoRetryConditionallyIdempotent_(
+  shouldDisableAutoRetryConditionallyIdempotent_(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     coreOpts: any,
     methodType: AvailableServiceObjectMethods,
     localPreconditionOptions?: PreconditionOptions,
-  ): void {
+  ): boolean {
     if (
       typeof coreOpts === 'object' &&
       coreOpts?.reqOpts?.queryParameters?.ifMetagenerationMatch === undefined &&
@@ -4859,13 +4845,15 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
       this.storage.retryOptions.idempotencyStrategy ===
         IdempotencyStrategy.RetryConditional
     ) {
-      this.storage.retryOptions.autoRetry = false;
+      return true;
     } else if (
       this.storage.retryOptions.idempotencyStrategy ===
       IdempotencyStrategy.RetryNever
     ) {
-      this.storage.retryOptions.autoRetry = false;
+      return true;
     }
+
+    return false;
   }
 }
 
