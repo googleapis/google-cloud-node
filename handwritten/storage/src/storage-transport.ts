@@ -158,6 +158,7 @@ function createMultipartStream(
   parts: MultipartPartLike[],
   boundary: string,
   earlyErrors: Map<object, Error>,
+  onPartError?: (err: Error) => void,
 ): Readable {
   let destroyed = false;
   let detachActivePart: (() => void) | undefined;
@@ -169,20 +170,31 @@ function createMultipartStream(
     fn?.();
   };
 
+  const checkStreamErrors = (stream: EventEmitterStreamLike) => {
+    const err = earlyErrors.get(stream) ?? stream.errored;
+    if (err) {
+      throw err;
+    }
+  };
+
+  const checkPartState = (stream: EventEmitterStreamLike): 'ok' | 'ended' => {
+    checkStreamErrors(stream);
+    if (stream.readableEnded) {
+      return 'ended';
+    }
+    if (stream.destroyed) {
+      throw createPrematureCloseError();
+    }
+    return 'ok';
+  };
+
   // Pull from Node.js Readable parts without destroying the upstream stream on
-  // detach (so an early HTTP 4xx/5xx error propagates to duplexify instead of
-  // ABORT_ERR), while synchronously removing all listeners when the multipart
-  // stream is destroyed so subsequent writes to the upstream stream are not
-  // consumed or dropped.
+  // detach (so early HTTP 4xx/5xx errors propagate to duplexify instead of
+  // ABORT_ERR), while synchronously removing listeners when destroyed so
+  // subsequent writes are not dropped.
   async function* readReadablePart(stream: Readable): AsyncGenerator<Buffer> {
     while (!destroyed) {
-      const earlyErr = earlyErrors.get(stream);
-      if (earlyErr) {
-        throw earlyErr;
-      }
-      if (stream.errored) {
-        throw stream.errored;
-      }
+      checkStreamErrors(stream);
 
       let chunk: unknown = stream.read();
       while (chunk !== null) {
@@ -193,31 +205,12 @@ function createMultipartStream(
         if (destroyed) {
           return;
         }
-        const loopEarlyErr = earlyErrors.get(stream);
-        if (loopEarlyErr) {
-          throw loopEarlyErr;
-        }
-        if (stream.errored) {
-          throw stream.errored;
-        }
+        checkStreamErrors(stream);
         chunk = stream.read();
       }
 
-      if (destroyed) {
+      if (destroyed || checkPartState(stream) === 'ended') {
         return;
-      }
-      const postReadEarlyErr = earlyErrors.get(stream);
-      if (postReadEarlyErr) {
-        throw postReadEarlyErr;
-      }
-      if (stream.errored) {
-        throw stream.errored;
-      }
-      if (stream.readableEnded) {
-        return;
-      }
-      if (stream.destroyed) {
-        throw createPrematureCloseError();
       }
 
       const signal = await new Promise<'readable' | 'end' | 'detached'>(
@@ -231,31 +224,26 @@ function createMultipartStream(
               detachActivePart = undefined;
             }
           };
-          const onReadable = () => {
+          const finish = (value: 'readable' | 'end' | 'detached') => {
             cleanup();
-            resolve('readable');
+            resolve(value);
           };
-          const onEnd = () => {
-            cleanup();
-            resolve('end');
-          };
-          const onError = (err: Error) => {
+          const fail = (err: Error) => {
             cleanup();
             reject(err);
           };
+          const onReadable = () => finish('readable');
+          const onEnd = () => finish('end');
+          const onError = (err: Error) => fail(err);
+          const onDetach = () => finish('detached');
           const onClose = () => {
-            cleanup();
             if (stream.errored) {
-              reject(stream.errored);
+              fail(stream.errored);
             } else if (stream.readableEnded) {
-              resolve('end');
+              finish('end');
             } else {
-              reject(earlyErrors.get(stream) ?? createPrematureCloseError());
+              fail(earlyErrors.get(stream) ?? createPrematureCloseError());
             }
-          };
-          const onDetach = () => {
-            cleanup();
-            resolve('detached');
           };
 
           detachActivePart = onDetach;
@@ -266,7 +254,7 @@ function createMultipartStream(
         },
       );
 
-      if (signal === 'end' || signal === 'detached') {
+      if (signal !== 'readable') {
         return;
       }
     }
@@ -360,21 +348,8 @@ function createMultipartStream(
   async function* readLegacyStreamPart(
     stream: EventEmitterStreamLike,
   ): AsyncGenerator<Buffer> {
-    if (destroyed) {
+    if (destroyed || checkPartState(stream) === 'ended') {
       return;
-    }
-    const initialEarlyErr = earlyErrors.get(stream);
-    if (initialEarlyErr) {
-      throw initialEarlyErr;
-    }
-    if (stream.errored) {
-      throw stream.errored;
-    }
-    if (stream.readableEnded) {
-      return;
-    }
-    if (stream.destroyed) {
-      throw createPrematureCloseError();
     }
 
     const queue: Buffer[] = [];
@@ -387,7 +362,6 @@ function createMultipartStream(
       notifyWaiter = undefined;
       fn?.();
     };
-
     const cleanup = () => {
       stream.removeListener('data', onData);
       stream.removeListener('end', onEnd);
@@ -397,15 +371,12 @@ function createMultipartStream(
         detachActivePart = undefined;
       }
     };
-
     const onData = (chunk: unknown) => {
       const buf = normalizeChunk(chunk);
       if (buf.length > 0) {
         queue.push(buf);
       }
-      if (typeof stream.pause === 'function') {
-        stream.pause();
-      }
+      stream.pause?.();
       wake();
     };
     const onEnd = () => {
@@ -432,9 +403,7 @@ function createMultipartStream(
     };
     const onDetach = () => {
       cleanup();
-      if (typeof stream.pause === 'function') {
-        stream.pause();
-      }
+      stream.pause?.();
       wake();
     };
 
@@ -447,25 +416,19 @@ function createMultipartStream(
     try {
       while (!destroyed) {
         while (queue.length > 0) {
-          const buf = queue.shift()!;
-          yield buf;
+          yield queue.shift()!;
           if (destroyed) {
             return;
           }
         }
-        const earlyErr = earlyErrors.get(stream);
-        if (earlyErr) {
-          throw earlyErr;
-        }
+        checkStreamErrors(stream);
         if (streamError) {
           throw streamError;
         }
         if (ended) {
           return;
         }
-        if (typeof stream.resume === 'function') {
-          stream.resume();
-        }
+        stream.resume?.();
         if (
           queue.length > 0 ||
           ended ||
@@ -495,46 +458,36 @@ function createMultipartStream(
       );
 
       const content = part.content;
-      if (typeof content === 'string') {
-        if (content.length > 0) {
-          yield Buffer.from(content);
-        }
-      } else if (Buffer.isBuffer(content)) {
-        if (content.length > 0) {
-          yield content;
-        }
-      } else if (ArrayBuffer.isView(content)) {
-        if (content.byteLength > 0) {
-          yield Buffer.from(
-            content.buffer,
-            content.byteOffset,
-            content.byteLength,
-          );
-        }
-      } else if (content instanceof ArrayBuffer) {
-        if (content.byteLength > 0) {
-          yield Buffer.from(content);
+      if (
+        typeof content === 'string' ||
+        Buffer.isBuffer(content) ||
+        ArrayBuffer.isView(content) ||
+        content instanceof ArrayBuffer
+      ) {
+        const buf = normalizeChunk(content);
+        if (buf.length > 0) {
+          yield buf;
         }
       } else if (isStreamLike(content)) {
-        const earlyErr = earlyErrors.get(content as object);
-        if (earlyErr) {
-          throw earlyErr;
-        }
-        if (content instanceof Readable) {
-          yield* readReadablePart(content);
-        } else if (
-          content &&
-          typeof content === 'object' &&
-          typeof (content as {[Symbol.asyncIterator]?: unknown})[
-            Symbol.asyncIterator
-          ] === 'function'
-        ) {
-          yield* readAsyncIterablePart(content as AsyncIterable<unknown>);
-        } else if (isEventEmitterStream(content)) {
-          yield* readLegacyStreamPart(content);
-        } else {
-          const wrapped = new Readable().wrap(content as NodeJS.ReadableStream);
-          yield* readReadablePart(wrapped);
+        try {
+          const earlyErr = earlyErrors.get(content as object);
+          if (earlyErr) {
+            throw earlyErr;
+          }
+          if (content instanceof Readable) {
+            yield* readReadablePart(content);
+          } else if (
+            typeof (content as {[Symbol.asyncIterator]?: unknown})[
+              Symbol.asyncIterator
+            ] === 'function'
+          ) {
+            yield* readAsyncIterablePart(content as AsyncIterable<unknown>);
+          } else if (isEventEmitterStream(content)) {
+            yield* readLegacyStreamPart(content);
+          }
+        } catch (err) {
+          onPartError?.(err instanceof Error ? err : new Error(String(err)));
+          throw err;
         }
       }
 
@@ -560,6 +513,84 @@ function createMultipartStream(
   return multipartStream;
 }
 
+function attachEarlyMultipartListeners(multipart: unknown): {
+  earlyErrors: Map<object, Error>;
+  abortController?: AbortController;
+  getFirstEarlyError: () => Error | undefined;
+  cleanup: () => void;
+} {
+  const earlyErrors = new Map<object, Error>();
+  const cleanupFns: Array<() => void> = [];
+  let abortController: AbortController | undefined;
+  let firstEarlyError: Error | undefined;
+
+  if (Array.isArray(multipart)) {
+    for (const part of multipart as MultipartPartLike[]) {
+      if (!isStreamLike(part.content)) {
+        continue;
+      }
+      abortController ??= new AbortController();
+      if (!isEventEmitterStream(part.content)) {
+        continue;
+      }
+      const stream = part.content;
+      const recordPartError = (err: Error) => {
+        if (!earlyErrors.has(stream)) {
+          earlyErrors.set(stream, err);
+        }
+        firstEarlyError ??= err;
+        if (!abortController!.signal.aborted) {
+          abortController!.abort(err);
+        }
+      };
+
+      if (stream.errored) {
+        recordPartError(stream.errored);
+        continue;
+      }
+      if (stream.destroyed && stream.readableEnded === false) {
+        recordPartError(createPrematureCloseError());
+        continue;
+      }
+
+      let ended = Boolean(stream.readableEnded);
+      const onEnd = () => {
+        ended = true;
+      };
+      const onError = (err: unknown) => {
+        recordPartError(err instanceof Error ? err : new Error(String(err)));
+      };
+      const onClose = () => {
+        if (!ended && !stream.readableEnded) {
+          recordPartError(createPrematureCloseError());
+        }
+      };
+      stream.once('end', onEnd);
+      stream.on('error', onError);
+      stream.once('close', onClose);
+      cleanupFns.push(() => {
+        stream.removeListener('end', onEnd);
+        stream.removeListener('error', onError);
+        stream.removeListener('close', onClose);
+      });
+    }
+  }
+
+  let cleanedUp = false;
+  return {
+    earlyErrors,
+    abortController,
+    getFirstEarlyError: () => firstEarlyError,
+    cleanup: () => {
+      if (cleanedUp) return;
+      cleanedUp = true;
+      for (const fn of cleanupFns) {
+        fn();
+      }
+    },
+  };
+}
+
 /**
  * O(1) error redactor mirroring gaxios's default redaction for headers, URL
  * query params, and JSON/text error responses while skipping binary views
@@ -570,103 +601,67 @@ function redactStorageError<
   O extends GaxiosOptionsPrepared,
   R extends GaxiosResponse,
 >(data: {config?: O; response?: R}): {config?: O; response?: R} {
+  const isSecretHeader = (key: string) =>
+    /^(authentication|authorization)$/i.test(key) || /secret/i.test(key);
   const redactHeaders = (headers?: Headers | Record<string, string>) => {
-    if (!headers) return;
+    if (!headers || typeof headers !== 'object') return;
     if (
       typeof (headers as Headers).forEach === 'function' &&
       typeof (headers as Headers).set === 'function'
     ) {
       (headers as Headers).forEach((_, key) => {
-        if (
-          /^authentication$/i.test(key) ||
-          /^authorization$/i.test(key) ||
-          /secret/i.test(key)
-        ) {
-          (headers as Headers).set(key, REDACTED_VALUE);
-        }
+        if (isSecretHeader(key)) (headers as Headers).set(key, REDACTED_VALUE);
       });
-    } else if (typeof headers === 'object') {
-      for (const key of Object.keys(headers)) {
-        if (
-          /^authentication$/i.test(key) ||
-          /^authorization$/i.test(key) ||
-          /secret/i.test(key)
-        ) {
-          (headers as Record<string, string>)[key] = REDACTED_VALUE;
-        }
+    } else {
+      const record = headers as Record<string, string>;
+      for (const key of Object.keys(record)) {
+        if (isSecretHeader(key)) record[key] = REDACTED_VALUE;
       }
     }
   };
 
-  const redactString = <T extends Record<string, unknown>>(
-    obj: T,
-    key: keyof T,
-  ) => {
-    if (
-      typeof obj === 'object' &&
-      obj !== null &&
-      typeof obj[key] === 'string'
-    ) {
-      const text = obj[key] as string;
-      if (
-        /grant_type=/i.test(text) ||
-        /assertion=/i.test(text) ||
-        /secret/i.test(text)
-      ) {
-        (obj[key] as unknown) = REDACTED_VALUE;
+  const redactField = (container: Record<string, unknown>, key: string) => {
+    const val = container[key];
+    if (typeof val === 'string') {
+      if (/(grant_type=|assertion=|secret)/i.test(val)) {
+        container[key] = REDACTED_VALUE;
       }
+      return;
     }
-  };
-
-  const redactObject = (obj: unknown) => {
     if (
-      !obj ||
-      typeof obj !== 'object' ||
-      isBinaryValue(obj) ||
-      isStreamLike(obj)
+      !val ||
+      typeof val !== 'object' ||
+      isBinaryValue(val) ||
+      isStreamLike(val)
     ) {
       return;
     }
     if (
-      obj instanceof FormData ||
-      obj instanceof URLSearchParams ||
-      ('forEach' in obj && 'set' in obj)
+      val instanceof FormData ||
+      val instanceof URLSearchParams ||
+      ('forEach' in val && 'set' in val)
     ) {
-      (obj as FormData | URLSearchParams).forEach((_, key) => {
-        if (['grant_type', 'assertion'].includes(key) || /secret/.test(key)) {
-          (obj as FormData | URLSearchParams).set(key, REDACTED_VALUE);
+      (val as FormData | URLSearchParams).forEach((_, k) => {
+        if (k === 'grant_type' || k === 'assertion' || /secret/.test(k)) {
+          (val as FormData | URLSearchParams).set(k, REDACTED_VALUE);
         }
       });
     } else {
-      const record = obj as Record<string, unknown>;
-      if ('grant_type' in record) {
-        record['grant_type'] = REDACTED_VALUE;
-      }
-      if ('assertion' in record) {
-        record['assertion'] = REDACTED_VALUE;
-      }
-      if ('client_secret' in record) {
-        record['client_secret'] = REDACTED_VALUE;
+      const record = val as Record<string, unknown>;
+      for (const secretKey of ['grant_type', 'assertion', 'client_secret']) {
+        if (secretKey in record) record[secretKey] = REDACTED_VALUE;
       }
     }
   };
 
   if (data.config) {
     redactHeaders(data.config.headers);
-    if (!isBinaryValue(data.config.data) && !isStreamLike(data.config.data)) {
-      redactString(data.config as unknown as Record<string, unknown>, 'data');
-      redactObject(data.config.data);
-    }
-    if (!isBinaryValue(data.config.body) && !isStreamLike(data.config.body)) {
-      redactString(data.config as unknown as Record<string, unknown>, 'body');
-      redactObject(data.config.body);
-    }
-    if (data.config.url?.searchParams) {
-      if (data.config.url.searchParams.has('token')) {
-        data.config.url.searchParams.set('token', REDACTED_VALUE);
-      }
-      if (data.config.url.searchParams.has('client_secret')) {
-        data.config.url.searchParams.set('client_secret', REDACTED_VALUE);
+    const cfgRecord = data.config as unknown as Record<string, unknown>;
+    redactField(cfgRecord, 'data');
+    redactField(cfgRecord, 'body');
+    for (const param of ['token', 'client_secret']) {
+      if (data.config.url?.searchParams?.has(param)) {
+        data.config.url.searchParams.set(param, REDACTED_VALUE);
       }
     }
   }
@@ -675,8 +670,7 @@ function redactStorageError<
     redactStorageError({config: data.response.config});
     redactHeaders(data.response.headers);
     if ((data.response as unknown as Response).bodyUsed) {
-      redactString(data.response as unknown as Record<string, unknown>, 'data');
-      redactObject(data.response.data);
+      redactField(data.response as unknown as Record<string, unknown>, 'data');
     }
   }
 
@@ -843,69 +837,13 @@ export class StorageTransport {
     // Attach early error and premature-close listeners to any multipart stream
     // parts synchronously before awaiting auth/project resolution so stream
     // failures cannot trigger unhandled 'error' events or hang the request.
-    const earlyErrors = new Map<object, Error>();
-    const partCleanupFns: Array<() => void> = [];
-    let multipartAbortController: AbortController | undefined;
-    let firstEarlyError: Error | undefined;
+    const {
+      earlyErrors,
+      abortController: multipartAbortController,
+      getFirstEarlyError,
+      cleanup: cleanupPartListeners,
+    } = attachEarlyMultipartListeners(reqOpts.multipart);
     let multipartStream: Readable | undefined;
-
-    if (reqOpts.multipart && Array.isArray(reqOpts.multipart)) {
-      for (const part of reqOpts.multipart as MultipartPartLike[]) {
-        if (!isEventEmitterStream(part.content)) {
-          continue;
-        }
-        const stream = part.content;
-        multipartAbortController ??= new AbortController();
-        const recordPartError = (err: Error) => {
-          if (!earlyErrors.has(stream)) {
-            earlyErrors.set(stream, err);
-          }
-          firstEarlyError ??= err;
-          if (!multipartAbortController!.signal.aborted) {
-            multipartAbortController!.abort(err);
-          }
-        };
-
-        if (stream.errored) {
-          recordPartError(stream.errored);
-          continue;
-        }
-        if (stream.destroyed && stream.readableEnded === false) {
-          recordPartError(createPrematureCloseError());
-          continue;
-        }
-
-        let ended = Boolean(stream.readableEnded);
-        const onEnd = () => {
-          ended = true;
-        };
-        const onError = (err: unknown) => {
-          recordPartError(err instanceof Error ? err : new Error(String(err)));
-        };
-        const onClose = () => {
-          if (!ended && !stream.readableEnded) {
-            recordPartError(createPrematureCloseError());
-          }
-        };
-        stream.once('end', onEnd);
-        stream.on('error', onError);
-        stream.once('close', onClose);
-        partCleanupFns.push(() => {
-          stream.removeListener('end', onEnd);
-          stream.removeListener('error', onError);
-          stream.removeListener('close', onClose);
-        });
-      }
-    }
-
-    let cleanedUp = false;
-    const cleanupPartListeners = () => {
-      if (cleanedUp) return;
-      cleanedUp = true;
-      for (const cleanup of partCleanupFns) {
-        cleanup();
-      }
-    };
 
     try {
       const urlString = reqOpts.url?.toString() || '';
@@ -935,6 +873,14 @@ export class StorageTransport {
           requestOpts.multipart as MultipartPartLike[],
           multipartBoundary,
           earlyErrors,
+          err => {
+            if (
+              multipartAbortController &&
+              !multipartAbortController.signal.aborted
+            ) {
+              multipartAbortController.abort(err);
+            }
+          },
         );
         requestOpts.body = multipartStream as unknown as GaxiosOptions['body'];
         requestOpts.data = multipartStream;
@@ -1036,6 +982,7 @@ export class StorageTransport {
             ? redactStorageError
             : undefined;
 
+      const firstEarlyError = getFirstEarlyError();
       if (firstEarlyError) {
         throw firstEarlyError;
       }
