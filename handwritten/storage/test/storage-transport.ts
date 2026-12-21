@@ -805,6 +805,50 @@ describe('Storage Transport', () => {
       );
     });
 
+    it('should preserve explicit empty or whitespace-only universeDomain and reject default credentials', async () => {
+      const customOpts = {
+        apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
+        baseUrl: `https://storage.${OTHER_UNIVERSE}/storage/v1`,
+      };
+
+      const emptyAuth = new GoogleAuth({credentials: defaultCredentials});
+      const emptyReqStub = sandbox.stub(emptyAuth, 'request');
+      await assert.rejects(
+        createTransport(emptyAuth, '', customOpts).makeRequest({
+          url: '/bucket/object',
+        }),
+        {message: mismatchMessage('', 'googleapis.com')},
+      );
+      assert.strictEqual(emptyReqStub.called, false);
+
+      const spacesTransport = createTransport(undefined, '   ', {
+        credentials: defaultCredentials,
+        ...customOpts,
+      });
+      const spacesReqStub = sandbox.stub(spacesTransport.authClient, 'request');
+      await assert.rejects(
+        spacesTransport.makeRequest({url: '/bucket/object'}),
+        {message: mismatchMessage('   ', 'googleapis.com')},
+      );
+      assert.strictEqual(spacesReqStub.called, false);
+
+      const assertConflict = (explicit: string) =>
+        assert.throws(
+          () =>
+            createTransport(undefined, explicit, {
+              clientOptions: {universeDomain: 'googleapis.com'},
+              credentials: defaultCredentials,
+            }),
+          {
+            message:
+              `The configured universe domain (${explicit}) does not match the universe domain in clientOptions (googleapis.com). ` +
+              'Set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN instead of clientOptions.',
+          },
+        );
+      assertConflict('');
+      assertConflict('   ');
+    });
+
     it('should verify the credentials on every request', async () => {
       const {auth, requestStub} = createAuth();
       const transport = createTransport(auth, OTHER_UNIVERSE);
