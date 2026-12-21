@@ -430,9 +430,16 @@ export function isCustomEndpoint(
     return false;
   }
   const normalizedUniverse = (
-    normalizeUniverseDomain(universeDomain) || DEFAULT_UNIVERSE
+    normalizeUniverseDomain(universeDomain) ?? DEFAULT_UNIVERSE
   ).toLowerCase();
   const sanitized = sanitizeEndpoint(apiEndpoint);
+  const defaultEndpoint = `https://storage.${normalizedUniverse}`;
+  if (sanitized.toLowerCase() === defaultEndpoint) {
+    return false;
+  }
+  if (normalizedUniverse.trim().length === 0) {
+    return true;
+  }
   try {
     const parsed = new URL(sanitized);
     return !(
@@ -446,28 +453,27 @@ export function isCustomEndpoint(
       parsed.hash === ''
     );
   } catch {
-    return sanitized !== `https://storage.${normalizedUniverse}`;
+    return true;
   }
 }
 
 /**
- * Trims user-provided universe domain input, returning `undefined` for
- * non-string or empty/whitespace-only values.
+ * Trims leading and trailing whitespace from non-whitespace-only universe
+ * domain strings, while preserving empty or whitespace-only strings as-is and
+ * returning `undefined` for non-string values.
  *
  * @param value The candidate universe domain value.
  * @private
  * @internal
  */
+export function normalizeUniverseDomain(value: string): string;
+export function normalizeUniverseDomain(value: unknown): string | undefined;
 export function normalizeUniverseDomain(value: unknown): string | undefined {
   if (typeof value !== 'string') {
     return undefined;
   }
   const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed : undefined;
-}
-
-function trimUniverseDomain(universeDomain: string): string {
-  return normalizeUniverseDomain(universeDomain) || universeDomain;
+  return trimmed.length > 0 ? trimmed : value;
 }
 
 /**
@@ -475,7 +481,13 @@ function trimUniverseDomain(universeDomain: string): string {
  * `DEFAULT_UNIVERSE`.
  *
  * Precedence:
- * `universeDomain` -> `process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN`.
+ * `universeDomain` -> non-empty `process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN`.
+ *
+ * An empty `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable is treated as
+ * unset (`undefined`), while an explicit `universeDomain` option (including
+ * `""`) and whitespace-only values from either source are preserved so
+ * validation catches them instead of silently falling back to
+ * `DEFAULT_UNIVERSE`.
  *
  * @param universeDomain Explicit `universeDomain` option, if provided.
  * @private
@@ -485,12 +497,14 @@ export function resolveConfiguredUniverseDomain(
   universeDomain?: string,
 ): string | undefined {
   const explicitUniverse = normalizeUniverseDomain(universeDomain);
-  if (explicitUniverse) {
+  if (explicitUniverse !== undefined) {
     return explicitUniverse;
   }
-  return typeof process === 'object' && typeof process.env === 'object'
-    ? normalizeUniverseDomain(process.env['GOOGLE_CLOUD_UNIVERSE_DOMAIN'])
-    : undefined;
+  const envUniverse =
+    typeof process === 'object' && typeof process.env === 'object'
+      ? normalizeUniverseDomain(process.env['GOOGLE_CLOUD_UNIVERSE_DOMAIN'])
+      : undefined;
+  return envUniverse || undefined;
 }
 
 /**
@@ -503,17 +517,18 @@ export function resolveConfiguredUniverseDomain(
  * via `clientOptions.apiKey`) is the sole auth option (with none of
  * `authClient`, `credentials`, `clientOptions.credentials`, `keyFilename`,
  * `keyFile`, `auth`, `clientOptions.universeDomain`, or
- * `clientOptions.universe_domain` set). In that API-key-only case, the
+ * `clientOptions.universe_domain` set). In that API-key-only case, a non-blank
  * resolved `universeDomain` is preserved because API keys have no embedded
  * universe domain.
  *
  * When `options.authClient` is provided, universe keys are stripped from the
  * cloned `clientOptions` so they cannot override the provided client.
- * Otherwise, non-empty `clientOptions.universeDomain` and
- * `clientOptions.universe_domain` values are trimmed and forwarded to
- * `GoogleAuth` so any mismatch fails closed at request time in
- * `assertUniverseDomain`. Empty, whitespace-only, or non-string universe keys
- * are removed from the cloned `clientOptions`.
+ * Otherwise, string `clientOptions.universeDomain` and
+ * `clientOptions.universe_domain` values (including empty or whitespace-only
+ * strings, with surrounding whitespace trimmed on non-empty values) are
+ * forwarded to `GoogleAuth` so any conflict or blank value fails closed at
+ * request time in `assertUniverseDomain`. Non-string universe keys are removed
+ * from the cloned `clientOptions`.
  *
  * @param options Base `GoogleAuthOptions`.
  * @param configuredUniverse Explicitly configured universe domain, if any.
@@ -528,7 +543,7 @@ export function buildGoogleAuthOptions(
     ? {...options.clientOptions}
     : undefined;
   const resolvedUniverse =
-    normalizeUniverseDomain(configuredUniverse) || DEFAULT_UNIVERSE;
+    normalizeUniverseDomain(configuredUniverse) ?? DEFAULT_UNIVERSE;
   const clientOptionsRecord = clientOptions as
     | {
         apiKey?: unknown;
@@ -549,13 +564,13 @@ export function buildGoogleAuthOptions(
       const clientUniverseDomainSnake = normalizeUniverseDomain(
         clientOptionsRecord.universe_domain,
       );
-      if (clientUniverseDomain) {
+      if (clientUniverseDomain !== undefined) {
         clientOptionsRecord.universeDomain = clientUniverseDomain;
         hasClientOptionsUniverse = true;
       } else {
         delete clientOptionsRecord.universeDomain;
       }
-      if (clientUniverseDomainSnake) {
+      if (clientUniverseDomainSnake !== undefined) {
         clientOptionsRecord.universe_domain = clientUniverseDomainSnake;
         hasClientOptionsUniverse = true;
       } else {
@@ -582,7 +597,7 @@ export function buildGoogleAuthOptions(
     clientOptions,
   };
   delete authOptions.universe_domain;
-  if (isApiKeyOnly) {
+  if (isApiKeyOnly && resolvedUniverse.trim().length > 0) {
     authOptions.universeDomain = resolvedUniverse;
   } else {
     delete authOptions.universeDomain;
@@ -659,7 +674,7 @@ function universeDomainOfCompute(
 
 /**
  * Whether `client` is an instance of `type`. An instance created by another
- * copy of the auth library is recognised by the name of its class.
+ * copy of the auth library is recognized by the name of its class.
  *
  * @param client The client to look at.
  * @param type The class of the auth library.
@@ -688,7 +703,7 @@ export async function assertUniverseDomain(
   auth: object | undefined,
   universeDomain: string,
 ): Promise<string> {
-  const normalizedTarget = trimUniverseDomain(universeDomain);
+  const normalizedTarget = normalizeUniverseDomain(universeDomain);
   let googleAuth = auth as GoogleAuthWithClientOptions | undefined;
   // An object that does not create a client is the client itself.
   let client: {universeDomain?: string} | undefined =
@@ -704,15 +719,26 @@ export async function assertUniverseDomain(
   // A pass-through client sends no credentials.
   if (isA(client, PassThroughClient)) return normalizedTarget;
   const isVm = isA(client, Compute);
-  const found = [
+  const reported = [
     universeDomainOfFile(googleAuth?.jsonContent as CredentialFile | null),
     ...clientOptionUniverseDomains(googleAuth),
     isVm ? universeDomainOfCompute(client) : client?.universeDomain,
-  ].find(domain => domain !== undefined && domain !== normalizedTarget);
+  ];
+  const found = reported.find(
+    domain => domain !== undefined && domain !== normalizedTarget,
+  );
   if (found !== undefined) {
     throw new UniverseDomainMismatchError(
       `The configured universe domain (${normalizedTarget}) does not match the universe domain found in the credentials (${found}). ` +
         "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
+    );
+  }
+  if (
+    normalizedTarget.trim().length === 0 &&
+    (isVm || reported.some(domain => domain !== undefined))
+  ) {
+    throw new UniverseDomainMismatchError(
+      'The configured universe domain cannot be empty or whitespace-only.',
     );
   }
   return normalizedTarget;
@@ -761,6 +787,11 @@ export async function signBlob(
   endpoint?: string,
 ): Promise<string> {
   const normalizedUniverse = await assertUniverseDomain(auth, universeDomain);
+  if (!endpoint && normalizedUniverse.trim().length === 0) {
+    throw new Error(
+      'The configured universe domain cannot be empty or whitespace-only.',
+    );
+  }
   return auth.sign(
     data,
     endpoint ||

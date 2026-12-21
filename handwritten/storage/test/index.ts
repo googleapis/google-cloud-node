@@ -1514,6 +1514,39 @@ describe('Storage', () => {
         );
       }
 
+      function expectUniverseMismatch(expectedUniverse: string) {
+        return {
+          message: mismatchMessage(expectedUniverse, DEFAULT_UNIVERSE),
+        };
+      }
+
+      async function assertBlankUniverseRejected(
+        expectedUniverse: string,
+        options: {universeDomain?: string} = {},
+        checkResumableUpload = false,
+      ) {
+        const s = new Storage({
+          projectId: PROJECT_ID,
+          credentials: DEFAULT_UNIVERSE_CREDENTIALS,
+          ...options,
+        });
+        assert.strictEqual(s.universeDomain, expectedUniverse);
+        assert.strictEqual(
+          s.apiEndpoint,
+          `https://storage.${expectedUniverse}`,
+        );
+        await assert.rejects(
+          s.getBuckets(),
+          expectUniverseMismatch(expectedUniverse),
+        );
+        if (checkResumableUpload) {
+          await assert.rejects(
+            s.bucket(BUCKET_NAME).file('file-name').createResumableUpload(),
+            expectUniverseMismatch(expectedUniverse),
+          );
+        }
+      }
+
       it('should resolve from GOOGLE_CLOUD_UNIVERSE_DOMAIN when options are unset', async () => {
         process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = OTHER_UNIVERSE;
 
@@ -1563,17 +1596,37 @@ describe('Storage', () => {
         );
       });
 
-      it('should fall through to googleapis.com when GOOGLE_CLOUD_UNIVERSE_DOMAIN is whitespace', () => {
+      it('should preserve whitespace-only GOOGLE_CLOUD_UNIVERSE_DOMAIN and reject default credentials', async () => {
         process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '   ';
-        const whitespaceEnvStorage = new Storage({projectId: PROJECT_ID});
-        assert.strictEqual(
-          whitespaceEnvStorage.universeDomain,
-          DEFAULT_UNIVERSE,
-        );
-        assert.strictEqual(
-          whitespaceEnvStorage.apiEndpoint,
-          `https://storage.${DEFAULT_UNIVERSE}`,
-        );
+        await assertBlankUniverseRejected('   ', {}, true);
+
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '\t';
+        await assertBlankUniverseRejected('\t');
+      });
+
+      it('should preserve explicit empty or whitespace-only universeDomain instead of falling back', async () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = OTHER_UNIVERSE;
+        await assertBlankUniverseRejected('', {universeDomain: ''}, true);
+        await assertBlankUniverseRejected('   ', {universeDomain: '   '});
+      });
+
+      it('should reject default credentials when explicit empty universeDomain is paired with custom apiEndpoint', async () => {
+        const s = new Storage({
+          projectId: PROJECT_ID,
+          universeDomain: '',
+          apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
+          credentials: DEFAULT_UNIVERSE_CREDENTIALS,
+        });
+        await assert.rejects(s.getBuckets(), expectUniverseMismatch(''));
+      });
+
+      it('should use GOOGLE_CLOUD_UNIVERSE_DOMAIN when universeDomain option is undefined', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = OTHER_UNIVERSE;
+        const s = new Storage({
+          projectId: PROJECT_ID,
+          universeDomain: undefined,
+        });
+        assert.strictEqual(s.universeDomain, OTHER_UNIVERSE);
       });
 
       it('should prioritize universeDomain over GOOGLE_CLOUD_UNIVERSE_DOMAIN', () => {
