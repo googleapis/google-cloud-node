@@ -1435,11 +1435,11 @@ describe('Storage Transport', () => {
 
     const createJsonGaxios = (
       body: unknown = {ok: true},
-      onRequest?: (url: string, init?: RequestInit) => void,
+      onReq?: (url: string, init?: RequestInit) => void,
     ) =>
       new Gaxios({
         fetchImplementation: async (url, init) => {
-          onRequest?.(String(url), init);
+          onReq?.(String(url), init);
           return new Response(JSON.stringify(body), {
             status: 200,
             headers: {'content-type': 'application/json'},
@@ -1447,12 +1447,24 @@ describe('Storage Transport', () => {
         },
       });
 
-    for (const tc of [
-      {label: 'omitted without ADC', useAuth: undefined, withToken: false},
-      {label: 'false with credentials', useAuth: false, withToken: true},
-      {label: 'true with credentials', useAuth: true, withToken: true},
-    ]) {
-      it(`should dispatch correctly when useAuthWithCustomEndpoint is ${tc.label}`, async () => {
+    const headerInterceptor = (
+      name: string,
+      value: string,
+      onConfig?: (cfg: GaxiosOptionsPrepared) => void,
+    ) => ({
+      resolved: async (cfg: GaxiosOptionsPrepared) => {
+        cfg.headers.set(name, value);
+        onConfig?.(cfg);
+        return cfg;
+      },
+    });
+
+    for (const [label, useAuth, withToken] of [
+      ['omitted without ADC', undefined, false],
+      ['false with credentials', false, true],
+      ['true with credentials', true, true],
+    ] as const) {
+      it(`should dispatch correctly when useAuthWithCustomEndpoint is ${label}`, async () => {
         let capturedUrl = '';
         let capturedAuth: string | null | undefined;
         const gaxios = createJsonGaxios({ok: true}, (url, init) => {
@@ -1463,8 +1475,8 @@ describe('Storage Transport', () => {
 
         let auth: GoogleAuth;
         let authReqSpy: sinon.SinonSpy;
-        let extraSpies: sinon.SinonSpy[] = [];
-        if (tc.withToken) {
+        let extraSpies: sinon.SinonSpy[];
+        if (withToken) {
           const oauth = new OAuth2Client();
           oauth.setCredentials({
             access_token: 'custom-token',
@@ -1482,7 +1494,7 @@ describe('Storage Transport', () => {
 
         const res = await createCustomTransport({
           authClient: auth,
-          useAuthWithCustomEndpoint: tc.useAuth,
+          useAuthWithCustomEndpoint: useAuth,
           projectIdRequired: false,
           gaxiosInstance: gaxios,
         }).makeRequest({
@@ -1496,16 +1508,14 @@ describe('Storage Transport', () => {
           capturedUrl,
           `${CUSTOM_ENDPOINT}/storage/v1/b/test-bucket/o/test-file`,
         );
-        const expectAuth = tc.useAuth === true;
+        const expectAuth = useAuth === true;
         assert.strictEqual(
           capturedAuth,
           expectAuth ? 'Bearer custom-token' : null,
         );
         assert.strictEqual(authReqSpy.calledOnce, expectAuth);
         if (!expectAuth) {
-          for (const spy of extraSpies) {
-            assert.strictEqual(spy.called, false);
-          }
+          extraSpies.forEach(s => assert.strictEqual(s.called, false));
           assert.strictEqual(gaxiosSpy.firstCall.args[0]?.adapter, undefined);
         }
         assert.strictEqual(gaxiosSpy.calledOnce, true);
@@ -1522,7 +1532,6 @@ describe('Storage Transport', () => {
         useAuthWithCustomEndpoint: false,
         gaxiosInstance: gaxios,
       }).makeRequest({url: '/storage/v1/b/my-bucket'});
-
       await assert.rejects(
         createCustomTransport({
           authClient: auth,
@@ -1533,7 +1542,7 @@ describe('Storage Transport', () => {
       assert.strictEqual(authReqStub.called, false);
 
       const ptAuth = new GoogleAuth({authClient: new PassThroughClient()});
-      const ptGetProjectStub = sandbox
+      const ptGetProject = sandbox
         .stub(ptAuth, 'getProjectId')
         .rejects(new Error('Could not load the default credentials'));
       const ptRes = await createCustomTransport({
@@ -1544,7 +1553,7 @@ describe('Storage Transport', () => {
         gaxiosInstance: gaxios,
       }).makeRequest({url: '/storage/v1/b/my-bucket', responseType: 'json'});
       assert.deepStrictEqual(ptRes.data, {ok: true});
-      assert.strictEqual(ptGetProjectStub.called, false);
+      assert.strictEqual(ptGetProject.called, false);
     });
 
     it('should preserve defaults, interceptors, timeouts, retries, retry:false, error decoration, and streaming when bypassing auth', async () => {
@@ -1585,12 +1594,9 @@ describe('Storage Transport', () => {
       });
 
       const gaxiosResSpy = sandbox.spy(async (res: GaxiosResponse) => res);
-      gaxios.interceptors.request.add({
-        resolved: async (cfg: GaxiosOptionsPrepared) => {
-          cfg.headers.set('x-gaxios-req', 'from-gaxios-req');
-          return cfg;
-        },
-      });
+      gaxios.interceptors.request.add(
+        headerInterceptor('x-gaxios-req', 'from-gaxios-req'),
+      );
       gaxios.interceptors.response.add({resolved: gaxiosResSpy});
 
       const customTransport = createCustomTransport({
@@ -1598,13 +1604,9 @@ describe('Storage Transport', () => {
         gaxiosInstance: gaxios,
         timeout: 12345,
         interceptors: [
-          {
-            resolved: async (cfg: GaxiosOptionsPrepared) => {
-              cfg.headers.set('x-shared', 'yes');
-              seenTimeouts.push(cfg.timeout);
-              return cfg;
-            },
-          },
+          headerInterceptor('x-shared', 'yes', c =>
+            seenTimeouts.push(c.timeout),
+          ),
         ],
         retryOptions: {
           ...defaultRetryOptions,
@@ -1613,13 +1615,7 @@ describe('Storage Transport', () => {
           retryDelayMultiplier: 1,
         },
       });
-
-      const perReqInterceptor = {
-        resolved: async (cfg: GaxiosOptionsPrepared) => {
-          cfg.headers.set('x-per-request', 'per-req');
-          return cfg;
-        },
-      };
+      const perReqInterceptor = headerInterceptor('x-per-request', 'per-req');
 
       // Exhausts 1 initial + 2 retries = 3 attempts, copies all interceptors/defaults, decorates error
       await assert.rejects(
@@ -1735,10 +1731,10 @@ describe('Storage Transport', () => {
       );
       assert.strictEqual(findStub.calledOnce, true);
 
-      // 2. Explicit, per-request, and unset projectId resolve/strip URL, params, arrays, and interceptor config.queryParameters
+      // 2. Explicit, per-request, and unset projectId resolve/strip URL, params, arrays, and interceptor config
       const {auth, getProjectIdStub} = createNoAdcAuth();
       const capturedUrls: string[] = [];
-      const observedConfigs: Array<{
+      const observed: Array<{
         params?: unknown;
         queryParameters?: Record<string, unknown>;
       }> = [];
@@ -1748,7 +1744,7 @@ describe('Storage Transport', () => {
             queryParameters?: Record<string, unknown>;
           },
         ) => {
-          observedConfigs.push({
+          observed.push({
             params: cfg.params,
             queryParameters: cfg.queryParameters
               ? {...cfg.queryParameters}
@@ -1757,8 +1753,8 @@ describe('Storage Transport', () => {
           return cfg;
         },
       };
-      const fetchGaxios = createJsonGaxios({ok: true}, url =>
-        capturedUrls.push(url),
+      const fetchGaxios = createJsonGaxios({ok: true}, u =>
+        capturedUrls.push(u),
       );
 
       const withProject = createCustomTransport({
@@ -1784,11 +1780,8 @@ describe('Storage Transport', () => {
         scope: 'projects/explicit-project/buckets',
         tags: ['explicit-project', 'prefix-explicit-project', 'literal'],
       };
-      assert.deepStrictEqual(observedConfigs[0].params, expectedResolved);
-      assert.deepStrictEqual(
-        observedConfigs[0].queryParameters,
-        expectedResolved,
-      );
+      assert.deepStrictEqual(observed[0].params, expectedResolved);
+      assert.deepStrictEqual(observed[0].queryParameters, expectedResolved);
       assert.strictEqual(
         capturedUrls[0],
         `${CUSTOM_ENDPOINT}/storage/v1/projects/explicit-project/hmacKeys?project=explicit-project&userProject=explicit-project&scope=projects%2Fexplicit-project%2Fbuckets&tags=explicit-project&tags=prefix-explicit-project&tags=literal`,
@@ -1813,24 +1806,22 @@ describe('Storage Transport', () => {
         projectIdRequired: false,
         gaxiosInstance: fetchGaxios,
       });
-      const cases: Array<{
-        req: StorageRequestOptions;
-        expectedUrl: string;
-        expectedObserved?: Record<string, unknown>;
-      }> = [
-        {
-          req: {
+      const urlCases: Array<
+        [StorageRequestOptions, string, Record<string, unknown>?]
+      > = [
+        [
+          {
             url: '/storage/v1/projects/{{projectId}}/serviceAccount',
             projectId: 'per-req-project',
           },
-          expectedUrl: `${CUSTOM_ENDPOINT}/storage/v1/projects/per-req-project/serviceAccount`,
-        },
-        {
-          req: {url: '/storage/v1/b', queryParameters: {project: 'query-proj'}},
-          expectedUrl: `${CUSTOM_ENDPOINT}/storage/v1/b?project=query-proj`,
-        },
-        {
-          req: {
+          `${CUSTOM_ENDPOINT}/storage/v1/projects/per-req-project/serviceAccount`,
+        ],
+        [
+          {url: '/storage/v1/b', queryParameters: {project: 'query-proj'}},
+          `${CUSTOM_ENDPOINT}/storage/v1/b?project=query-proj`,
+        ],
+        [
+          {
             url: '/storage/v1/b',
             queryParameters: {
               project: '{{projectId}}',
@@ -1841,38 +1832,38 @@ describe('Storage Transport', () => {
             },
             interceptors: [inspectInterceptor],
           },
-          expectedUrl: `${CUSTOM_ENDPOINT}/storage/v1/b?prefix=logs%2F&tags=keep`,
-          expectedObserved: {prefix: 'logs/', tags: ['keep']},
-        },
-        {
-          req: {url: '/storage/v1/b?project={{projectId}}&prefix=foo'},
-          expectedUrl: `${CUSTOM_ENDPOINT}/storage/v1/b?prefix=foo`,
-        },
-        {
-          req: {
+          `${CUSTOM_ENDPOINT}/storage/v1/b?prefix=logs%2F&tags=keep`,
+          {prefix: 'logs/', tags: ['keep']},
+        ],
+        [
+          {url: '/storage/v1/b?project={{projectId}}&prefix=foo'},
+          `${CUSTOM_ENDPOINT}/storage/v1/b?prefix=foo`,
+        ],
+        [
+          {
             url: new URL(
               `${CUSTOM_ENDPOINT}/storage/v1/b?project={{projectId}}`,
             ),
           },
-          expectedUrl: `${CUSTOM_ENDPOINT}/storage/v1/b`,
-        },
-        {
-          req: {url: '/storage/v1/b', queryParameters: {}},
-          expectedUrl: `${CUSTOM_ENDPOINT}/storage/v1/b`,
-        },
-        {
-          req: {url: '/storage/v1/b', queryParameters: {project: undefined}},
-          expectedUrl: `${CUSTOM_ENDPOINT}/storage/v1/b`,
-        },
-        {
-          req: {
+          `${CUSTOM_ENDPOINT}/storage/v1/b`,
+        ],
+        [
+          {url: '/storage/v1/b', queryParameters: {}},
+          `${CUSTOM_ENDPOINT}/storage/v1/b`,
+        ],
+        [
+          {url: '/storage/v1/b', queryParameters: {project: undefined}},
+          `${CUSTOM_ENDPOINT}/storage/v1/b`,
+        ],
+        [
+          {
             url: '/storage/v1/b',
             queryParameters: {permissions: [] as unknown as string},
           },
-          expectedUrl: `${CUSTOM_ENDPOINT}/storage/v1/b`,
-        },
-        {
-          req: {
+          `${CUSTOM_ENDPOINT}/storage/v1/b`,
+        ],
+        [
+          {
             url: '/storage/v1/b',
             queryParameters: {
               project: undefined,
@@ -1882,26 +1873,23 @@ describe('Storage Transport', () => {
               ifGenerationMatch: 0,
             },
           },
-          expectedUrl: `${CUSTOM_ENDPOINT}/storage/v1/b?maxResults=0&versions=false&prefix=&ifGenerationMatch=0`,
-        },
+          `${CUSTOM_ENDPOINT}/storage/v1/b?maxResults=0&versions=false&prefix=&ifGenerationMatch=0`,
+        ],
       ];
-      for (const tc of cases) {
-        await withoutProject.makeRequest(tc.req);
-        assert.strictEqual(
-          capturedUrls[capturedUrls.length - 1],
-          tc.expectedUrl,
-        );
-        if (tc.expectedObserved) {
+      for (const [req, expectedUrl, expectedObs] of urlCases) {
+        await withoutProject.makeRequest(req);
+        assert.strictEqual(capturedUrls[capturedUrls.length - 1], expectedUrl);
+        if (expectedObs) {
           assert.deepStrictEqual(
-            observedConfigs[observedConfigs.length - 1].queryParameters,
-            tc.expectedObserved,
+            observed[observed.length - 1].queryParameters,
+            expectedObs,
           );
         }
       }
 
       // 3. Unresolved path and embedded query tokens reject before HTTP (promise & callback mode)
       const countBeforeReject = capturedUrls.length;
-      for (const req of [
+      const rejectReqs: StorageRequestOptions[] = [
         {url: '/storage/v1/projects/{{projectId}}/hmacKeys'},
         {
           url: new URL(
@@ -1918,7 +1906,8 @@ describe('Storage Transport', () => {
             scopes: ['projects/{{projectId}}/buckets'] as unknown as string,
           },
         },
-      ]) {
+      ];
+      for (const req of rejectReqs) {
         await assert.rejects(
           withoutProject.makeRequest(req),
           /projectId is required/,
@@ -1926,13 +1915,10 @@ describe('Storage Transport', () => {
       }
       let cbCalls = 0;
       let cbErr: Error | null = null;
-      await withoutProject.makeRequest(
-        {url: '/storage/v1/projects/{{projectId}}/hmacKeys'},
-        err => {
-          cbCalls++;
-          cbErr = err;
-        },
-      );
+      await withoutProject.makeRequest(rejectReqs[0], err => {
+        cbCalls++;
+        cbErr = err;
+      });
       assert.strictEqual(cbCalls, 1);
       assert.match(cbErr!.message, /projectId is required/);
       assert.strictEqual(capturedUrls.length, countBeforeReject);
