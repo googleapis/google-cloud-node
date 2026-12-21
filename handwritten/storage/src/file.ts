@@ -59,9 +59,12 @@ import {
   PassThroughShim,
   handleContextValidation,
   getMime,
+  assertNoDotPathSegments,
   assertUniverseDomain,
   assertUniverseDomainIfKnown,
   signBlob,
+  encodeObjectName,
+  normalizeObjectName,
 } from './util.js';
 import {CRC32C, CRC32CValidatorGenerator} from './crc32c.js';
 import {HashStreamValidator} from './hash-stream-validator.js';
@@ -81,7 +84,6 @@ import {
   Gaxios,
   GaxiosError,
   GaxiosInterceptor,
-  GaxiosOptions,
   GaxiosOptionsPrepared,
   GaxiosResponse,
 } from 'gaxios';
@@ -699,6 +701,7 @@ export enum FileExceptionMessages {
   MD5_RESUMED_UPLOAD = 'MD5 cannot be used with a continued resumable upload as MD5 cannot be extended from an existing value',
   MISSING_RESUME_CRC32C_FINAL_UPLOAD = 'The CRC32C is missing for the final portion of a resumed upload, which is required for validation. Please provide `resumeCRC32C` if validation is required, or disable `validation`.',
   STREAM_NOT_AVAILABLE = 'Stream was not provided.',
+  INVALID_FILE_NAME = "Invalid file name: object names cannot be '.' or '..'.",
 }
 
 /**
@@ -877,6 +880,9 @@ class File extends ServiceObject<File, FileMetadata> {
    * ```
    */
   constructor(bucket: Bucket, name: string, options: FileOptions = {}) {
+    const normalizedName = normalizeObjectName(name);
+    const encodedName = encodeURIComponent(normalizedName);
+
     const requestQueryObject: {
       generation?: number;
       userProject?: string;
@@ -908,12 +914,14 @@ class File extends ServiceObject<File, FileMetadata> {
     const methods: Methods = {
       /**
        * @typedef {array} DeleteFileResponse
-       * @property {object} 0 The full API response.
+       * @property {object} 0 The full HTTP API response, with payload properties
+       *     nested under `apiResponse.data`.
        */
       /**
        * @callback DeleteFileCallback
        * @param {?Error} err Request error, if any.
-       * @param {object} apiResponse The full API response.
+       * @param {object} apiResponse The full HTTP API response, with payload
+       *     properties nested under `apiResponse.data`.
        */
       /**
        * Delete the file.
@@ -927,7 +935,8 @@ class File extends ServiceObject<File, FileMetadata> {
        * @param {string} [options.userProject] The ID of the project which will be
        *     billed for the request.
        * @param {DeleteFileCallback} [callback] Callback function.
-       * @returns {Promise<DeleteFileResponse>}
+       * @returns {Promise<DeleteFileResponse>} Resolves with `[apiResponse]`,
+       *     where payload properties are nested under `apiResponse.data`.
        *
        * @example
        * ```
@@ -1052,13 +1061,15 @@ class File extends ServiceObject<File, FileMetadata> {
       /**
        * @typedef {array} GetFileMetadataResponse
        * @property {object} 0 The {@link File} metadata.
-       * @property {object} 1 The full API response.
+       * @property {object} 1 The full HTTP API response, with payload properties
+       *     nested under `apiResponse.data`.
        */
       /**
        * @callback GetFileMetadataCallback
        * @param {?Error} err Request error, if any.
        * @param {object} metadata The {@link File} metadata.
-       * @param {object} apiResponse The full API response.
+       * @param {object} apiResponse The full HTTP API response, with payload
+       *     properties nested under `apiResponse.data`.
        */
       /**
        * Get the file's metadata.
@@ -1070,7 +1081,8 @@ class File extends ServiceObject<File, FileMetadata> {
        * @param {string} [options.userProject] The ID of the project which will be
        *     billed for the request.
        * @param {GetFileMetadataCallback} [callback] Callback function.
-       * @returns {Promise<GetFileMetadataResponse>}
+       * @returns {Promise<GetFileMetadataResponse>} Resolves with `[metadata, apiResponse]`,
+       *     where payload properties are nested under `apiResponse.data`.
        *
        * @example
        * ```
@@ -1199,7 +1211,7 @@ class File extends ServiceObject<File, FileMetadata> {
       storageTransport: bucket.storage.storageTransport,
       parent: bucket,
       baseUrl: '/o',
-      id: encodeURIComponent(name),
+      id: encodedName,
       methods,
     });
 
@@ -1222,7 +1234,7 @@ class File extends ServiceObject<File, FileMetadata> {
     this.kmsKeyName = options.kmsKeyName;
     this.userProject = userProject;
 
-    this.name = name;
+    this.name = normalizedName;
 
     if (options.encryptionKey !== undefined) {
       this.setEncryptionKey(options.encryptionKey);
@@ -1256,9 +1268,10 @@ class File extends ServiceObject<File, FileMetadata> {
    * ```
    */
   get cloudStorageURI(): URL {
+    const normalizedName = normalizeObjectName(this.name);
     const uri = this.bucket.cloudStorageURI;
 
-    uri.pathname = this.name;
+    uri.pathname = normalizedName;
 
     return uri;
   }
@@ -1299,13 +1312,15 @@ class File extends ServiceObject<File, FileMetadata> {
   /**
    * @typedef {array} CopyResponse
    * @property {File} 0 The copied {@link File}.
-   * @property {object} 1 The full API response.
+   * @property {object} 1 The full HTTP API response, with payload properties
+   *     nested under `apiResponse.data`.
    */
   /**
    * @callback CopyCallback
    * @param {?Error} err Request error, if any.
    * @param {File} copiedFile The copied {@link File}.
-   * @param {object} apiResponse The full API response.
+   * @param {object} apiResponse The full HTTP API response, with payload
+   *     properties nested under `apiResponse.data`.
    */
   /**
    * @typedef {object} CopyOptions Configuration options for File#copy(). See an
@@ -1340,7 +1355,8 @@ class File extends ServiceObject<File, FileMetadata> {
    * @param {string|Bucket|File} destination Destination file.
    * @param {CopyOptions} [options] Configuration options. See an
    * @param {CopyCallback} [callback] Callback function.
-   * @returns {Promise<CopyResponse>}
+   * @returns {Promise<CopyResponse>} Resolves with `[copiedFile, apiResponse]`,
+   *     where payload properties (such as `resource` and `totalBytesRewritten`) are nested under `apiResponse.data`.
    *
    * @example
    * ```
@@ -1423,6 +1439,7 @@ class File extends ServiceObject<File, FileMetadata> {
    * file.copy(newLocation).then(function(data) {
    *   const newFile = data[0];
    *   const apiResponse = data[1];
+   *   // Payload properties (e.g., `resource`) are nested under `apiResponse.data`.
    * });
    *
    * ```
@@ -1458,6 +1475,7 @@ class File extends ServiceObject<File, FileMetadata> {
       if (validationError) return validationError;
     }
 
+    const userCallback = callback;
     callback = callback || util.noop;
 
     let destBucket: Bucket;
@@ -1500,7 +1518,19 @@ class File extends ServiceObject<File, FileMetadata> {
       delete options.predefinedAcl;
     }
 
-    newFile = newFile! || destBucket.file(destName);
+    let encodedSourceName: string;
+    let encodedDestName: string;
+    try {
+      newFile = newFile! || destBucket.file(destName);
+      encodedSourceName = encodeObjectName(this.name);
+      encodedDestName = encodeObjectName(newFile.name);
+    } catch (err) {
+      if (userCallback) {
+        userCallback(err as Error);
+        return;
+      }
+      throw err;
+    }
 
     const headers = new Headers();
 
@@ -1568,44 +1598,42 @@ class File extends ServiceObject<File, FileMetadata> {
       delete options.preconditionOpts;
     }
 
-    this.storageTransport
-      .makeRequest<RewriteResponse>(
-        {
-          method: 'POST',
-          url: `/storage/v1/b/${this.bucket.name}/o/${encodeURIComponent(this.name)}/rewriteTo/b/${
-            destBucket.name
-          }/o/${encodeURIComponent(newFile.name)}`,
-          queryParameters: query as unknown as StorageQueryParameters,
-          body: JSON.stringify(options),
-          headers,
-        },
-        (err, data, resp) => {
-          this.storage.retryOptions.autoRetry = this.instanceRetryValue;
-          if (err) {
-            callback!(err, null, resp);
-            return;
-          }
-          if (data && data.rewriteToken) {
-            const options = {
-              token: data.rewriteToken,
-            } as CopyOptions;
+    void this.storageTransport.makeRequest<RewriteResponse>(
+      {
+        method: 'POST',
+        url: `/storage/v1/b/${this.bucket.name}/o/${encodedSourceName}/rewriteTo/b/${
+          destBucket.name
+        }/o/${encodedDestName}`,
+        queryParameters: query as unknown as StorageQueryParameters,
+        body: JSON.stringify(options),
+        headers,
+      },
+      (err, data, resp) => {
+        this.storage.retryOptions.autoRetry = this.instanceRetryValue;
+        if (err) {
+          callback!(err, null, resp);
+          return;
+        }
+        if (data && data.rewriteToken) {
+          const options = {
+            token: data.rewriteToken,
+          } as CopyOptions;
 
-            if (query.userProject) {
-              options.userProject = query.userProject;
-            }
-
-            if (query.destinationKmsKeyName) {
-              options.destinationKmsKeyName = query.destinationKmsKeyName;
-            }
-
-            this.copy(newFile, options, callback!);
-            return;
+          if (query.userProject) {
+            options.userProject = query.userProject;
           }
 
-          callback!(null, newFile, resp);
-        },
-      )
-      .catch(err => callback!(err));
+          if (query.destinationKmsKeyName) {
+            options.destinationKmsKeyName = query.destinationKmsKeyName;
+          }
+
+          this.copy(newFile, options, callback!);
+          return;
+        }
+
+        callback!(null, newFile, resp);
+      },
+    );
   }
 
   /**
@@ -1900,8 +1928,16 @@ class File extends ServiceObject<File, FileMetadata> {
         headers.Range = `bytes=${tailRequest ? end : `${start}-${end}`}`;
       }
 
+      let encodedName: string;
+      try {
+        encodedName = encodeObjectName(this.name);
+      } catch (err) {
+        throughStream.destroy(err as Error);
+        return;
+      }
+
       const reqOpts: StorageRequestOptions = {
-        url: `/storage/v1/b/${this.bucket.name}/o/${encodeURIComponent(this.name)}`,
+        url: `/storage/v1/b/${this.bucket.name}/o/${encodedName}`,
         headers,
         queryParameters: query as unknown as StorageQueryParameters,
         responseType: 'stream',
@@ -1914,8 +1950,9 @@ class File extends ServiceObject<File, FileMetadata> {
         reqOpts[GCCL_GCS_CMD_KEY] = options[GCCL_GCS_CMD_KEY];
       }
 
-      this.storageTransport
-        .makeRequest(reqOpts, async (err, stream, rawResponse) => {
+      void this.storageTransport.makeRequest(
+        reqOpts,
+        async (err, stream, rawResponse) => {
           if (err || !stream) {
             throughStream.destroy(
               err || new Error(FileExceptionMessages.STREAM_NOT_AVAILABLE),
@@ -1928,8 +1965,8 @@ class File extends ServiceObject<File, FileMetadata> {
           });
           throughStream.emit('response', rawResponse);
           await onResponse(err, rawResponse!, stream as Readable);
-        })
-        .catch(err => throughStream.destroy(err));
+        },
+      );
     };
     throughStream.on('reading', makeRequest);
 
@@ -2495,7 +2532,8 @@ class File extends ServiceObject<File, FileMetadata> {
    *
    * @param {function=} callback - The callback function.
    * @param {?error} callback.err - An error returned while making this request.
-   * @param {object} callback.apiResponse - The full API response.
+   * @param {object} callback.apiResponse - The full HTTP API response, with
+   *     payload properties nested under `apiResponse.data`.
    */
   delete(options?: DeleteOptions): Promise<[GaxiosResponse]>;
   delete(options: DeleteOptions, callback: DeleteCallback): void;
@@ -2514,42 +2552,9 @@ class File extends ServiceObject<File, FileMetadata> {
       options,
     );
 
-    const reqOpts: GaxiosOptions = {
-      ...options,
-      responseType: 'text',
-      validateStatus: (status: number) => {
-        return (
-          (status >= 200 && status < 300) || status === 404 || status === 403
-        );
-      },
-    };
-
     const promise = (async (): Promise<[GaxiosResponse]> => {
-      let respTuple: [GaxiosResponse];
       try {
-        respTuple = await super.delete(reqOpts);
-        const resp = respTuple[0];
-
-        if (resp.data && typeof resp.data.resume === 'function') {
-          resp.data.resume();
-        }
-
-        if (resp.status === 404) {
-          if (options.ignoreNotFound) {
-            return respTuple;
-          }
-          const err: Error & {code?: number} = new Error('Not Found');
-          err.code = 404;
-          throw err;
-        }
-
-        if (resp.status === 403) {
-          const err: Error & {code?: number} = new Error('Permission Denied');
-          err.code = 403;
-          throw err;
-        }
-
-        return respTuple;
+        return await super.delete(options);
       } finally {
         this.storage.retryOptions.autoRetry = this.instanceRetryValue;
       }
@@ -3671,8 +3676,6 @@ class File extends ServiceObject<File, FileMetadata> {
       ? this.storage.apiEndpoint
       : `https://${this.storage.apiEndpoint}`;
 
-    const url = `${baseUrl}/storage/v1/b/${this.bucket.name}/o/${encodeURIComponent(this.name)}`;
-
     const gaxios = new Gaxios();
     const storageInterceptors = this.storage?.interceptors || [];
     const fileInterceptors = this.interceptors || [];
@@ -3684,6 +3687,8 @@ class File extends ServiceObject<File, FileMetadata> {
     // eslint-disable-next-line @typescript-eslint/no-floating-promises
     (async () => {
       try {
+        const url = `${baseUrl}/storage/v1/b/${this.bucket.name}/o/${encodeObjectName(this.name)}`;
+        assertNoDotPathSegments(url);
         // The request is sent without credentials, but credentials of another
         // universe domain are still reported like for the other requests.
         await assertUniverseDomainIfKnown(
@@ -3888,7 +3893,7 @@ class File extends ServiceObject<File, FileMetadata> {
   publicUrl(): string {
     return `${this.storage.apiEndpoint}/${
       this.bucket.name
-    }/${encodeURIComponent(this.name)}`;
+    }/${encodeObjectName(this.name)}`;
   }
 
   moveFileAtomic(
@@ -3907,13 +3912,15 @@ class File extends ServiceObject<File, FileMetadata> {
   /**
    * @typedef {array} MoveFileAtomicResponse
    * @property {File} 0 The moved {@link File}.
-   * @property {object} 1 The full API response.
+   * @property {object} 1 The full HTTP API response, with payload properties
+   *     nested under `apiResponse.data`.
    */
   /**
    * @callback MoveFileAtomicCallback
    * @param {?Error} err Request error, if any.
    * @param {File} movedFile The moved {@link File}.
-   * @param {object} apiResponse The full API response.
+   * @param {object} apiResponse The full HTTP API response, with payload
+   *     properties nested under `apiResponse.data`.
    */
   /**
    * @typedef {object} MoveFileAtomicOptions Configuration options for File#moveFileAtomic(). See an
@@ -3938,7 +3945,8 @@ class File extends ServiceObject<File, FileMetadata> {
    * @param {string|File} destination Destination file name or File object within the same bucket..
    * @param {MoveFileAtomicOptions} [options] Configuration options. See an
    * @param {MoveFileAtomicCallback} [callback] Callback function.
-   * @returns {Promise<MoveFileAtomicResponse>}
+   * @returns {Promise<MoveFileAtomicResponse>} Resolves with `[movedFile, apiResponse]`,
+   *     where payload properties are nested under `apiResponse.data`.
    *
    * @example
    * ```
@@ -4019,6 +4027,7 @@ class File extends ServiceObject<File, FileMetadata> {
       options = {...optionsOrCallback};
     }
 
+    const userCallback = callback;
     callback = callback || util.noop;
 
     let destName: string;
@@ -4038,7 +4047,19 @@ class File extends ServiceObject<File, FileMetadata> {
       throw noDestinationError;
     }
 
-    newFile = newFile! || this.bucket.file(destName);
+    let encodedSourceName: string;
+    let encodedDestName: string;
+    try {
+      newFile = newFile! || this.bucket.file(destName);
+      encodedSourceName = encodeObjectName(this.name);
+      encodedDestName = encodeObjectName(newFile.name);
+    } catch (err) {
+      if (userCallback) {
+        userCallback(err as Error);
+        return;
+      }
+      throw err;
+    }
 
     if (
       !this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(
@@ -4057,25 +4078,23 @@ class File extends ServiceObject<File, FileMetadata> {
       delete options.preconditionOpts;
     }
 
-    this.storageTransport
-      .makeRequest(
-        {
-          method: 'POST',
-          url: `/storage/v1/b/${this.bucket.name}/o/${encodeURIComponent(this.name)}/moveTo/o/${encodeURIComponent(newFile.name)}`,
-          queryParameters: query as StorageQueryParameters,
-          body: JSON.stringify(options),
-        },
-        (err, data, resp) => {
-          this.storage.retryOptions.autoRetry = this.instanceRetryValue;
-          if (err) {
-            callback!(err, null, resp);
-            return;
-          }
+    void this.storageTransport.makeRequest(
+      {
+        method: 'POST',
+        url: `/storage/v1/b/${this.bucket.name}/o/${encodedSourceName}/moveTo/o/${encodedDestName}`,
+        queryParameters: query as StorageQueryParameters,
+        body: JSON.stringify(options),
+      },
+      (err, data, resp) => {
+        this.storage.retryOptions.autoRetry = this.instanceRetryValue;
+        if (err) {
+          callback!(err, null, resp);
+          return;
+        }
 
-          callback!(null, newFile, resp);
-        },
-      )
-      .catch(err => callback!(err));
+        callback!(null, newFile, resp);
+      },
+    );
   }
 
   move(
@@ -4091,13 +4110,15 @@ class File extends ServiceObject<File, FileMetadata> {
   /**
    * @typedef {array} MoveResponse
    * @property {File} 0 The destination File.
-   * @property {object} 1 The full API response.
+   * @property {object} 1 The full HTTP API response, with payload properties
+   *     nested under `apiResponse.data`.
    */
   /**
    * @callback MoveCallback
    * @param {?Error} err Request error, if any.
    * @param {?File} destinationFile The destination File.
-   * @param {object} apiResponse The full API response.
+   * @param {object} apiResponse The full HTTP API response, with payload
+   *     properties nested under `apiResponse.data`.
    */
   /**
    * @typedef {object} MoveOptions Configuration options for File#move(). See an
@@ -4126,7 +4147,8 @@ class File extends ServiceObject<File, FileMetadata> {
    *
    * @param {string|Bucket|File} destination Destination file.
    * @param {MoveCallback} [callback] Callback function.
-   * @returns {Promise<MoveResponse>}
+   * @returns {Promise<MoveResponse>} Resolves with `[destinationFile, apiResponse]`,
+   *     where payload properties are nested under `apiResponse.data`.
    *
    * @example
    * ```
@@ -4268,13 +4290,15 @@ class File extends ServiceObject<File, FileMetadata> {
   /**
    * @typedef {array} RenameResponse
    * @property {File} 0 The destination File.
-   * @property {object} 1 The full API response.
+   * @property {object} 1 The full HTTP API response, with payload properties
+   *     nested under `apiResponse.data`.
    */
   /**
    * @callback RenameCallback
    * @param {?Error} err Request error, if any.
    * @param {?File} destinationFile The destination File.
-   * @param {object} apiResponse The full API response.
+   * @param {object} apiResponse The full HTTP API response, with payload
+   *     properties nested under `apiResponse.data`.
    */
   /**
    * @typedef {object} RenameOptions Configuration options for File#move(). See an
@@ -4297,7 +4321,8 @@ class File extends ServiceObject<File, FileMetadata> {
    *
    * @param {string|File} destinationFile Destination file.
    * @param {RenameCallback} [callback] Callback function.
-   * @returns {Promise<RenameResponse>}
+   * @returns {Promise<RenameResponse>} Resolves with `[renamedFile, apiResponse]`,
+   *     where payload properties are nested under `apiResponse.data`.
    *
    * @example
    * ```
@@ -4392,7 +4417,7 @@ class File extends ServiceObject<File, FileMetadata> {
   async restore(options: RestoreOptions): Promise<File> {
     const response = await this.storageTransport.makeRequest<File>({
       method: 'POST',
-      url: `/storage/v1/b/${this.bucket.name}/o/${encodeURIComponent(this.name)}/restore`,
+      url: `/storage/v1/b/${this.bucket.name}/o/${encodeObjectName(this.name)}/restore`,
       queryParameters: options as unknown as StorageQueryParameters,
     });
     return response.data as File;
@@ -4432,7 +4457,8 @@ class File extends ServiceObject<File, FileMetadata> {
    *
    * @param {RotateEncryptionKeyOptions} [options] - Configuration options.
    * @param {RotateEncryptionKeyCallback} [callback]
-   * @returns {Promise<File>}
+   * @returns {Promise<RotateEncryptionKeyResponse>} Resolves with `[file, apiResponse]`,
+   *     where payload properties are nested under `apiResponse.data`.
    *
    * @example <caption>include:samples/encryption.js</caption>
    * region_tag:storage_rotate_encryption_key
@@ -4699,7 +4725,8 @@ class File extends ServiceObject<File, FileMetadata> {
   ): void;
   /**
    * @typedef {array} SetStorageClassResponse
-   * @property {object} 0 The full API response.
+   * @property {object} 0 The full HTTP API response, with payload properties
+   *     nested under `apiResponse.data`.
    */
   /**
    * @typedef {object} SetStorageClassOptions Configuration options for File#setStorageClass().
@@ -4709,7 +4736,8 @@ class File extends ServiceObject<File, FileMetadata> {
   /**
    * @callback SetStorageClassCallback
    * @param {?Error} err Request error, if any.
-   * @param {object} apiResponse The full API response.
+   * @param {object} apiResponse The full HTTP API response, with payload
+   *     properties nested under `apiResponse.data`.
    */
   /**
    * Set the storage class for this file.
@@ -4725,7 +4753,8 @@ class File extends ServiceObject<File, FileMetadata> {
    * @param {string} [options.userProject] The ID of the project which will be
    *     billed for the request.
    * @param {SetStorageClassCallback} [callback] Callback function.
-   * @returns {Promise<SetStorageClassResponse>}
+   * @returns {Promise<SetStorageClassResponse>} Resolves with `[apiResponse]`,
+   *     where payload properties are nested under `apiResponse.data`.
    *
    * @example
    * ```
@@ -4968,8 +4997,9 @@ class File extends ServiceObject<File, FileMetadata> {
       ...headers,
     };
 
-    this.storageTransport
-      .makeRequest(reqOpts as StorageRequestOptions, (err, body, resp) => {
+    void this.storageTransport.makeRequest(
+      reqOpts as StorageRequestOptions,
+      (err, body, resp) => {
         if (err) {
           dup.destroy(err);
           return;
@@ -4979,8 +5009,8 @@ class File extends ServiceObject<File, FileMetadata> {
         dup.emit('metadata', body);
         dup.emit('response', resp);
         dup.emit('complete');
-      })
-      .catch(err => dup.destroy(err));
+      },
+    );
   }
 
   disableAutoRetryConditionallyIdempotent_(

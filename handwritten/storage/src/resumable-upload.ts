@@ -30,6 +30,7 @@ import {RetryOptions, PreconditionOptions} from './storage.js';
 import * as crypto from 'crypto';
 import {GCCL_GCS_CMD_KEY, decorateHeaders} from './nodejs-common/util.js';
 import {
+  assertNoDotPathSegments,
   assertUniverseDomain,
   buildGoogleAuthOptions,
   isCustomEndpoint,
@@ -234,8 +235,8 @@ export interface UploadConfig extends Pick<WritableOptions, 'highWaterMark'> {
   /**
    * The service domain for a given Cloud universe.
    * Defaults to `authConfig.universeDomain`, then the
-   * `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable, and finally
-   * `'googleapis.com'`.
+   * `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable (if set to a non-empty
+   * value), and finally `'googleapis.com'`.
    */
   universeDomain?: string;
 
@@ -395,35 +396,43 @@ export class Upload extends Writable {
     }
 
     const configuredUniverse = resolveConfiguredUniverseDomain(
-      normalizeUniverseDomain(cfg.universeDomain) ||
+      normalizeUniverseDomain(cfg.universeDomain) ??
         normalizeUniverseDomain(cfg.authConfig?.universeDomain),
     );
-    const universe = configuredUniverse || DEFAULT_UNIVERSE;
+    const universe = configuredUniverse ?? DEFAULT_UNIVERSE;
     this.universeDomain = universe;
 
     this.apiEndpoint = `https://storage.${universe}`;
+    const hasBlankUniverse = universe.trim().length === 0;
     let useUnauthenticatedCustomEndpoint = false;
     if (cfg.apiEndpoint) {
       const sanitizedEndpoint = sanitizeEndpoint(cfg.apiEndpoint);
       if (isCustomEndpoint(sanitizedEndpoint, universe)) {
         this.apiEndpoint = sanitizedEndpoint;
 
-        const hostname = new URL(this.apiEndpoint).hostname;
-        const normalizedUniverseHost = universe.toLowerCase();
+        if (!hasBlankUniverse) {
+          let hostname = '';
+          try {
+            hostname = new URL(this.apiEndpoint).hostname;
+          } catch {
+            // Treat unparseable custom endpoints as non-universe domains.
+          }
+          const normalizedUniverseHost = universe.toLowerCase();
 
-        // check if it is a domain of the configured universe
-        const isDomain = hostname === normalizedUniverseHost;
+          // check if it is a domain of the configured universe
+          const isDomain = hostname === normalizedUniverseHost;
 
-        // check if it is a subdomain of the configured universe
-        const isSubDomainOfUniverse = hostname.endsWith(
-          `.${normalizedUniverseHost}`,
-        );
+          // check if it is a subdomain of the configured universe
+          const isSubDomainOfUniverse = hostname.endsWith(
+            `.${normalizedUniverseHost}`,
+          );
 
-        if (!isDomain && !isSubDomainOfUniverse) {
-          // a custom, non-universe domain,
-          // use gaxios only if useAuthWithCustomEndpoint is not true
-          if (cfg.useAuthWithCustomEndpoint !== true) {
-            useUnauthenticatedCustomEndpoint = true;
+          if (!isDomain && !isSubDomainOfUniverse) {
+            // a custom, non-universe domain,
+            // use gaxios only if useAuthWithCustomEndpoint is not true
+            if (cfg.useAuthWithCustomEndpoint !== true) {
+              useUnauthenticatedCustomEndpoint = true;
+            }
           }
         }
       }
@@ -1400,6 +1409,10 @@ export class Upload extends Writable {
       }
     }
 
+    if (combinedReqOpts.url) {
+      assertNoDotPathSegments(combinedReqOpts.url.toString());
+    }
+
     await assertUniverseDomain(this.authClient, this.universeDomain);
     const res = await this.authClient.request<{error?: object}>(
       combinedReqOpts,
@@ -1444,12 +1457,19 @@ export class Upload extends Writable {
       }
     }
 
-    await assertUniverseDomain(this.authClient, this.universeDomain);
-    const res = await this.authClient.request(combinedReqOpts);
-    const successfulRequest = await this.onResponse(res);
-    this.removeListener('error', errorCallback);
+    try {
+      if (combinedReqOpts.url) {
+        assertNoDotPathSegments(combinedReqOpts.url.toString());
+      }
 
-    return successfulRequest ? res : null;
+      await assertUniverseDomain(this.authClient, this.universeDomain);
+      const res = await this.authClient.request(combinedReqOpts);
+      const successfulRequest = await this.onResponse(res);
+
+      return successfulRequest ? res : null;
+    } finally {
+      this.removeListener('error', errorCallback);
+    }
   }
 
   /**
