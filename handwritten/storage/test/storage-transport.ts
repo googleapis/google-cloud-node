@@ -922,4 +922,414 @@ describe('Storage Transport', () => {
       assert.strictEqual(requestStub.calledOnce, true);
     });
   });
+
+  describe('callback mode error handling', () => {
+    let unhandledRejections: unknown[];
+    const onUnhandledRejection = (reason: unknown) => {
+      unhandledRejections.push(reason);
+    };
+
+    beforeEach(() => {
+      unhandledRejections = [];
+      process.on('unhandledRejection', onUnhandledRejection);
+    });
+
+    afterEach(() => {
+      process.off('unhandledRejection', onUnhandledRejection);
+    });
+
+    const flushMacroTask = () =>
+      new Promise<void>(resolve => setImmediate(resolve));
+
+    it('should invoke callback once with decorated data and resolve undefined on success', async () => {
+      const headers = new Headers({'content-type': 'application/json'});
+      const body = {id: 'my-bucket'};
+      const response = {
+        data: body,
+        headers,
+        status: 200,
+        statusText: 'OK',
+      } as unknown as GaxiosResponse<{id: string}>;
+
+      (authClientStub.request as sinon.SinonStub).resolves(response);
+
+      let calls = 0;
+      let capturedErr: GaxiosError | null | undefined;
+      let capturedData: {id: string} | null | undefined;
+      let capturedResp: GaxiosResponse | undefined;
+
+      const result = await transport.makeRequest<{id: string}>(
+        {url: '/b/my-bucket'},
+        (err, data, resp) => {
+          calls++;
+          capturedErr = err;
+          capturedData = data;
+          capturedResp = resp;
+        },
+      );
+      await flushMacroTask();
+
+      assert.strictEqual(result, undefined);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(capturedErr, null);
+      assert.strictEqual(capturedData, body);
+      assert.strictEqual(
+        (capturedData as unknown as {headers?: Headers}).headers,
+        headers,
+      );
+      assert.strictEqual(
+        (capturedData as unknown as {status?: number}).status,
+        200,
+      );
+      assert.strictEqual(capturedResp, response);
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should invoke callback once and resolve undefined when metadata decoration throws', async () => {
+      const frozenData = Object.freeze({id: 'my-bucket'});
+      (authClientStub.request as sinon.SinonStub).resolves({
+        data: frozenData,
+        headers: new Headers(),
+        status: 200,
+        statusText: 'OK',
+      });
+
+      let calls = 0;
+      let capturedErr: GaxiosError | null = null as GaxiosError | null;
+      let capturedData: unknown;
+      let capturedResp: GaxiosResponse | undefined;
+
+      const result = await transport.makeRequest(
+        {url: '/b/my-bucket'},
+        (err, data, resp) => {
+          calls++;
+          capturedErr = err;
+          capturedData = data;
+          capturedResp = resp;
+        },
+      );
+      await flushMacroTask();
+
+      assert.strictEqual(result, undefined);
+      assert.strictEqual(calls, 1);
+      assert.ok(capturedErr instanceof TypeError);
+      assert.strictEqual(capturedData, null);
+      assert.strictEqual(capturedResp, undefined);
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should invoke callback once and not reject on HTTP error', async () => {
+      const config = {
+        url: new URL('https://storage.googleapis.com/b/my-bucket'),
+        headers: new Headers(),
+        responseType: 'json',
+      } as GaxiosOptionsPrepared;
+      const response = {
+        status: 404,
+        data: {error: {code: 404, message: 'Not Found'}},
+        headers: new Headers({'content-type': 'application/json'}),
+        config,
+      } as unknown as GaxiosResponse;
+      const gaxiosError = new GaxiosError(
+        'Request failed with status code 404',
+        config,
+        response,
+      );
+      gaxiosError.status = 404;
+
+      (authClientStub.request as sinon.SinonStub).rejects(gaxiosError);
+
+      let calls = 0;
+      let capturedErr: GaxiosError | null = null as GaxiosError | null;
+      let capturedData: unknown;
+      let capturedResp: GaxiosResponse | undefined;
+
+      const result = await transport.makeRequest(
+        {url: '/b/my-bucket'},
+        (err, data, resp) => {
+          calls++;
+          capturedErr = err;
+          capturedData = data;
+          capturedResp = resp;
+        },
+      );
+      await flushMacroTask();
+
+      assert.strictEqual(result, undefined);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(capturedErr, gaxiosError);
+      assert.strictEqual(capturedErr!.code, 404);
+      assert.strictEqual(capturedErr!.message, 'Not Found');
+      assert.strictEqual(capturedData, null);
+      assert.strictEqual(capturedResp, response);
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should invoke callback once and not reject on pre-request failure', async () => {
+      const projectIdErr = new Error('Unable to detect project ID');
+      const noProjectAuth = new GoogleAuth();
+      const requestStub = sandbox.stub(noProjectAuth, 'request');
+      sandbox.stub(noProjectAuth, 'getClient').resolves();
+      sandbox.stub(noProjectAuth, 'getProjectId').rejects(projectIdErr);
+
+      const noProjectTransport = new StorageTransport({
+        apiEndpoint: baseUrl,
+        baseUrl,
+        authClient: noProjectAuth,
+        retryOptions: {autoRetry: false},
+        scopes: ['https://www.googleapis.com/auth/cloud-platform'],
+        packageJson: {name: 'test-package', version: '1.0.0'},
+      });
+
+      let calls = 0;
+      let capturedErr: GaxiosError | null = null as GaxiosError | null;
+      let capturedData: unknown;
+      let capturedResp: GaxiosResponse | undefined;
+
+      const result = await noProjectTransport.makeRequest(
+        {url: '/b/my-bucket'},
+        (err, data, resp) => {
+          calls++;
+          capturedErr = err;
+          capturedData = data;
+          capturedResp = resp;
+        },
+      );
+      await flushMacroTask();
+
+      assert.strictEqual(result, undefined);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(capturedErr, projectIdErr);
+      assert.strictEqual(capturedData, null);
+      assert.strictEqual(capturedResp, undefined);
+      assert.strictEqual('code' in capturedErr!, false);
+      assert.strictEqual(requestStub.called, false);
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should invoke callback once without throwing when decorating DOMException, frozen, or circular errors', async () => {
+      const domErr = new DOMException(
+        'The operation was aborted',
+        'AbortError',
+      );
+      Object.defineProperty(domErr, 'status', {value: 499});
+
+      const frozenResponse = {
+        status: 500,
+        data: {
+          error: {
+            message: 'Frozen Server Error',
+            errors: [{reason: 'backendError'}],
+          },
+        },
+      } as unknown as GaxiosResponse;
+      const frozenErr = Object.freeze(
+        Object.assign(new Error('Frozen failure'), {
+          status: 500,
+          response: frozenResponse,
+        }),
+      );
+
+      const circularMessage: Record<string, unknown> = {};
+      circularMessage.self = circularMessage;
+      const circularApiError = {
+        code: 500,
+        message: circularMessage,
+        errors: [{reason: 'backendError'}],
+      };
+      const circularResponse = {
+        status: 502,
+        data: {error: circularApiError},
+      } as unknown as GaxiosResponse;
+      const circularErr = Object.assign(new Error('Circular failure'), {
+        response: circularResponse,
+      });
+
+      for (const [thrownErr, expectedResp] of [
+        [domErr, undefined],
+        [frozenErr, frozenResponse],
+        [circularErr, circularResponse],
+      ] as const) {
+        (authClientStub.request as sinon.SinonStub).rejects(thrownErr);
+
+        let calls = 0;
+        let capturedErr: unknown;
+        let capturedData: unknown;
+        let capturedResp: GaxiosResponse | undefined;
+
+        const result = await transport.makeRequest(
+          {url: '/b/my-bucket'},
+          (err, data, resp) => {
+            calls++;
+            capturedErr = err;
+            capturedData = data;
+            capturedResp = resp;
+          },
+        );
+        await flushMacroTask();
+
+        assert.strictEqual(result, undefined);
+        assert.strictEqual(calls, 1);
+        assert.strictEqual(capturedErr, thrownErr);
+        assert.strictEqual(capturedData, null);
+        assert.strictEqual(capturedResp, expectedResp);
+      }
+
+      const decoratedCircularErr = circularErr as unknown as Error & {
+        code?: unknown;
+        errors?: unknown;
+      };
+      assert.strictEqual(decoratedCircularErr.code, circularResponse.status);
+      assert.deepStrictEqual(
+        decoratedCircularErr.errors,
+        circularApiError.errors,
+      );
+      assert.strictEqual(decoratedCircularErr.message, 'Circular failure');
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should still enrich writable fields when error code is read-only', async () => {
+      const apiErrors = [{reason: 'conflict'}];
+      const partialResponse = {
+        status: 409,
+        data: {
+          error: {
+            code: 409,
+            message: 'Conflict details',
+            errors: apiErrors,
+          },
+        },
+      } as unknown as GaxiosResponse;
+      const partialErr: Error & {
+        response: GaxiosResponse;
+        code?: unknown;
+        errors?: unknown;
+      } = Object.assign(new Error('Original conflict'), {
+        response: partialResponse,
+      });
+      Object.defineProperty(partialErr, 'code', {
+        value: 'READ_ONLY',
+        writable: false,
+        enumerable: true,
+        configurable: true,
+      });
+
+      (authClientStub.request as sinon.SinonStub).rejects(partialErr);
+
+      let calls = 0;
+      let capturedErr: typeof partialErr | null | undefined;
+      let capturedData: unknown;
+      let capturedResp: GaxiosResponse | undefined;
+
+      const result = await transport.makeRequest(
+        {url: '/b/my-bucket'},
+        (err, data, resp) => {
+          calls++;
+          capturedErr = err as unknown as typeof partialErr;
+          capturedData = data;
+          capturedResp = resp;
+        },
+      );
+      await flushMacroTask();
+
+      assert.strictEqual(result, undefined);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(capturedErr, partialErr);
+      assert.strictEqual(capturedData, null);
+      assert.strictEqual(capturedResp, partialResponse);
+      assert.strictEqual(capturedErr!.code, 'READ_ONLY');
+      assert.deepStrictEqual(capturedErr!.errors, apiErrors);
+      assert.strictEqual(capturedErr!.message, 'Conflict details');
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should still enrich writable fields when error errors is read-only', async () => {
+      const originalErrors = [{reason: 'existing'}];
+      const apiErrors = [{reason: 'conflict'}];
+      const partialResponse = {
+        status: 409,
+        data: {
+          error: {
+            code: 409,
+            message: 'Conflict details',
+            errors: apiErrors,
+          },
+        },
+      } as unknown as GaxiosResponse;
+      const partialErr: Error & {
+        response: GaxiosResponse;
+        code?: unknown;
+        errors?: unknown;
+      } = Object.assign(new Error('Original conflict'), {
+        response: partialResponse,
+      });
+      Object.defineProperty(partialErr, 'errors', {
+        value: originalErrors,
+        writable: false,
+        enumerable: true,
+        configurable: true,
+      });
+
+      (authClientStub.request as sinon.SinonStub).rejects(partialErr);
+
+      let calls = 0;
+      let capturedErr: typeof partialErr | null | undefined;
+      let capturedData: unknown;
+      let capturedResp: GaxiosResponse | undefined;
+
+      const result = await transport.makeRequest(
+        {url: '/b/my-bucket'},
+        (err, data, resp) => {
+          calls++;
+          capturedErr = err as unknown as typeof partialErr;
+          capturedData = data;
+          capturedResp = resp;
+        },
+      );
+      await flushMacroTask();
+
+      assert.strictEqual(result, undefined);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(capturedErr, partialErr);
+      assert.strictEqual(capturedData, null);
+      assert.strictEqual(capturedResp, partialResponse);
+      assert.strictEqual(capturedErr!.code, partialResponse.status);
+      assert.strictEqual(capturedErr!.errors, originalErrors);
+      assert.strictEqual(capturedErr!.message, 'Conflict details');
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should not invoke error callback path when success callback throws synchronously', async () => {
+      (authClientStub.request as sinon.SinonStub).resolves({
+        data: {id: 'my-bucket'},
+        headers: new Headers(),
+        status: 200,
+        statusText: 'OK',
+      });
+
+      const callbackErr = new Error('User callback threw');
+      let calls = 0;
+
+      await assert.rejects(
+        transport.makeRequest({url: '/b/my-bucket'}, err => {
+          calls++;
+          assert.strictEqual(err, null);
+          throw callbackErr;
+        }),
+        callbackErr,
+      );
+
+      assert.strictEqual(calls, 1);
+    });
+
+    it('should still reject returned promise when no callback is provided', async () => {
+      const syncErr = new Error('Sync failure without callback');
+      (authClientStub.request as sinon.SinonStub).throws(syncErr);
+
+      await assert.rejects(
+        transport.makeRequest({url: '/b/my-bucket'}),
+        syncErr,
+      );
+    });
+  });
 });

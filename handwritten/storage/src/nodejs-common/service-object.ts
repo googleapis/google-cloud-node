@@ -350,16 +350,14 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
     };
 
     if (callback) {
-      this.storageTransport
-        .makeRequest(req, (err, data, resp) => {
-          if (err) {
-            if (getErrorStatus(err) === 404 && ignoreNotFound) {
-              err = null;
-            }
+      void this.storageTransport.makeRequest(req, (err, data, resp) => {
+        if (err) {
+          if (getErrorStatus(err) === 404 && ignoreNotFound) {
+            err = null;
           }
-          callback(err, resp);
-        })
-        .catch(err => callback!(err));
+        }
+        callback(err, resp);
+      });
       return;
     }
 
@@ -529,14 +527,12 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
     };
 
     if (callback) {
-      this.storageTransport
-        .makeRequest<K>(req, (err, data, resp) => {
-          if (!err && data) {
-            this.metadata = data;
-          }
-          callback(err, data!, resp);
-        })
-        .catch(err => callback!(err));
+      void this.storageTransport.makeRequest<K>(req, (err, data, resp) => {
+        if (!err && data) {
+          this.metadata = data;
+        }
+        callback(err, data!, resp);
+      });
       return;
     }
 
@@ -606,17 +602,14 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
     };
 
     if (callback) {
-      this.storageTransport
-        .makeRequest<K>(req, (err, data, resp) => {
-          if (err) {
-            callback(err, undefined, resp);
-            return;
-          }
-          this.metadata = data!;
-          callback(null, this.metadata, resp);
-        })
-        // eslint-disable-next-line promise/no-callback-in-promise
-        .catch(err => callback(err));
+      void this.storageTransport.makeRequest<K>(req, (err, data, resp) => {
+        if (err) {
+          callback(err, undefined, resp);
+          return;
+        }
+        this.metadata = data!;
+        callback(null, this.metadata, resp);
+      });
       return;
     }
 

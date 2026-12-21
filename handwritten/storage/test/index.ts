@@ -621,12 +621,12 @@ describe('Storage', () => {
       });
     });
 
-    it('should invoke callback with raw apiResponse', () => {
+    it('should invoke callback with raw apiResponse', done => {
       storage.storageTransport.makeRequest = sandbox
         .stub()
         .callsFake((reqOpts, callback) => {
           callback(null, response, response);
-          return Promise.reject();
+          return Promise.resolve();
         });
 
       storage.createHmacKey(
@@ -634,6 +634,7 @@ describe('Storage', () => {
         (err, _hmacKey, _secret, apiResponse) => {
           assert.ifError(err);
           assert.strictEqual(apiResponse, response);
+          done();
         },
       );
     });
@@ -1390,14 +1391,18 @@ describe('Storage', () => {
       beforeEach(() => {
         storage.storageTransport.makeRequest = sandbox
           .stub()
-          .rejects({ERROR, data: API_RESPONSE, resp: API_RESPONSE});
+          .callsFake((_reqOpts, callback) => {
+            callback(ERROR, null, API_RESPONSE);
+            return Promise.resolve();
+          });
       });
 
-      it('should return the error and apiResponse', () => {
+      it('should return the error and apiResponse', done => {
         storage.getServiceAccount((err, serviceAccount, apiResponse) => {
           assert.strictEqual(err, ERROR);
           assert.strictEqual(serviceAccount, null);
           assert.strictEqual(apiResponse, API_RESPONSE);
+          done();
         });
       });
     });
@@ -1411,19 +1416,23 @@ describe('Storage', () => {
           .resolves({data: API_RESPONSE, resp: API_RESPONSE});
       });
 
-      it('should convert snake_case response to camelCase', () => {
+      it('should convert snake_case response to camelCase', done => {
         const apiResponse = {
           snake_case: true,
         };
 
         storage.storageTransport.makeRequest = sandbox
           .stub()
-          .rejects({data: apiResponse, resp: apiResponse});
+          .callsFake((_reqOpts, callback) => {
+            callback(null, apiResponse, apiResponse);
+            return Promise.resolve();
+          });
 
         storage.getServiceAccount((err, serviceAccount) => {
           assert.ifError(err);
           assert.strictEqual(serviceAccount!.snakeCase, apiResponse.snake_case);
           assert.strictEqual(serviceAccount!.snake_case, undefined);
+          done();
         });
       });
 
@@ -2901,6 +2910,108 @@ describe('Storage', () => {
           fs.rmSync(tmpDir, {recursive: true, force: true});
         }
       });
+    });
+  });
+
+  describe('callback invocation count on failed requests (issue #10061)', () => {
+    const createFailingStorage = () => {
+      const storageInstance = new Storage({
+        projectId: 'test-project',
+        apiEndpoint: 'http://127.0.0.1:12345',
+        universeDomain: DEFAULT_UNIVERSE,
+        retryOptions: {autoRetry: false},
+        authClient: new GoogleAuth({authClient: new PassThroughClient()}),
+      });
+      storageInstance.storageTransport.gaxiosInstance.defaults.fetchImplementation =
+        async () =>
+          new Response(
+            JSON.stringify({error: {code: 404, message: 'Not Found'}}),
+            {
+              status: 404,
+              headers: {'content-type': 'application/json'},
+            },
+          );
+      return storageInstance;
+    };
+
+    const invokeOnce = async (
+      run: (cb: (err?: Error | null) => void) => void,
+    ) => {
+      let calls = 0;
+      let capturedErr: (Error & {code?: number}) | null | undefined;
+      await new Promise<void>(resolve => {
+        run(err => {
+          calls++;
+          capturedErr = err;
+          resolve();
+        });
+      });
+      await new Promise<void>(resolve => setImmediate(resolve));
+      return {calls, capturedErr};
+    };
+
+    let unhandledRejections: unknown[];
+    const onUnhandledRejection = (reason: unknown) => {
+      unhandledRejections.push(reason);
+    };
+
+    beforeEach(() => {
+      unhandledRejections = [];
+      process.on('unhandledRejection', onUnhandledRejection);
+    });
+
+    afterEach(() => {
+      process.off('unhandledRejection', onUnhandledRejection);
+    });
+
+    it('should invoke callbacks once on HTTP 404 without unhandled rejections', async () => {
+      const storageInstance = createFailingStorage();
+      const bucketInstance = storageInstance.bucket('my-bucket');
+
+      const bucketGet = await invokeOnce(cb => bucketInstance.get(cb));
+      const getBuckets = await invokeOnce(cb => storageInstance.getBuckets(cb));
+      const getFiles = await invokeOnce(cb => bucketInstance.getFiles(cb));
+      const getPolicy = await invokeOnce(cb =>
+        bucketInstance.iam.getPolicy(cb),
+      );
+
+      for (const result of [bucketGet, getBuckets, getFiles, getPolicy]) {
+        assert.strictEqual(result.calls, 1);
+        assert.strictEqual(result.capturedErr?.message, 'Not Found');
+      }
+      assert.strictEqual(bucketGet.capturedErr?.code, 404);
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should emit error once on failed file.createReadStream without unhandled rejections', async () => {
+      const storageInstance = createFailingStorage();
+      const fileInstance = storageInstance.bucket('my-bucket').file('test.txt');
+
+      const readStreamResult = await invokeOnce(cb => {
+        const readStream = fileInstance.createReadStream();
+        readStream.on('error', cb);
+        readStream.resume();
+      });
+
+      assert.strictEqual(readStreamResult.calls, 1);
+      assert.strictEqual(readStreamResult.capturedErr?.code, 404);
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should emit error once on failed file.createWriteStream({resumable: false}) without unhandled rejections', async () => {
+      const storageInstance = createFailingStorage();
+      const fileInstance = storageInstance.bucket('my-bucket').file('test.txt');
+
+      const writeStreamResult = await invokeOnce(cb => {
+        const writeStream = fileInstance.createWriteStream({resumable: false});
+        writeStream.on('error', cb);
+        writeStream.end('hello');
+      });
+
+      assert.strictEqual(writeStreamResult.calls, 1);
+      assert.strictEqual(writeStreamResult.capturedErr?.code, 404);
+      assert.strictEqual(writeStreamResult.capturedErr?.message, 'Not Found');
+      assert.strictEqual(unhandledRejections.length, 0);
     });
   });
 });
