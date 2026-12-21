@@ -2871,6 +2871,52 @@ describe('resumable-upload', () => {
           "If you haven't configured the universe domain explicitly, googleapis.com is the default."
         );
       }
+      let universeSandbox: sinon.SinonSandbox;
+
+      beforeEach(() => {
+        universeSandbox = sinon.createSandbox();
+      });
+
+      afterEach(() => {
+        universeSandbox.restore();
+      });
+
+      function expectUniverseMismatch(expectedUniverse: string) {
+        return {
+          message: mismatchMessage(expectedUniverse, 'googleapis.com'),
+        };
+      }
+
+      function createUpload(overrides: Partial<UploadConfig> = {}) {
+        return upload({
+          bucket: BUCKET,
+          file: FILE,
+          retryOptions: RETRY_OPTIONS,
+          ...overrides,
+        });
+      }
+
+      async function assertUploadUniverseRejected(
+        expectedUniverse: string,
+        overrides: Partial<UploadConfig> = {},
+        expectHasAuthClient = false,
+      ) {
+        const upInstance = createUpload({
+          authConfig: {keyFile},
+          ...overrides,
+        });
+        assert.strictEqual(
+          upInstance.apiEndpoint,
+          `https://storage.${expectedUniverse}`,
+        );
+        if (expectHasAuthClient) {
+          assert.strictEqual('getClient' in upInstance.authClient, true);
+        }
+        await assert.rejects(
+          upInstance.makeRequest(REQ_OPTS),
+          expectUniverseMismatch(expectedUniverse),
+        );
+      }
 
       it('should not make a request with credentials of another universe domain', async () => {
         up = upload({
@@ -2910,8 +2956,8 @@ describe('resumable-upload', () => {
         });
       });
 
-      it('should fall through when GOOGLE_CLOUD_UNIVERSE_DOMAIN is empty or whitespace', () => {
-        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '   ';
+      it('should fall through when GOOGLE_CLOUD_UNIVERSE_DOMAIN is empty', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '';
         const defaultUp = upload({
           bucket: BUCKET,
           file: FILE,
@@ -2920,6 +2966,143 @@ describe('resumable-upload', () => {
         assert.strictEqual(
           defaultUp.apiEndpoint,
           'https://storage.googleapis.com',
+        );
+      });
+
+      it('should preserve whitespace-only GOOGLE_CLOUD_UNIVERSE_DOMAIN and reject credentials', async () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '   ';
+        await assertUploadUniverseRejected('   ');
+
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '\t';
+        await assertUploadUniverseRejected('\t');
+      });
+
+      it('should preserve authClient and reject credentials when default whitespace apiEndpoint is passed explicitly', async () => {
+        await assertUploadUniverseRejected(
+          '   ',
+          {apiEndpoint: 'https://storage.   ', universeDomain: '   '},
+          true,
+        );
+        await assertUploadUniverseRejected(
+          '\t',
+          {apiEndpoint: 'https://storage.\t', universeDomain: '\t'},
+          true,
+        );
+        await assertUploadUniverseRejected(
+          'my\tuniverse.test',
+          {
+            apiEndpoint: 'https://storage.my\tuniverse.test',
+            universeDomain: 'my\tuniverse.test',
+          },
+          true,
+        );
+      });
+
+      it('should preserve explicit empty or whitespace-only cfg.universeDomain instead of falling back', async () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-universe.test';
+        const authConfig = {
+          universeDomain: 'auth-config-universe.test',
+          keyFile,
+        };
+        await assertUploadUniverseRejected('', {
+          universeDomain: '',
+          authConfig,
+        });
+        await assertUploadUniverseRejected('   ', {
+          universeDomain: '   ',
+          authConfig,
+        });
+      });
+
+      it('should preserve explicit empty or whitespace-only cfg.authConfig.universeDomain when cfg.universeDomain is undefined', async () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-universe.test';
+        await assertUploadUniverseRejected('', {
+          universeDomain: undefined,
+          authConfig: {universeDomain: '', keyFile},
+        });
+        await assertUploadUniverseRejected('   ', {
+          universeDomain: undefined,
+          authConfig: {universeDomain: '   ', keyFile},
+        });
+      });
+
+      it('should reject default credentials when explicit empty universeDomain is paired with custom apiEndpoint and useAuthWithCustomEndpoint', async () => {
+        const customUp = createUpload({
+          universeDomain: '',
+          apiEndpoint: 'https://storage.other-universe.test',
+          useAuthWithCustomEndpoint: true,
+          authConfig: {keyFile},
+        });
+        await assert.rejects(
+          customUp.makeRequest(REQ_OPTS),
+          expectUniverseMismatch(''),
+        );
+      });
+
+      it('should preserve authClient and fail closed for blank universeDomain with storage.googleapis.com or custom endpoints', async () => {
+        const defaultEndpointUp = createUpload({
+          universeDomain: '',
+          apiEndpoint: 'https://storage.googleapis.com',
+          authConfig: {keyFile},
+        });
+        assert.strictEqual(
+          defaultEndpointUp.apiEndpoint,
+          'https://storage.googleapis.com',
+        );
+        assert.strictEqual('getClient' in defaultEndpointUp.authClient, true);
+        await assert.rejects(
+          defaultEndpointUp.makeRequest(REQ_OPTS),
+          expectUniverseMismatch(''),
+        );
+
+        const oauthClient = new OAuth2Client();
+        const requestStub = sinon.stub(oauthClient, 'request');
+        const spacesEndpointUp = createUpload({
+          universeDomain: '   ',
+          apiEndpoint: 'https://storage.googleapis.com',
+          authClient: oauthClient,
+        });
+        assert.strictEqual(spacesEndpointUp.authClient, oauthClient);
+        await assert.rejects(
+          spacesEndpointUp.makeRequest(REQ_OPTS),
+          expectUniverseMismatch('   '),
+        );
+        assert.strictEqual(requestStub.called, false);
+
+        const customAuthUp = createUpload({
+          universeDomain: '\t',
+          apiEndpoint: 'https://example.com.',
+          authConfig: {keyFile},
+        });
+        assert.strictEqual(customAuthUp.apiEndpoint, 'https://example.com.');
+        assert.strictEqual('getClient' in customAuthUp.authClient, true);
+        await assert.rejects(
+          customAuthUp.makeRequest(REQ_OPTS),
+          expectUniverseMismatch('\t'),
+        );
+
+        const emptyHostUp = createUpload({
+          universeDomain: '',
+          apiEndpoint: 'file:///tmp/object',
+          authClient: oauthClient,
+        });
+        assert.strictEqual(emptyHostUp.apiEndpoint, 'file:///tmp/object');
+        assert.strictEqual(emptyHostUp.authClient, oauthClient);
+        await assert.rejects(
+          emptyHostUp.makeRequest(REQ_OPTS),
+          expectUniverseMismatch(''),
+        );
+
+        const invalidUrlUp = createUpload({
+          universeDomain: '',
+          apiEndpoint: 'https://[invalid-url',
+          authClient: oauthClient,
+        });
+        assert.strictEqual(invalidUrlUp.apiEndpoint, 'https://[invalid-url');
+        assert.strictEqual(invalidUrlUp.authClient, oauthClient);
+        await assert.rejects(
+          invalidUrlUp.makeRequest(REQ_OPTS),
+          expectUniverseMismatch(''),
         );
       });
 
@@ -2985,55 +3168,100 @@ describe('resumable-upload', () => {
         );
       });
 
-      it('should reject conflicting authConfig.clientOptions.universeDomain', () => {
-        assert.throws(
-          () =>
-            upload({
-              bucket: BUCKET,
-              file: FILE,
-              universeDomain: 'googleapis.com',
-              authConfig: {
-                clientOptions: {universeDomain: 'other-universe.test'},
-                keyFile,
-              },
-              retryOptions: RETRY_OPTIONS,
-            }),
-          /The configured universe domain \(googleapis\.com\) does not match the universe domain in clientOptions \(other-universe\.test\)\./,
+      it('should not throw in constructor and fail closed on request when authConfig.clientOptions.universeDomain conflicts', async () => {
+        const conflictingUp = upload({
+          bucket: BUCKET,
+          file: FILE,
+          universeDomain: 'googleapis.com',
+          authConfig: {
+            clientOptions: {universeDomain: 'other-universe.test'},
+            keyFile,
+          },
+          retryOptions: RETRY_OPTIONS,
+        });
+        const requestStub = universeSandbox.stub(
+          conflictingUp.authClient,
+          'request',
         );
+
+        await assert.rejects(conflictingUp.makeRequest(REQ_OPTS), {
+          message: mismatchMessage('googleapis.com', 'other-universe.test'),
+        });
+        assert.strictEqual(requestStub.called, false);
       });
 
-      it('should reject conflicting authConfig.clientOptions.universe_domain', () => {
-        assert.throws(
-          () =>
-            upload({
-              bucket: BUCKET,
-              file: FILE,
-              universeDomain: 'googleapis.com',
-              authConfig: {
-                clientOptions: {universe_domain: 'other-universe.test'},
-                keyFile,
-              },
-              retryOptions: RETRY_OPTIONS,
-            }),
-          /The configured universe domain \(googleapis\.com\) does not match the universe domain in clientOptions \(other-universe\.test\)\./,
+      it('should not throw in constructor and fail closed on request when authConfig.clientOptions.universe_domain conflicts', async () => {
+        const conflictingUp = upload({
+          bucket: BUCKET,
+          file: FILE,
+          universeDomain: 'googleapis.com',
+          authConfig: {
+            clientOptions: {universe_domain: 'other-universe.test'},
+            keyFile,
+          },
+          retryOptions: RETRY_OPTIONS,
+        });
+        const requestStub = universeSandbox.stub(
+          conflictingUp.authClient,
+          'request',
         );
+
+        await assert.rejects(conflictingUp.makeRequest(REQ_OPTS), {
+          message: mismatchMessage('googleapis.com', 'other-universe.test'),
+        });
+        assert.strictEqual(requestStub.called, false);
       });
 
-      it('should reject conflicting authConfig.clientOptions.universeDomain when GOOGLE_CLOUD_UNIVERSE_DOMAIN differs', () => {
+      it('should not throw in constructor and fail closed on request when authConfig.clientOptions.universeDomain conflicts with GOOGLE_CLOUD_UNIVERSE_DOMAIN', async () => {
         process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-universe.test';
-        assert.throws(
-          () =>
-            upload({
-              bucket: BUCKET,
-              file: FILE,
-              authConfig: {
-                clientOptions: {universeDomain: 'other-universe.test'},
-                keyFile,
-              },
-              retryOptions: RETRY_OPTIONS,
-            }),
-          /The configured universe domain \(env-universe\.test\) does not match the universe domain in clientOptions \(other-universe\.test\)\./,
+        const conflictingUp = upload({
+          bucket: BUCKET,
+          file: FILE,
+          authConfig: {
+            clientOptions: {universeDomain: 'other-universe.test'},
+            credentials: {
+              type: 'service_account',
+              client_email: 'test@example.iam.gserviceaccount.com',
+              private_key: 'not-a-real-key',
+              universe_domain: 'env-universe.test',
+            },
+          },
+          retryOptions: RETRY_OPTIONS,
+        });
+        const requestStub = universeSandbox.stub(
+          conflictingUp.authClient,
+          'request',
         );
+
+        await assert.rejects(conflictingUp.makeRequest(REQ_OPTS), {
+          message: mismatchMessage('env-universe.test', 'other-universe.test'),
+        });
+        assert.strictEqual(requestStub.called, false);
+      });
+
+      it('should not throw in constructor and fail closed on request when authConfig.clientOptions.universeDomain and universe_domain conflict', async () => {
+        const conflictingUp = upload({
+          bucket: BUCKET,
+          file: FILE,
+          universeDomain: 'googleapis.com',
+          authConfig: {
+            clientOptions: {
+              universeDomain: 'other-universe.test',
+              universe_domain: 'googleapis.com',
+            },
+            keyFile,
+          },
+          retryOptions: RETRY_OPTIONS,
+        });
+        const requestStub = universeSandbox.stub(
+          conflictingUp.authClient,
+          'request',
+        );
+
+        await assert.rejects(conflictingUp.makeRequest(REQ_OPTS), {
+          message: mismatchMessage('googleapis.com', 'other-universe.test'),
+        });
+        assert.strictEqual(requestStub.called, false);
       });
 
       it('should not reject conflicting authConfig.clientOptions when using an unauthenticated custom apiEndpoint', () => {
