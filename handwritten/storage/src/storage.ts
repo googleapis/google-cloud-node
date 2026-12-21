@@ -1247,30 +1247,28 @@ export class Storage {
       delete body.projection;
     }
 
-    this.storageTransport
-      .makeRequest<BucketMetadata>(
-        {
-          method: 'POST',
-          queryParameters: query,
-          body: JSON.stringify(body),
-          url: '/storage/v1/b',
-          responseType: 'json',
-          headers: {
-            'Content-Type': 'application/json',
-          },
+    void this.storageTransport.makeRequest<BucketMetadata>(
+      {
+        method: 'POST',
+        queryParameters: query,
+        body: JSON.stringify(body),
+        url: '/storage/v1/b',
+        responseType: 'json',
+        headers: {
+          'Content-Type': 'application/json',
         },
-        (err, data) => {
-          if (err) {
-            callback(err);
-            return;
-          }
-          const bucket = this.bucket(name);
-          bucket.metadata = data!;
+      },
+      (err, data) => {
+        if (err) {
+          callback(err);
+          return;
+        }
+        const bucket = this.bucket(name);
+        bucket.metadata = data!;
 
-          callback(null, bucket, data);
-        },
-      )
-      .catch(err => callback!(err));
+        callback(null, bucket, data);
+      },
+    );
   }
 
   createHmacKey(
@@ -1376,36 +1374,34 @@ export class Storage {
     const projectId = query.projectId || this.projectId;
     delete query.projectId;
 
-    this.storageTransport
-      .makeRequest<HmacKeyResourceResponse>(
-        {
-          method: 'POST',
-          url: `/storage/v1/projects/${projectId}/hmacKeys`,
-          queryParameters: query as unknown as StorageQueryParameters,
-          retry: false,
-          responseType: 'json',
-        },
-        (err, data) => {
-          if (err) {
-            callback(err);
-            return;
-          }
-          const hmacMetadata = data!.metadata;
-          const hmacKey = this.hmacKey(hmacMetadata.accessId!, {
-            projectId: hmacMetadata?.projectId,
-          });
-          hmacKey.metadata = hmacMetadata;
-          hmacKey.secret = data?.secret;
+    void this.storageTransport.makeRequest<HmacKeyResourceResponse>(
+      {
+        method: 'POST',
+        url: `/storage/v1/projects/${projectId}/hmacKeys`,
+        queryParameters: query as unknown as StorageQueryParameters,
+        retry: false,
+        responseType: 'json',
+      },
+      (err, data) => {
+        if (err) {
+          callback(err);
+          return;
+        }
+        const hmacMetadata = data!.metadata;
+        const hmacKey = this.hmacKey(hmacMetadata.accessId!, {
+          projectId: hmacMetadata?.projectId,
+        });
+        hmacKey.metadata = hmacMetadata;
+        hmacKey.secret = data?.secret;
 
-          callback(
-            null,
-            hmacKey,
-            hmacKey.secret,
-            data as HmacKeyResourceResponse,
-          );
-        },
-      )
-      .catch(err => callback!(err));
+        callback(
+          null,
+          hmacKey,
+          hmacKey.secret,
+          data as HmacKeyResourceResponse,
+        );
+      },
+    );
   }
 
   getBuckets(options?: GetBucketsRequest): Promise<GetBucketsResponse>;
@@ -1435,14 +1431,16 @@ export class Storage {
    * @typedef {array} GetBucketsResponse
    * @property {Bucket[]} 0 Array of {@link Bucket} instances.
    * @property {object} 1 nextQuery A query object to receive more results.
-   * @property {object} 2 The full API response.
+   * @property {object} 2 The full HTTP API response, with payload properties
+   *     nested under `apiResponse.data`.
    */
   /**
    * @callback GetBucketsCallback
    * @param {?Error} err Request error, if any.
    * @param {Bucket[]} buckets Array of {@link Bucket} instances.
    * @param {object} nextQuery A query object to receive more results.
-   * @param {object} apiResponse The full API response.
+   * @param {object} apiResponse The full HTTP API response, with payload
+   *     properties nested under `apiResponse.data`.
    */
   /**
    * Get Bucket objects for all of the buckets in your project.
@@ -1451,7 +1449,8 @@ export class Storage {
    *
    * @param {GetBucketsRequest} [query] Query object for listing buckets.
    * @param {GetBucketsCallback} [callback] Callback function.
-   * @returns {Promise<GetBucketsResponse>}
+   * @returns {Promise<GetBucketsResponse>} Resolves with `[buckets, nextQuery, apiResponse]`,
+   *     where payload properties (such as `items` and `nextPageToken`) are nested under `apiResponse.data`.
    *
    * @example
    * ```
@@ -1472,6 +1471,9 @@ export class Storage {
    *     // More results exist.
    *     storage.getBuckets(nextQuery, callback);
    *   }
+   *
+   *   // Response payload properties (e.g., `items`, `nextPageToken`) are nested
+   *   // under `apiResponse.data`.
    *
    *   // The `metadata` property is populated for you with the metadata at the
    *   // time of fetching.
@@ -1508,51 +1510,49 @@ export class Storage {
     );
     options.project = options.project || this.projectId;
 
-    this.storageTransport
-      .makeRequest<{
-        kind: string;
-        nextPageToken?: string;
-        items: BucketMetadata[];
-        unreachable?: [];
-      }>(
-        {
-          url: '/storage/v1/b',
-          method: 'GET',
-          queryParameters: options as unknown as StorageQueryParameters,
-          responseType: 'json',
-        },
-        (err, data, resp) => {
-          if (err) {
-            callback(err, null, null, resp);
-            return;
-          }
-          const itemsArray = data?.items ? data?.items : [];
-          const unreachableArray = data?.unreachable ? data.unreachable : [];
+    void this.storageTransport.makeRequest<{
+      kind: string;
+      nextPageToken?: string;
+      items: BucketMetadata[];
+      unreachable?: [];
+    }>(
+      {
+        url: '/storage/v1/b',
+        method: 'GET',
+        queryParameters: options as unknown as StorageQueryParameters,
+        responseType: 'json',
+      },
+      (err, data, resp) => {
+        if (err) {
+          callback(err, null, null, resp);
+          return;
+        }
+        const itemsArray = data?.items ? data?.items : [];
+        const unreachableArray = data?.unreachable ? data.unreachable : [];
 
-          const buckets = itemsArray.map((bucket: BucketMetadata) => {
-            const bucketInstance = this.bucket(bucket.id!);
-            bucketInstance.metadata = bucket;
-            return bucketInstance;
+        const buckets = itemsArray.map((bucket: BucketMetadata) => {
+          const bucketInstance = this.bucket(bucket.id!);
+          bucketInstance.metadata = bucket;
+          return bucketInstance;
+        });
+        if (unreachableArray.length > 0) {
+          unreachableArray.forEach((fullPath: string) => {
+            const name = fullPath.split('/').pop();
+            if (name) {
+              const placeholder = this.bucket(name);
+              placeholder.unreachable = true;
+              placeholder.metadata = {};
+              buckets.push(placeholder);
+            }
           });
-          if (unreachableArray.length > 0) {
-            unreachableArray.forEach((fullPath: string) => {
-              const name = fullPath.split('/').pop();
-              if (name) {
-                const placeholder = this.bucket(name);
-                placeholder.unreachable = true;
-                placeholder.metadata = {};
-                buckets.push(placeholder);
-              }
-            });
-          }
-          const nextQuery = data?.nextPageToken
-            ? Object.assign({}, options, {pageToken: data.nextPageToken})
-            : null;
+        }
+        const nextQuery = data?.nextPageToken
+          ? Object.assign({}, options, {pageToken: data.nextPageToken})
+          : null;
 
-          callback(null, buckets, nextQuery, resp);
-        },
-      )
-      .catch(err => callback!(err));
+        callback(null, buckets, nextQuery, resp);
+      },
+    );
   }
 
   /**
@@ -1582,15 +1582,17 @@ export class Storage {
   /**
    * @typedef {array} GetHmacKeysResponse
    * @property {HmacKey[]} 0 Array of {@link HmacKey} instances.
-   * @param {object} nextQuery 1 A query object to receive more results.
-   * @param {object} apiResponse 2 The full API response.
+   * @property {object} 1 nextQuery A query object to receive more results.
+   * @property {object} 2 The full HTTP API response, with payload properties
+   *     nested under `apiResponse.data`.
    */
   /**
    * @callback GetHmacKeysCallback
    * @param {?Error} err Request error, if any.
    * @param {HmacKey[]} hmacKeys Array of {@link HmacKey} instances.
    * @param {object} nextQuery A query object to receive more results.
-   * @param {object} apiResponse The full API response.
+   * @param {object} apiResponse The full HTTP API response, with payload
+   *     properties nested under `apiResponse.data`.
    */
   /**
    * Retrieves a list of HMAC keys matching the criteria.
@@ -1599,7 +1601,8 @@ export class Storage {
    *
    * @param {GetHmacKeysOption} options Configuration options.
    * @param {GetHmacKeysCallback} callback Callback function.
-   * @return {Promise<GetHmacKeysResponse>}
+   * @returns {Promise<GetHmacKeysResponse>} Resolves with `[hmacKeys, nextQuery, apiResponse]`,
+   *     where payload properties (such as `items` and `nextPageToken`) are nested under `apiResponse.data`.
    *
    * @example
    * ```
@@ -1620,6 +1623,9 @@ export class Storage {
    *     // More results exist.
    *     storage.getHmacKeys(nextQuery, callback);
    *   }
+   *
+   *   // Response payload properties (e.g., `items`, `nextPageToken`) are nested
+   *   // under `apiResponse.data`.
    *
    *   // The `metadata` property is populated for you with the metadata at the
    *   // time of fetching.
@@ -1650,40 +1656,38 @@ export class Storage {
     const projectId = query.projectId || this.projectId;
     delete query.projectId;
 
-    this.storageTransport
-      .makeRequest<{
-        kind: string;
-        nextPageToken?: string;
-        items: HmacKeyMetadata[];
-      }>(
-        {
-          url: `/storage/v1/projects/${projectId}/hmacKeys`,
-          responseType: 'json',
-          queryParameters: query as unknown as StorageQueryParameters,
-          method: 'GET',
-        },
-        (err, data, resp) => {
-          if (err) {
-            callback(err, null, null, resp);
-            return;
-          }
-          const itemsArray = data?.items ? data.items : [];
-          const hmacKeys = itemsArray.map((hmacKey: HmacKeyMetadata) => {
-            const hmacKeyInstance = this.hmacKey(hmacKey.accessId!, {
-              projectId: hmacKey.projectId,
-            });
-            hmacKeyInstance.metadata = hmacKey;
-            return hmacKeyInstance;
+    void this.storageTransport.makeRequest<{
+      kind: string;
+      nextPageToken?: string;
+      items: HmacKeyMetadata[];
+    }>(
+      {
+        url: `/storage/v1/projects/${projectId}/hmacKeys`,
+        responseType: 'json',
+        queryParameters: query as unknown as StorageQueryParameters,
+        method: 'GET',
+      },
+      (err, data, resp) => {
+        if (err) {
+          callback(err, null, null, resp);
+          return;
+        }
+        const itemsArray = data?.items ? data.items : [];
+        const hmacKeys = itemsArray.map((hmacKey: HmacKeyMetadata) => {
+          const hmacKeyInstance = this.hmacKey(hmacKey.accessId!, {
+            projectId: hmacKey.projectId,
           });
+          hmacKeyInstance.metadata = hmacKey;
+          return hmacKeyInstance;
+        });
 
-          const nextQuery = data?.nextPageToken
-            ? Object.assign({}, options, {pageToken: data.nextPageToken})
-            : null;
+        const nextQuery = data?.nextPageToken
+          ? Object.assign({}, options, {pageToken: data.nextPageToken})
+          : null;
 
-          callback(null, hmacKeys, nextQuery, resp);
-        },
-      )
-      .catch(err => callback!(err));
+        callback(null, hmacKeys, nextQuery, resp);
+      },
+    );
   }
 
   getServiceAccount(
@@ -1700,8 +1704,9 @@ export class Storage {
   /**
    * @typedef {array} GetServiceAccountResponse
    * @property {object} 0 The service account resource.
-   * @property {object} 1 The full
-   * {@link https://cloud.google.com/storage/docs/json_api/v1/projects/serviceAccount#resource| API response}.
+   * @property {object} 1 The full HTTP API response, with the
+   * {@link https://cloud.google.com/storage/docs/json_api/v1/projects/serviceAccount#resource| serviceAccount resource}
+   * nested under `apiResponse.data`.
    */
   /**
    * @callback GetServiceAccountCallback
@@ -1709,8 +1714,9 @@ export class Storage {
    * @param {object} serviceAccount The serviceAccount resource.
    * @param {string} serviceAccount.emailAddress The service account email
    *     address.
-   * @param {object} apiResponse The full
-   * {@link https://cloud.google.com/storage/docs/json_api/v1/projects/serviceAccount#resource| API response}.
+   * @param {object} apiResponse The full HTTP API response, with the
+   * {@link https://cloud.google.com/storage/docs/json_api/v1/projects/serviceAccount#resource| serviceAccount resource}
+   * nested under `apiResponse.data`.
    */
   /**
    * Get the email address of this project's Google Cloud Storage service
@@ -1723,7 +1729,8 @@ export class Storage {
    * @param {string} [options.userProject] User project to be billed for this
    *     request.
    * @param {GetServiceAccountCallback} [callback] Callback function.
-   * @returns {Promise<GetServiceAccountResponse>}
+   * @returns {Promise<GetServiceAccountResponse>} Resolves with `[serviceAccount, apiResponse]`,
+   *     where payload properties are nested under `apiResponse.data`.
    *
    * @example
    * ```
@@ -1754,35 +1761,33 @@ export class Storage {
       cb,
     );
 
-    this.storageTransport
-      .makeRequest<ServiceAccount>(
-        {
-          method: 'GET',
-          url: `/storage/v1/projects/${this.projectId}/serviceAccount`,
-          queryParameters: (options || {}) as StorageQueryParameters,
-          responseType: 'json',
-        },
-        (err, data, resp) => {
-          if (err) {
-            callback(err, null, resp);
-            return;
-          }
-          const camelCaseResponse = {} as {[index: string]: string};
+    void this.storageTransport.makeRequest<ServiceAccount>(
+      {
+        method: 'GET',
+        url: `/storage/v1/projects/${this.projectId}/serviceAccount`,
+        queryParameters: (options || {}) as StorageQueryParameters,
+        responseType: 'json',
+      },
+      (err, data, resp) => {
+        if (err) {
+          callback(err, null, resp);
+          return;
+        }
+        const camelCaseResponse = {} as {[index: string]: string};
 
-          for (const prop in data) {
-            // eslint-disable-next-line no-prototype-builtins
-            if (data.hasOwnProperty(prop)) {
-              const camelCaseProp = prop.replace(/_(\w)/g, (_, match) =>
-                match.toUpperCase(),
-              );
-              camelCaseResponse[camelCaseProp] = data![prop]!;
-            }
+        for (const prop in data) {
+          // eslint-disable-next-line no-prototype-builtins
+          if (data.hasOwnProperty(prop)) {
+            const camelCaseProp = prop.replace(/_(\w)/g, (_, match) =>
+              match.toUpperCase(),
+            );
+            camelCaseResponse[camelCaseProp] = data![prop]!;
           }
+        }
 
-          callback(null, camelCaseResponse, resp);
-        },
-      )
-      .catch(err => callback!(err));
+        callback(null, camelCaseResponse, resp);
+      },
+    );
   }
 
   /**

@@ -210,62 +210,197 @@ describe('File', () => {
     });
 
     describe('delete', () => {
-      it('should set the correct query string with options', async done => {
+      let localStorage: Storage;
+      let localBucket: Bucket;
+      let localFile: File;
+
+      beforeEach(() => {
+        localStorage = new Storage({projectId: PROJECT_ID});
+        localBucket = new Bucket(localStorage, 'bucket-name');
+        localFile = new File(localBucket, FILE_NAME);
+      });
+
+      it('should set the correct query string with options and omit transport options', async () => {
         const options = {
           generation: 2,
           userProject: 'user-project',
-          preconditionOpts: {
-            ifGenerationMatch: 100,
-            ifGenerationNotMatch: 100,
-            ifMetagenerationMatch: 100,
-            ifMetagenerationNotMatch: 100,
-          },
+          ifGenerationMatch: 100,
+          ifGenerationNotMatch: 101,
+          ifMetagenerationMatch: 102,
+          ifMetagenerationNotMatch: 103,
         };
+        const apiResponse = {status: 204, data: ''} as GaxiosResponse;
 
-        STORAGE.storageTransport.makeRequest = sandbox
-          .stub()
-          .callsFake(reqOpts => {
-            assert.strictEqual(reqOpts.method, 'DELETE');
-            assert.strictEqual(
-              reqOpts.url,
-              '/storage/v1/b/bucket-name/o/file-name.png',
-            );
-            assert.deepStrictEqual(
-              reqOpts.queryParameters.generation,
-              options.generation,
-            );
-            assert.deepStrictEqual(
-              reqOpts.queryParameters.userProject,
-              options.userProject,
-            );
-            assert.deepStrictEqual(
-              reqOpts.queryParameters.preconditionOpts.ifGenerationMatch,
-              options.preconditionOpts.ifGenerationMatch,
-            );
-            assert.deepStrictEqual(
-              reqOpts.queryParameters.preconditionOpts.ifGenerationNotMatch,
-              options.preconditionOpts.ifGenerationNotMatch,
-            );
-            assert.deepStrictEqual(
-              reqOpts.queryParameters.preconditionOpts.ifMetagenerationMatch,
-              options.preconditionOpts.ifMetagenerationMatch,
-            );
-            assert.deepStrictEqual(
-              reqOpts.queryParameters.preconditionOpts.ifMetagenerationNotMatch,
-              options.preconditionOpts.ifMetagenerationNotMatch,
-            );
-            done();
-            return Promise.resolve({data: {}});
+        const makeRequestStub = sandbox
+          .stub(localStorage.storageTransport, 'makeRequest')
+          .callsFake((reqOpts, cb) => {
+            cb?.(null, null, apiResponse);
+            return Promise.resolve(apiResponse);
           });
-        await file.delete(options);
+
+        const [resp] = await localFile.delete(options);
+        assert.strictEqual(resp, apiResponse);
+        assert.strictEqual(makeRequestStub.calledOnce, true);
+
+        const reqOpts = makeRequestStub.firstCall.args[0];
+        assert.strictEqual(reqOpts.method, 'DELETE');
+        assert.strictEqual(
+          reqOpts.url,
+          '/storage/v1/b/bucket-name/o/file-name.png',
+        );
+        assert.deepStrictEqual(reqOpts.queryParameters, options);
+        assert.strictEqual('responseType' in reqOpts.queryParameters!, false);
+        assert.strictEqual('validateStatus' in reqOpts.queryParameters!, false);
       });
 
-      it('should return an error if the request fails', async () => {
+      it('should not include responseType or validateStatus in the outgoing request URL', async () => {
+        const apiResponse = {status: 204, data: ''} as GaxiosResponse;
+        const options = {
+          ifGenerationMatch: 100,
+          userProject: 'user-project',
+          ignoreNotFound: true,
+        };
+        sandbox
+          .stub(localStorage.storageTransport.authClient, 'getClient')
+          .resolves();
+        const requestStub = sandbox
+          .stub(localStorage.storageTransport.authClient, 'request')
+          .resolves(apiResponse);
+
+        await localFile.delete(options);
+
+        assert.strictEqual(options.ignoreNotFound, true);
+        assert.strictEqual(requestStub.calledOnce, true);
+        const gaxiosOpts = requestStub.firstCall.args[0];
+        const params = gaxiosOpts.params as Record<string, unknown>;
+        assert.strictEqual(
+          gaxiosOpts.url,
+          'https://storage.googleapis.com/storage/v1/b/bucket-name/o/file-name.png',
+        );
+        assert.strictEqual(params.ifGenerationMatch, 100);
+        assert.strictEqual(params.userProject, 'user-project');
+        assert.strictEqual('responseType' in params, false);
+        assert.strictEqual('validateStatus' in params, false);
+        assert.strictEqual('ignoreNotFound' in params, false);
+      });
+
+      it('should resolve without error on 404 when ignoreNotFound is true', async () => {
+        const notFoundResponse = {status: 404, data: {}} as GaxiosResponse;
+        const error = new GaxiosError(
+          'Not Found',
+          {} as GaxiosOptionsPrepared,
+          notFoundResponse,
+        );
+        sandbox
+          .stub(localStorage.storageTransport.authClient, 'getClient')
+          .resolves();
+        sandbox
+          .stub(localStorage.storageTransport.authClient, 'request')
+          .rejects(error);
+
+        const [resp] = await localFile.delete({ignoreNotFound: true});
+        assert.strictEqual(resp, notFoundResponse);
+        assert.strictEqual(localStorage.retryOptions.autoRetry, true);
+      });
+
+      it('should resolve without error on 404 without response when ignoreNotFound is true', async () => {
+        const error = new GaxiosError('Not Found', {} as GaxiosOptionsPrepared);
+        error.status = 404;
+        sandbox
+          .stub(localStorage.storageTransport.authClient, 'getClient')
+          .resolves();
+        sandbox
+          .stub(localStorage.storageTransport.authClient, 'request')
+          .rejects(error);
+
+        const [resp] = await localFile.delete({ignoreNotFound: true});
+        assert.strictEqual(resp, undefined);
+        assert.strictEqual(localStorage.retryOptions.autoRetry, true);
+      });
+
+      it('should resolve without error on 404 when ignoreNotFound is true with callback', done => {
+        const notFoundResponse = {status: 404, data: {}} as GaxiosResponse;
+        const error = new GaxiosError(
+          'Not Found',
+          {} as GaxiosOptionsPrepared,
+          notFoundResponse,
+        );
+        sandbox
+          .stub(localStorage.storageTransport.authClient, 'getClient')
+          .resolves();
+        sandbox
+          .stub(localStorage.storageTransport.authClient, 'request')
+          .rejects(error);
+
+        localFile.delete({ignoreNotFound: true}, (err, resp) => {
+          assert.ifError(err);
+          assert.strictEqual(resp, notFoundResponse);
+          assert.strictEqual(localStorage.retryOptions.autoRetry, true);
+          done();
+        });
+      });
+
+      it('should reject on 404 when ignoreNotFound is not set', async () => {
+        const notFoundResponse = {status: 404, data: {}} as GaxiosResponse;
+        const error = new GaxiosError(
+          'Not Found',
+          {} as GaxiosOptionsPrepared,
+          notFoundResponse,
+        );
+        sandbox
+          .stub(localStorage.storageTransport.authClient, 'getClient')
+          .resolves();
+        sandbox
+          .stub(localStorage.storageTransport.authClient, 'request')
+          .rejects(error);
+
+        await assert.rejects(
+          localFile.delete(),
+          (err: Error & {code?: number}) => {
+            assert.strictEqual(err.code, 404);
+            return true;
+          },
+        );
+        assert.strictEqual(localStorage.retryOptions.autoRetry, true);
+      });
+
+      it('should reject on 403 even when ignoreNotFound is true', async () => {
+        const forbiddenResponse = {status: 403, data: {}} as GaxiosResponse;
+        const error = new GaxiosError(
+          'Forbidden',
+          {} as GaxiosOptionsPrepared,
+          forbiddenResponse,
+        );
+        sandbox
+          .stub(localStorage.storageTransport.authClient, 'getClient')
+          .resolves();
+        sandbox
+          .stub(localStorage.storageTransport.authClient, 'request')
+          .rejects(error);
+
+        await assert.rejects(
+          localFile.delete({ignoreNotFound: true}),
+          (err: Error & {code?: number}) => {
+            assert.strictEqual(err.code, 403);
+            return true;
+          },
+        );
+        assert.strictEqual(localStorage.retryOptions.autoRetry, true);
+      });
+
+      it('should return an error if the request fails', done => {
         const error = new GaxiosError('err', {} as GaxiosOptionsPrepared);
 
-        STORAGE.storageTransport.makeRequest = sandbox.stub().rejects(error);
-        await file.delete((err: GaxiosError | null) => {
+        sandbox
+          .stub(localStorage.storageTransport, 'makeRequest')
+          .callsFake((_reqOpts, cb) => {
+            cb?.(error);
+            return Promise.resolve({} as GaxiosResponse);
+          });
+        localFile.delete((err: Error | null) => {
           assert.strictEqual(err, error);
+          assert.strictEqual(localStorage.retryOptions.autoRetry, true);
+          done();
         });
       });
     });
@@ -321,12 +456,18 @@ describe('File', () => {
         await file.exists(options);
       });
 
-      it('should return an error if the request fails', async () => {
+      it('should return an error if the request fails', done => {
         const error = new GaxiosError('err', {} as GaxiosOptionsPrepared);
 
-        STORAGE.storageTransport.makeRequest = sandbox.stub().rejects(error);
-        await file.exists((err: GaxiosError | null) => {
+        STORAGE.storageTransport.makeRequest = sandbox
+          .stub()
+          .callsFake((_reqOpts, callback) => {
+            callback(error);
+            return Promise.resolve();
+          });
+        void file.exists((err: GaxiosError | null) => {
           assert.strictEqual(err, error);
+          done();
         });
       });
     });
@@ -382,12 +523,18 @@ describe('File', () => {
         await file.get(options);
       });
 
-      it('should return an error if the request fails', async () => {
+      it('should return an error if the request fails', done => {
         const error = new GaxiosError('err', {} as GaxiosOptionsPrepared);
 
-        STORAGE.storageTransport.makeRequest = sandbox.stub().rejects(error);
-        await file.get((err: GaxiosError | null) => {
+        STORAGE.storageTransport.makeRequest = sandbox
+          .stub()
+          .callsFake((_reqOpts, callback) => {
+            callback(error);
+            return Promise.resolve();
+          });
+        file.get((err: GaxiosError | null) => {
           assert.strictEqual(err, error);
+          done();
         });
       });
     });
@@ -443,12 +590,18 @@ describe('File', () => {
         await file.getMetadata(options);
       });
 
-      it('should return an error if the request fails', async () => {
+      it('should return an error if the request fails', done => {
         const error = new GaxiosError('err', {} as GaxiosOptionsPrepared);
 
-        STORAGE.storageTransport.makeRequest = sandbox.stub().rejects(error);
-        await file.getMetadata((err: GaxiosError | null) => {
+        STORAGE.storageTransport.makeRequest = sandbox
+          .stub()
+          .callsFake((_reqOpts, callback) => {
+            callback(error);
+            return Promise.resolve();
+          });
+        void file.getMetadata((err: GaxiosError | null) => {
           assert.strictEqual(err, error);
+          done();
         });
       });
     });
@@ -475,13 +628,19 @@ describe('File', () => {
         await file.setMetadata(options);
       });
 
-      it('should return an error if the request fails', async () => {
+      it('should return an error if the request fails', done => {
         const error = new GaxiosError('err', {} as GaxiosOptionsPrepared);
 
-        STORAGE.storageTransport.makeRequest = sandbox.stub().rejects(error);
+        STORAGE.storageTransport.makeRequest = sandbox
+          .stub()
+          .callsFake((_reqOpts, callback) => {
+            callback(error);
+            return Promise.resolve();
+          });
 
-        await file.setMetadata({}, (err: GaxiosError | null) => {
+        void file.setMetadata({}, (err: GaxiosError | null) => {
           assert.strictEqual(err, error);
+          done();
         });
       });
     });
@@ -665,27 +824,26 @@ describe('File', () => {
         encryptionKeyHash: 'hash-dest',
       });
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      storageTransport.makeRequest = async (reqOpts: any, callback: any) => {
-        const actualHeaders = Object.fromEntries(reqOpts.headers.entries());
-
-        try {
-          assert.deepStrictEqual(actualHeaders, {
-            'content-type': 'application/json',
-            'x-goog-copy-source-encryption-algorithm': 'AES256',
-            'x-goog-copy-source-encryption-key': 'base64',
-            'x-goog-copy-source-encryption-key-sha256': 'hash',
-            'x-goog-encryption-algorithm': 'AES256',
-            'x-goog-encryption-key': 'base64-dest',
-            'x-goog-encryption-key-sha256': 'hash-dest',
-          });
-          callback?.(null, {done: true}, {});
-          return {data: {done: true}} as unknown as GaxiosResponse;
-        } catch (e) {
-          done(e);
-          throw e;
-        }
-      };
+      storageTransport.makeRequest = sandbox
+        .stub()
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        .callsFake(async (reqOpts: any, callback?: any) => {
+          try {
+            const actualHeaders = Object.fromEntries(reqOpts.headers.entries());
+            assert.deepStrictEqual(actualHeaders, {
+              'content-type': 'application/json',
+              'x-goog-copy-source-encryption-algorithm': 'AES256',
+              'x-goog-copy-source-encryption-key': 'base64',
+              'x-goog-copy-source-encryption-key-sha256': 'hash',
+              'x-goog-encryption-algorithm': 'AES256',
+              'x-goog-encryption-key': 'base64-dest',
+              'x-goog-encryption-key-sha256': 'hash-dest',
+            });
+            callback?.(null, {done: true}, {});
+          } catch (e) {
+            done(e);
+          }
+        });
 
       file.copy(newFile, (err: Error | null) => {
         assert.ifError(err);
@@ -1330,13 +1488,19 @@ describe('File', () => {
 
       describe('errors', () => {
         const ERROR = new GaxiosError('Error.', {} as GaxiosOptionsPrepared);
-        it('should emit the error', () => {
-          file.storageTransport.makeRequest = sandbox.stub().rejects(ERROR);
+        it('should emit the error', done => {
+          file.storageTransport.makeRequest = sandbox
+            .stub()
+            .callsFake((_reqOpts, callback) => {
+              setImmediate(() => callback(ERROR));
+              return Promise.resolve();
+            });
 
           file
             .createReadStream()
             .once('error', err => {
               assert.deepStrictEqual(err, ERROR);
+              done();
             })
             .resume();
         });
@@ -6234,7 +6398,12 @@ describe('File', () => {
         const error = new Error('Error.');
 
         beforeEach(() => {
-          file.storageTransport.makeRequest = sandbox.stub().rejects(error);
+          file.storageTransport.makeRequest = sandbox
+            .stub()
+            .callsFake((_reqOpts, callback) => {
+              setImmediate(() => callback(error));
+              return Promise.resolve();
+            });
         });
 
         it('should destroy the stream', done => {

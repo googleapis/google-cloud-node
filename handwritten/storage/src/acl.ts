@@ -534,36 +534,34 @@ class Acl extends AclRoleAccessorMethods {
       url = `/storage/v1/b/${bucket.name}${url}`;
     }
 
-    this.storageTransport
-      .makeRequest(
-        {
-          method: 'POST',
-          url,
-          queryParameters: query as unknown as StorageQueryParameters,
-          retry: false,
-          body: JSON.stringify({
-            entity: options.entity,
-            role: options.role.toUpperCase(),
-          }),
-        },
-        (err, data, resp) => {
-          if (err) {
-            callback!(
-              err,
-              data as AccessControlObject,
-              resp as unknown as AclMetadata,
-            );
-            return;
-          }
-
+    void this.storageTransport.makeRequest(
+      {
+        method: 'POST',
+        url,
+        queryParameters: query as unknown as StorageQueryParameters,
+        retry: false,
+        body: JSON.stringify({
+          entity: options.entity,
+          role: options.role.toUpperCase(),
+        }),
+      },
+      (err, data, resp) => {
+        if (err) {
           callback!(
-            null,
-            this.makeAclObject_(data as AccessControlObject),
-            data as AclMetadata,
+            err,
+            data as AccessControlObject,
+            resp as unknown as AclMetadata,
           );
-        },
-      )
-      .catch(err => callback!(err));
+          return;
+        }
+
+        callback!(
+          null,
+          this.makeAclObject_(data as AccessControlObject),
+          data as AclMetadata,
+        );
+      },
+    );
   }
 
   delete(options: RemoveAclOptions): Promise<RemoveAclResponse>;
@@ -654,18 +652,16 @@ class Acl extends AclRoleAccessorMethods {
       url = `/storage/v1/b/${bucket.name}${url}`;
     }
 
-    this.storageTransport
-      .makeRequest(
-        {
-          method: 'DELETE',
-          url,
-          queryParameters: query as unknown as StorageQueryParameters,
-        },
-        (err, data) => {
-          callback!(err, data as AclMetadata);
-        },
-      )
-      .catch(err => callback!(err));
+    void this.storageTransport.makeRequest(
+      {
+        method: 'DELETE',
+        url,
+        queryParameters: query as unknown as StorageQueryParameters,
+      },
+      (err, data) => {
+        callback!(err, data as AclMetadata);
+      },
+    );
   }
 
   get(options?: GetAclOptions): Promise<GetAclResponse>;
@@ -674,13 +670,15 @@ class Acl extends AclRoleAccessorMethods {
   /**
    * @typedef {array} GetAclResponse
    * @property {object|object[]} 0 Single or array of Acl Objects.
-   * @property {object} 1 The full API response.
+   * @property {object} 1 The full HTTP API response, with payload properties
+   *     nested under `apiResponse.data`.
    */
   /**
    * @callback GetAclCallback
    * @param {?Error} err Request error, if any.
    * @param {object|object[]} acl Single or array of Acl Objects.
-   * @param {object} apiResponse The full API response.
+   * @param {object} apiResponse The full HTTP API response, with payload
+   *     properties nested under `apiResponse.data`.
    */
   /**
    * Get access controls on a {@link Bucket} or {@link File}. If
@@ -699,7 +697,8 @@ class Acl extends AclRoleAccessorMethods {
    * @param {string} [options.userProject] The ID of the project which will be
    *     billed for the request.
    * @param {GetAclCallback} [callback] Callback function.
-   * @returns {Promise<GetAclResponse>}
+   * @returns {Promise<GetAclResponse>} Resolves with `[acl, apiResponse]`,
+   *     where payload properties are nested under `apiResponse.data`.
    *
    * @example
    * ```
@@ -787,30 +786,30 @@ class Acl extends AclRoleAccessorMethods {
       url = `/storage/v1/b/${bucket.name}${url}`;
     }
 
-    this.storageTransport
-      .makeRequest<AccessControlList & AccessControlObject>(
-        {
-          method: 'GET',
-          url,
-          queryParameters: query as unknown as StorageQueryParameters,
-        },
-        (err, data, resp) => {
-          if (err) {
-            callback!(err, null, resp as unknown as AclMetadata);
-            return;
-          }
-          let results;
+    void this.storageTransport.makeRequest<
+      AccessControlList & AccessControlObject
+    >(
+      {
+        method: 'GET',
+        url,
+        queryParameters: query as unknown as StorageQueryParameters,
+      },
+      (err, data, resp) => {
+        if (err) {
+          callback!(err, null, resp as unknown as AclMetadata);
+          return;
+        }
+        let results;
 
-          if (data?.items) {
-            results = data?.items.map(this.makeAclObject_);
-          } else {
-            results = this.makeAclObject_(data as AccessControlObject);
-          }
+        if (data?.items) {
+          results = data?.items.map(this.makeAclObject_);
+        } else {
+          results = this.makeAclObject_(data as AccessControlObject);
+        }
 
-          callback!(null, results, resp as unknown as AclMetadata);
-        },
-      )
-      .catch(err => callback!(err));
+        callback!(null, results, resp as unknown as AclMetadata);
+      },
+    );
   }
 
   update(options: UpdateAclOptions): Promise<UpdateAclResponse>;
@@ -898,29 +897,27 @@ class Acl extends AclRoleAccessorMethods {
       url = `/storage/v1/b/${bucket.name}${url}`;
     }
 
-    this.storageTransport
-      .makeRequest(
-        {
-          method: 'PUT',
-          url,
-          queryParameters: query as unknown as StorageQueryParameters,
-          body: JSON.stringify({
-            role: options.role.toUpperCase(),
-          }),
-        },
-        (err, data, resp) => {
-          if (err) {
-            callback!(err, null, resp as unknown as AclMetadata);
-            return;
-          }
-          callback!(
-            null,
-            this.makeAclObject_(data as AccessControlObject),
-            data as AclMetadata,
-          );
-        },
-      )
-      .catch(err => callback!(err));
+    void this.storageTransport.makeRequest(
+      {
+        method: 'PUT',
+        url,
+        queryParameters: query as unknown as StorageQueryParameters,
+        body: JSON.stringify({
+          role: options.role.toUpperCase(),
+        }),
+      },
+      (err, data, resp) => {
+        if (err) {
+          callback!(err, null, resp as unknown as AclMetadata);
+          return;
+        }
+        callback!(
+          null,
+          this.makeAclObject_(data as AccessControlObject),
+          data as AclMetadata,
+        );
+      },
+    );
   }
 
   /**
