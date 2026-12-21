@@ -815,8 +815,8 @@ export class Storage {
    *     topic prefixes for non-default universes; configure `universeDomain` or
    *     `GOOGLE_CLOUD_UNIVERSE_DOMAIN` instead).
    * @property {string} [universeDomain = googleapis.com] The default service domain for a given Cloud universe.
-   *     If omitted, falls back to the `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable,
-   *     and then `'googleapis.com'`.
+   *     If omitted, falls back to the `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable
+   *     (if set to a non-empty value), and then `'googleapis.com'`.
    * @property {boolean} [useAuthWithCustomEndpoint = false] Controls whether or not to use authentication when using a custom endpoint.
    * @property {Crc32cGeneratorCallback} [callback] A function that generates a CRC32C Validator. Defaults to {@link CRC32C}
    */
@@ -890,7 +890,7 @@ export class Storage {
     const configuredUniverse = resolveConfiguredUniverseDomain(
       options.universeDomain,
     );
-    const universe = configuredUniverse || DEFAULT_UNIVERSE;
+    const universe = configuredUniverse ?? DEFAULT_UNIVERSE;
 
     let apiEndpoint = `https://storage.${universe}`;
     this.projectId = options.projectId;

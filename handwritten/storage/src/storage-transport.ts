@@ -113,7 +113,7 @@ export class StorageTransport {
 
   constructor(options: TransportParameters) {
     const configuredUniverse = normalizeUniverseDomain(options.universeDomain);
-    this.universeDomain = configuredUniverse || DEFAULT_UNIVERSE;
+    this.universeDomain = configuredUniverse ?? DEFAULT_UNIVERSE;
 
     this.gaxiosInstance = options.gaxiosInstance || new Gaxios();
     this.sharedInterceptors = options.interceptors;
