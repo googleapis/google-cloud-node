@@ -27,6 +27,7 @@ import {
   GoogleAuthOptions,
 } from 'google-auth-library';
 import {
+  assertNoDotPathSegments,
   assertUniverseDomain,
   buildGoogleAuthOptions,
   normalizeUniverseDomain,
@@ -70,6 +71,57 @@ export interface StorageRequestOptions extends GaxiosOptions {
 }
 
 const DEFAULT_PROJECT_ID_TOKEN = '{{projectId}}';
+const ENCODED_PROJECT_ID_TOKEN = encodeURIComponent(DEFAULT_PROJECT_ID_TOKEN);
+const MISSING_PROJECT_ID_ERROR =
+  'A projectId is required to resolve the {{projectId}} placeholder in this request.';
+
+function hasProjectIdToken(value: unknown): boolean {
+  return typeof value === 'string'
+    ? value.includes(DEFAULT_PROJECT_ID_TOKEN)
+    : Array.isArray(value) && value.some(hasProjectIdToken);
+}
+
+function replaceProjectIdToken(value: unknown, projectId: string): unknown {
+  if (typeof value === 'string') {
+    return value.includes(DEFAULT_PROJECT_ID_TOKEN)
+      ? value.split(DEFAULT_PROJECT_ID_TOKEN).join(projectId)
+      : value;
+  }
+  return Array.isArray(value)
+    ? value.map(item => replaceProjectIdToken(item, projectId))
+    : value;
+}
+
+function stripOrRejectParamToken(value: unknown): {
+  remove: boolean;
+  value?: unknown;
+} {
+  if (value === DEFAULT_PROJECT_ID_TOKEN) {
+    return {remove: true};
+  }
+  if (typeof value === 'string') {
+    if (value.includes(DEFAULT_PROJECT_ID_TOKEN)) {
+      throw new Error(MISSING_PROJECT_ID_ERROR);
+    }
+    return {remove: false, value};
+  }
+  if (Array.isArray(value)) {
+    const filtered = value.filter(item => {
+      if (
+        typeof item === 'string' &&
+        item.includes(DEFAULT_PROJECT_ID_TOKEN) &&
+        item !== DEFAULT_PROJECT_ID_TOKEN
+      ) {
+        throw new Error(MISSING_PROJECT_ID_ERROR);
+      }
+      return item !== DEFAULT_PROJECT_ID_TOKEN;
+    });
+    return filtered.length === 0
+      ? {remove: true}
+      : {remove: false, value: filtered};
+  }
+  return {remove: false, value};
+}
 
 interface TransportParameters extends Omit<GoogleAuthOptions, 'authClient'> {
   apiEndpoint: string;
@@ -156,173 +208,82 @@ export class StorageTransport {
     this.useAuthWithCustomEndpoint = Boolean(options.useAuthWithCustomEndpoint);
   }
 
+  /**
+   * Executes an authenticated HTTP request to the Cloud Storage API.
+   *
+   * Error contract:
+   * - Without `callback` (`makeRequest<T>(reqOpts)`): resolves
+   *   `Promise<GaxiosResponse<T>>` and rejects on setup or request errors.
+   * - With `callback` (`makeRequest<T>(reqOpts, callback)`): invokes
+   *   `callback(err, data, resp)` once and resolves `Promise<void>` on setup,
+   *   request, or metadata-decoration errors (only rejecting if `callback`
+   *   itself throws).
+   */
+  makeRequest<T>(reqOpts: StorageRequestOptions): Promise<GaxiosResponse<T>>;
+  makeRequest<T>(
+    reqOpts: StorageRequestOptions,
+    callback: StorageTransportCallback<T>,
+  ): Promise<void>;
+  makeRequest<T>(
+    reqOpts: StorageRequestOptions,
+    callback?: StorageTransportCallback<T>,
+  ): Promise<GaxiosResponse<T> | void>;
   async makeRequest<T>(
     reqOpts: StorageRequestOptions,
     callback?: StorageTransportCallback<T>,
-  ): Promise<GaxiosResponse<T>> {
-    const useAuth = !this.customEndpoint || this.useAuthWithCustomEndpoint;
+  ): Promise<GaxiosResponse<T> | void> {
+    let resp: GaxiosResponse<T>;
+    let decoratedData: T | undefined;
+    try {
+      resp = await this.#executeRequest<T>(reqOpts);
+      if (callback) {
+        decoratedData = this.#decorateMetadata(resp);
+      }
+    } catch (e: unknown) {
+      const err = this.#decorateError(e);
+      if (callback) {
+        callback(
+          err as GaxiosError,
+          null,
+          (err as {response?: GaxiosResponse} | null | undefined)?.response,
+        );
+        return;
+      }
+      throw err;
+    }
 
+    if (callback) {
+      callback(null, decoratedData, resp);
+      return;
+    }
+
+    return resp;
+  }
+
+  async #executeRequest<T>(
+    reqOpts: StorageRequestOptions,
+  ): Promise<GaxiosResponse<T>> {
+    const rawUrl = reqOpts.url?.toString() || '';
+    const isRawAbsolute = this.#isValidUrl(rawUrl);
+    const rawNormalizedUrl =
+      !isRawAbsolute && !rawUrl.startsWith('/') ? `/${rawUrl}` : rawUrl;
+    assertNoDotPathSegments(rawNormalizedUrl, isRawAbsolute);
+
+    const useAuth = !this.customEndpoint || this.useAuthWithCustomEndpoint;
     if (useAuth) {
       await assertUniverseDomain(this.authClient, this.universeDomain);
     }
 
-    const queryParameters = reqOpts.queryParameters
-      ? {...reqOpts.queryParameters}
-      : undefined;
-    let urlString = reqOpts.url?.toString() || '';
-
-    const encodedProjectIdToken = encodeURIComponent(DEFAULT_PROJECT_ID_TOKEN);
-    const hasProjectParamPlaceholder = Boolean(
-      queryParameters &&
-      'project' in queryParameters &&
-      (queryParameters.project === undefined ||
-        queryParameters.project === null ||
-        queryParameters.project === '' ||
-        queryParameters.project === DEFAULT_PROJECT_ID_TOKEN),
+    const {urlString, queryParameters} = await this.#resolveProjectId(
+      reqOpts,
+      rawUrl,
+      useAuth,
     );
-    const hasProjectIdTokenInUrl =
-      urlString.includes(DEFAULT_PROJECT_ID_TOKEN) ||
-      urlString.includes(encodedProjectIdToken);
-    const hasProjectIdTokenInParams = Boolean(
-      queryParameters &&
-      Object.values(queryParameters).some(value => {
-        if (typeof value === 'string') {
-          return value.includes(DEFAULT_PROJECT_ID_TOKEN);
-        }
-        if (Array.isArray(value)) {
-          return value.some(
-            item =>
-              typeof item === 'string' &&
-              item.includes(DEFAULT_PROJECT_ID_TOKEN),
-          );
-        }
-        return false;
-      }),
-    );
-
-    // Project ID Resolution
-    const explicitReqProjectId =
-      reqOpts.projectId && reqOpts.projectId !== DEFAULT_PROJECT_ID_TOKEN
-        ? reqOpts.projectId
-        : undefined;
-    let resolvedProjectId = explicitReqProjectId || this.projectId;
-
-    const needsProjectId =
-      this.projectIdRequired ||
-      hasProjectParamPlaceholder ||
-      hasProjectIdTokenInUrl ||
-      hasProjectIdTokenInParams;
-
-    if (!resolvedProjectId && useAuth && needsProjectId) {
-      const detectedProjectId = await this.authClient.getProjectId();
-      if (detectedProjectId) {
-        this.projectId = detectedProjectId;
-        resolvedProjectId = detectedProjectId;
-      }
-    }
-
-    if (resolvedProjectId) {
-      if (hasProjectParamPlaceholder && queryParameters) {
-        queryParameters.project = resolvedProjectId;
-      }
-      if (hasProjectIdTokenInUrl) {
-        const encodedProjectId = resolvedProjectId
-          .split(':')
-          .map(encodeURIComponent)
-          .join(':');
-        urlString = urlString
-          .split(DEFAULT_PROJECT_ID_TOKEN)
-          .join(encodedProjectId)
-          .split(encodedProjectIdToken)
-          .join(encodedProjectId);
-      }
-      if (hasProjectIdTokenInParams && queryParameters) {
-        for (const [key, value] of Object.entries(queryParameters)) {
-          if (
-            typeof value === 'string' &&
-            value.includes(DEFAULT_PROJECT_ID_TOKEN)
-          ) {
-            queryParameters[key] = value
-              .split(DEFAULT_PROJECT_ID_TOKEN)
-              .join(resolvedProjectId);
-          } else if (Array.isArray(value)) {
-            (queryParameters as Record<string, unknown>)[key] = value.map(
-              item =>
-                typeof item === 'string' &&
-                item.includes(DEFAULT_PROJECT_ID_TOKEN)
-                  ? item.split(DEFAULT_PROJECT_ID_TOKEN).join(resolvedProjectId)
-                  : item,
-            );
-          }
-        }
-      }
-    } else {
-      if (hasProjectParamPlaceholder && queryParameters) {
-        delete queryParameters.project;
-      }
-      if (hasProjectIdTokenInParams && queryParameters) {
-        for (const [key, value] of Object.entries(queryParameters)) {
-          if (value === DEFAULT_PROJECT_ID_TOKEN) {
-            delete queryParameters[key];
-          } else if (
-            typeof value === 'string' &&
-            value.includes(DEFAULT_PROJECT_ID_TOKEN)
-          ) {
-            throw new Error(
-              'A projectId is required to resolve the {{projectId}} placeholder in this request.',
-            );
-          } else if (Array.isArray(value)) {
-            const hasEmbeddedToken = value.some(
-              item =>
-                typeof item === 'string' &&
-                item.includes(DEFAULT_PROJECT_ID_TOKEN) &&
-                item !== DEFAULT_PROJECT_ID_TOKEN,
-            );
-            if (hasEmbeddedToken) {
-              throw new Error(
-                'A projectId is required to resolve the {{projectId}} placeholder in this request.',
-              );
-            }
-            const filtered = value.filter(
-              item => item !== DEFAULT_PROJECT_ID_TOKEN,
-            );
-            if (filtered.length === 0) {
-              delete queryParameters[key];
-            } else {
-              (queryParameters as Record<string, unknown>)[key] = filtered;
-            }
-          }
-        }
-      }
-      if (hasProjectIdTokenInUrl) {
-        const isAbs = this.#isValidUrl(urlString);
-        const normalized =
-          !isAbs && !urlString.startsWith('/') ? `/${urlString}` : urlString;
-        const parsedUrl = isAbs
-          ? new URL(urlString)
-          : new URL(normalized, this.baseUrl);
-        const entries = [...parsedUrl.searchParams.entries()];
-        const remaining = entries.filter(
-          ([, value]) => value !== DEFAULT_PROJECT_ID_TOKEN,
-        );
-        if (remaining.length !== entries.length) {
-          parsedUrl.search = '';
-          for (const [key, value] of remaining) {
-            parsedUrl.searchParams.append(key, value);
-          }
-          urlString = isAbs
-            ? parsedUrl.toString()
-            : `${parsedUrl.pathname}${parsedUrl.search}${parsedUrl.hash}`;
-        }
-        if (
-          urlString.includes(DEFAULT_PROJECT_ID_TOKEN) ||
-          urlString.includes(encodedProjectIdToken)
-        ) {
-          throw new Error(
-            'A projectId is required to resolve the {{projectId}} placeholder in this request.',
-          );
-        }
-      }
+    const isAbsolute = this.#isValidUrl(urlString);
+    const normalizedUrl =
+      !isAbsolute && !urlString.startsWith('/') ? `/${urlString}` : urlString;
+    if (urlString !== rawUrl) {
+      assertNoDotPathSegments(normalizedUrl, isAbsolute);
     }
 
     if (reqOpts.multipart && Array.isArray(reqOpts.multipart)) {
@@ -433,10 +394,6 @@ export class StorageTransport {
       }
     }
 
-    const isAbsolute = this.#isValidUrl(urlString);
-    const normalizedUrl =
-      !isAbsolute && !urlString.startsWith('/') ? `/${urlString}` : urlString;
-
     // Determine the base URL for the request
     const requestUrl = isAbsolute
       ? urlString
@@ -470,34 +427,6 @@ export class StorageTransport {
       hasEtagInBody
     );
 
-    // Helper to enrich GaxiosError objects with legacy ApiError properties
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const decorateError = (err: any) => {
-      if (err && typeof err === 'object') {
-        err.code = err.response?.status || err.status || err.code;
-        if (err.response?.data?.error) {
-          const apiError = err.response.data.error;
-          if (typeof apiError === 'string') {
-            err.message = apiError;
-          } else if (apiError && typeof apiError === 'object') {
-            if (typeof apiError.message === 'string') {
-              err.message = apiError.message;
-            } else if (
-              apiError.message &&
-              typeof apiError.message === 'object'
-            ) {
-              err.message =
-                apiError.message.error?.message ||
-                apiError.message.message ||
-                JSON.stringify(apiError.message);
-            }
-            if (apiError.errors) err.errors = apiError.errors;
-          }
-        }
-      }
-      return err;
-    };
-
     const isRetryDisabled =
       this.retryOptions.autoRetry === false ||
       this.retryOptions.idempotencyStrategy ===
@@ -522,16 +451,10 @@ export class StorageTransport {
         maxRetryDelay: this.retryOptions.maxRetryDelay,
         retryDelayMultiplier: this.retryOptions.retryDelayMultiplier,
         totalTimeout: this.retryOptions.totalTimeout,
-        shouldRetry: (err: GaxiosError) => {
-          if (isRetryDisabled) {
-            return false;
-          }
-          const attempts = err?.config?.retryConfig?.currentRetryAttempt ?? 0;
-          if (attempts >= maxRetries) {
-            return false;
-          }
-          return !!this.retryOptions.retryableErrorFn?.(err);
-        },
+        shouldRetry: (err: GaxiosError) =>
+          !isRetryDisabled &&
+          (err?.config?.retryConfig?.currentRetryAttempt ?? 0) < maxRetries &&
+          !!this.retryOptions.retryableErrorFn?.(err),
       },
       ...reqOpts,
       queryParameters,
@@ -552,96 +475,236 @@ export class StorageTransport {
       },
     } as unknown as GaxiosOptions;
 
-    try {
-      const requestPromise = useAuth
-        ? this.authClient.request<T>({
-            adapter: async (opts: GaxiosOptions) => {
-              const urlHasParams = opts.url
-                ? opts.url.toString() !== requestUrl
-                : false;
-              const innerOpts = {
-                ...opts,
-                adapter: undefined,
-                params: urlHasParams ? undefined : opts.params,
-              };
-              return requestGaxiosInstance.request(innerOpts);
-            },
-            ...baseRequestOpts,
-          })
-        : requestGaxiosInstance.request<T>(baseRequestOpts);
-
-      // Helper to decorate plain JSON objects with metadata for backward-compatibility callbacks
-      const decorateMetadata = (resp: GaxiosResponse<T>) => {
-        const data = resp.data;
-        const isPlainObject = (obj: unknown): boolean =>
-          obj !== null &&
-          typeof obj === 'object' &&
-          !(obj instanceof Buffer) &&
-          !(typeof (obj as {on?: unknown}).on === 'function') &&
-          !Array.isArray(obj);
-
-        if (isPlainObject(data)) {
-          Object.defineProperties(data, {
-            headers: {
-              value: resp.headers,
-              writable: true,
-              configurable: true,
-              enumerable: false,
-            },
-            status: {
-              value: resp.status,
-              writable: true,
-              configurable: true,
-              enumerable: false,
-            },
-          });
-          return data;
-        }
-
-        const isBufferOrStream =
-          data instanceof Buffer ||
-          (data !== null &&
-            typeof data === 'object' &&
-            typeof (data as {on?: unknown}).on === 'function');
-
-        if (isBufferOrStream) {
-          return data;
-        }
-
-        return resp as unknown as T;
-      };
-
-      const enrichedPromise = requestPromise.catch(err => {
-        throw decorateError(err);
-      });
-
-      if (callback) {
-        void (async () => {
-          let resp: GaxiosResponse<T>;
-          try {
-            resp = await enrichedPromise;
-          } catch (err: unknown) {
-            callback(
-              err as GaxiosError,
-              null,
-              (err as {response?: GaxiosResponse}).response,
-            );
-            return;
-          }
-          callback(null, decorateMetadata(resp), resp);
-        })();
-        return enrichedPromise;
-      }
-
-      return enrichedPromise;
-    } catch (e) {
-      const err = decorateError(e);
-      if (callback) {
-        callback(err as GaxiosError);
-        return Promise.reject(err);
-      }
-      throw err;
+    if (!useAuth) {
+      return requestGaxiosInstance.request<T>(baseRequestOpts);
     }
+
+    return this.authClient.request<T>({
+      adapter: async (opts: GaxiosOptions) => {
+        const urlHasParams = opts.url
+          ? opts.url.toString() !== requestUrl
+          : false;
+        const innerOpts = {
+          ...opts,
+          adapter: undefined,
+          params: urlHasParams ? undefined : opts.params,
+        };
+        return requestGaxiosInstance.request(innerOpts);
+      },
+      ...baseRequestOpts,
+    });
+  }
+
+  async #resolveProjectId(
+    reqOpts: StorageRequestOptions,
+    rawUrl: string,
+    useAuth: boolean,
+  ): Promise<{urlString: string; queryParameters?: StorageQueryParameters}> {
+    const queryParameters = reqOpts.queryParameters
+      ? {...reqOpts.queryParameters}
+      : undefined;
+    let urlString = rawUrl;
+
+    const hasProjectParamPlaceholder = Boolean(
+      queryParameters &&
+      'project' in queryParameters &&
+      (queryParameters.project === undefined ||
+        queryParameters.project === null ||
+        queryParameters.project === '' ||
+        queryParameters.project === DEFAULT_PROJECT_ID_TOKEN),
+    );
+    const hasUrlToken =
+      urlString.includes(DEFAULT_PROJECT_ID_TOKEN) ||
+      urlString.includes(ENCODED_PROJECT_ID_TOKEN);
+    const hasParamToken = Boolean(
+      queryParameters && Object.values(queryParameters).some(hasProjectIdToken),
+    );
+
+    const explicitReqProjectId =
+      reqOpts.projectId && reqOpts.projectId !== DEFAULT_PROJECT_ID_TOKEN
+        ? reqOpts.projectId
+        : undefined;
+    let projectId = explicitReqProjectId || this.projectId;
+    const needsProjectId =
+      this.projectIdRequired ||
+      hasProjectParamPlaceholder ||
+      hasUrlToken ||
+      hasParamToken;
+
+    if (!projectId && useAuth && needsProjectId) {
+      const detected = await this.authClient.getProjectId();
+      if (detected) {
+        this.projectId = detected;
+        projectId = detected;
+      }
+    }
+
+    if (projectId) {
+      if (hasProjectParamPlaceholder && queryParameters) {
+        queryParameters.project = projectId;
+      }
+      if (hasUrlToken) {
+        const encoded = projectId.split(':').map(encodeURIComponent).join(':');
+        urlString = urlString
+          .split(DEFAULT_PROJECT_ID_TOKEN)
+          .join(encoded)
+          .split(ENCODED_PROJECT_ID_TOKEN)
+          .join(encoded);
+      }
+      if (hasParamToken && queryParameters) {
+        for (const [key, value] of Object.entries(queryParameters)) {
+          if (hasProjectIdToken(value)) {
+            (queryParameters as Record<string, unknown>)[key] =
+              replaceProjectIdToken(value, projectId);
+          }
+        }
+      }
+      return {urlString, queryParameters};
+    }
+
+    if (hasProjectParamPlaceholder && queryParameters) {
+      delete queryParameters.project;
+    }
+    if (hasParamToken && queryParameters) {
+      for (const [key, value] of Object.entries(queryParameters)) {
+        const stripped = stripOrRejectParamToken(value);
+        if (stripped.remove) {
+          delete queryParameters[key];
+        } else {
+          (queryParameters as Record<string, unknown>)[key] = stripped.value;
+        }
+      }
+    }
+    if (hasUrlToken) {
+      const isAbs = this.#isValidUrl(urlString);
+      const parsed = isAbs
+        ? new URL(urlString)
+        : new URL(
+            urlString.startsWith('/') ? urlString : `/${urlString}`,
+            this.baseUrl,
+          );
+      const entries = [...parsed.searchParams.entries()];
+      const remaining = entries.filter(
+        ([, value]) => value !== DEFAULT_PROJECT_ID_TOKEN,
+      );
+      if (remaining.length !== entries.length) {
+        parsed.search = '';
+        for (const [k, v] of remaining) {
+          parsed.searchParams.append(k, v);
+        }
+        urlString = isAbs
+          ? parsed.toString()
+          : `${parsed.pathname}${parsed.search}${parsed.hash}`;
+      }
+      if (
+        urlString.includes(DEFAULT_PROJECT_ID_TOKEN) ||
+        urlString.includes(ENCODED_PROJECT_ID_TOKEN)
+      ) {
+        throw new Error(MISSING_PROJECT_ID_ERROR);
+      }
+    }
+    return {urlString, queryParameters};
+  }
+
+  // Helper to enrich GaxiosError objects with legacy ApiError properties
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  #decorateError(err: any) {
+    try {
+      if (err && typeof err === 'object') {
+        const code = err.response?.status || err.status || err.code;
+        if (code !== undefined && err.code !== code) {
+          try {
+            err.code = code;
+          } catch {
+            // Best-effort enrichment for read-only/frozen error objects.
+          }
+        }
+        if (err.response?.data?.error) {
+          const apiError = err.response.data.error;
+          let message: string | undefined;
+          if (typeof apiError === 'string') {
+            message = apiError;
+          } else if (apiError && typeof apiError === 'object') {
+            if (typeof apiError.message === 'string') {
+              message = apiError.message;
+            } else if (
+              apiError.message &&
+              typeof apiError.message === 'object'
+            ) {
+              if (apiError.message.error?.message) {
+                message = apiError.message.error.message;
+              } else if (apiError.message.message) {
+                message = apiError.message.message;
+              } else {
+                try {
+                  message = JSON.stringify(apiError.message);
+                } catch {
+                  // Leave err.message unchanged for non-serializable objects.
+                }
+              }
+            }
+            if (apiError.errors) {
+              try {
+                err.errors = apiError.errors;
+              } catch {
+                // Best-effort enrichment for read-only/frozen error objects.
+              }
+            }
+          }
+          if (message !== undefined) {
+            try {
+              err.message = message;
+            } catch {
+              // Best-effort enrichment for read-only/frozen error objects.
+            }
+          }
+        }
+      }
+    } catch {
+      // Best-effort enrichment; never suppress the original failure.
+    }
+    return err;
+  }
+
+  // Helper to decorate plain JSON objects with metadata for backward-compatibility callbacks
+  #decorateMetadata<T>(resp: GaxiosResponse<T>): T {
+    const data = resp?.data;
+    const isPlainObject = (obj: unknown): boolean =>
+      obj !== null &&
+      typeof obj === 'object' &&
+      !(obj instanceof Buffer) &&
+      !(typeof (obj as {on?: unknown}).on === 'function') &&
+      !Array.isArray(obj);
+
+    if (isPlainObject(data)) {
+      Object.defineProperties(data, {
+        headers: {
+          value: resp.headers,
+          writable: true,
+          configurable: true,
+          enumerable: false,
+        },
+        status: {
+          value: resp.status,
+          writable: true,
+          configurable: true,
+          enumerable: false,
+        },
+      });
+      return data;
+    }
+
+    const isBufferOrStream =
+      data instanceof Buffer ||
+      (data !== null &&
+        typeof data === 'object' &&
+        typeof (data as {on?: unknown}).on === 'function');
+
+    if (isBufferOrStream) {
+      return data;
+    }
+
+    return resp as unknown as T;
   }
 
   #prepareHeaders(reqOpts: StorageRequestOptions): Record<string, string> {

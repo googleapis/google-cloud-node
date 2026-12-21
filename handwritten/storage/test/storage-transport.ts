@@ -32,7 +32,6 @@ import {
   Gaxios,
   GaxiosError,
   GaxiosInterceptor,
-  GaxiosOptions,
   GaxiosOptionsPrepared,
   GaxiosResponse,
 } from 'gaxios';
@@ -930,6 +929,467 @@ describe('Storage Transport', () => {
     });
   });
 
+  describe('dot-segment path validation', () => {
+    for (const badUrl of [
+      '/storage/v1/b/my-bucket/o/../acl',
+      '/storage/v1/b/my-bucket/o/./acl',
+      '/storage/v1/b/my-bucket/o/../restore',
+      '/storage/v1/b/my-bucket/o/%2E%2E/acl',
+      '/storage/v1/b/my-bucket/o/%2E/acl',
+      '/storage/v1/b/my-bucket/o/.%2e/restore',
+      '/storage/v1/b/my-bucket/o/..',
+      'storage/v1/b/my-bucket/o/../acl',
+      '..',
+      '\\..\\acl',
+      '\t/../acl',
+      '//../acl',
+      '//storage.googleapis.com/storage/v1/b/my-bucket/o/../acl',
+      'https://storage.googleapis.com/storage/v1/b/my-bucket/o/../acl',
+      'https://storage.googleapis.com/storage/v1/b/my-bucket/o/%2E%2E/restore',
+    ]) {
+      it(`should reject request URL containing dot path segment before authClient.request: ${JSON.stringify(badUrl)}`, async () => {
+        const requestStub = authClientStub.request as sinon.SinonStub;
+        const getClientStub = authClientStub.getClient as sinon.SinonStub;
+        requestStub.resolves({data: {}, headers: new Map()});
+
+        await assert.rejects(transport.makeRequest({url: badUrl}), {
+          message:
+            "Invalid request URL: path cannot contain '.' or '..' segments.",
+        });
+        assert.strictEqual(requestStub.called, false);
+        assert.strictEqual(getClientStub.called, false);
+      });
+    }
+
+    for (const validName of ['.gitignore', 'folder/../file']) {
+      it(`should allow encoded dot-containing object name "${validName}" and resolve under /o/`, async () => {
+        const requestStub = authClientStub.request as sinon.SinonStub;
+        requestStub.resolves({data: {}, headers: new Map()});
+        const encoded = encodeURIComponent(validName);
+
+        await transport.makeRequest({
+          url: `/storage/v1/b/my-bucket/o/${encoded}/acl`,
+        });
+
+        assert.strictEqual(requestStub.calledOnce, true);
+        assert.strictEqual(
+          requestStub.firstCall.args[0].url,
+          `${baseUrl}/storage/v1/b/my-bucket/o/${encoded}/acl`,
+        );
+      });
+    }
+  });
+
+  describe('callback mode error handling', () => {
+    let unhandledRejections: unknown[];
+    const onUnhandledRejection = (reason: unknown) => {
+      unhandledRejections.push(reason);
+    };
+
+    beforeEach(() => {
+      unhandledRejections = [];
+      process.on('unhandledRejection', onUnhandledRejection);
+    });
+
+    afterEach(() => {
+      process.off('unhandledRejection', onUnhandledRejection);
+    });
+
+    const flushMacroTask = () =>
+      new Promise<void>(resolve => setImmediate(resolve));
+
+    it('should invoke callback once with decorated data and resolve undefined on success', async () => {
+      const headers = new Headers({'content-type': 'application/json'});
+      const body = {id: 'my-bucket'};
+      const response = {
+        data: body,
+        headers,
+        status: 200,
+        statusText: 'OK',
+      } as unknown as GaxiosResponse<{id: string}>;
+
+      (authClientStub.request as sinon.SinonStub).resolves(response);
+
+      let calls = 0;
+      let capturedErr: GaxiosError | null | undefined;
+      let capturedData: {id: string} | null | undefined;
+      let capturedResp: GaxiosResponse | undefined;
+
+      const result = await transport.makeRequest<{id: string}>(
+        {url: '/b/my-bucket'},
+        (err, data, resp) => {
+          calls++;
+          capturedErr = err;
+          capturedData = data;
+          capturedResp = resp;
+        },
+      );
+      await flushMacroTask();
+
+      assert.strictEqual(result, undefined);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(capturedErr, null);
+      assert.strictEqual(capturedData, body);
+      assert.strictEqual(
+        (capturedData as unknown as {headers?: Headers}).headers,
+        headers,
+      );
+      assert.strictEqual(
+        (capturedData as unknown as {status?: number}).status,
+        200,
+      );
+      assert.strictEqual(capturedResp, response);
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should invoke callback once and resolve undefined when metadata decoration throws', async () => {
+      const frozenData = Object.freeze({id: 'my-bucket'});
+      (authClientStub.request as sinon.SinonStub).resolves({
+        data: frozenData,
+        headers: new Headers(),
+        status: 200,
+        statusText: 'OK',
+      });
+
+      let calls = 0;
+      let capturedErr: GaxiosError | null = null as GaxiosError | null;
+      let capturedData: unknown;
+      let capturedResp: GaxiosResponse | undefined;
+
+      const result = await transport.makeRequest(
+        {url: '/b/my-bucket'},
+        (err, data, resp) => {
+          calls++;
+          capturedErr = err;
+          capturedData = data;
+          capturedResp = resp;
+        },
+      );
+      await flushMacroTask();
+
+      assert.strictEqual(result, undefined);
+      assert.strictEqual(calls, 1);
+      assert.ok(capturedErr instanceof TypeError);
+      assert.strictEqual(capturedData, null);
+      assert.strictEqual(capturedResp, undefined);
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should invoke callback once and not reject on HTTP error', async () => {
+      const config = {
+        url: new URL('https://storage.googleapis.com/b/my-bucket'),
+        headers: new Headers(),
+        responseType: 'json',
+      } as GaxiosOptionsPrepared;
+      const response = {
+        status: 404,
+        data: {error: {code: 404, message: 'Not Found'}},
+        headers: new Headers({'content-type': 'application/json'}),
+        config,
+      } as unknown as GaxiosResponse;
+      const gaxiosError = new GaxiosError(
+        'Request failed with status code 404',
+        config,
+        response,
+      );
+      gaxiosError.status = 404;
+
+      (authClientStub.request as sinon.SinonStub).rejects(gaxiosError);
+
+      let calls = 0;
+      let capturedErr: GaxiosError | null = null as GaxiosError | null;
+      let capturedData: unknown;
+      let capturedResp: GaxiosResponse | undefined;
+
+      const result = await transport.makeRequest(
+        {url: '/b/my-bucket'},
+        (err, data, resp) => {
+          calls++;
+          capturedErr = err;
+          capturedData = data;
+          capturedResp = resp;
+        },
+      );
+      await flushMacroTask();
+
+      assert.strictEqual(result, undefined);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(capturedErr, gaxiosError);
+      assert.strictEqual(capturedErr!.code, 404);
+      assert.strictEqual(capturedErr!.message, 'Not Found');
+      assert.strictEqual(capturedData, null);
+      assert.strictEqual(capturedResp, response);
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should invoke callback once and not reject on pre-request failure', async () => {
+      const projectIdErr = new Error('Unable to detect project ID');
+      const noProjectAuth = new GoogleAuth();
+      const requestStub = sandbox.stub(noProjectAuth, 'request');
+      sandbox.stub(noProjectAuth, 'getClient').resolves();
+      sandbox.stub(noProjectAuth, 'getProjectId').rejects(projectIdErr);
+
+      const noProjectTransport = new StorageTransport({
+        apiEndpoint: baseUrl,
+        baseUrl,
+        authClient: noProjectAuth,
+        retryOptions: {autoRetry: false},
+        scopes: ['https://www.googleapis.com/auth/cloud-platform'],
+        packageJson: {name: 'test-package', version: '1.0.0'},
+      });
+
+      let calls = 0;
+      let capturedErr: GaxiosError | null = null as GaxiosError | null;
+      let capturedData: unknown;
+      let capturedResp: GaxiosResponse | undefined;
+
+      const result = await noProjectTransport.makeRequest(
+        {url: '/b/my-bucket'},
+        (err, data, resp) => {
+          calls++;
+          capturedErr = err;
+          capturedData = data;
+          capturedResp = resp;
+        },
+      );
+      await flushMacroTask();
+
+      assert.strictEqual(result, undefined);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(capturedErr, projectIdErr);
+      assert.strictEqual(capturedData, null);
+      assert.strictEqual(capturedResp, undefined);
+      assert.strictEqual('code' in capturedErr!, false);
+      assert.strictEqual(requestStub.called, false);
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should invoke callback once without throwing when decorating DOMException, frozen, or circular errors', async () => {
+      const domErr = new DOMException(
+        'The operation was aborted',
+        'AbortError',
+      );
+      Object.defineProperty(domErr, 'status', {value: 499});
+
+      const frozenResponse = {
+        status: 500,
+        data: {
+          error: {
+            message: 'Frozen Server Error',
+            errors: [{reason: 'backendError'}],
+          },
+        },
+      } as unknown as GaxiosResponse;
+      const frozenErr = Object.freeze(
+        Object.assign(new Error('Frozen failure'), {
+          status: 500,
+          response: frozenResponse,
+        }),
+      );
+
+      const circularMessage: Record<string, unknown> = {};
+      circularMessage.self = circularMessage;
+      const circularApiError = {
+        code: 500,
+        message: circularMessage,
+        errors: [{reason: 'backendError'}],
+      };
+      const circularResponse = {
+        status: 502,
+        data: {error: circularApiError},
+      } as unknown as GaxiosResponse;
+      const circularErr = Object.assign(new Error('Circular failure'), {
+        response: circularResponse,
+      });
+
+      for (const [thrownErr, expectedResp] of [
+        [domErr, undefined],
+        [frozenErr, frozenResponse],
+        [circularErr, circularResponse],
+      ] as const) {
+        (authClientStub.request as sinon.SinonStub).rejects(thrownErr);
+
+        let calls = 0;
+        let capturedErr: unknown;
+        let capturedData: unknown;
+        let capturedResp: GaxiosResponse | undefined;
+
+        const result = await transport.makeRequest(
+          {url: '/b/my-bucket'},
+          (err, data, resp) => {
+            calls++;
+            capturedErr = err;
+            capturedData = data;
+            capturedResp = resp;
+          },
+        );
+        await flushMacroTask();
+
+        assert.strictEqual(result, undefined);
+        assert.strictEqual(calls, 1);
+        assert.strictEqual(capturedErr, thrownErr);
+        assert.strictEqual(capturedData, null);
+        assert.strictEqual(capturedResp, expectedResp);
+      }
+
+      const decoratedCircularErr = circularErr as unknown as Error & {
+        code?: unknown;
+        errors?: unknown;
+      };
+      assert.strictEqual(decoratedCircularErr.code, circularResponse.status);
+      assert.deepStrictEqual(
+        decoratedCircularErr.errors,
+        circularApiError.errors,
+      );
+      assert.strictEqual(decoratedCircularErr.message, 'Circular failure');
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should still enrich writable fields when error code is read-only', async () => {
+      const apiErrors = [{reason: 'conflict'}];
+      const partialResponse = {
+        status: 409,
+        data: {
+          error: {
+            code: 409,
+            message: 'Conflict details',
+            errors: apiErrors,
+          },
+        },
+      } as unknown as GaxiosResponse;
+      const partialErr: Error & {
+        response: GaxiosResponse;
+        code?: unknown;
+        errors?: unknown;
+      } = Object.assign(new Error('Original conflict'), {
+        response: partialResponse,
+      });
+      Object.defineProperty(partialErr, 'code', {
+        value: 'READ_ONLY',
+        writable: false,
+        enumerable: true,
+        configurable: true,
+      });
+
+      (authClientStub.request as sinon.SinonStub).rejects(partialErr);
+
+      let calls = 0;
+      let capturedErr: typeof partialErr | null | undefined;
+      let capturedData: unknown;
+      let capturedResp: GaxiosResponse | undefined;
+
+      const result = await transport.makeRequest(
+        {url: '/b/my-bucket'},
+        (err, data, resp) => {
+          calls++;
+          capturedErr = err as unknown as typeof partialErr;
+          capturedData = data;
+          capturedResp = resp;
+        },
+      );
+      await flushMacroTask();
+
+      assert.strictEqual(result, undefined);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(capturedErr, partialErr);
+      assert.strictEqual(capturedData, null);
+      assert.strictEqual(capturedResp, partialResponse);
+      assert.strictEqual(capturedErr!.code, 'READ_ONLY');
+      assert.deepStrictEqual(capturedErr!.errors, apiErrors);
+      assert.strictEqual(capturedErr!.message, 'Conflict details');
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should still enrich writable fields when error errors is read-only', async () => {
+      const originalErrors = [{reason: 'existing'}];
+      const apiErrors = [{reason: 'conflict'}];
+      const partialResponse = {
+        status: 409,
+        data: {
+          error: {
+            code: 409,
+            message: 'Conflict details',
+            errors: apiErrors,
+          },
+        },
+      } as unknown as GaxiosResponse;
+      const partialErr: Error & {
+        response: GaxiosResponse;
+        code?: unknown;
+        errors?: unknown;
+      } = Object.assign(new Error('Original conflict'), {
+        response: partialResponse,
+      });
+      Object.defineProperty(partialErr, 'errors', {
+        value: originalErrors,
+        writable: false,
+        enumerable: true,
+        configurable: true,
+      });
+
+      (authClientStub.request as sinon.SinonStub).rejects(partialErr);
+
+      let calls = 0;
+      let capturedErr: typeof partialErr | null | undefined;
+      let capturedData: unknown;
+      let capturedResp: GaxiosResponse | undefined;
+
+      const result = await transport.makeRequest(
+        {url: '/b/my-bucket'},
+        (err, data, resp) => {
+          calls++;
+          capturedErr = err as unknown as typeof partialErr;
+          capturedData = data;
+          capturedResp = resp;
+        },
+      );
+      await flushMacroTask();
+
+      assert.strictEqual(result, undefined);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(capturedErr, partialErr);
+      assert.strictEqual(capturedData, null);
+      assert.strictEqual(capturedResp, partialResponse);
+      assert.strictEqual(capturedErr!.code, partialResponse.status);
+      assert.strictEqual(capturedErr!.errors, originalErrors);
+      assert.strictEqual(capturedErr!.message, 'Conflict details');
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should not invoke error callback path when success callback throws synchronously', async () => {
+      (authClientStub.request as sinon.SinonStub).resolves({
+        data: {id: 'my-bucket'},
+        headers: new Headers(),
+        status: 200,
+        statusText: 'OK',
+      });
+
+      const callbackErr = new Error('User callback threw');
+      let calls = 0;
+
+      await assert.rejects(
+        transport.makeRequest({url: '/b/my-bucket'}, err => {
+          calls++;
+          assert.strictEqual(err, null);
+          throw callbackErr;
+        }),
+        callbackErr,
+      );
+
+      assert.strictEqual(calls, 1);
+    });
+
+    it('should still reject returned promise when no callback is provided', async () => {
+      const syncErr = new Error('Sync failure without callback');
+      (authClientStub.request as sinon.SinonStub).throws(syncErr);
+
+      await assert.rejects(
+        transport.makeRequest({url: '/b/my-bucket'}),
+        syncErr,
+      );
+    });
+  });
+
   describe('custom endpoint authentication', () => {
     const CUSTOM_ENDPOINT = 'http://localhost:4443';
     const OTHER_UNIVERSE = 'example-universe.test';
@@ -939,7 +1399,6 @@ describe('Storage Transport', () => {
       private_key: 'not-a-real-key',
       universe_domain: OTHER_UNIVERSE,
     };
-
     const defaultRetryOptions = {
       maxRetries: 3,
       retryDelayMultiplier: 2,
@@ -948,756 +1407,227 @@ describe('Storage Transport', () => {
       retryableErrorFn: RETRYABLE_ERR_FN_DEFAULT,
     };
 
-    function createNoAdcAuth() {
+    const createNoAdcAuth = () => {
       const auth = new GoogleAuth();
-      const adcError = new Error('Could not load the default credentials');
-      const requestStub = sandbox.stub(auth, 'request').rejects(adcError);
-      const getClientStub = sandbox.stub(auth, 'getClient').rejects(adcError);
-      const getProjectIdStub = sandbox
-        .stub(auth, 'getProjectId')
-        .rejects(adcError);
-      return {auth, requestStub, getClientStub, getProjectIdStub};
-    }
+      const err = new Error('Could not load the default credentials');
+      return {
+        auth,
+        requestStub: sandbox.stub(auth, 'request').rejects(err),
+        getClientStub: sandbox.stub(auth, 'getClient').rejects(err),
+        getProjectIdStub: sandbox.stub(auth, 'getProjectId').rejects(err),
+      };
+    };
 
-    for (const useAuthWithCustomEndpoint of [undefined, false]) {
-      it(`should use plain Gaxios and skip authClient when customEndpoint is true and useAuthWithCustomEndpoint is ${String(useAuthWithCustomEndpoint)}`, async () => {
-        const {auth, requestStub, getClientStub, getProjectIdStub} =
-          createNoAdcAuth();
-        const gaxios = new Gaxios();
-        const gaxiosRequestStub = sandbox.stub(gaxios, 'request').resolves({
-          data: {ok: true},
-          headers: new Headers(),
-          status: 200,
-          statusText: 'OK',
-        } as unknown as GaxiosResponse);
+    const createCustomTransport = (
+      overrides: Partial<
+        ConstructorParameters<typeof StorageTransport>[0]
+      > = {},
+    ) =>
+      new StorageTransport({
+        apiEndpoint: CUSTOM_ENDPOINT,
+        baseUrl: `${CUSTOM_ENDPOINT}/storage/v1`,
+        customEndpoint: true,
+        retryOptions: defaultRetryOptions,
+        scopes: ['https://www.googleapis.com/auth/cloud-platform'],
+        packageJson: {name: 'test-package', version: '1.0.0'},
+        ...overrides,
+      });
 
-        const customTransport = new StorageTransport({
-          apiEndpoint: CUSTOM_ENDPOINT,
-          baseUrl: `${CUSTOM_ENDPOINT}/storage/v1`,
-          authClient: auth,
-          customEndpoint: true,
-          useAuthWithCustomEndpoint,
-          gaxiosInstance: gaxios,
-          retryOptions: defaultRetryOptions,
-          scopes: ['https://www.googleapis.com/auth/cloud-platform'],
-          packageJson: {name: 'test-package', version: '1.0.0'},
+    const createJsonGaxios = (
+      body: unknown = {ok: true},
+      onRequest?: (url: string, init?: RequestInit) => void,
+    ) =>
+      new Gaxios({
+        fetchImplementation: async (url, init) => {
+          onRequest?.(String(url), init);
+          return new Response(JSON.stringify(body), {
+            status: 200,
+            headers: {'content-type': 'application/json'},
+          });
+        },
+      });
+
+    for (const tc of [
+      {label: 'omitted without ADC', useAuth: undefined, withToken: false},
+      {label: 'false with credentials', useAuth: false, withToken: true},
+      {label: 'true with credentials', useAuth: true, withToken: true},
+    ]) {
+      it(`should dispatch correctly when useAuthWithCustomEndpoint is ${tc.label}`, async () => {
+        let capturedUrl = '';
+        let capturedAuth: string | null | undefined;
+        const gaxios = createJsonGaxios({ok: true}, (url, init) => {
+          capturedUrl = url;
+          capturedAuth = new Headers(init?.headers).get('authorization');
         });
+        const gaxiosSpy = sandbox.spy(gaxios, 'request');
 
-        const res = await customTransport.makeRequest({
+        let auth: GoogleAuth;
+        let authReqSpy: sinon.SinonSpy;
+        let extraSpies: sinon.SinonSpy[] = [];
+        if (tc.withToken) {
+          const oauth = new OAuth2Client();
+          oauth.setCredentials({
+            access_token: 'custom-token',
+            expiry_date: Date.now() + 3_600_000,
+          });
+          auth = new GoogleAuth({authClient: oauth});
+          authReqSpy = sandbox.spy(auth, 'request');
+          extraSpies = [sandbox.spy(oauth, 'getRequestHeaders')];
+        } else {
+          const noAdc = createNoAdcAuth();
+          auth = noAdc.auth;
+          authReqSpy = noAdc.requestStub;
+          extraSpies = [noAdc.getClientStub, noAdc.getProjectIdStub];
+        }
+
+        const res = await createCustomTransport({
+          authClient: auth,
+          useAuthWithCustomEndpoint: tc.useAuth,
+          projectIdRequired: false,
+          gaxiosInstance: gaxios,
+        }).makeRequest({
           method: 'GET',
           url: '/storage/v1/b/test-bucket/o/test-file',
+          responseType: 'json',
         });
 
         assert.deepStrictEqual(res.data, {ok: true});
-        assert.strictEqual(requestStub.called, false);
-        assert.strictEqual(getClientStub.called, false);
-        assert.strictEqual(getProjectIdStub.called, false);
-        assert.strictEqual(gaxiosRequestStub.calledOnce, true);
-
-        const calledOpts = gaxiosRequestStub.firstCall.args[0] as GaxiosOptions;
         assert.strictEqual(
-          calledOpts.url,
+          capturedUrl,
           `${CUSTOM_ENDPOINT}/storage/v1/b/test-bucket/o/test-file`,
         );
-        assert.strictEqual(calledOpts.adapter, undefined);
+        const expectAuth = tc.useAuth === true;
         assert.strictEqual(
-          new Headers(calledOpts.headers).get('authorization'),
-          null,
+          capturedAuth,
+          expectAuth ? 'Bearer custom-token' : null,
         );
+        assert.strictEqual(authReqSpy.calledOnce, expectAuth);
+        if (!expectAuth) {
+          for (const spy of extraSpies) {
+            assert.strictEqual(spy.called, false);
+          }
+          assert.strictEqual(gaxiosSpy.firstCall.args[0]?.adapter, undefined);
+        }
+        assert.strictEqual(gaxiosSpy.calledOnce, true);
       });
     }
 
-    it('should not send Authorization headers even when credentials are available on unauthenticated custom endpoint', async () => {
-      const oauthClient = new OAuth2Client();
-      oauthClient.setCredentials({
-        access_token: 'secret-token',
-        expiry_date: Date.now() + 3_600_000,
-      });
-      const getRequestHeadersSpy = sandbox.spy(
-        oauthClient,
-        'getRequestHeaders',
-      );
-      const auth = new GoogleAuth({authClient: oauthClient});
-      const authRequestSpy = sandbox.spy(auth, 'request');
+    it('should gate universe domain validation by useAuthWithCustomEndpoint and allow PassThroughClient', async () => {
+      const auth = new GoogleAuth({credentials: OTHER_UNIVERSE_CREDENTIALS});
+      const authReqStub = sandbox.stub(auth, 'request');
+      const gaxios = createJsonGaxios({ok: true});
 
-      let capturedHeaders: Headers | undefined;
-      const mockFetch: GaxiosOptions['fetchImplementation'] = async (
-        _url,
-        init,
-      ) => {
-        capturedHeaders = new Headers(init?.headers);
-        return new Response(JSON.stringify({name: 'my-obj'}), {
-          status: 200,
-          headers: {'content-type': 'application/json'},
-        });
-      };
-      const gaxios = new Gaxios({fetchImplementation: mockFetch});
-
-      const customTransport = new StorageTransport({
-        apiEndpoint: CUSTOM_ENDPOINT,
-        baseUrl: `${CUSTOM_ENDPOINT}/storage/v1`,
+      await createCustomTransport({
         authClient: auth,
-        customEndpoint: true,
         useAuthWithCustomEndpoint: false,
         gaxiosInstance: gaxios,
-        retryOptions: defaultRetryOptions,
-        scopes: ['https://www.googleapis.com/auth/cloud-platform'],
-        packageJson: {name: 'test-package', version: '1.0.0'},
-      });
-
-      const res = await customTransport.makeRequest({
-        method: 'GET',
-        url: '/storage/v1/b/my-bucket/o/my-obj',
-        responseType: 'json',
-      });
-
-      assert.deepStrictEqual(res.data, {name: 'my-obj'});
-      assert.strictEqual(authRequestSpy.called, false);
-      assert.strictEqual(getRequestHeadersSpy.called, false);
-      assert.ok(capturedHeaders);
-      assert.strictEqual(capturedHeaders.get('authorization'), null);
-    });
-
-    it('should preserve interceptors, timeout, retryConfig, error decoration, and streaming when bypassing auth', async () => {
-      const {auth, requestStub, getProjectIdStub} = createNoAdcAuth();
-      let capturedTimeout: number | undefined;
-      const sharedInterceptorCalled = sandbox.spy(
-        async (config: GaxiosOptionsPrepared) => {
-          config.headers.set('x-shared-interceptor', 'yes');
-          capturedTimeout = config.timeout;
-          return config;
-        },
-      );
-      const reqInterceptorCalled = sandbox.spy(
-        async (config: GaxiosOptionsPrepared) => {
-          config.headers.set('x-request-interceptor', 'yes');
-          return config;
-        },
-      );
-
-      let capturedHeaders: Headers | undefined;
-      let capturedSignal: AbortSignal | null | undefined;
-      const mockFetch: GaxiosOptions['fetchImplementation'] = async (
-        _url,
-        init,
-      ) => {
-        capturedHeaders = new Headers(init?.headers);
-        capturedSignal = init?.signal;
-        return new Response(JSON.stringify({ok: true}), {
-          status: 200,
-          headers: {'content-type': 'application/json'},
-        });
-      };
-      const gaxios = new Gaxios({fetchImplementation: mockFetch});
-
-      const customTransport = new StorageTransport({
-        apiEndpoint: CUSTOM_ENDPOINT,
-        baseUrl: `${CUSTOM_ENDPOINT}/storage/v1`,
-        authClient: auth,
-        customEndpoint: true,
-        timeout: 12345,
-        gaxiosInstance: gaxios,
-        interceptors: [{resolved: sharedInterceptorCalled}],
-        retryOptions: defaultRetryOptions,
-        scopes: ['https://www.googleapis.com/auth/cloud-platform'],
-        packageJson: {name: 'test-package', version: '1.0.0'},
-      });
-
-      await customTransport.makeRequest({
-        method: 'GET',
-        url: '/storage/v1/b/test-bucket',
-        interceptors: [{resolved: reqInterceptorCalled}],
-      });
-
-      assert.strictEqual(sharedInterceptorCalled.calledOnce, true);
-      assert.strictEqual(reqInterceptorCalled.calledOnce, true);
-      assert.strictEqual(capturedTimeout, 12345);
-      assert.ok(capturedSignal);
-      assert.strictEqual(capturedHeaders?.get('x-shared-interceptor'), 'yes');
-      assert.strictEqual(capturedHeaders?.get('x-request-interceptor'), 'yes');
-      assert.strictEqual(capturedHeaders?.get('authorization'), null);
-      assert.strictEqual(requestStub.called, false);
-      assert.strictEqual(getProjectIdStub.called, false);
-
-      // Verify per-request timeout overrides transport default timeout
-      await customTransport.makeRequest({
-        method: 'GET',
-        url: '/storage/v1/b/test-bucket',
-        timeout: 4567,
-      });
-      assert.strictEqual(capturedTimeout, 4567);
-
-      // Verify retries run via plain Gaxios when bypassing auth
-      let attemptCount = 0;
-      const retryFetch: GaxiosOptions['fetchImplementation'] = async () => {
-        attemptCount++;
-        if (attemptCount === 1) {
-          return new Response('Service Unavailable', {status: 503});
-        }
-        return new Response(JSON.stringify({retried: true}), {
-          status: 200,
-          headers: {'content-type': 'application/json'},
-        });
-      };
-      const retryGaxios = new Gaxios({fetchImplementation: retryFetch});
-      const retryTransport = new StorageTransport({
-        apiEndpoint: CUSTOM_ENDPOINT,
-        baseUrl: `${CUSTOM_ENDPOINT}/storage/v1`,
-        authClient: auth,
-        customEndpoint: true,
-        gaxiosInstance: retryGaxios,
-        retryOptions: {
-          ...defaultRetryOptions,
-          maxRetries: 2,
-          maxRetryDelay: 1,
-          retryDelayMultiplier: 1,
-        },
-        scopes: ['https://www.googleapis.com/auth/cloud-platform'],
-        packageJson: {name: 'test-package', version: '1.0.0'},
-      });
-      const retryRes = await retryTransport.makeRequest({
-        method: 'GET',
-        url: '/storage/v1/b/test-bucket',
-        responseType: 'json',
-      });
-      assert.strictEqual(attemptCount, 2);
-      assert.deepStrictEqual(retryRes.data, {retried: true});
-
-      // Verify error decoration on plain Gaxios path
-      const errorGaxios = new Gaxios();
-      sandbox.stub(errorGaxios, 'request').rejects({
-        response: {
-          status: 404,
-          data: {
-            error: {
-              message: 'No such object',
-              errors: [{reason: 'notFound'}],
-            },
-          },
-        },
-        message: 'Request failed',
-      });
-      const errorTransport = new StorageTransport({
-        apiEndpoint: CUSTOM_ENDPOINT,
-        baseUrl: `${CUSTOM_ENDPOINT}/storage/v1`,
-        authClient: auth,
-        customEndpoint: true,
-        gaxiosInstance: errorGaxios,
-        retryOptions: defaultRetryOptions,
-        scopes: ['https://www.googleapis.com/auth/cloud-platform'],
-        packageJson: {name: 'test-package', version: '1.0.0'},
-      });
+      }).makeRequest({url: '/storage/v1/b/my-bucket'});
 
       await assert.rejects(
-        errorTransport.makeRequest({url: '/storage/v1/b/b/o/missing'}),
-        (err: Error & {code?: number; errors?: Array<{reason: string}>}) => {
-          assert.strictEqual(err.code, 404);
-          assert.strictEqual(err.message, 'No such object');
-          assert.deepStrictEqual(err.errors, [{reason: 'notFound'}]);
-          return true;
-        },
-      );
-
-      // Verify streaming support on plain Gaxios path
-      const streamGaxios = new Gaxios();
-      const bodyStream = Readable.from(['hello stream']);
-      sandbox.stub(streamGaxios, 'request').resolves({
-        data: bodyStream,
-        headers: new Headers(),
-        status: 200,
-        statusText: 'OK',
-      } as unknown as GaxiosResponse);
-      const streamTransport = new StorageTransport({
-        apiEndpoint: CUSTOM_ENDPOINT,
-        baseUrl: `${CUSTOM_ENDPOINT}/storage/v1`,
-        authClient: auth,
-        customEndpoint: true,
-        gaxiosInstance: streamGaxios,
-        retryOptions: defaultRetryOptions,
-        scopes: ['https://www.googleapis.com/auth/cloud-platform'],
-        packageJson: {name: 'test-package', version: '1.0.0'},
-      });
-
-      const streamResult = await new Promise<Readable>((resolve, reject) => {
-        streamTransport
-          .makeRequest<Readable>(
-            {url: '/storage/v1/b/b/o/f', responseType: 'stream'},
-            (err, data) => {
-              if (err) {
-                reject(err);
-                return;
-              }
-              resolve(data!);
-            },
-          )
-          .catch(reject);
-      });
-      assert.strictEqual(streamResult, bodyStream);
-    });
-
-    it('should replace {{projectId}} tokens and handle project query params cleanly without calling getProjectId on unauthenticated custom endpoint', async () => {
-      const {auth, getProjectIdStub} = createNoAdcAuth();
-      const gaxios = new Gaxios();
-      const gaxiosRequestStub = sandbox.stub(gaxios, 'request').resolves({
-        data: {},
-        headers: new Headers(),
-        status: 200,
-      } as unknown as GaxiosResponse);
-
-      // Explicit projectId in transport options (replaces URL, project param, and query param tokens)
-      const withProjectTransport = new StorageTransport({
-        apiEndpoint: CUSTOM_ENDPOINT,
-        baseUrl: `${CUSTOM_ENDPOINT}/storage/v1`,
-        authClient: auth,
-        customEndpoint: true,
-        projectId: 'explicit-project',
-        gaxiosInstance: gaxios,
-        retryOptions: defaultRetryOptions,
-        scopes: ['https://www.googleapis.com/auth/cloud-platform'],
-        packageJson: {name: 'test-package', version: '1.0.0'},
-      });
-
-      const rawTags = ['{{projectId}}', 'prefix-{{projectId}}', 'literal'];
-      await withProjectTransport.makeRequest({
-        url: '/storage/v1/projects/{{projectId}}/hmacKeys',
-        queryParameters: {
-          project: undefined,
-          userProject: '{{projectId}}',
-          scope: 'projects/{{projectId}}/buckets',
-          tags: rawTags as unknown as string,
-        },
-      });
-      let calledOpts = gaxiosRequestStub.firstCall.args[0] as GaxiosOptions & {
-        queryParameters?: Record<string, unknown>;
-      };
-      assert.strictEqual(
-        calledOpts.url,
-        `${CUSTOM_ENDPOINT}/storage/v1/projects/explicit-project/hmacKeys`,
-      );
-      const expectedParams = {
-        project: 'explicit-project',
-        userProject: 'explicit-project',
-        scope: 'projects/explicit-project/buckets',
-        tags: ['explicit-project', 'prefix-explicit-project', 'literal'],
-      };
-      assert.deepStrictEqual(calledOpts.params, expectedParams);
-      assert.deepStrictEqual(calledOpts.queryParameters, expectedParams);
-      assert.deepStrictEqual(rawTags, [
-        '{{projectId}}',
-        'prefix-{{projectId}}',
-        'literal',
-      ]);
-      assert.strictEqual(getProjectIdStub.called, false);
-
-      // URL instance containing percent-encoded {{projectId}}
-      await withProjectTransport.makeRequest({
-        url: new URL(`${CUSTOM_ENDPOINT}/storage/v1/projects/{{projectId}}/b`),
-      });
-      calledOpts = gaxiosRequestStub.secondCall.args[0] as GaxiosOptions;
-      assert.strictEqual(
-        calledOpts.url,
-        `${CUSTOM_ENDPOINT}/storage/v1/projects/explicit-project/b`,
-      );
-
-      // No projectId configured; explicit project query parameter must be preserved
-      const withoutProjectTransport = new StorageTransport({
-        apiEndpoint: CUSTOM_ENDPOINT,
-        baseUrl: `${CUSTOM_ENDPOINT}/storage/v1`,
-        authClient: auth,
-        customEndpoint: true,
-        projectIdRequired: false,
-        gaxiosInstance: gaxios,
-        retryOptions: defaultRetryOptions,
-        scopes: ['https://www.googleapis.com/auth/cloud-platform'],
-        packageJson: {name: 'test-package', version: '1.0.0'},
-      });
-
-      await withoutProjectTransport.makeRequest({
-        url: '/storage/v1/b',
-        queryParameters: {project: 'query-project'},
-      });
-      calledOpts = gaxiosRequestStub.thirdCall.args[0] as GaxiosOptions;
-      assert.deepStrictEqual(calledOpts.params, {project: 'query-project'});
-
-      // No projectId configured and queryParameters.project is undefined or placeholder -> omitted cleanly
-      await withoutProjectTransport.makeRequest({
-        url: '/storage/v1/b',
-        queryParameters: {project: undefined},
-      });
-      calledOpts = gaxiosRequestStub.getCall(3).args[0] as GaxiosOptions;
-      assert.strictEqual(calledOpts.params, undefined);
-
-      await withoutProjectTransport.makeRequest({
-        url: '/storage/v1/b',
-        queryParameters: {project: '{{projectId}}'},
-      });
-      calledOpts = gaxiosRequestStub.getCall(4).args[0] as GaxiosOptions;
-      assert.strictEqual(calledOpts.params, undefined);
-      assert.strictEqual(getProjectIdStub.called, false);
-
-      // Per-request projectId replaces {{projectId}} without calling getProjectId
-      await withoutProjectTransport.makeRequest({
-        url: '/storage/v1/projects/{{projectId}}/serviceAccount',
-        projectId: 'per-req-project',
-      });
-      calledOpts = gaxiosRequestStub.getCall(5).args[0] as GaxiosOptions;
-      assert.strictEqual(
-        calledOpts.url,
-        `${CUSTOM_ENDPOINT}/storage/v1/projects/per-req-project/serviceAccount`,
-      );
-      assert.strictEqual(getProjectIdStub.called, false);
-    });
-
-    it('should lazily call authClient.getProjectId only when needed when authenticated with projectIdRequired false', async () => {
-      const auth = new GoogleAuth();
-      sandbox.stub(auth, 'getClient').resolves();
-      const authRequestStub = sandbox.stub(auth, 'request').resolves({
-        data: {},
-        headers: new Headers(),
-        status: 200,
-      } as unknown as GaxiosResponse);
-      const getProjectIdStub = sandbox
-        .stub(auth, 'getProjectId')
-        .resolves('detected-project');
-
-      const authTransport = new StorageTransport({
-        apiEndpoint: baseUrl,
-        baseUrl,
-        authClient: auth,
-        customEndpoint: false,
-        projectIdRequired: false,
-        retryOptions: defaultRetryOptions,
-        scopes: ['https://www.googleapis.com/auth/cloud-platform'],
-        packageJson: {name: 'test-package', version: '1.0.0'},
-      });
-
-      // Request without project param or token should not trigger getProjectId
-      await authTransport.makeRequest({
-        url: '/storage/v1/b/my-bucket/o/my-file',
-      });
-      assert.strictEqual(getProjectIdStub.called, false);
-
-      // Request with project placeholder should lazily resolve projectId via authClient
-      await authTransport.makeRequest({
-        url: '/storage/v1/b',
-        queryParameters: {project: undefined},
-      });
-      assert.strictEqual(getProjectIdStub.calledOnce, true);
-      const secondCallOpts = authRequestStub.secondCall
-        .args[0] as GaxiosOptions;
-      assert.deepStrictEqual(secondCallOpts.params, {
-        project: 'detected-project',
-      });
-    });
-
-    it('should invoke authClient.request and send Authorization header when customEndpoint is true and useAuthWithCustomEndpoint is true', async () => {
-      const oauthClient = new OAuth2Client();
-      oauthClient.setCredentials({
-        access_token: 'custom-token',
-        expiry_date: Date.now() + 3_600_000,
-      });
-      const auth = new GoogleAuth({authClient: oauthClient});
-      const authRequestSpy = sandbox.spy(auth, 'request');
-
-      let capturedHeaders: Headers | undefined;
-      const mockFetch: GaxiosOptions['fetchImplementation'] = async (
-        _url,
-        init,
-      ) => {
-        capturedHeaders = new Headers(init?.headers);
-        return new Response(JSON.stringify({ok: true}), {
-          status: 200,
-          headers: {'content-type': 'application/json'},
-        });
-      };
-      const gaxios = new Gaxios({fetchImplementation: mockFetch});
-
-      const customTransport = new StorageTransport({
-        apiEndpoint: CUSTOM_ENDPOINT,
-        baseUrl: `${CUSTOM_ENDPOINT}/storage/v1`,
-        authClient: auth,
-        customEndpoint: true,
-        useAuthWithCustomEndpoint: true,
-        projectIdRequired: false,
-        gaxiosInstance: gaxios,
-        retryOptions: defaultRetryOptions,
-        scopes: ['https://www.googleapis.com/auth/cloud-platform'],
-        packageJson: {name: 'test-package', version: '1.0.0'},
-      });
-
-      const res = await customTransport.makeRequest({
-        method: 'GET',
-        url: '/storage/v1/b/my-bucket',
-        responseType: 'json',
-      });
-
-      assert.deepStrictEqual(res.data, {ok: true});
-      assert.strictEqual(authRequestSpy.calledOnce, true);
-      assert.strictEqual(
-        capturedHeaders?.get('authorization'),
-        'Bearer custom-token',
-      );
-    });
-
-    it('should skip universe domain validation when customEndpoint is true and useAuthWithCustomEndpoint is false', async () => {
-      const auth = new GoogleAuth({credentials: OTHER_UNIVERSE_CREDENTIALS});
-      const authRequestStub = sandbox.stub(auth, 'request');
-      const gaxios = new Gaxios();
-      const gaxiosRequestStub = sandbox.stub(gaxios, 'request').resolves({
-        data: {ok: true},
-        headers: new Headers(),
-        status: 200,
-      } as unknown as GaxiosResponse);
-
-      const customTransport = new StorageTransport({
-        apiEndpoint: CUSTOM_ENDPOINT,
-        baseUrl: `${CUSTOM_ENDPOINT}/storage/v1`,
-        authClient: auth,
-        customEndpoint: true,
-        useAuthWithCustomEndpoint: false,
-        gaxiosInstance: gaxios,
-        retryOptions: defaultRetryOptions,
-        scopes: ['https://www.googleapis.com/auth/cloud-platform'],
-        packageJson: {name: 'test-package', version: '1.0.0'},
-      });
-
-      await customTransport.makeRequest({url: '/storage/v1/b/my-bucket'});
-      assert.strictEqual(authRequestStub.called, false);
-      assert.strictEqual(gaxiosRequestStub.calledOnce, true);
-    });
-
-    it('should enforce universe domain validation when customEndpoint is true and useAuthWithCustomEndpoint is true', async () => {
-      const auth = new GoogleAuth({credentials: OTHER_UNIVERSE_CREDENTIALS});
-      const authRequestStub = sandbox.stub(auth, 'request');
-
-      const customTransport = new StorageTransport({
-        apiEndpoint: CUSTOM_ENDPOINT,
-        baseUrl: `${CUSTOM_ENDPOINT}/storage/v1`,
-        authClient: auth,
-        customEndpoint: true,
-        useAuthWithCustomEndpoint: true,
-        retryOptions: defaultRetryOptions,
-        scopes: ['https://www.googleapis.com/auth/cloud-platform'],
-        packageJson: {name: 'test-package', version: '1.0.0'},
-      });
-
-      await assert.rejects(
-        customTransport.makeRequest({url: '/storage/v1/b/my-bucket'}),
+        createCustomTransport({
+          authClient: auth,
+          useAuthWithCustomEndpoint: true,
+        }).makeRequest({url: '/storage/v1/b/my-bucket'}),
         /The configured universe domain \(googleapis\.com\) does not match the universe domain found in the credentials \(example-universe\.test\)/,
       );
-      assert.strictEqual(authRequestStub.called, false);
-    });
+      assert.strictEqual(authReqStub.called, false);
 
-    it('should support PassThroughClient with projectIdRequired false without triggering getProjectId or universe domain errors', async () => {
-      const auth = new GoogleAuth({authClient: new PassThroughClient()});
-      const getProjectIdStub = sandbox
-        .stub(auth, 'getProjectId')
+      const ptAuth = new GoogleAuth({authClient: new PassThroughClient()});
+      const ptGetProjectStub = sandbox
+        .stub(ptAuth, 'getProjectId')
         .rejects(new Error('Could not load the default credentials'));
-      const mockFetch: GaxiosOptions['fetchImplementation'] = async () =>
-        new Response(JSON.stringify({ok: true}), {
-          status: 200,
-          headers: {'content-type': 'application/json'},
-        });
-      const gaxios = new Gaxios({fetchImplementation: mockFetch});
-
-      const customTransport = new StorageTransport({
-        apiEndpoint: CUSTOM_ENDPOINT,
-        baseUrl: `${CUSTOM_ENDPOINT}/storage/v1`,
-        authClient: auth,
-        customEndpoint: true,
+      const ptRes = await createCustomTransport({
+        authClient: ptAuth,
         useAuthWithCustomEndpoint: true,
         projectIdRequired: false,
         universeDomain: OTHER_UNIVERSE,
         gaxiosInstance: gaxios,
-        retryOptions: defaultRetryOptions,
-        scopes: ['https://www.googleapis.com/auth/cloud-platform'],
-        packageJson: {name: 'test-package', version: '1.0.0'},
-      });
-
-      const res = await customTransport.makeRequest({
-        url: '/storage/v1/b/my-bucket',
-        responseType: 'json',
-      });
-      assert.deepStrictEqual(res.data, {ok: true});
-      assert.strictEqual(getProjectIdStub.called, false);
+      }).makeRequest({url: '/storage/v1/b/my-bucket', responseType: 'json'});
+      assert.deepStrictEqual(ptRes.data, {ok: true});
+      assert.strictEqual(ptGetProjectStub.called, false);
     });
 
-    it('should strip exact {{projectId}} query placeholders and reject unresolved path/embedded placeholders without calling getProjectId', async () => {
-      const {auth, getProjectIdStub} = createNoAdcAuth();
-      const capturedUrls: string[] = [];
-      const mockFetch: GaxiosOptions['fetchImplementation'] = async url => {
-        capturedUrls.push(String(url));
-        return new Response(JSON.stringify({ok: true}), {
-          status: 200,
-          headers: {'content-type': 'application/json'},
-        });
-      };
-      const gaxios = new Gaxios({fetchImplementation: mockFetch});
-
-      const transportWithoutProject = new StorageTransport({
-        apiEndpoint: CUSTOM_ENDPOINT,
-        baseUrl: `${CUSTOM_ENDPOINT}/storage/v1`,
-        authClient: auth,
-        customEndpoint: true,
-        projectIdRequired: false,
-        gaxiosInstance: gaxios,
-        retryOptions: defaultRetryOptions,
-        scopes: ['https://www.googleapis.com/auth/cloud-platform'],
-        packageJson: {name: 'test-package', version: '1.0.0'},
-      });
-
-      // Exact {{projectId}} placeholders in non-project query params and arrays are stripped cleanly
-      await transportWithoutProject.makeRequest({
-        url: '/storage/v1/b',
-        queryParameters: {
-          project: '{{projectId}}',
-          userProject: '{{projectId}}',
-          prefix: 'logs/',
-          tags: ['{{projectId}}', 'keep'] as unknown as string,
-          onlyToken: ['{{projectId}}'] as unknown as string,
-        },
-      });
-      assert.strictEqual(
-        capturedUrls[0],
-        `${CUSTOM_ENDPOINT}/storage/v1/b?prefix=logs%2F&tags=keep`,
-      );
-
-      // URL-embedded exact query param placeholder (raw and encoded) is stripped cleanly
-      await transportWithoutProject.makeRequest({
-        url: '/storage/v1/b?project={{projectId}}&prefix=foo',
-      });
-      assert.strictEqual(
-        capturedUrls[1],
-        `${CUSTOM_ENDPOINT}/storage/v1/b?prefix=foo`,
-      );
-
-      await transportWithoutProject.makeRequest({
-        url: new URL(`${CUSTOM_ENDPOINT}/storage/v1/b?project={{projectId}}`),
-      });
-      assert.strictEqual(capturedUrls[2], `${CUSTOM_ENDPOINT}/storage/v1/b`);
-
-      // Path or embedded {{projectId}} placeholders reject before any HTTP request is sent
-      const callCountBeforeReject = capturedUrls.length;
-      await assert.rejects(
-        transportWithoutProject.makeRequest({
-          url: '/storage/v1/projects/{{projectId}}/hmacKeys',
-        }),
-        /projectId is required/,
-      );
-      await assert.rejects(
-        transportWithoutProject.makeRequest({
-          url: new URL(
-            `${CUSTOM_ENDPOINT}/storage/v1/projects/{{projectId}}/b`,
-          ),
-        }),
-        /projectId is required/,
-      );
-      await assert.rejects(
-        transportWithoutProject.makeRequest({
-          url: '/storage/v1/b',
-          queryParameters: {
-            scope: 'projects/{{projectId}}/buckets',
-          },
-        }),
-        /projectId is required/,
-      );
-      await assert.rejects(
-        transportWithoutProject.makeRequest({
-          url: '/storage/v1/b',
-          queryParameters: {
-            scopes: ['projects/{{projectId}}/buckets'] as unknown as string,
-          },
-        }),
-        /projectId is required/,
-      );
-
-      assert.strictEqual(capturedUrls.length, callCountBeforeReject);
-      for (const sentUrl of capturedUrls) {
-        assert.strictEqual(sentUrl.includes('{{projectId}}'), false);
-        assert.strictEqual(
-          sentUrl.includes(encodeURIComponent('{{projectId}}')),
-          false,
-        );
-      }
-      assert.strictEqual(getProjectIdStub.called, false);
-    });
-
-    it('should preserve gaxiosInstance defaults, response interceptors, maxRetries cap, retry:false, and error decoration with per-request interceptors', async () => {
+    it('should preserve defaults, interceptors, timeouts, retries, retry:false, error decoration, and streaming when bypassing auth', async () => {
       const {auth, requestStub, getProjectIdStub} = createNoAdcAuth();
       let attempts = 0;
-      const seenDefaultHeaders: Array<string | null> = [];
-      const seenReqHeaders: Array<string | null> = [];
+      const seenHeaders: Array<Record<string, string | null>> = [];
       const seenTimeouts: Array<number | undefined> = [];
 
-      const mockFetch: GaxiosOptions['fetchImplementation'] = async (
-        _url,
-        init,
-      ) => {
-        attempts++;
-        const hdrs = new Headers(init?.headers);
-        seenDefaultHeaders.push(hdrs.get('x-gaxios-default'));
-        seenReqHeaders.push(hdrs.get('x-per-request'));
-        if (attempts <= 3) {
-          return new Response(
-            JSON.stringify({
-              error: {
-                message: 'Backend unavailable',
-                errors: [{reason: 'backendError'}],
-              },
-            }),
-            {
-              status: 503,
-              headers: {'content-type': 'application/json'},
-            },
-          );
-        }
-        return new Response(JSON.stringify({ok: true}), {
-          status: 200,
-          headers: {'content-type': 'application/json'},
-        });
-      };
-
       const gaxios = new Gaxios({
-        fetchImplementation: mockFetch,
+        fetchImplementation: async (_url, init) => {
+          attempts++;
+          const h = new Headers(init?.headers);
+          seenHeaders.push({
+            def: h.get('x-gaxios-default'),
+            gaxiosReq: h.get('x-gaxios-req'),
+            shared: h.get('x-shared'),
+            perReq: h.get('x-per-request'),
+            auth: h.get('authorization'),
+          });
+          if (attempts <= 3) {
+            return new Response(
+              JSON.stringify({
+                error: {
+                  message: 'Backend unavailable',
+                  errors: [{reason: 'backendError'}],
+                },
+              }),
+              {status: 503, headers: {'content-type': 'application/json'}},
+            );
+          }
+          return new Response(JSON.stringify({ok: true}), {
+            status: 200,
+            headers: {'content-type': 'application/json'},
+          });
+        },
         headers: {'x-gaxios-default': 'from-defaults'},
         timeout: 7777,
       });
-      const responseInterceptorSpy = sandbox.spy(
-        async (res: GaxiosResponse) => res,
-      );
-      gaxios.interceptors.response.add({resolved: responseInterceptorSpy});
 
-      const transport = new StorageTransport({
-        apiEndpoint: CUSTOM_ENDPOINT,
-        baseUrl: `${CUSTOM_ENDPOINT}/storage/v1`,
+      const gaxiosResSpy = sandbox.spy(async (res: GaxiosResponse) => res);
+      gaxios.interceptors.request.add({
+        resolved: async (cfg: GaxiosOptionsPrepared) => {
+          cfg.headers.set('x-gaxios-req', 'from-gaxios-req');
+          return cfg;
+        },
+      });
+      gaxios.interceptors.response.add({resolved: gaxiosResSpy});
+
+      const customTransport = createCustomTransport({
         authClient: auth,
-        customEndpoint: true,
         gaxiosInstance: gaxios,
+        timeout: 12345,
+        interceptors: [
+          {
+            resolved: async (cfg: GaxiosOptionsPrepared) => {
+              cfg.headers.set('x-shared', 'yes');
+              seenTimeouts.push(cfg.timeout);
+              return cfg;
+            },
+          },
+        ],
         retryOptions: {
           ...defaultRetryOptions,
           maxRetries: 2,
           maxRetryDelay: 1,
           retryDelayMultiplier: 1,
         },
-        scopes: ['https://www.googleapis.com/auth/cloud-platform'],
-        packageJson: {name: 'test-package', version: '1.0.0'},
       });
 
-      const reqInterceptor = sandbox.spy(
-        async (config: GaxiosOptionsPrepared) => {
-          seenTimeouts.push(config.timeout);
-          config.headers.set('x-per-request', 'per-req-value');
-          return config;
+      const perReqInterceptor = {
+        resolved: async (cfg: GaxiosOptionsPrepared) => {
+          cfg.headers.set('x-per-request', 'per-req');
+          return cfg;
         },
-      );
+      };
 
-      // Exhausts 1 initial + 2 retries = 3 total attempts and decorates the final error
+      // Exhausts 1 initial + 2 retries = 3 attempts, copies all interceptors/defaults, decorates error
       await assert.rejects(
-        transport.makeRequest({
+        customTransport.makeRequest({
           method: 'GET',
           url: '/storage/v1/b/retry-exhaust',
           responseType: 'json',
-          interceptors: [{resolved: reqInterceptor}],
+          interceptors: [perReqInterceptor],
         }),
         (err: Error & {code?: number; errors?: Array<{reason: string}>}) => {
           assert.strictEqual(err.code, 503);
@@ -1707,198 +1637,67 @@ describe('Storage Transport', () => {
         },
       );
       assert.strictEqual(attempts, 3);
-      assert.deepStrictEqual(seenDefaultHeaders, [
-        'from-defaults',
-        'from-defaults',
-        'from-defaults',
-      ]);
-      assert.deepStrictEqual(seenReqHeaders, [
-        'per-req-value',
-        'per-req-value',
-        'per-req-value',
-      ]);
-      assert.strictEqual(seenTimeouts[0], 7777);
+      assert.strictEqual(seenTimeouts[0], 12345);
+      for (const h of seenHeaders) {
+        assert.deepStrictEqual(h, {
+          def: 'from-defaults',
+          gaxiosReq: 'from-gaxios-req',
+          shared: 'yes',
+          perReq: 'per-req',
+          auth: null,
+        });
+      }
 
-      // Next request succeeds and invokes the copied gaxiosInstance response interceptor
-      const okRes = await transport.makeRequest({
+      // Subsequent request succeeds (invoking response interceptor) and per-request timeout overrides default
+      const okRes = await customTransport.makeRequest({
         method: 'GET',
         url: '/storage/v1/b/ok',
+        timeout: 4567,
         responseType: 'json',
-        interceptors: [{resolved: reqInterceptor}],
+        interceptors: [perReqInterceptor],
       });
       assert.deepStrictEqual(okRes.data, {ok: true});
-      assert.strictEqual(responseInterceptorSpy.calledOnce, true);
+      assert.strictEqual(gaxiosResSpy.calledOnce, true);
+      assert.strictEqual(seenTimeouts[seenTimeouts.length - 1], 4567);
 
-      // reqOpts.retry: false disables retries even for retryable 503 responses
+      // retry: false disables retries on a retryable GET request
       attempts = 0;
       await assert.rejects(
-        transport.makeRequest({
-          method: 'POST',
+        customTransport.makeRequest({
+          method: 'GET',
           url: '/storage/v1/b/no-retry',
           retry: false,
           responseType: 'json',
         }),
-        (err: Error & {code?: number}) => {
-          assert.strictEqual(err.code, 503);
-          return true;
-        },
+        (err: Error & {code?: number}) => err.code === 503,
       );
       assert.strictEqual(attempts, 1);
+
+      // Streaming support via callback on plain Gaxios path
+      const streamGaxios = new Gaxios();
+      const bodyStream = Readable.from(['hello stream']);
+      sandbox.stub(streamGaxios, 'request').resolves({
+        data: bodyStream,
+        headers: new Headers(),
+        status: 200,
+      } as unknown as GaxiosResponse);
+      const streamResult = await new Promise<Readable>((resolve, reject) => {
+        void createCustomTransport({
+          authClient: auth,
+          gaxiosInstance: streamGaxios,
+        }).makeRequest<Readable>(
+          {url: '/storage/v1/b/b/o/f', responseType: 'stream'},
+          (err, data) => (err ? reject(err) : resolve(data!)),
+        );
+      });
+      assert.strictEqual(streamResult, bodyStream);
       assert.strictEqual(requestStub.called, false);
       assert.strictEqual(getProjectIdStub.called, false);
     });
 
-    it('should omit empty query parameter objects while preserving falsy primitive values (0, false, empty string)', async () => {
-      const {auth} = createNoAdcAuth();
-      const capturedUrls: string[] = [];
-      const mockFetch: GaxiosOptions['fetchImplementation'] = async url => {
-        capturedUrls.push(String(url));
-        return new Response(JSON.stringify({}), {
-          status: 200,
-          headers: {'content-type': 'application/json'},
-        });
-      };
-      const gaxios = new Gaxios({fetchImplementation: mockFetch});
-
-      const customTransport = new StorageTransport({
-        apiEndpoint: CUSTOM_ENDPOINT,
-        baseUrl: `${CUSTOM_ENDPOINT}/storage/v1`,
-        authClient: auth,
-        customEndpoint: true,
-        projectIdRequired: false,
-        gaxiosInstance: gaxios,
-        retryOptions: defaultRetryOptions,
-        scopes: ['https://www.googleapis.com/auth/cloud-platform'],
-        packageJson: {name: 'test-package', version: '1.0.0'},
-      });
-
-      await customTransport.makeRequest({
-        url: '/storage/v1/b',
-        queryParameters: {},
-      });
-      await customTransport.makeRequest({
-        url: '/storage/v1/b',
-        queryParameters: {project: undefined},
-      });
-      await customTransport.makeRequest({
-        url: '/storage/v1/b',
-        queryParameters: {permissions: [] as unknown as string},
-      });
-      await customTransport.makeRequest({
-        url: '/storage/v1/b',
-        queryParameters: {
-          project: undefined,
-          maxResults: 0,
-          versions: false,
-          prefix: '',
-          ifGenerationMatch: 0,
-        },
-      });
-
-      assert.strictEqual(capturedUrls[0], `${CUSTOM_ENDPOINT}/storage/v1/b`);
-      assert.strictEqual(capturedUrls[1], `${CUSTOM_ENDPOINT}/storage/v1/b`);
-      assert.strictEqual(capturedUrls[2], `${CUSTOM_ENDPOINT}/storage/v1/b`);
-
-      const falsyUrl = new URL(capturedUrls[3]);
-      assert.strictEqual(falsyUrl.searchParams.has('project'), false);
-      assert.strictEqual(falsyUrl.searchParams.get('maxResults'), '0');
-      assert.strictEqual(falsyUrl.searchParams.get('versions'), 'false');
-      assert.strictEqual(falsyUrl.searchParams.get('prefix'), '');
-      assert.strictEqual(falsyUrl.searchParams.get('ifGenerationMatch'), '0');
-    });
-
-    it('should expose resolved and stripped queryParameters to interceptors on config.queryParameters', async () => {
-      const {auth, getProjectIdStub} = createNoAdcAuth();
-      const observedQueryParameters: Array<
-        Record<string, unknown> | undefined
-      > = [];
-
-      const mockFetch: GaxiosOptions['fetchImplementation'] = async () =>
-        new Response(JSON.stringify({ok: true}), {
-          status: 200,
-          headers: {'content-type': 'application/json'},
-        });
-      const gaxios = new Gaxios({fetchImplementation: mockFetch});
-
-      const inspectInterceptor = sandbox.spy(
-        async (
-          config: GaxiosOptionsPrepared & {
-            queryParameters?: Record<string, unknown>;
-          },
-        ) => {
-          observedQueryParameters.push(
-            config.queryParameters ? {...config.queryParameters} : undefined,
-          );
-          return config;
-        },
-      );
-
-      // 1. Explicit projectId resolves {{projectId}} tokens in config.queryParameters
-      const withProjectTransport = new StorageTransport({
-        apiEndpoint: CUSTOM_ENDPOINT,
-        baseUrl: `${CUSTOM_ENDPOINT}/storage/v1`,
-        authClient: auth,
-        customEndpoint: true,
-        projectId: 'explicit-project',
-        gaxiosInstance: gaxios,
-        retryOptions: defaultRetryOptions,
-        scopes: ['https://www.googleapis.com/auth/cloud-platform'],
-        packageJson: {name: 'test-package', version: '1.0.0'},
-      });
-
-      const rawWithProjectParams = {
-        project: '{{projectId}}',
-        userProject: '{{projectId}}',
-        scope: 'projects/{{projectId}}/buckets',
-      };
-      await withProjectTransport.makeRequest({
-        url: '/storage/v1/b',
-        queryParameters: rawWithProjectParams,
-        interceptors: [{resolved: inspectInterceptor}],
-      });
-
-      // Raw caller object was not mutated, while interceptor observed resolved values
-      assert.strictEqual(rawWithProjectParams.project, '{{projectId}}');
-      assert.deepStrictEqual(observedQueryParameters[0], {
-        project: 'explicit-project',
-        userProject: 'explicit-project',
-        scope: 'projects/explicit-project/buckets',
-      });
-
-      // 2. Omitted projectId strips placeholder keys from config.queryParameters
-      const withoutProjectTransport = new StorageTransport({
-        apiEndpoint: CUSTOM_ENDPOINT,
-        baseUrl: `${CUSTOM_ENDPOINT}/storage/v1`,
-        authClient: auth,
-        customEndpoint: true,
-        projectIdRequired: false,
-        gaxiosInstance: gaxios,
-        retryOptions: defaultRetryOptions,
-        scopes: ['https://www.googleapis.com/auth/cloud-platform'],
-        packageJson: {name: 'test-package', version: '1.0.0'},
-      });
-
-      const rawWithoutProjectParams = {
-        project: '{{projectId}}',
-        userProject: '{{projectId}}',
-        prefix: 'logs/',
-      };
-      await withoutProjectTransport.makeRequest({
-        url: '/storage/v1/b',
-        queryParameters: rawWithoutProjectParams,
-        interceptors: [{resolved: inspectInterceptor}],
-      });
-
-      assert.strictEqual(rawWithoutProjectParams.project, '{{projectId}}');
-      assert.deepStrictEqual(observedQueryParameters[1], {
-        prefix: 'logs/',
-      });
-      assert.strictEqual(inspectInterceptor.calledTwice, true);
-      assert.strictEqual(getProjectIdStub.called, false);
-    });
-
-    it('should strip {{projectId}} placeholder from authOptions and leave projectId undefined in constructor', async () => {
-      const options = {
+    it('should handle {{projectId}} in constructor, URL, params, arrays, interceptors, and lazy getProjectId', async () => {
+      // 1. Constructor strips '{{projectId}}' from authOptions and leaves transport.projectId undefined
+      const ctorOpts = {
         apiEndpoint: CUSTOM_ENDPOINT,
         baseUrl: `${CUSTOM_ENDPOINT}/storage/v1`,
         customEndpoint: true,
@@ -1908,9 +1707,7 @@ describe('Storage Transport', () => {
         scopes: ['https://www.googleapis.com/auth/cloud-platform'],
         packageJson: {name: 'test-package', version: '1.0.0'},
       };
-
-      const placeholderTransport = new StorageTransport(options);
-
+      const placeholderTransport = new StorageTransport(ctorOpts);
       assert.strictEqual(
         (placeholderTransport as unknown as {projectId?: string}).projectId,
         undefined,
@@ -1923,9 +1720,8 @@ describe('Storage Transport', () => {
         )._cachedProjectId,
         null,
       );
-      assert.strictEqual(options.projectId, '{{projectId}}');
-
-      const findProjectIdStub = sandbox
+      assert.strictEqual(ctorOpts.projectId, '{{projectId}}');
+      const findStub = sandbox
         .stub(
           placeholderTransport.authClient as unknown as {
             findAndCacheProjectId: () => Promise<string>;
@@ -1937,7 +1733,239 @@ describe('Storage Transport', () => {
         await placeholderTransport.authClient.getProjectId(),
         'detected-project',
       );
-      assert.strictEqual(findProjectIdStub.calledOnce, true);
+      assert.strictEqual(findStub.calledOnce, true);
+
+      // 2. Explicit, per-request, and unset projectId resolve/strip URL, params, arrays, and interceptor config.queryParameters
+      const {auth, getProjectIdStub} = createNoAdcAuth();
+      const capturedUrls: string[] = [];
+      const observedConfigs: Array<{
+        params?: unknown;
+        queryParameters?: Record<string, unknown>;
+      }> = [];
+      const inspectInterceptor = {
+        resolved: async (
+          cfg: GaxiosOptionsPrepared & {
+            queryParameters?: Record<string, unknown>;
+          },
+        ) => {
+          observedConfigs.push({
+            params: cfg.params,
+            queryParameters: cfg.queryParameters
+              ? {...cfg.queryParameters}
+              : undefined,
+          });
+          return cfg;
+        },
+      };
+      const fetchGaxios = createJsonGaxios({ok: true}, url =>
+        capturedUrls.push(url),
+      );
+
+      const withProject = createCustomTransport({
+        authClient: auth,
+        projectId: 'explicit-project',
+        gaxiosInstance: fetchGaxios,
+      });
+      const rawTags = ['{{projectId}}', 'prefix-{{projectId}}', 'literal'];
+      const rawQuery = {
+        project: undefined,
+        userProject: '{{projectId}}',
+        scope: 'projects/{{projectId}}/buckets',
+        tags: rawTags as unknown as string,
+      };
+      await withProject.makeRequest({
+        url: '/storage/v1/projects/{{projectId}}/hmacKeys',
+        queryParameters: rawQuery,
+        interceptors: [inspectInterceptor],
+      });
+      const expectedResolved = {
+        project: 'explicit-project',
+        userProject: 'explicit-project',
+        scope: 'projects/explicit-project/buckets',
+        tags: ['explicit-project', 'prefix-explicit-project', 'literal'],
+      };
+      assert.deepStrictEqual(observedConfigs[0].params, expectedResolved);
+      assert.deepStrictEqual(
+        observedConfigs[0].queryParameters,
+        expectedResolved,
+      );
+      assert.strictEqual(
+        capturedUrls[0],
+        `${CUSTOM_ENDPOINT}/storage/v1/projects/explicit-project/hmacKeys?project=explicit-project&userProject=explicit-project&scope=projects%2Fexplicit-project%2Fbuckets&tags=explicit-project&tags=prefix-explicit-project&tags=literal`,
+      );
+      assert.deepStrictEqual(rawTags, [
+        '{{projectId}}',
+        'prefix-{{projectId}}',
+        'literal',
+      ]);
+      assert.strictEqual(rawQuery.userProject, '{{projectId}}');
+
+      await withProject.makeRequest({
+        url: new URL(`${CUSTOM_ENDPOINT}/storage/v1/projects/{{projectId}}/b`),
+      });
+      assert.strictEqual(
+        capturedUrls[1],
+        `${CUSTOM_ENDPOINT}/storage/v1/projects/explicit-project/b`,
+      );
+
+      const withoutProject = createCustomTransport({
+        authClient: auth,
+        projectIdRequired: false,
+        gaxiosInstance: fetchGaxios,
+      });
+      const cases: Array<{
+        req: StorageRequestOptions;
+        expectedUrl: string;
+        expectedObserved?: Record<string, unknown>;
+      }> = [
+        {
+          req: {
+            url: '/storage/v1/projects/{{projectId}}/serviceAccount',
+            projectId: 'per-req-project',
+          },
+          expectedUrl: `${CUSTOM_ENDPOINT}/storage/v1/projects/per-req-project/serviceAccount`,
+        },
+        {
+          req: {url: '/storage/v1/b', queryParameters: {project: 'query-proj'}},
+          expectedUrl: `${CUSTOM_ENDPOINT}/storage/v1/b?project=query-proj`,
+        },
+        {
+          req: {
+            url: '/storage/v1/b',
+            queryParameters: {
+              project: '{{projectId}}',
+              userProject: '{{projectId}}',
+              prefix: 'logs/',
+              tags: ['{{projectId}}', 'keep'] as unknown as string,
+              onlyToken: ['{{projectId}}'] as unknown as string,
+            },
+            interceptors: [inspectInterceptor],
+          },
+          expectedUrl: `${CUSTOM_ENDPOINT}/storage/v1/b?prefix=logs%2F&tags=keep`,
+          expectedObserved: {prefix: 'logs/', tags: ['keep']},
+        },
+        {
+          req: {url: '/storage/v1/b?project={{projectId}}&prefix=foo'},
+          expectedUrl: `${CUSTOM_ENDPOINT}/storage/v1/b?prefix=foo`,
+        },
+        {
+          req: {
+            url: new URL(
+              `${CUSTOM_ENDPOINT}/storage/v1/b?project={{projectId}}`,
+            ),
+          },
+          expectedUrl: `${CUSTOM_ENDPOINT}/storage/v1/b`,
+        },
+        {
+          req: {url: '/storage/v1/b', queryParameters: {}},
+          expectedUrl: `${CUSTOM_ENDPOINT}/storage/v1/b`,
+        },
+        {
+          req: {url: '/storage/v1/b', queryParameters: {project: undefined}},
+          expectedUrl: `${CUSTOM_ENDPOINT}/storage/v1/b`,
+        },
+        {
+          req: {
+            url: '/storage/v1/b',
+            queryParameters: {permissions: [] as unknown as string},
+          },
+          expectedUrl: `${CUSTOM_ENDPOINT}/storage/v1/b`,
+        },
+        {
+          req: {
+            url: '/storage/v1/b',
+            queryParameters: {
+              project: undefined,
+              maxResults: 0,
+              versions: false,
+              prefix: '',
+              ifGenerationMatch: 0,
+            },
+          },
+          expectedUrl: `${CUSTOM_ENDPOINT}/storage/v1/b?maxResults=0&versions=false&prefix=&ifGenerationMatch=0`,
+        },
+      ];
+      for (const tc of cases) {
+        await withoutProject.makeRequest(tc.req);
+        assert.strictEqual(
+          capturedUrls[capturedUrls.length - 1],
+          tc.expectedUrl,
+        );
+        if (tc.expectedObserved) {
+          assert.deepStrictEqual(
+            observedConfigs[observedConfigs.length - 1].queryParameters,
+            tc.expectedObserved,
+          );
+        }
+      }
+
+      // 3. Unresolved path and embedded query tokens reject before HTTP (promise & callback mode)
+      const countBeforeReject = capturedUrls.length;
+      for (const req of [
+        {url: '/storage/v1/projects/{{projectId}}/hmacKeys'},
+        {
+          url: new URL(
+            `${CUSTOM_ENDPOINT}/storage/v1/projects/{{projectId}}/b`,
+          ),
+        },
+        {
+          url: '/storage/v1/b',
+          queryParameters: {scope: 'projects/{{projectId}}/buckets'},
+        },
+        {
+          url: '/storage/v1/b',
+          queryParameters: {
+            scopes: ['projects/{{projectId}}/buckets'] as unknown as string,
+          },
+        },
+      ]) {
+        await assert.rejects(
+          withoutProject.makeRequest(req),
+          /projectId is required/,
+        );
+      }
+      let cbCalls = 0;
+      let cbErr: Error | null = null;
+      await withoutProject.makeRequest(
+        {url: '/storage/v1/projects/{{projectId}}/hmacKeys'},
+        err => {
+          cbCalls++;
+          cbErr = err;
+        },
+      );
+      assert.strictEqual(cbCalls, 1);
+      assert.match(cbErr!.message, /projectId is required/);
+      assert.strictEqual(capturedUrls.length, countBeforeReject);
+      assert.strictEqual(getProjectIdStub.called, false);
+
+      // 4. Authenticated transport with projectIdRequired: false lazily calls getProjectId only when needed
+      const lazyAuth = new GoogleAuth();
+      sandbox.stub(lazyAuth, 'getClient').resolves();
+      const lazyReqStub = sandbox.stub(lazyAuth, 'request').resolves({
+        data: {},
+        headers: new Headers(),
+        status: 200,
+      } as unknown as GaxiosResponse);
+      const lazyProjectStub = sandbox
+        .stub(lazyAuth, 'getProjectId')
+        .resolves('detected-project');
+      const lazyTransport = createCustomTransport({
+        apiEndpoint: baseUrl,
+        baseUrl,
+        authClient: lazyAuth,
+        customEndpoint: false,
+        projectIdRequired: false,
+      });
+      await lazyTransport.makeRequest({url: '/storage/v1/b/bucket/o/file'});
+      assert.strictEqual(lazyProjectStub.called, false);
+      await lazyTransport.makeRequest({
+        url: '/storage/v1/b',
+        queryParameters: {project: undefined},
+      });
+      assert.strictEqual(lazyProjectStub.calledOnce, true);
+      assert.deepStrictEqual(lazyReqStub.secondCall.args[0].params, {
+        project: 'detected-project',
+      });
     });
   });
 });

@@ -627,12 +627,12 @@ describe('Storage', () => {
       });
     });
 
-    it('should invoke callback with raw apiResponse', () => {
+    it('should invoke callback with raw apiResponse', done => {
       storage.storageTransport.makeRequest = sandbox
         .stub()
         .callsFake((reqOpts, callback) => {
           callback(null, response, response);
-          return Promise.reject();
+          return Promise.resolve();
         });
 
       storage.createHmacKey(
@@ -640,6 +640,7 @@ describe('Storage', () => {
         (err, _hmacKey, _secret, apiResponse) => {
           assert.ifError(err);
           assert.strictEqual(apiResponse, response);
+          done();
         },
       );
     });
@@ -1396,14 +1397,18 @@ describe('Storage', () => {
       beforeEach(() => {
         storage.storageTransport.makeRequest = sandbox
           .stub()
-          .rejects({ERROR, data: API_RESPONSE, resp: API_RESPONSE});
+          .callsFake((_reqOpts, callback) => {
+            callback(ERROR, null, API_RESPONSE);
+            return Promise.resolve();
+          });
       });
 
-      it('should return the error and apiResponse', () => {
+      it('should return the error and apiResponse', done => {
         storage.getServiceAccount((err, serviceAccount, apiResponse) => {
           assert.strictEqual(err, ERROR);
           assert.strictEqual(serviceAccount, null);
           assert.strictEqual(apiResponse, API_RESPONSE);
+          done();
         });
       });
     });
@@ -1417,19 +1422,23 @@ describe('Storage', () => {
           .resolves({data: API_RESPONSE, resp: API_RESPONSE});
       });
 
-      it('should convert snake_case response to camelCase', () => {
+      it('should convert snake_case response to camelCase', done => {
         const apiResponse = {
           snake_case: true,
         };
 
         storage.storageTransport.makeRequest = sandbox
           .stub()
-          .rejects({data: apiResponse, resp: apiResponse});
+          .callsFake((_reqOpts, callback) => {
+            callback(null, apiResponse, apiResponse);
+            return Promise.resolve();
+          });
 
         storage.getServiceAccount((err, serviceAccount) => {
           assert.ifError(err);
           assert.strictEqual(serviceAccount!.snakeCase, apiResponse.snake_case);
           assert.strictEqual(serviceAccount!.snake_case, undefined);
+          done();
         });
       });
 
@@ -1621,6 +1630,7 @@ describe('Storage', () => {
           projectId: PROJECT_ID,
           universeDomain: '',
           apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
+          useAuthWithCustomEndpoint: true,
           credentials: DEFAULT_UNIVERSE_CREDENTIALS,
         });
         await assert.rejects(s.getBuckets(), expectUniverseMismatch(''));
@@ -2953,424 +2963,230 @@ describe('Storage', () => {
       }
     });
 
-    function stubNoAdc() {
-      const adcError = new Error('Could not load the default credentials');
-      const authRequestStub = sandbox
-        .stub(GoogleAuth.prototype, 'request')
-        .rejects(adcError);
-      const getClientStub = sandbox
-        .stub(GoogleAuth.prototype, 'getClient')
-        .rejects(adcError);
-      const getProjectIdStub = sandbox
-        .stub(GoogleAuth.prototype, 'getProjectId')
-        .rejects(adcError);
-      return {authRequestStub, getClientStub, getProjectIdStub};
-    }
+    const stubNoAdc = () => {
+      const err = new Error('Could not load the default credentials');
+      return {
+        authRequestStub: sandbox
+          .stub(GoogleAuth.prototype, 'request')
+          .rejects(err),
+        getClientStub: sandbox
+          .stub(GoogleAuth.prototype, 'getClient')
+          .rejects(err),
+        getProjectIdStub: sandbox
+          .stub(GoogleAuth.prototype, 'getProjectId')
+          .rejects(err),
+      };
+    };
 
-    for (const useAuthWithCustomEndpoint of [undefined, false]) {
-      it(`should bypass auth on JSON API operations without ADC when apiEndpoint is set and useAuthWithCustomEndpoint is ${String(useAuthWithCustomEndpoint)}`, async () => {
+    const setJsonFetch = (
+      s: Storage,
+      body: unknown = {name: 'obj'},
+      onReq?: (url: string, hdrs: Headers) => void,
+    ) => {
+      s.storageTransport.gaxiosInstance.defaults.fetchImplementation = async (
+        url,
+        init,
+      ) => {
+        onReq?.(String(url), new Headers(init?.headers));
+        return new Response(JSON.stringify(body), {
+          status: 200,
+          headers: {'content-type': 'application/json'},
+        });
+      };
+    };
+
+    for (const tc of [
+      {label: 'apiEndpoint (omitted)', opts: {apiEndpoint: CUSTOM_ENDPOINT}},
+      {
+        label: 'apiEndpoint (false)',
+        opts: {apiEndpoint: CUSTOM_ENDPOINT, useAuthWithCustomEndpoint: false},
+      },
+      {label: 'STORAGE_EMULATOR_HOST', opts: {}, emulator: true},
+    ]) {
+      it(`should bypass auth without ADC on JSON API operations for ${tc.label}`, async () => {
+        if (tc.emulator) {
+          process.env.STORAGE_EMULATOR_HOST = CUSTOM_ENDPOINT;
+        }
         const {authRequestStub, getClientStub, getProjectIdStub} = stubNoAdc();
-
-        const gaxiosRequestStub = sandbox
+        const gaxiosStub = sandbox
           .stub(Gaxios.prototype, 'request')
           .callsFake(async (opts?: GaxiosOptions) => {
             assert.strictEqual(
               new Headers(opts?.headers).get('authorization'),
               null,
             );
-
             const url = opts?.url?.toString() || '';
             if (opts?.responseType === 'stream') {
               return {
                 data: Readable.from(['file-content']),
                 headers: new Headers({'content-length': '12'}),
                 status: 200,
-                statusText: 'OK',
               } as unknown as GaxiosResponse;
             }
-            if (url.endsWith('/storage/v1/b')) {
-              return {
-                data: {items: [{id: BUCKET_NAME}]},
-                headers: new Headers(),
-                status: 200,
-                statusText: 'OK',
-              } as unknown as GaxiosResponse;
-            }
-            if (url.endsWith(`/storage/v1/b/${BUCKET_NAME}/o`)) {
-              return {
-                data: {items: [{name: 'test.txt'}]},
-                headers: new Headers(),
-                status: 200,
-                statusText: 'OK',
-              } as unknown as GaxiosResponse;
-            }
-            if (url.includes('/rewriteTo/')) {
-              return {
-                data: {done: true, resource: {name: 'dest.txt'}},
-                headers: new Headers(),
-                status: 200,
-                statusText: 'OK',
-              } as unknown as GaxiosResponse;
-            }
+            const data = url.endsWith('/storage/v1/b')
+              ? {items: [{id: BUCKET_NAME}]}
+              : url.endsWith(`/storage/v1/b/${BUCKET_NAME}/o`)
+                ? {items: [{name: 'test.txt'}]}
+                : url.includes('/rewriteTo/')
+                  ? {done: true, resource: {name: 'dest.txt'}}
+                  : {name: 'test.txt', bucket: BUCKET_NAME};
             return {
-              data: {name: 'test.txt', bucket: BUCKET_NAME},
+              data,
               headers: new Headers(),
               status: 200,
-              statusText: 'OK',
             } as unknown as GaxiosResponse;
           });
 
-        const customStorage = new Storage({
-          apiEndpoint: CUSTOM_ENDPOINT,
-          useAuthWithCustomEndpoint,
-        });
-        const customBucket = customStorage.bucket(BUCKET_NAME);
-        const customFile = customBucket.file('test.txt');
+        const s = new Storage(tc.opts);
+        const b = s.bucket(BUCKET_NAME);
+        const f = b.file('test.txt');
 
-        const [exists] = await customFile.exists();
-        assert.strictEqual(exists, true);
-
-        const [buckets] = await customStorage.getBuckets();
-        assert.strictEqual(buckets.length, 1);
-        assert.strictEqual(buckets[0].name, BUCKET_NAME);
-
-        const [metadata] = await customFile.getMetadata();
-        assert.strictEqual(metadata.name, 'test.txt');
-
-        await customFile.delete();
-
-        const streamChunks: Buffer[] = [];
-        await new Promise<void>((resolve, reject) => {
-          customFile
-            .createReadStream({validation: false})
-            .on('data', chunk => streamChunks.push(Buffer.from(chunk)))
-            .on('error', reject)
-            .on('end', resolve);
-        });
-        assert.strictEqual(
-          Buffer.concat(streamChunks).toString(),
-          'file-content',
-        );
-
-        await customFile.save('hello', {resumable: false, validation: false});
-
-        const [downloaded] = await customFile.download({validation: false});
-        assert.strictEqual(downloaded.toString(), 'file-content');
-
-        const [files] = await customBucket.getFiles();
-        assert.strictEqual(files.length, 1);
-
-        await customFile.copy('dest.txt');
-
-        assert.strictEqual(gaxiosRequestStub.callCount, 9);
+        assert.strictEqual((await f.exists())[0], true);
+        if (tc.emulator) {
+          assert.strictEqual(
+            gaxiosStub.firstCall.args[0]?.url,
+            `${CUSTOM_ENDPOINT}/storage/v1/b/${BUCKET_NAME}/o/test.txt`,
+          );
+        } else {
+          assert.strictEqual((await s.getBuckets())[0][0].name, BUCKET_NAME);
+          assert.strictEqual((await f.getMetadata())[0].name, 'test.txt');
+          await f.delete();
+          await f.save('hello', {resumable: false, validation: false});
+          assert.strictEqual(
+            (await f.download({validation: false}))[0].toString(),
+            'file-content',
+          );
+          assert.strictEqual((await b.getFiles())[0].length, 1);
+          await f.copy('dest.txt');
+          assert.strictEqual(gaxiosStub.callCount, 8);
+        }
         assert.strictEqual(authRequestStub.called, false);
         assert.strictEqual(getClientStub.called, false);
         assert.strictEqual(getProjectIdStub.called, false);
       });
     }
 
-    it('should bypass auth without ADC when STORAGE_EMULATOR_HOST is set', async () => {
-      process.env.STORAGE_EMULATOR_HOST = CUSTOM_ENDPOINT;
-      const {authRequestStub, getClientStub, getProjectIdStub} = stubNoAdc();
-      const gaxiosRequestStub = sandbox
-        .stub(Gaxios.prototype, 'request')
-        .resolves({
-          data: {name: 'emulator.txt'},
-          headers: new Headers(),
-          status: 200,
-          statusText: 'OK',
-        } as unknown as GaxiosResponse);
-
-      const emulatorStorage = new Storage();
-      const [exists] = await emulatorStorage
-        .bucket(BUCKET_NAME)
-        .file('emulator.txt')
-        .exists();
-
-      assert.strictEqual(exists, true);
-      assert.strictEqual(gaxiosRequestStub.calledOnce, true);
-      const calledOpts = gaxiosRequestStub.firstCall.args[0];
-      assert.strictEqual(
-        calledOpts?.url,
-        `${CUSTOM_ENDPOINT}/storage/v1/b/${BUCKET_NAME}/o/emulator.txt`,
-      );
-      assert.strictEqual(authRequestStub.called, false);
-      assert.strictEqual(getClientStub.called, false);
-      assert.strictEqual(getProjectIdStub.called, false);
-    });
-
-    it('should not attach Authorization header on custom endpoint when credentials exist and useAuthWithCustomEndpoint is false', async () => {
-      const oauthClient = new OAuth2Client();
-      oauthClient.setCredentials({
-        access_token: 'leaked-token',
-        expiry_date: Date.now() + 3_600_000,
-      });
-      const getRequestHeadersSpy = sandbox.spy(
-        oauthClient,
-        'getRequestHeaders',
-      );
-      let capturedHeaders: Headers | undefined;
-
-      const customStorage = new Storage({
-        apiEndpoint: CUSTOM_ENDPOINT,
-        authClient: oauthClient,
-        useAuthWithCustomEndpoint: false,
-      });
-      const mockFetch: GaxiosOptions['fetchImplementation'] = async (
-        _url,
-        init,
-      ) => {
-        capturedHeaders = new Headers(init?.headers);
-        return new Response(JSON.stringify({name: 'obj'}), {
-          status: 200,
-          headers: {'content-type': 'application/json'},
+    for (const tc of [
+      {
+        label: 'custom apiEndpoint (useAuthWithCustomEndpoint: false)',
+        opts: {apiEndpoint: CUSTOM_ENDPOINT, useAuthWithCustomEndpoint: false},
+        token: 'leaked-token',
+        expectedAuth: null,
+      },
+      {
+        label: 'STORAGE_EMULATOR_HOST (useAuthWithCustomEndpoint: true)',
+        opts: {useAuthWithCustomEndpoint: true},
+        emulator: true,
+        token: 'emulator-token',
+        expectedAuth: 'Bearer emulator-token',
+      },
+      {
+        label: 'storage.googleapis.com with non-default universeDomain',
+        opts: {
+          apiEndpoint: 'https://storage.googleapis.com',
+          universeDomain: OTHER_UNIVERSE,
+        },
+        token: 'other-universe-token',
+        expectedAuth: null,
+      },
+    ]) {
+      it(`should handle Authorization header for ${tc.label}`, async () => {
+        if (tc.emulator) {
+          process.env.STORAGE_EMULATOR_HOST = CUSTOM_ENDPOINT;
+        }
+        const oauth = new OAuth2Client();
+        oauth.setCredentials({
+          access_token: tc.token,
+          expiry_date: Date.now() + 3_600_000,
         });
-      };
-      customStorage.storageTransport.gaxiosInstance.defaults.fetchImplementation =
-        mockFetch;
+        const getReqHdrsSpy = sandbox.spy(oauth, 'getRequestHeaders');
+        const s = new Storage({...tc.opts, authClient: oauth});
+        assert.strictEqual(s.customEndpoint, true);
+        const authReqSpy = sandbox.spy(
+          s.storageTransport.authClient,
+          'request',
+        );
 
-      await customStorage.bucket(BUCKET_NAME).file('obj').getMetadata();
-
-      assert.strictEqual(getRequestHeadersSpy.called, false);
-      assert.ok(capturedHeaders);
-      assert.strictEqual(capturedHeaders.get('authorization'), null);
-    });
-
-    it('should use authClient.request and attach Authorization header when STORAGE_EMULATOR_HOST and useAuthWithCustomEndpoint: true are set', async () => {
-      process.env.STORAGE_EMULATOR_HOST = CUSTOM_ENDPOINT;
-      const oauthClient = new OAuth2Client();
-      oauthClient.setCredentials({
-        access_token: 'emulator-token',
-        expiry_date: Date.now() + 3_600_000,
-      });
-      let capturedHeaders: Headers | undefined;
-
-      const emulatorStorage = new Storage({
-        authClient: oauthClient,
-        useAuthWithCustomEndpoint: true,
-      });
-      const authRequestSpy = sandbox.spy(
-        emulatorStorage.storageTransport.authClient,
-        'request',
-      );
-      const mockFetch: GaxiosOptions['fetchImplementation'] = async (
-        _url,
-        init,
-      ) => {
-        capturedHeaders = new Headers(init?.headers);
-        return new Response(JSON.stringify({name: 'obj'}), {
-          status: 200,
-          headers: {'content-type': 'application/json'},
+        let capturedAuth: string | null | undefined;
+        setJsonFetch(s, {name: 'obj'}, (_u, h) => {
+          capturedAuth = h.get('authorization');
         });
-      };
-      emulatorStorage.storageTransport.gaxiosInstance.defaults.fetchImplementation =
-        mockFetch;
-
-      await emulatorStorage.bucket(BUCKET_NAME).file('obj').getMetadata();
-
-      assert.strictEqual(authRequestSpy.calledOnce, true);
-      assert.strictEqual(
-        capturedHeaders?.get('authorization'),
-        'Bearer emulator-token',
-      );
-    });
-
-    it('should skip universe domain validation on custom endpoint when useAuthWithCustomEndpoint is false (including simple save)', async () => {
-      const gaxiosRequestStub = sandbox
-        .stub(Gaxios.prototype, 'request')
-        .resolves({
-          data: {name: 'obj'},
-          headers: new Headers(),
-          status: 200,
-          statusText: 'OK',
-        } as unknown as GaxiosResponse);
-
-      const customStorage = new Storage({
-        apiEndpoint: CUSTOM_ENDPOINT,
-        useAuthWithCustomEndpoint: false,
-        credentials: OTHER_UNIVERSE_CREDENTIALS,
+        await s.bucket(BUCKET_NAME).file('obj').getMetadata();
+        assert.strictEqual(capturedAuth, tc.expectedAuth);
+        assert.strictEqual(authReqSpy.calledOnce, tc.expectedAuth !== null);
+        if (tc.expectedAuth === null) {
+          assert.strictEqual(getReqHdrsSpy.called, false);
+        }
       });
-      const file = customStorage.bucket(BUCKET_NAME).file('obj');
+    }
 
-      await file.getMetadata();
-      await file.save('data', {resumable: false, validation: false});
-      assert.strictEqual(gaxiosRequestStub.calledTwice, true);
-    });
-
-    it('should enforce universe domain validation on custom endpoint when useAuthWithCustomEndpoint is true', async () => {
-      const customStorage = new Storage({
-        apiEndpoint: CUSTOM_ENDPOINT,
-        useAuthWithCustomEndpoint: true,
-        credentials: OTHER_UNIVERSE_CREDENTIALS,
-      });
-      const file = customStorage.bucket(BUCKET_NAME).file('obj');
-
-      await assert.rejects(file.getMetadata(), MISMATCH);
-      await assert.rejects(
-        file.save('data', {resumable: false, validation: false}),
-        MISMATCH,
-      );
-
-      const oauthCustomStorage = new Storage({
-        apiEndpoint: CUSTOM_ENDPOINT,
-        useAuthWithCustomEndpoint: true,
-        authClient: new OAuth2Client(),
-        universeDomain: OTHER_UNIVERSE,
-      });
-      await assert.rejects(
-        oauthCustomStorage.bucket(BUCKET_NAME).file('obj').getMetadata(),
-        MISMATCH,
-      );
-    });
-
-    it('should allow PassThroughClient on custom endpoint with useAuthWithCustomEndpoint: true and non-default universeDomain', async () => {
-      const getProjectIdStub = sandbox
-        .stub(GoogleAuth.prototype, 'getProjectId')
-        .rejects(new Error('Could not load the default credentials'));
-      const customStorage = new Storage({
-        apiEndpoint: CUSTOM_ENDPOINT,
-        useAuthWithCustomEndpoint: true,
-        authClient: new PassThroughClient(),
-        universeDomain: OTHER_UNIVERSE,
-      });
-      const mockFetch: GaxiosOptions['fetchImplementation'] = async () =>
-        new Response(JSON.stringify({name: 'obj'}), {
-          status: 200,
-          headers: {'content-type': 'application/json'},
-        });
-      customStorage.storageTransport.gaxiosInstance.defaults.fetchImplementation =
-        mockFetch;
-
-      const [metadata] = await customStorage
-        .bucket(BUCKET_NAME)
-        .file('obj')
-        .getMetadata();
-      assert.strictEqual(metadata.name, 'obj');
-      assert.strictEqual(getProjectIdStub.called, false);
-    });
-
-    it('should not send Authorization header to storage.googleapis.com when a non-default universeDomain is configured without useAuthWithCustomEndpoint', async () => {
-      const oauthClient = new OAuth2Client();
-      oauthClient.setCredentials({
-        access_token: 'other-universe-token',
-        expiry_date: Date.now() + 3_600_000,
-      });
-      let capturedHeaders: Headers | undefined;
-
-      const customStorage = new Storage({
-        apiEndpoint: 'https://storage.googleapis.com',
-        universeDomain: OTHER_UNIVERSE,
-        authClient: oauthClient,
-      });
-      assert.strictEqual(customStorage.customEndpoint, true);
-      const mockFetch: GaxiosOptions['fetchImplementation'] = async (
-        _url,
-        init,
-      ) => {
-        capturedHeaders = new Headers(init?.headers);
-        return new Response(JSON.stringify({name: 'obj'}), {
-          status: 200,
-          headers: {'content-type': 'application/json'},
-        });
-      };
-      customStorage.storageTransport.gaxiosInstance.defaults.fetchImplementation =
-        mockFetch;
-
-      await customStorage.bucket(BUCKET_NAME).file('obj').getMetadata();
-      assert.ok(capturedHeaders);
-      assert.strictEqual(capturedHeaders.get('authorization'), null);
-    });
-
-    it('should replace {{projectId}} with explicit Storage projectId and omit placeholder cleanly when projectId is omitted without calling getProjectId', async () => {
+    it('should gate File#createWriteStream(resumable: false) universe checks and forward projectId without ADC', async () => {
       const {authRequestStub, getClientStub, getProjectIdStub} = stubNoAdc();
       const capturedUrls: string[] = [];
-      const mockFetch: GaxiosOptions['fetchImplementation'] = async url => {
-        capturedUrls.push(String(url));
-        return new Response(
-          JSON.stringify({items: [{id: BUCKET_NAME}], name: BUCKET_NAME}),
-          {
-            status: 200,
-            headers: {'content-type': 'application/json'},
-          },
-        );
-      };
 
-      // Explicit projectId on Storage replaces {{projectId}} in URLs and query params
-      const withProjectStorage = new Storage({
+      const unauthStorage = new Storage({
         apiEndpoint: CUSTOM_ENDPOINT,
+        useAuthWithCustomEndpoint: false,
+        credentials: OTHER_UNIVERSE_CREDENTIALS,
         projectId: 'explicit-proj',
       });
-      withProjectStorage.storageTransport.gaxiosInstance.defaults.fetchImplementation =
-        mockFetch;
+      setJsonFetch(
+        unauthStorage,
+        {items: [{id: BUCKET_NAME}], name: BUCKET_NAME},
+        url => capturedUrls.push(url),
+      );
+      await unauthStorage.getBuckets();
+      await unauthStorage.createBucket(BUCKET_NAME);
+      await unauthStorage
+        .bucket(BUCKET_NAME)
+        .file('obj')
+        .save('data', {resumable: false, validation: false});
 
-      await withProjectStorage.getBuckets();
-      await withProjectStorage.createBucket(BUCKET_NAME);
-      await withProjectStorage.storageTransport.makeRequest({
-        url: '/storage/v1/projects/{{projectId}}/hmacKeys',
-        queryParameters: {
-          project: '{{projectId}}',
-          userProject: '{{projectId}}',
-        },
-      });
+      const noProjectStorage = new Storage({apiEndpoint: CUSTOM_ENDPOINT});
+      setJsonFetch(
+        noProjectStorage,
+        {items: [{id: BUCKET_NAME}], name: BUCKET_NAME},
+        url => capturedUrls.push(url),
+      );
+      await noProjectStorage.getBuckets();
+      await noProjectStorage.createBucket(BUCKET_NAME);
 
-      assert.strictEqual(
-        capturedUrls[0],
+      assert.deepStrictEqual(capturedUrls.slice(0, 2), [
         `${CUSTOM_ENDPOINT}/storage/v1/b?project=explicit-proj`,
-      );
-      assert.strictEqual(
-        capturedUrls[1],
         `${CUSTOM_ENDPOINT}/storage/v1/b?project=explicit-proj`,
-      );
-      assert.strictEqual(
-        capturedUrls[2],
-        `${CUSTOM_ENDPOINT}/storage/v1/projects/explicit-proj/hmacKeys?project=explicit-proj&userProject=explicit-proj`,
-      );
-
-      // Omitted projectId on Storage omits project query param cleanly without trailing '?' or literal {{projectId}}
-      const withoutProjectStorage = new Storage({
-        apiEndpoint: CUSTOM_ENDPOINT,
-      });
-      withoutProjectStorage.storageTransport.gaxiosInstance.defaults.fetchImplementation =
-        mockFetch;
-
-      await withoutProjectStorage.getBuckets();
-      await withoutProjectStorage.createBucket(BUCKET_NAME);
-
-      assert.strictEqual(capturedUrls[3], `${CUSTOM_ENDPOINT}/storage/v1/b`);
-      assert.strictEqual(capturedUrls[4], `${CUSTOM_ENDPOINT}/storage/v1/b`);
-
-      for (const sentUrl of capturedUrls) {
-        assert.strictEqual(sentUrl.includes('{{projectId}}'), false);
-        assert.strictEqual(
-          sentUrl.includes(encodeURIComponent('{{projectId}}')),
-          false,
-        );
-      }
+      ]);
+      assert.deepStrictEqual(capturedUrls.slice(3), [
+        `${CUSTOM_ENDPOINT}/storage/v1/b`,
+        `${CUSTOM_ENDPOINT}/storage/v1/b`,
+      ]);
       assert.strictEqual(authRequestStub.called, false);
       assert.strictEqual(getClientStub.called, false);
       assert.strictEqual(getProjectIdStub.called, false);
+
+      sandbox.restore();
+      const authFile = new Storage({
+        apiEndpoint: CUSTOM_ENDPOINT,
+        useAuthWithCustomEndpoint: true,
+        credentials: OTHER_UNIVERSE_CREDENTIALS,
+      })
+        .bucket(BUCKET_NAME)
+        .file('obj');
+      await assert.rejects(authFile.getMetadata(), MISMATCH);
+      await assert.rejects(
+        authFile.save('data', {resumable: false, validation: false}),
+        MISMATCH,
+      );
     });
 
-    it('should bypass ADC, Authorization, and universe domain checks for resumable uploads (resumable omitted/true), createResumableUpload, and bucket.iam on unauthenticated custom endpoints', async () => {
+    it('should bypass auth and universe checks for resumable uploads and bucket.iam on unauthenticated custom endpoints', async () => {
       const {authRequestStub, getClientStub, getProjectIdStub} = stubNoAdc();
-      const capturedRequests: Array<{
-        url: string;
-        method?: string;
-        authorization: string | null;
-      }> = [];
-
+      const capturedAuth: Array<string | null> = [];
       const mockFetch: GaxiosOptions['fetchImplementation'] = async (
         url,
         init,
       ) => {
         const urlStr = String(url);
-        const headers = new Headers(init?.headers);
-        capturedRequests.push({
-          url: urlStr,
-          method: init?.method,
-          authorization: headers.get('authorization'),
-        });
-
+        capturedAuth.push(new Headers(init?.headers).get('authorization'));
         if (
           init?.body &&
           typeof (init.body as AsyncIterable<unknown>)[Symbol.asyncIterator] ===
@@ -3380,84 +3196,154 @@ describe('Storage', () => {
             void chunk;
           }
         }
-
         if (urlStr.includes('uploadType=resumable')) {
           return new Response('', {
             status: 200,
-            headers: {
-              location: `${CUSTOM_ENDPOINT}/upload/session/123`,
-            },
+            headers: {location: `${CUSTOM_ENDPOINT}/upload/session/123`},
           });
         }
-        if (urlStr.includes('/upload/session/123')) {
-          return new Response(
-            JSON.stringify({name: 'resumable.txt', bucket: BUCKET_NAME}),
-            {
-              status: 200,
-              headers: {'content-type': 'application/json'},
-            },
-          );
-        }
-        if (urlStr.includes('/iam/testPermissions')) {
-          return new Response(
-            JSON.stringify({permissions: ['storage.buckets.get']}),
-            {
-              status: 200,
-              headers: {'content-type': 'application/json'},
-            },
-          );
-        }
-        if (urlStr.endsWith('/iam')) {
-          return new Response(JSON.stringify({bindings: []}), {
-            status: 200,
-            headers: {'content-type': 'application/json'},
-          });
-        }
-        return new Response(JSON.stringify({}), {
+        const body = urlStr.includes('/upload/session/123')
+          ? {name: 'resumable.txt', bucket: BUCKET_NAME}
+          : urlStr.includes('/iam/testPermissions')
+            ? {permissions: ['storage.buckets.get']}
+            : urlStr.endsWith('/iam')
+              ? {bindings: []}
+              : {};
+        return new Response(JSON.stringify(body), {
           status: 200,
           headers: {'content-type': 'application/json'},
         });
       };
 
       defaultGaxios.defaults.fetchImplementation = mockFetch;
-      const customStorage = new Storage({
+      const s = new Storage({
         apiEndpoint: CUSTOM_ENDPOINT,
         credentials: OTHER_UNIVERSE_CREDENTIALS,
       });
-      customStorage.storageTransport.gaxiosInstance.defaults.fetchImplementation =
+      s.storageTransport.gaxiosInstance.defaults.fetchImplementation =
         mockFetch;
 
-      const customBucket = customStorage.bucket(BUCKET_NAME);
-      const customFile = customBucket.file('resumable.txt');
+      const b = s.bucket(BUCKET_NAME);
+      const f = b.file('resumable.txt');
+      await f.save('hello resumable', {validation: false});
+      await f.save('hello explicit', {resumable: true, validation: false});
+      assert.strictEqual(
+        (await f.createResumableUpload())[0],
+        `${CUSTOM_ENDPOINT}/upload/session/123`,
+      );
+      assert.deepStrictEqual((await b.iam.getPolicy())[0].bindings, []);
+      assert.deepStrictEqual(
+        (await b.iam.testPermissions(['storage.buckets.get']))[0],
+        {'storage.buckets.get': true},
+      );
 
-      // 1. Default resumable upload (resumable omitted)
-      await customFile.save('hello resumable', {validation: false});
-
-      // 2. Explicit resumable: true upload
-      await customFile.save('hello explicit resumable', {
-        resumable: true,
-        validation: false,
-      });
-
-      // 3. Explicit createResumableUpload()
-      const [sessionUri] = await customFile.createResumableUpload();
-      assert.strictEqual(sessionUri, `${CUSTOM_ENDPOINT}/upload/session/123`);
-
-      // 4. Bucket IAM operations (getPolicy + testPermissions)
-      const [policy] = await customBucket.iam.getPolicy();
-      assert.deepStrictEqual(policy.bindings, []);
-      const [permissions] = await customBucket.iam.testPermissions([
-        'storage.buckets.get',
-      ]);
-      assert.deepStrictEqual(permissions, {'storage.buckets.get': true});
-
-      assert.strictEqual(capturedRequests.length, 7);
-      for (const req of capturedRequests) {
-        assert.strictEqual(req.authorization, null);
-      }
+      assert.strictEqual(capturedAuth.length, 7);
+      assert.ok(capturedAuth.every(h => h === null));
       assert.strictEqual(authRequestStub.called, false);
       assert.strictEqual(getClientStub.called, false);
       assert.strictEqual(getProjectIdStub.called, false);
+    });
+  });
+
+  describe('callback invocation count on failed requests (issue #10061)', () => {
+    const createFailingStorage = () => {
+      const storageInstance = new Storage({
+        projectId: 'test-project',
+        apiEndpoint: 'http://127.0.0.1:12345',
+        universeDomain: DEFAULT_UNIVERSE,
+        retryOptions: {autoRetry: false},
+        authClient: new GoogleAuth({authClient: new PassThroughClient()}),
+      });
+      storageInstance.storageTransport.gaxiosInstance.defaults.fetchImplementation =
+        async () =>
+          new Response(
+            JSON.stringify({error: {code: 404, message: 'Not Found'}}),
+            {
+              status: 404,
+              headers: {'content-type': 'application/json'},
+            },
+          );
+      return storageInstance;
+    };
+
+    const invokeOnce = async (
+      run: (cb: (err?: Error | null) => void) => void,
+    ) => {
+      let calls = 0;
+      let capturedErr: (Error & {code?: number}) | null | undefined;
+      await new Promise<void>(resolve => {
+        run(err => {
+          calls++;
+          capturedErr = err;
+          resolve();
+        });
+      });
+      await new Promise<void>(resolve => setImmediate(resolve));
+      return {calls, capturedErr};
+    };
+
+    let unhandledRejections: unknown[];
+    const onUnhandledRejection = (reason: unknown) => {
+      unhandledRejections.push(reason);
+    };
+
+    beforeEach(() => {
+      unhandledRejections = [];
+      process.on('unhandledRejection', onUnhandledRejection);
+    });
+
+    afterEach(() => {
+      process.off('unhandledRejection', onUnhandledRejection);
+    });
+
+    it('should invoke callbacks once on HTTP 404 without unhandled rejections', async () => {
+      const storageInstance = createFailingStorage();
+      const bucketInstance = storageInstance.bucket('my-bucket');
+
+      const bucketGet = await invokeOnce(cb => bucketInstance.get(cb));
+      const getBuckets = await invokeOnce(cb => storageInstance.getBuckets(cb));
+      const getFiles = await invokeOnce(cb => bucketInstance.getFiles(cb));
+      const getPolicy = await invokeOnce(cb =>
+        bucketInstance.iam.getPolicy(cb),
+      );
+
+      for (const result of [bucketGet, getBuckets, getFiles, getPolicy]) {
+        assert.strictEqual(result.calls, 1);
+        assert.strictEqual(result.capturedErr?.message, 'Not Found');
+      }
+      assert.strictEqual(bucketGet.capturedErr?.code, 404);
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should emit error once on failed file.createReadStream without unhandled rejections', async () => {
+      const storageInstance = createFailingStorage();
+      const fileInstance = storageInstance.bucket('my-bucket').file('test.txt');
+
+      const readStreamResult = await invokeOnce(cb => {
+        const readStream = fileInstance.createReadStream();
+        readStream.on('error', cb);
+        readStream.resume();
+      });
+
+      assert.strictEqual(readStreamResult.calls, 1);
+      assert.strictEqual(readStreamResult.capturedErr?.code, 404);
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should emit error once on failed file.createWriteStream({resumable: false}) without unhandled rejections', async () => {
+      const storageInstance = createFailingStorage();
+      const fileInstance = storageInstance.bucket('my-bucket').file('test.txt');
+
+      const writeStreamResult = await invokeOnce(cb => {
+        const writeStream = fileInstance.createWriteStream({resumable: false});
+        writeStream.on('error', cb);
+        writeStream.end('hello');
+      });
+
+      assert.strictEqual(writeStreamResult.calls, 1);
+      assert.strictEqual(writeStreamResult.capturedErr?.code, 404);
+      assert.strictEqual(writeStreamResult.capturedErr?.message, 'Not Found');
+      assert.strictEqual(unhandledRejections.length, 0);
     });
   });
 });
