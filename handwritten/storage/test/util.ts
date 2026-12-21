@@ -38,6 +38,7 @@ import {
   resolveConfiguredUniverseDomain,
   sanitizeEndpoint,
   assertUniverseDomainIfKnown,
+  setErrorProperty,
   signBlob,
 } from '../src/util.js';
 import {BucketExceptionMessages} from '../src/bucket.js';
@@ -1787,6 +1788,47 @@ describe('universe domain', () => {
     });
   });
 
+  describe('setErrorProperty', () => {
+    it('should redefine a configurable read-only property in place via Object.defineProperty', () => {
+      const err = new Error('Original');
+      Object.defineProperty(err, 'code', {
+        value: 500,
+        writable: false,
+        enumerable: true,
+        configurable: true,
+      });
+
+      const result = setErrorProperty(err, 'code', 401);
+
+      assert.strictEqual(result, err);
+      assert.strictEqual((result as Error & {code?: number}).code, 401);
+      const desc = Object.getOwnPropertyDescriptor(result, 'code');
+      assert.strictEqual(desc?.writable, true);
+      assert.strictEqual(desc?.enumerable, true);
+      assert.strictEqual(desc?.configurable, true);
+    });
+
+    it('should fall back to Object.defineProperty when a no-op setter ignores assignment', () => {
+      const err = new Error('Original');
+      Object.defineProperty(err, 'message', {
+        get: () => 'Immutable getter value',
+        set: () => {},
+        enumerable: false,
+        configurable: true,
+      });
+
+      const result = setErrorProperty(err, 'message', 'Updated message', false);
+
+      assert.strictEqual(result, err);
+      assert.strictEqual(result.message, 'Updated message');
+      const desc = Object.getOwnPropertyDescriptor(result, 'message');
+      assert.strictEqual(desc?.value, 'Updated message');
+      assert.strictEqual(desc?.writable, true);
+      assert.strictEqual(desc?.enumerable, false);
+      assert.strictEqual(desc?.configurable, true);
+    });
+  });
+
   describe('augmentError', () => {
     const cpuStarvationHint =
       ' (Hint: This may be caused by severe CPU starvation or network throttling in constrained environments like Kubernetes.)';
@@ -1827,16 +1869,77 @@ describe('universe domain', () => {
       });
     }
 
-    for (const unrelatedTlsMessage of [
+    for (const unrelatedMessage of [
       'TLS certificate verification failed',
       'TLSv1 alert protocol version',
       'TLS protocol error',
       'TLS handshake failed: wrong version number',
+      'socket disconnected',
+      'connection timeout',
+      'request timed out',
     ]) {
-      it(`should not append CPU starvation hint for unrelated TLS cause: "${unrelatedTlsMessage}"`, () => {
-        const fetchError = createFetchError(new Error(unrelatedTlsMessage));
+      it(`should not append CPU starvation hint for non-matching cause: "${unrelatedMessage}"`, () => {
+        const fetchError = createFetchError(new Error(unrelatedMessage));
         const augmented = augmentError(fetchError);
         assert.strictEqual(augmented.message, 'fetch failed');
+      });
+    }
+
+    for (const primitiveOrNull of [null, undefined, 401, 'fetch failed']) {
+      it(`should return ${String(primitiveOrNull)} unchanged`, () => {
+        assert.strictEqual(augmentError(primitiveOrNull), primitiveOrNull);
+      });
+    }
+
+    it('should append 401 hint when error has a missing or non-string message', () => {
+      const missingMessageErr = {status: 401} as {
+        status: number;
+        message?: unknown;
+      };
+      const augmentedMissing = augmentError(missingMessageErr);
+      assert.strictEqual(augmentedMissing, missingMessageErr);
+      assert.strictEqual(augmentedMissing.message, tokenExpirationHint);
+
+      const nonStringMessageErr = {code: 401, message: 123} as {
+        code: number;
+        message?: unknown;
+      };
+      const augmentedNonString = augmentError(nonStringMessageErr);
+      assert.strictEqual(augmentedNonString, nonStringMessageErr);
+      assert.strictEqual(augmentedNonString.message, tokenExpirationHint);
+    });
+
+    for (const [label, createError] of [
+      [
+        "status: '401'",
+        () => Object.assign(new Error('Invalid Credentials'), {status: '401'}),
+      ],
+      [
+        "code: '401'",
+        () => Object.assign(new Error('Invalid Credentials'), {code: '401'}),
+      ],
+      [
+        'response.status: 401',
+        () =>
+          Object.assign(new Error('Invalid Credentials'), {
+            response: {status: 401},
+          }),
+      ],
+      [
+        "response.status: '401'",
+        () =>
+          Object.assign(new Error('Invalid Credentials'), {
+            response: {status: '401'},
+          }),
+      ],
+    ] as const) {
+      it(`should append 401 hint when error has ${label}`, () => {
+        const err = createError();
+        const augmented = augmentError(err);
+        assert.strictEqual(
+          augmented.message,
+          `Invalid Credentials${tokenExpirationHint}`,
+        );
       });
     }
 

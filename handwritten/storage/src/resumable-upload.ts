@@ -1234,7 +1234,7 @@ export class Upload extends Writable {
         err.errors = [resp?.data];
       }
 
-      this.destroy(err);
+      this.destroy(augmentError(err));
     } else if (this.isSuccessfulResponse(resp.status)) {
       const serverCrc32c = resp.data.crc32c;
       const serverMd5 = resp.data.md5Hash;

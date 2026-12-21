@@ -508,11 +508,16 @@ function isTlsDisconnectOrTimeoutMessage(message: string): boolean {
   );
 }
 
+function isUnauthorizedStatus(value: unknown): boolean {
+  return value === 401 || value === '401';
+}
+
 /**
  * Safely assigns a property on an error object in place when writable/configurable,
  * or reconstructs a descriptor-preserving clone (retaining prototype, stack, and cause)
  * if the error object is frozen or non-configurable.
  *
+ * @private
  * @internal
  */
 export function setErrorProperty<T extends object>(
@@ -593,6 +598,7 @@ function appendErrorHint<T extends Error>(err: T, hint: string): T {
  * Appends troubleshooting hints to native fetch/TLS timeout errors and 401
  * Invalid Credentials errors without rewrapping or losing prototype, stack, or cause.
  *
+ * @private
  * @internal
  */
 export function augmentError<T>(err: T): T {
@@ -603,6 +609,7 @@ export function augmentError<T>(err: T): T {
   const errObj = err as unknown as Error & {
     code?: unknown;
     status?: unknown;
+    response?: {status?: unknown};
     cause?: unknown;
   };
 
@@ -638,7 +645,11 @@ export function augmentError<T>(err: T): T {
   }
 
   // Check if the error is a 401 Invalid Credentials.
-  if (errObj.code === 401 || errObj.status === 401) {
+  if (
+    isUnauthorizedStatus(errObj.code) ||
+    isUnauthorizedStatus(errObj.status) ||
+    isUnauthorizedStatus(errObj.response?.status)
+  ) {
     return appendErrorHint(errObj, INVALID_CREDENTIALS_HINT) as unknown as T;
   }
 

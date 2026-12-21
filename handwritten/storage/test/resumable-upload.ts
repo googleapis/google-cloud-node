@@ -1301,6 +1301,31 @@ describe('resumable-upload', () => {
       up.startUploading();
     });
 
+    it('should augment 401 errors when makeRequestStream receives a 401 response without resp.data.error', done => {
+      const tokenExpirationHint =
+        ' (Hint: If this occurs intermittently under heavy load, check your container for CPU starvation which can cause tokens to expire in flight.)';
+      delete up.makeRequestStream;
+      up.uri = 'https://fake.googleapis.com/upload/session';
+      up.upstreamEnded = true;
+      up.authClient = {
+        request: async () => ({
+          status: 401,
+          statusText: 'Unauthorized',
+          data: {},
+          headers: {},
+          config: {},
+        }),
+      };
+
+      up.on('error', (err: Error & {code?: number}) => {
+        assert.strictEqual(err.code, 401);
+        assert.strictEqual(err.message, `Upload failed${tokenExpirationHint}`);
+        done();
+      });
+
+      up.startUploading();
+    });
+
     describe('request preparation', () => {
       // Simulating the amount of data written from upstream (exhaustive)
       const UPSTREAM_BUFFER_SIZE = 512;
@@ -2096,6 +2121,20 @@ describe('resumable-upload', () => {
       // metadata shouldn't be emitted... will blow up test if called
       up.destroy = (err: Error) => {
         assert.strictEqual(err.message, 'Upload failed');
+        done();
+      };
+      up.upstreamEnded = true;
+      up.responseHandler(RESP);
+    });
+
+    it('should augment 401 errors when status is 401 without resp.data.error', done => {
+      const tokenExpirationHint =
+        ' (Hint: If this occurs intermittently under heavy load, check your container for CPU starvation which can cause tokens to expire in flight.)';
+      const RESP = {data: {}, status: 401};
+      up.on('metadata', done);
+      up.destroy = (err: Error & {code?: number}) => {
+        assert.strictEqual(err.code, 401);
+        assert.strictEqual(err.message, `Upload failed${tokenExpirationHint}`);
         done();
       };
       up.upstreamEnded = true;

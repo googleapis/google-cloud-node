@@ -859,6 +859,11 @@ describe('Storage Transport', () => {
         enumerable: false,
         configurable: true,
       });
+      Object.defineProperty(baseError, 'detail', {
+        get: () => 'accessor detail',
+        enumerable: true,
+        configurable: false,
+      });
       Object.defineProperty(baseError, 'status', {
         value: 401,
         writable: true,
@@ -870,9 +875,13 @@ describe('Storage Transport', () => {
 
       await assert.rejects(
         transport.makeRequest({url: '/test'}),
-        (err: Error & {code?: number; status?: number}) => {
+        (err: Error & {code?: number; status?: number; detail?: string}) => {
           assert.strictEqual(err.code, 401);
           assert.strictEqual(err.status, 401);
+          assert.strictEqual(err.detail, 'accessor detail');
+          const detailDesc = Object.getOwnPropertyDescriptor(err, 'detail');
+          assert.strictEqual(detailDesc?.configurable, true);
+          assert.strictEqual(typeof detailDesc?.get, 'function');
           assert.strictEqual(
             err.message,
             `Original getter message${tokenExpirationHint}`,
@@ -1502,10 +1511,10 @@ describe('Storage Transport', () => {
         response: circularResponse,
       });
 
-      for (const [thrownErr, expectedResp] of [
-        [domErr, undefined],
-        [frozenErr, frozenResponse],
-        [circularErr, circularResponse],
+      for (const [thrownErr, expectedResp, expectSameRef] of [
+        [domErr, undefined, true],
+        [frozenErr, frozenResponse, false],
+        [circularErr, circularResponse, true],
       ] as const) {
         (authClientStub.request as sinon.SinonStub).rejects(thrownErr);
 
@@ -1527,7 +1536,21 @@ describe('Storage Transport', () => {
 
         assert.strictEqual(result, undefined);
         assert.strictEqual(calls, 1);
-        assert.strictEqual(capturedErr, thrownErr);
+        if (expectSameRef) {
+          assert.strictEqual(capturedErr, thrownErr);
+        } else {
+          const decoratedFrozenErr = capturedErr as Error & {
+            code?: unknown;
+            errors?: unknown;
+          };
+          assert.ok(decoratedFrozenErr instanceof Error);
+          assert.strictEqual(decoratedFrozenErr.code, frozenResponse.status);
+          assert.strictEqual(decoratedFrozenErr.message, 'Frozen Server Error');
+          assert.deepStrictEqual(decoratedFrozenErr.errors, [
+            {reason: 'backendError'},
+          ]);
+          assert.strictEqual(decoratedFrozenErr.stack, frozenErr.stack);
+        }
         assert.strictEqual(capturedData, null);
         assert.strictEqual(capturedResp, expectedResp);
       }
@@ -1545,7 +1568,7 @@ describe('Storage Transport', () => {
       assert.strictEqual(unhandledRejections.length, 0);
     });
 
-    it('should still enrich writable fields when error code is read-only', async () => {
+    it('should safely enrich fields when error code is read-only', async () => {
       const apiErrors = [{reason: 'conflict'}];
       const partialResponse = {
         status: 409,
@@ -1594,13 +1617,13 @@ describe('Storage Transport', () => {
       assert.strictEqual(capturedErr, partialErr);
       assert.strictEqual(capturedData, null);
       assert.strictEqual(capturedResp, partialResponse);
-      assert.strictEqual(capturedErr!.code, 'READ_ONLY');
+      assert.strictEqual(capturedErr!.code, partialResponse.status);
       assert.deepStrictEqual(capturedErr!.errors, apiErrors);
       assert.strictEqual(capturedErr!.message, 'Conflict details');
       assert.strictEqual(unhandledRejections.length, 0);
     });
 
-    it('should still enrich writable fields when error errors is read-only', async () => {
+    it('should safely enrich fields when error errors is read-only', async () => {
       const originalErrors = [{reason: 'existing'}];
       const apiErrors = [{reason: 'conflict'}];
       const partialResponse = {
@@ -1651,7 +1674,7 @@ describe('Storage Transport', () => {
       assert.strictEqual(capturedData, null);
       assert.strictEqual(capturedResp, partialResponse);
       assert.strictEqual(capturedErr!.code, partialResponse.status);
-      assert.strictEqual(capturedErr!.errors, originalErrors);
+      assert.deepStrictEqual(capturedErr!.errors, apiErrors);
       assert.strictEqual(capturedErr!.message, 'Conflict details');
       assert.strictEqual(unhandledRejections.length, 0);
     });
