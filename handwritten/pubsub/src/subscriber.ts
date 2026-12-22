@@ -227,6 +227,9 @@ export class SubscriberSpans {
 
   // If we shut down before processing can finish.
   shutdown() {
+    this.flowEnd();
+    this.schedulerEnd();
+    this.processingEnd();
     tracing.PubsubEvents.shutdown(this.parent);
   }
 
@@ -1003,7 +1006,11 @@ export class Subscriber extends EventEmitter {
 
     // If the user specified a zero timeout, just bail immediately.
     if (!timeout.milliseconds) {
-      this._inventory.clear();
+      const remaining = this._inventory.clear();
+      remaining.forEach(m => {
+        m.subSpans.shutdown();
+        m.endParentSpan();
+      });
       return;
     }
 
@@ -1048,7 +1055,10 @@ export class Subscriber extends EventEmitter {
     // Grab everything left in inventory. This includes messages that have already
     // been dispatched to user callbacks.
     const remaining = this._inventory.clear();
-    remaining.forEach(m => m.nack());
+    remaining.forEach(m => {
+      m.subSpans.shutdown();
+      m.nack();
+    });
 
     // Wait for user callbacks to complete.
     const flushCompleted = this._waitForFlush();
@@ -1056,7 +1066,6 @@ export class Subscriber extends EventEmitter {
 
     // Clean up OTel spans for any remaining messages.
     remaining.forEach(m => {
-      m.subSpans.shutdown();
       m.endParentSpan();
     });
 
