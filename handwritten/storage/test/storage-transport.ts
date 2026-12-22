@@ -697,6 +697,7 @@ describe('Storage Transport', () => {
         throw makeError(next, opts as GaxiosOptionsPrepared);
       });
 
+      let seenRetryErrParams: unknown;
       const customTransport = new StorageTransport({
         apiEndpoint: baseUrl,
         baseUrl,
@@ -708,7 +709,10 @@ describe('Storage Transport', () => {
           retryDelayMultiplier: 0.001,
           maxRetryDelay: 1,
           totalTimeout: 1000,
-          retryableErrorFn: RETRYABLE_ERR_FN_DEFAULT,
+          retryableErrorFn: (err: GaxiosError) => {
+            seenRetryErrParams = err?.config?.params;
+            return RETRYABLE_ERR_FN_DEFAULT(err);
+          },
         },
         scopes: ['https://www.googleapis.com/auth/cloud-platform'],
         packageJson: {name: 'test-package', version: '1.0.0'},
@@ -718,18 +722,22 @@ describe('Storage Transport', () => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       requestStub.callsFake(async (opts: any) => outerGaxios.request(opts));
 
-      // 2-attempt retry on object DELETE (503 -> 404 error) resolves with 204
+      // 2-attempt retry on object DELETE (503 -> 404 error) with queryParameters preserves err.config.params and resolves 204 with ok: true
       outcomes.push(503, 404);
       innerCalls = 0;
+      seenRetryErrParams = undefined;
       const resp = await customTransport.makeRequest({
         method: 'DELETE',
         url: '/storage/v1/b/bucket/o/object',
+        queryParameters: {userProject: 'proj-1'},
       });
       assert.strictEqual(resp.status, 204);
+      assert.strictEqual(resp.ok, true);
       assert.strictEqual(resp.headers.get('x-test'), 'from-error');
+      assert.deepStrictEqual(seenRetryErrParams, {userProject: 'proj-1'});
       assert.strictEqual(innerCalls, 2);
 
-      // Retried 404 resolved as Fetch Response (non-enumerable headers getter) preserves headers & config
+      // Retried 404 resolved as Fetch Response (non-enumerable headers/ok getters) preserves headers, ok, & config
       const fetchResp = new Response('', {
         status: 404,
         headers: {'x-test': 'from-fetch'},
@@ -741,6 +749,7 @@ describe('Storage Transport', () => {
         url: '/storage/v1/b/bucket/o/object',
       });
       assert.strictEqual(respFromTry.status, 204);
+      assert.strictEqual(respFromTry.ok, true);
       assert.strictEqual(respFromTry.headers.get('x-test'), 'from-fetch');
       assert.ok(respFromTry.config);
       assert.strictEqual(innerCalls, 2);

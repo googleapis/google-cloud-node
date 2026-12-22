@@ -380,7 +380,11 @@ export const TOTAL_TIMEOUT_DEFAULT = 600;
 export const MAX_RETRY_DELAY_DEFAULT = 64;
 
 /**
- * Default behavior: Retry conditionally idempotent operations if correct preconditions are set.
+ * Default behavior: Retry common object operations (insert, delete, and
+ * metadata patch) without preconditions, and retry other conditionally
+ * idempotent operations only when preconditions are set. Explicitly setting
+ * `IdempotencyStrategy.RetryConditional` restores precondition-only retries
+ * for all conditionally idempotent operations.
  *
  * @const {enum}
  * @private
@@ -521,7 +525,7 @@ export function isRequestIdempotent(
         pathname,
       );
     if (explicitRetryConditional) {
-      return !pathname.includes('/o/') && !isAclEndpoint;
+      return !/\/b\/[^/]+\/o\//.test(pathname) && !isAclEndpoint;
     }
     return !isAclEndpoint;
   }
@@ -866,10 +870,14 @@ export class Storage {
    * @property {function} [retryOptions.retryableErrorFn] Function that returns true if a given
    *     error should be retried and false otherwise.
    * @property {enum} [retryOptions.idempotencyStrategy=IdempotencyStrategy.RetryConditional] Enumeration
-   *     controls how conditionally idempotent operations are retried. Possible values are: RetryAlways -
-   *     will respect other retry settings and attempt to retry conditionally idempotent operations. RetryConditional -
-   *     will retry conditionally idempotent operations if the correct preconditions are set. RetryNever - never
-   *     retry a conditionally idempotent operation.
+   *     controls how conditionally idempotent operations are retried. By default (when omitted),
+   *     common object operations (insert, delete, and metadata patch) are retried even without
+   *     preconditions, while other conditionally idempotent operations require preconditions.
+   *     Possible values are: RetryAlways - will respect other retry settings and attempt to retry
+   *     conditionally idempotent operations. RetryConditional - when set explicitly, opts out of
+   *     default unpreconditioned object retries and retries conditionally idempotent operations
+   *     only if the correct preconditions are set. RetryNever - never retry a conditionally
+   *     idempotent operation.
    * @property {string} [userAgent] The value to be prepended to the User-Agent
    *     header in API requests.
    * @property {object} [authClient] `AuthClient` or `GoogleAuth` client to reuse instead of creating a new one.
@@ -1017,11 +1025,9 @@ export class Storage {
       },
       set: (val: boolean) => {
         explicitIdempotencyStrategy = Boolean(val);
-        if (this.storageTransport?.retryOptions) {
-          (this.storageTransport.retryOptions as RetryOptionsInternal)[
-            EXPLICIT_IDEMPOTENCY_STRATEGY
-          ] = explicitIdempotencyStrategy;
-        }
+        this.storageTransport?.updateRetryOptions_({
+          [EXPLICIT_IDEMPOTENCY_STRATEGY]: explicitIdempotencyStrategy,
+        });
       },
       enumerable: true,
       configurable: true,
@@ -1034,13 +1040,10 @@ export class Storage {
       set: (val: IdempotencyStrategy | undefined) => {
         idempotencyStrategy = val ?? IDEMPOTENCY_STRATEGY_DEFAULT;
         explicitIdempotencyStrategy = val !== undefined;
-        if (this.storageTransport?.retryOptions) {
-          this.storageTransport.retryOptions.idempotencyStrategy =
-            idempotencyStrategy;
-          (this.storageTransport.retryOptions as RetryOptionsInternal)[
-            EXPLICIT_IDEMPOTENCY_STRATEGY
-          ] = explicitIdempotencyStrategy;
-        }
+        this.storageTransport?.updateRetryOptions_({
+          idempotencyStrategy,
+          [EXPLICIT_IDEMPOTENCY_STRATEGY]: explicitIdempotencyStrategy,
+        });
       },
       enumerable: true,
       configurable: true,

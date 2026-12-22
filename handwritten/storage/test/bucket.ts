@@ -3395,6 +3395,47 @@ describe('Bucket', () => {
         );
         assert.strictEqual(undefAttempts, 1);
         assert.strictEqual(capturedMaxRetries, 0);
+
+        // 4. resumable: true does not stack outer AsyncRetry (allowed -> maxRetries: undefined; disallowed -> maxRetries: 0)
+        defaultStorage.retryOptions.maxRetries = 2;
+        let resumableAllowedCalls = 0;
+        let resumableAllowedMaxRetries: number | undefined = -1;
+        defaultFile.createWriteStream = opts => {
+          resumableAllowedCalls++;
+          resumableAllowedMaxRetries = (
+            opts as CreateWriteStreamOptionsInternal
+          )?.maxRetries;
+          return new DelayedStream500Error(1);
+        };
+        await assert.rejects(
+          defaultBucket.upload(textfilepath, {
+            destination: defaultFile,
+            resumable: true,
+          }),
+          /first error/,
+        );
+        assert.strictEqual(resumableAllowedCalls, 1);
+        assert.strictEqual(resumableAllowedMaxRetries, undefined);
+
+        let resumableDisallowedCalls = 0;
+        let resumableDisallowedMaxRetries: number | undefined;
+        fileWithoutPrecond.createWriteStream = opts => {
+          resumableDisallowedCalls++;
+          resumableDisallowedMaxRetries = (
+            opts as CreateWriteStreamOptionsInternal
+          )?.maxRetries;
+          return new DelayedStream500Error(1);
+        };
+        await assert.rejects(
+          bucketWithPrecond.upload(textfilepath, {
+            destination: fileWithoutPrecond,
+            resumable: true,
+          }),
+          /first error/,
+        );
+        assert.strictEqual(resumableDisallowedCalls, 1);
+        assert.strictEqual(resumableDisallowedMaxRetries, 0);
+        assert.strictEqual(explicitStorage.retryOptions.autoRetry, true);
       });
     });
 

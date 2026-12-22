@@ -4561,9 +4561,17 @@ class File extends ServiceObject<File, FileMetadata> {
         true,
       );
     const isSimpleUpload = options.resumable === false;
+    const isReplayableData =
+      typeof data === 'string' ||
+      Buffer.isBuffer(data) ||
+      data instanceof Uint8Array ||
+      typeof data === 'function';
     const outerRetries =
-      allowRetry && isSimpleUpload ? this.storage.retryOptions.maxRetries : 0;
-    const innerMaxRetries = !allowRetry || isSimpleUpload ? 0 : undefined;
+      allowRetry && isSimpleUpload && isReplayableData
+        ? this.storage.retryOptions.maxRetries
+        : 0;
+    const innerMaxRetries =
+      !allowRetry || (isSimpleUpload && isReplayableData) ? 0 : undefined;
     const persistentInvocationId = randomUUID();
     const returnValue = AsyncRetry(
       async (bail: (err: Error) => void) => {
@@ -4951,7 +4959,7 @@ class File extends ServiceObject<File, FileMetadata> {
 
     if (
       !this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(
-        options.preconditionOpts,
+        reqOpts.queryParameters as PreconditionOptions,
         true,
       )
     ) {

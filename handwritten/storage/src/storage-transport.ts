@@ -108,7 +108,7 @@ export class StorageTransport {
   authClient: GoogleAuth<AuthClient>;
   private providedUserAgent?: string;
   private packageJson: PackageJson;
-  retryOptions: RetryOptions;
+  private retryOptions: RetryOptions;
   private baseUrl: string;
   private timeout?: number;
   private projectId?: string;
@@ -156,6 +156,22 @@ export class StorageTransport {
     this.timeout = options.timeout;
     this.projectId = options.projectId;
     this.useAuthWithCustomEndpoint = options.useAuthWithCustomEndpoint;
+  }
+
+  /**
+   * @private
+   * @internal
+   */
+  getRetryOptions_(): RetryOptions {
+    return this.retryOptions;
+  }
+
+  /**
+   * @private
+   * @internal
+   */
+  updateRetryOptions_(retryOptions: Partial<RetryOptionsInternal>): void {
+    Object.assign(this.retryOptions, retryOptions);
   }
 
   /**
@@ -378,15 +394,36 @@ export class StorageTransport {
     const createNoContentResponse = (
       resp: GaxiosResponse<T> | undefined,
       config: GaxiosOptionsPrepared,
-    ): GaxiosResponse<T> =>
-      ({
+    ): GaxiosResponse<T> => {
+      const responseConfig = resp?.config || config;
+      const headers = resp?.headers || new Headers();
+      if (typeof Response === 'function') {
+        try {
+          const noContent = new Response(null, {
+            status: 204,
+            statusText: 'No Content',
+            headers: headers as unknown as ConstructorParameters<
+              typeof Headers
+            >[0],
+          });
+          return Object.assign(noContent, {
+            config: responseConfig,
+            data: '' as unknown as T,
+          }) as unknown as GaxiosResponse<T>;
+        } catch {
+          // Fall back if a mocked response provides non-standard headers.
+        }
+      }
+      return {
         ...(resp || {}),
-        config: resp?.config || config,
-        headers: resp?.headers || new Headers(),
+        config: responseConfig,
+        headers,
+        ok: true,
         status: 204,
         statusText: 'No Content',
         data: '' as unknown as T,
-      }) as GaxiosResponse<T>;
+      } as GaxiosResponse<T>;
+    };
 
     return this.authClient.request<T>({
       adapter: async (

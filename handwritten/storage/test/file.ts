@@ -473,6 +473,13 @@ describe('File', () => {
         await file.delete({ifGenerationMatch: 0});
         assert.strictEqual(captured[3].maxRetries, undefined);
 
+        // Instance precondition on File keeps retries enabled without call options
+        const instancePrecondFile = new File(BUCKET, 'instance-precond-file', {
+          preconditionOpts: {ifGenerationMatch: 0},
+        });
+        await instancePrecondFile.delete();
+        assert.strictEqual(captured[4].maxRetries, undefined);
+
         // Direct disableAutoRetryConditionallyIdempotent_ checks
         const directFile = new File(BUCKET, 'direct-file');
         const directMethods = (
@@ -492,6 +499,12 @@ describe('File', () => {
 
         STORAGE.retryOptions.autoRetry = true;
         directFile.disableAutoRetryConditionallyIdempotent_(
+          {reqOpts: {queryParameters: {ifGenerationMatch: 0}}},
+          AvailableServiceObjectMethods.delete,
+        );
+        assert.strictEqual(STORAGE.retryOptions.autoRetry, true);
+
+        directFile.disableAutoRetryConditionallyIdempotent_(
           directMethods.delete,
           AvailableServiceObjectMethods.delete,
           {ifGenerationMatch: 0},
@@ -506,6 +519,50 @@ describe('File', () => {
           {ifMetagenerationMatch: 1},
         );
         assert.strictEqual(STORAGE.retryOptions.autoRetry, false);
+      });
+
+      it('should recover 404 on retried file.delete() as 204 with ok: true', async () => {
+        const storage = new Storage({
+          projectId: PROJECT_ID,
+          retryOptions: {
+            maxRetries: 2,
+            retryDelayMultiplier: 0.001,
+            maxRetryDelay: 1,
+            totalTimeout: 1000,
+          },
+        });
+        const outerGaxios = new Gaxios();
+        const innerGaxios = storage.storageTransport.gaxiosInstance;
+        const statuses = [503, 404];
+        sandbox.stub(innerGaxios, 'request').callsFake(async opts => {
+          const status = statuses.shift() ?? 404;
+          const err = new GaxiosError(
+            `HTTP ${status}`,
+            opts as GaxiosOptionsPrepared,
+            {
+              status,
+              statusText: `HTTP ${status}`,
+              headers: new Headers({'x-test': 'delete-retry'}),
+              data: {},
+              config: opts as GaxiosOptionsPrepared,
+            } as unknown as GaxiosResponse,
+          );
+          err.status = status;
+          throw err;
+        });
+        sandbox
+          .stub(storage.storageTransport.authClient, 'request')
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          .callsFake(async (opts: any) => outerGaxios.request(opts));
+
+        const deleteFile = new File(
+          new Bucket(storage, 'bucket-name'),
+          FILE_NAME,
+        );
+        const [resp] = await deleteFile.delete();
+        assert.strictEqual(resp.status, 204);
+        assert.strictEqual(resp.ok, true);
+        assert.strictEqual(resp.headers.get('x-test'), 'delete-retry');
       });
     });
 
@@ -5855,6 +5912,63 @@ describe('File', () => {
       assert.strictEqual(createWriteStreamCalls, 1);
     });
 
+    it('should preserve inner transport retries for non-replayable Readable and AsyncIterable simple uploads', async () => {
+      const makeAsyncIterable = async function* () {
+        yield Buffer.from(DATA);
+      };
+
+      for (const source of [Readable.from([DATA]), makeAsyncIterable()]) {
+        const storage = new Storage({
+          projectId: PROJECT_ID,
+          retryOptions: {
+            maxRetries: 2,
+            retryDelayMultiplier: 0.001,
+            maxRetryDelay: 1,
+            totalTimeout: 1000,
+          },
+        });
+        const outerGaxios = new Gaxios();
+        const innerGaxios = storage.storageTransport.gaxiosInstance;
+        let innerAttempts = 0;
+        sandbox.stub(innerGaxios, 'request').callsFake(async opts => {
+          innerAttempts++;
+          if (innerAttempts === 1) {
+            const err = new GaxiosError(
+              'Service Unavailable',
+              opts as GaxiosOptionsPrepared,
+              {
+                status: 503,
+                statusText: 'Service Unavailable',
+                headers: new Headers(),
+                data: {},
+                config: opts as GaxiosOptionsPrepared,
+              } as unknown as GaxiosResponse,
+            );
+            err.status = 503;
+            throw err;
+          }
+          return {
+            status: 200,
+            statusText: 'OK',
+            headers: new Headers(),
+            data: {name: FILE_NAME},
+            config: opts as GaxiosOptionsPrepared,
+          } as unknown as GaxiosResponse;
+        });
+        sandbox
+          .stub(storage.storageTransport.authClient, 'request')
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          .callsFake(async (opts: any) => outerGaxios.request(opts));
+
+        const uploadFile = new File(
+          new Bucket(storage, 'bucket-name'),
+          FILE_NAME,
+        );
+        await uploadFile.save(source, {resumable: false, validation: false});
+        assert.strictEqual(innerAttempts, 2);
+      }
+    });
+
     for (const resumable of [false, true]) {
       it(`should reject credentials of another universe domain (resumable: ${resumable})`, async () => {
         const storage = new Storage({
@@ -5936,6 +6050,19 @@ describe('File', () => {
       assert.strictEqual(
         capturedByUrl.get('/storage/v1/b/shared-bucket/o/file-a')
           ?.queryParameters?.maxRetries,
+        undefined,
+      );
+
+      // Explicit RetryConditional: instance precondition keeps retries enabled without call options
+      const fileInstancePrecond = new File(
+        sharedBucket,
+        'file-instance-precond',
+        {preconditionOpts: {ifMetagenerationMatch: 1}},
+      );
+      await fileInstancePrecond.setMetadata({contentType: 'text/plain'});
+      assert.strictEqual(
+        capturedByUrl.get('/storage/v1/b/shared-bucket/o/file-instance-precond')
+          ?.maxRetries,
         undefined,
       );
 
@@ -6665,6 +6792,12 @@ describe('File', () => {
         preconditionOpts: {ifGenerationMatch: 0},
       });
       assert.strictEqual(captured[3].maxRetries, undefined);
+
+      // Generation-pinned File retains retries under explicit RetryConditional
+      const genFile = new File(BUCKET, 'gen-file', {generation: 123});
+      await genFile.startSimpleUpload_(duplexify(), {});
+      assert.strictEqual(captured[4].queryParameters?.ifGenerationMatch, 123);
+      assert.strictEqual(captured[4].maxRetries, undefined);
     });
 
     it('should get a writable stream', async done => {
