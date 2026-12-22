@@ -133,11 +133,11 @@ export function buildGaxiosRetryConfig(
     retryOptions.retryableErrorFn || RETRYABLE_ERR_FN_DEFAULT;
   // Gaxios deep-clones `retryConfig` in `#prepareRequest` and mutates the copy
   // attached to `err.config.retryConfig`, so we read from `err.config.retryConfig`
-  // when present and fall back to these closure counters if an error lacks it.
+  // when present and fall back to closure state (`localRetryAttempts` and
+  // `retryConfig.timeOfFirstRequest`) if an error lacks it.
   let localRetryAttempts = 0;
-  let localFirstRequestTime: number | undefined;
 
-  return {
+  const retryConfig: RetryConfig = {
     retry: maxRetries,
     noResponseRetries: maxRetries,
     maxRetryDelay: maxRetryDelayMs,
@@ -179,7 +179,7 @@ export function buildGaxiosRetryConfig(
           return false;
         }
         const firstRequestTime =
-          config?.timeOfFirstRequest ?? localFirstRequestTime;
+          config?.timeOfFirstRequest ?? retryConfig.timeOfFirstRequest;
         const elapsed =
           firstRequestTime !== undefined ? Date.now() - firstRequestTime : 0;
         if (elapsed >= totalTimeoutMs) {
@@ -189,14 +189,13 @@ export function buildGaxiosRetryConfig(
 
       const willRetry = !!retryableErrorFn(err);
       if (willRetry) {
-        if (localFirstRequestTime === undefined) {
-          localFirstRequestTime = config?.timeOfFirstRequest ?? Date.now();
-        }
         localRetryAttempts += 1;
       }
       return willRetry;
     },
   };
+
+  return retryConfig;
 }
 
 /**

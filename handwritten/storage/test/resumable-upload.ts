@@ -27,6 +27,7 @@ import {
   AUTO_RETRY_DEFAULT,
   MAX_RETRY_DEFAULT,
   RETRYABLE_ERR_FN_DEFAULT,
+  IdempotencyStrategy,
 } from '../src/storage.js';
 
 import {
@@ -2498,6 +2499,67 @@ describe('resumable-upload', () => {
       await assert.rejects(up.checkUploadStatus(), /transient/);
       assert.strictEqual(calls, 1);
       assert.strictEqual(up.numRetries, 0);
+    });
+
+    it('should not retry in checkUploadStatus when autoRetry is false or idempotencyStrategy is RetryNever', async () => {
+      up.timeOfFirstRequest = Date.now();
+      let calls = 0;
+      up.makeRequest = async () => {
+        calls++;
+        throw new Error('transient');
+      };
+
+      // autoRetry: false must disable retries even when maxRetries > 0
+      up.numRetries = 0;
+      up.retryOptions = {
+        ...RETRY_OPTIONS,
+        autoRetry: false,
+        maxRetries: 2,
+        maxRetryDelay: 0,
+        totalTimeout: 600,
+        retryableErrorFn: () => true,
+      };
+      await assert.rejects(up.checkUploadStatus(), /transient/);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(up.numRetries, 0);
+
+      // IdempotencyStrategy.RetryNever must disable retries even when autoRetry is true
+      up.numRetries = 0;
+      calls = 0;
+      up.retryOptions = {
+        ...RETRY_OPTIONS,
+        autoRetry: true,
+        idempotencyStrategy: IdempotencyStrategy.RetryNever,
+        maxRetries: 2,
+        maxRetryDelay: 0,
+        totalTimeout: 600,
+        retryableErrorFn: () => true,
+      };
+      await assert.rejects(up.checkUploadStatus(), /transient/);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(up.numRetries, 0);
+    });
+
+    it('should fall back to MAX_RETRY_DEFAULT in checkUploadStatus when maxRetries is undefined', async () => {
+      up.timeOfFirstRequest = Date.now();
+      up.numRetries = 0;
+      up.retryOptions = {
+        ...RETRY_OPTIONS,
+        autoRetry: true,
+        maxRetries: undefined,
+        maxRetryDelay: 0,
+        totalTimeout: 600,
+        retryableErrorFn: () => true,
+      };
+      let calls = 0;
+      up.makeRequest = async () => {
+        calls++;
+        throw new Error('transient');
+      };
+
+      await assert.rejects(up.checkUploadStatus(), /transient/);
+      assert.strictEqual(calls, MAX_RETRY_DEFAULT + 1);
+      assert.strictEqual(up.numRetries, MAX_RETRY_DEFAULT);
     });
   });
 

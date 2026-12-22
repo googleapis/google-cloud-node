@@ -2420,31 +2420,54 @@ describe('File', () => {
       );
     });
 
-    it('should clone retryOptions without mutating storage.retryOptions when ifGenerationMatch is undefined', () => {
-      const options = {preconditionOpts: {ifGenerationMatch: undefined}};
-      file.storage.retryOptions.autoRetry = true;
-      file.storage.retryOptions.maxRetries = 3;
+    it('should clone retryOptions without mutating storage.retryOptions when ifGenerationMatch is undefined', async () => {
+      const storage = new Storage({
+        projectId: PROJECT_ID,
+        retryOptions: {
+          autoRetry: true,
+          maxRetries: 3,
+          maxRetryDelay: 0,
+          idempotencyStrategy: IdempotencyStrategy.RetryConditional,
+          retryableErrorFn: () => true,
+        },
+      });
+      const authClient = storage.storageTransport.authClient;
+      sandbox.stub(authClient, 'getClient').resolves({
+        universeDomain: 'googleapis.com',
+      } as unknown as Awaited<ReturnType<typeof authClient.getClient>>);
+      const requestStub = sandbox
+        .stub(authClient, 'request')
+        .callsFake(async () => {
+          assert.strictEqual(storage.retryOptions.autoRetry, true);
+          assert.strictEqual(storage.retryOptions.maxRetries, 3);
+          return {
+            headers: {location: 'https://example.com/resumable-upload-uri'},
+            data: {},
+          } as unknown as GaxiosResponse;
+        });
 
-      resumableUploadStub.callsFake((opts, callback) => {
-        assert.notStrictEqual(opts.retryOptions, file.storage.retryOptions);
-        assert.strictEqual(opts.retryOptions.autoRetry, false);
-        assert.strictEqual(file.storage.retryOptions.autoRetry, true);
-        // Simulate Upload zeroing maxRetries when !autoRetry
-        opts.retryOptions.maxRetries = 0;
-        assert.deepEqual(opts.params, options.preconditionOpts);
-        callback(null, 'https://example.com/resumable-upload-uri');
+      const realFile = new File(new Bucket(storage, 'bucket-name'), FILE_NAME);
+      const [uri] = await realFile.createResumableUpload({
+        preconditionOpts: {ifGenerationMatch: undefined},
       });
 
-      file.createResumableUpload(
-        options,
-        (err: Error | null, uri: string | undefined) => {
-          assert.strictEqual(err, null);
-          assert.strictEqual(file.storage.retryOptions.autoRetry, true);
-          assert.strictEqual(file.storage.retryOptions.maxRetries, 3);
-          assert.strictEqual(uri, 'https://example.com/resumable-upload-uri');
-          assert.strictEqual(resumableUploadStub.calledOnce, true);
-        },
+      assert.strictEqual(uri, 'https://example.com/resumable-upload-uri');
+      assert.strictEqual(requestStub.calledOnce, true);
+      assert.strictEqual(storage.retryOptions.autoRetry, true);
+      assert.strictEqual(storage.retryOptions.maxRetries, 3);
+
+      // Verify the cloned retryOptions actually disabled retries for the unguarded upload
+      requestStub.resetHistory();
+      requestStub.rejects(new Error('transient'));
+      await assert.rejects(
+        realFile.createResumableUpload({
+          preconditionOpts: {ifGenerationMatch: undefined},
+        }),
+        /transient/,
       );
+      assert.strictEqual(requestStub.calledOnce, true);
+      assert.strictEqual(storage.retryOptions.autoRetry, true);
+      assert.strictEqual(storage.retryOptions.maxRetries, 3);
     });
   });
 

@@ -26,11 +26,7 @@ import {
 } from 'google-auth-library';
 import {Readable, Writable, WritableOptions} from 'stream';
 import AsyncRetry from 'async-retry';
-import {
-  MAX_RETRY_DEFAULT,
-  PreconditionOptions,
-  RetryOptions,
-} from './storage.js';
+import {PreconditionOptions, RetryOptions} from './storage.js';
 import {buildAsyncRetryOptions} from './storage-transport.js';
 import * as crypto from 'crypto';
 import {GCCL_GCS_CMD_KEY, decorateHeaders} from './nodejs-common/util.js';
@@ -1319,10 +1315,7 @@ export class Upload extends Writable {
         throw e;
       }
 
-      const maxRetries =
-        this.retryOptions.autoRetry === false
-          ? 0
-          : (this.retryOptions.maxRetries ?? MAX_RETRY_DEFAULT);
+      const maxRetries = buildAsyncRetryOptions(this.retryOptions).retries ?? 0;
       if (this.numRetries >= maxRetries) {
         throw e;
       }

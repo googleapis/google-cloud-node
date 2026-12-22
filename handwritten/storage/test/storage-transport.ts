@@ -939,17 +939,24 @@ describe('Storage Transport', () => {
 
   describe('buildGaxiosRetryConfig', () => {
     it('should enforce maxRetries and noResponseRetries caps in shouldRetry', () => {
+      const before = Date.now();
       const retryConfig = buildGaxiosRetryConfig({
         maxRetries: 2,
         maxRetryDelay: 64,
         totalTimeout: 600,
         retryableErrorFn: RETRYABLE_ERR_FN_DEFAULT,
       });
+      const after = Date.now();
 
       assert.strictEqual(retryConfig.retry, 2);
       assert.strictEqual(retryConfig.noResponseRetries, 2);
       assert.strictEqual(retryConfig.maxRetryDelay, 64_000);
       assert.strictEqual(retryConfig.totalTimeout, 600_000);
+      assert.strictEqual(typeof retryConfig.timeOfFirstRequest, 'number');
+      assert.ok(
+        retryConfig.timeOfFirstRequest! >= before &&
+          retryConfig.timeOfFirstRequest! <= after,
+      );
 
       const mkHttpErr = (attempt: number) =>
         ({
@@ -1135,11 +1142,21 @@ describe('Storage Transport', () => {
         totalTimeout: 10,
         retryableErrorFn: () => true,
       });
+      assert.strictEqual(timedConfig.timeOfFirstRequest, 1_000_000);
       assert.strictEqual(timedConfig.shouldRetry!(bareErr), true);
       clock.tick(5_000);
       assert.strictEqual(timedConfig.shouldRetry!(bareErr), true);
       clock.tick(5_001);
       assert.strictEqual(timedConfig.shouldRetry!(bareErr), false);
+
+      // Bare error on attempt 0 after totalTimeout has already elapsed must not retry
+      const preExpiredConfig = buildGaxiosRetryConfig({
+        maxRetries: 5,
+        totalTimeout: 10,
+        retryableErrorFn: () => true,
+      });
+      clock.tick(10_001);
+      assert.strictEqual(preExpiredConfig.shouldRetry!(bareErr), false);
     });
 
     it('should configure immediate retryBackoff when maxRetryDelay is 0', async () => {
@@ -1988,6 +2005,41 @@ describe('Storage Transport', () => {
         },
       );
       assert.strictEqual(hits, 1);
+    });
+
+    it('should refresh timeOfFirstRequest after pre-dispatch awaits before dispatching the request', async () => {
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {
+          maxRetries: 2,
+          maxRetryDelay: 0,
+          totalTimeout: 0.2,
+        },
+      });
+
+      const authClient = storage.storageTransport.authClient;
+      const origGetClient = authClient.getClient.bind(authClient);
+      let delayedPreDispatch = false;
+      sandbox.stub(authClient, 'getClient').callsFake(async () => {
+        if (!delayedPreDispatch) {
+          delayedPreDispatch = true;
+          await new Promise(resolve => setTimeout(resolve, 250));
+        }
+        return origGetClient();
+      });
+
+      await assert.rejects(
+        storage.bucket('b').file('o').getMetadata(),
+        (err: {code?: number}) => {
+          assert.strictEqual(err.code, 503);
+          return true;
+        },
+      );
+      assert.strictEqual(delayedPreDispatch, true);
+      // Pre-dispatch delay past totalTimeout must not prevent retries once dispatched
+      assert.strictEqual(hits, 3);
     });
 
     it('should bound retries on File#createReadStream and emit error once after retry limit is reached', async () => {
