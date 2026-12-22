@@ -4765,91 +4765,120 @@ describe('resumable-upload', () => {
       }
     });
 
-    it('should complete multi-chunk upload with same-origin Location on 200 and 308 against real loopback servers', async () => {
-      const savedEnv = {
-        HTTP_PROXY: process.env.HTTP_PROXY,
-        http_proxy: process.env.http_proxy,
-        HTTPS_PROXY: process.env.HTTPS_PROXY,
-        https_proxy: process.env.https_proxy,
-        NO_PROXY: process.env.NO_PROXY,
-      };
-      delete process.env.HTTP_PROXY;
-      delete process.env.http_proxy;
-      delete process.env.HTTPS_PROXY;
-      delete process.env.https_proxy;
-      process.env.NO_PROXY = '127.0.0.1';
+    for (const locationStyle of ['same-origin', 'relative'] as const) {
+      it(`should complete multi-chunk upload with ${locationStyle} Location on 200 and 308 against real loopback servers`, async () => {
+        const savedEnv = {
+          HTTP_PROXY: process.env.HTTP_PROXY,
+          http_proxy: process.env.http_proxy,
+          HTTPS_PROXY: process.env.HTTPS_PROXY,
+          https_proxy: process.env.https_proxy,
+          NO_PROXY: process.env.NO_PROXY,
+        };
+        delete process.env.HTTP_PROXY;
+        delete process.env.http_proxy;
+        delete process.env.HTTPS_PROXY;
+        delete process.env.https_proxy;
+        process.env.NO_PROXY = '127.0.0.1';
 
-      let originBase = '';
-      let chunkRequests = 0;
+        let originBase = '';
+        let chunkRequests = 0;
+        const sessionPath = `/upload/storage/v1/b/${BUCKET}/o?uploadType=resumable&upload_id=session1`;
+        const formatLocation = () =>
+          locationStyle === 'relative'
+            ? sessionPath
+            : `${originBase}${sessionPath}`;
 
-      const originServer = http.createServer((req, res) => {
-        const chunks: Buffer[] = [];
-        req.on('data', (d: Buffer) => chunks.push(d));
-        req.on('end', () => {
-          if (req.method === 'POST') {
-            res.writeHead(200, {
-              location: `${originBase}/upload/storage/v1/b/${BUCKET}/o?uploadType=resumable&upload_id=session1`,
-              'content-type': 'application/json',
-            });
-            res.end('{}');
-            return;
+        const originServer = http.createServer((req, res) => {
+          const chunks: Buffer[] = [];
+          req.on('data', (d: Buffer) => chunks.push(d));
+          req.on('end', () => {
+            if (req.method === 'POST') {
+              res.writeHead(200, {
+                location: formatLocation(),
+                'content-type': 'application/json',
+              });
+              res.end('{}');
+              return;
+            }
+            if (req.headers['content-range'] === 'bytes */*') {
+              res.writeHead(308, {
+                location: formatLocation(),
+                range: 'bytes=0-0',
+              });
+              res.end();
+              return;
+            }
+            chunkRequests++;
+            if (chunkRequests === 1) {
+              res.writeHead(308, {
+                location: formatLocation(),
+                range: `bytes=0-${CHUNK_SIZE_MULTIPLE - 1}`,
+              });
+              res.end();
+              return;
+            }
+            res.writeHead(200, {'content-type': 'application/json'});
+            res.end(
+              JSON.stringify({
+                name: FILE,
+                bucket: BUCKET,
+                size: String(CHUNK_SIZE_MULTIPLE + 10),
+              }),
+            );
+          });
+        });
+
+        await new Promise<void>(resolve =>
+          originServer.listen(0, '127.0.0.1', resolve),
+        );
+        originBase = `http://127.0.0.1:${(originServer.address() as {port: number}).port}`;
+
+        nock.enableNetConnect('127.0.0.1');
+        try {
+          const loopbackUpload = upload({
+            bucket: BUCKET,
+            file: FILE,
+            apiEndpoint: originBase,
+            chunkSize: CHUNK_SIZE_MULTIPLE,
+            retryOptions: RETRY_OPTIONS,
+          });
+
+          await new Promise<void>((resolve, reject) => {
+            loopbackUpload.on('error', reject);
+            loopbackUpload.on('finish', () => resolve());
+            Readable.from([Buffer.alloc(CHUNK_SIZE_MULTIPLE + 10, 'a')]).pipe(
+              loopbackUpload,
+            );
+          });
+
+          assert.strictEqual(chunkRequests, 2);
+          assert.strictEqual(loopbackUpload.uri, `${originBase}${sessionPath}`);
+
+          const statusUpload = upload({
+            bucket: BUCKET,
+            file: FILE,
+            apiEndpoint: originBase,
+            retryOptions: RETRY_OPTIONS,
+          });
+          await statusUpload.createURI();
+          assert.strictEqual(statusUpload.uri, `${originBase}${sessionPath}`);
+          const statusResp = await statusUpload.checkUploadStatus();
+          assert.strictEqual(statusResp.status, 308);
+        } finally {
+          for (const [key, value] of Object.entries(savedEnv)) {
+            if (value === undefined) {
+              delete process.env[key];
+            } else {
+              process.env[key] = value;
+            }
           }
-          chunkRequests++;
-          if (chunkRequests === 1) {
-            res.writeHead(308, {
-              location: `${originBase}/upload/storage/v1/b/${BUCKET}/o?uploadType=resumable&upload_id=session1`,
-              range: `bytes=0-${CHUNK_SIZE_MULTIPLE - 1}`,
-            });
-            res.end();
-            return;
-          }
-          res.writeHead(200, {'content-type': 'application/json'});
-          res.end(
-            JSON.stringify({
-              name: FILE,
-              bucket: BUCKET,
-              size: String(CHUNK_SIZE_MULTIPLE + 10),
-            }),
+          nock.disableNetConnect();
+          originServer.closeAllConnections?.();
+          await new Promise<void>(resolve =>
+            originServer.close(() => resolve()),
           );
-        });
-      });
-
-      await new Promise<void>(resolve =>
-        originServer.listen(0, '127.0.0.1', resolve),
-      );
-      originBase = `http://127.0.0.1:${(originServer.address() as {port: number}).port}`;
-
-      nock.enableNetConnect('127.0.0.1');
-      try {
-        const loopbackUpload = upload({
-          bucket: BUCKET,
-          file: FILE,
-          apiEndpoint: originBase,
-          chunkSize: CHUNK_SIZE_MULTIPLE,
-          retryOptions: RETRY_OPTIONS,
-        });
-
-        await new Promise<void>((resolve, reject) => {
-          loopbackUpload.on('error', reject);
-          loopbackUpload.on('finish', () => resolve());
-          Readable.from([Buffer.alloc(CHUNK_SIZE_MULTIPLE + 10, 'a')]).pipe(
-            loopbackUpload,
-          );
-        });
-
-        assert.strictEqual(chunkRequests, 2);
-      } finally {
-        for (const [key, value] of Object.entries(savedEnv)) {
-          if (value === undefined) {
-            delete process.env[key];
-          } else {
-            process.env[key] = value;
-          }
         }
-        nock.disableNetConnect();
-        originServer.closeAllConnections?.();
-        await new Promise<void>(resolve => originServer.close(() => resolve()));
-      }
-    });
+      });
+    }
   });
 });

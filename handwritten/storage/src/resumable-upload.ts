@@ -1594,7 +1594,7 @@ export class Upload extends Writable {
     ) {
       throw new Error('Invalid resumable upload Location header.');
     }
-    return location!;
+    return parsed.href;
   }
 }
 
