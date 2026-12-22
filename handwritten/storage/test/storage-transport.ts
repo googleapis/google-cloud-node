@@ -1829,11 +1829,12 @@ describe('Storage Transport', () => {
               prefix: 'logs/',
               tags: ['{{projectId}}', 'keep'] as unknown as string,
               onlyToken: ['{{projectId}}'] as unknown as string,
+              permissions: [] as unknown as string,
             },
             interceptors: [inspectInterceptor],
           },
           `${CUSTOM_ENDPOINT}/storage/v1/b?prefix=logs%2F&tags=keep`,
-          {prefix: 'logs/', tags: ['keep']},
+          {prefix: 'logs/', tags: ['keep'], permissions: []},
         ],
         [
           {url: '/storage/v1/b?project={{projectId}}&prefix=foo'},
@@ -1859,8 +1860,10 @@ describe('Storage Transport', () => {
           {
             url: '/storage/v1/b',
             queryParameters: {permissions: [] as unknown as string},
+            interceptors: [inspectInterceptor],
           },
           `${CUSTOM_ENDPOINT}/storage/v1/b`,
+          {permissions: []},
         ],
         [
           {
@@ -1921,37 +1924,98 @@ describe('Storage Transport', () => {
       });
       assert.strictEqual(cbCalls, 1);
       assert.match(cbErr!.message, /projectId is required/);
+
+      // 3b. Dot-segment validation runs after {{projectId}} substitution before any HTTP request
+      const dotProjectTransport = createCustomTransport({
+        authClient: auth,
+        projectId: '..',
+        gaxiosInstance: fetchGaxios,
+      });
+      await assert.rejects(
+        dotProjectTransport.makeRequest({
+          url: '/storage/v1/projects/{{projectId}}/hmacKeys',
+        }),
+        {
+          message:
+            "Invalid request URL: path cannot contain '.' or '..' segments.",
+        },
+      );
+      await assert.rejects(
+        withoutProject.makeRequest({
+          url: '/storage/v1/projects/{{projectId}}/hmacKeys',
+          projectId: '..',
+        }),
+        {
+          message:
+            "Invalid request URL: path cannot contain '.' or '..' segments.",
+        },
+      );
       assert.strictEqual(capturedUrls.length, countBeforeReject);
       assert.strictEqual(getProjectIdStub.called, false);
 
-      // 4. Authenticated transport with projectIdRequired: false lazily calls getProjectId only when needed
-      const lazyAuth = new GoogleAuth();
-      sandbox.stub(lazyAuth, 'getClient').resolves();
-      const lazyReqStub = sandbox.stub(lazyAuth, 'request').resolves({
-        data: {},
-        headers: new Headers(),
-        status: 200,
-      } as unknown as GaxiosResponse);
-      const lazyProjectStub = sandbox
-        .stub(lazyAuth, 'getProjectId')
-        .resolves('detected-project');
-      const lazyTransport = createCustomTransport({
-        apiEndpoint: baseUrl,
-        baseUrl,
-        authClient: lazyAuth,
-        customEndpoint: false,
-        projectIdRequired: false,
+      // 4. Authenticated transport with projectIdRequired: false lazily calls getProjectId once and caches this.projectId
+      const createLazyTransport = () => {
+        const lazyAuth = new GoogleAuth();
+        sandbox.stub(lazyAuth, 'getClient').resolves();
+        const lazyReqStub = sandbox.stub(lazyAuth, 'request').resolves({
+          data: {},
+          headers: new Headers(),
+          status: 200,
+        } as unknown as GaxiosResponse);
+        const lazyProjectStub = sandbox
+          .stub(lazyAuth, 'getProjectId')
+          .resolves('detected-project');
+        const lazyTransport = createCustomTransport({
+          apiEndpoint: baseUrl,
+          baseUrl,
+          authClient: lazyAuth,
+          customEndpoint: false,
+          projectIdRequired: false,
+        });
+        return {lazyTransport, lazyReqStub, lazyProjectStub};
+      };
+
+      // 4a. URL token triggers getProjectId once; subsequent project placeholder reuses cached this.projectId
+      const lazyUrl = createLazyTransport();
+      await lazyUrl.lazyTransport.makeRequest({
+        url: '/storage/v1/b/bucket/o/file',
       });
-      await lazyTransport.makeRequest({url: '/storage/v1/b/bucket/o/file'});
-      assert.strictEqual(lazyProjectStub.called, false);
-      await lazyTransport.makeRequest({
+      assert.strictEqual(lazyUrl.lazyProjectStub.called, false);
+      await lazyUrl.lazyTransport.makeRequest({
+        url: '/storage/v1/projects/{{projectId}}/hmacKeys',
+      });
+      assert.strictEqual(lazyUrl.lazyProjectStub.calledOnce, true);
+      assert.strictEqual(
+        lazyUrl.lazyReqStub.secondCall.args[0].url,
+        `${baseUrl}/storage/v1/projects/detected-project/hmacKeys`,
+      );
+      await lazyUrl.lazyTransport.makeRequest({
         url: '/storage/v1/b',
         queryParameters: {project: undefined},
       });
-      assert.strictEqual(lazyProjectStub.calledOnce, true);
-      assert.deepStrictEqual(lazyReqStub.secondCall.args[0].params, {
+      assert.strictEqual(lazyUrl.lazyProjectStub.calledOnce, true);
+      assert.deepStrictEqual(lazyUrl.lazyReqStub.thirdCall.args[0].params, {
         project: 'detected-project',
       });
+
+      // 4b. Param token triggers getProjectId once; subsequent URL token reuses cached this.projectId
+      const lazyParam = createLazyTransport();
+      await lazyParam.lazyTransport.makeRequest({
+        url: '/storage/v1/b',
+        queryParameters: {userProject: '{{projectId}}'},
+      });
+      assert.strictEqual(lazyParam.lazyProjectStub.calledOnce, true);
+      assert.deepStrictEqual(lazyParam.lazyReqStub.firstCall.args[0].params, {
+        userProject: 'detected-project',
+      });
+      await lazyParam.lazyTransport.makeRequest({
+        url: '/storage/v1/projects/{{projectId}}/hmacKeys',
+      });
+      assert.strictEqual(lazyParam.lazyProjectStub.calledOnce, true);
+      assert.strictEqual(
+        lazyParam.lazyReqStub.secondCall.args[0].url,
+        `${baseUrl}/storage/v1/projects/detected-project/hmacKeys`,
+      );
     });
   });
 });

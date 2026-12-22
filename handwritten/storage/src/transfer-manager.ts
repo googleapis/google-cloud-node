@@ -353,7 +353,7 @@ export class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
       }
       this.requester = requester;
     }
-    this.universeDomain = bucket.storage.universeDomain || DEFAULT_UNIVERSE;
+    this.universeDomain = bucket.storage.universeDomain ?? DEFAULT_UNIVERSE;
     this.uploadId = uploadId ?? '';
     this.bucket = bucket;
     this.fileName = fileName;

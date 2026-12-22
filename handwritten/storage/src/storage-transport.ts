@@ -279,10 +279,12 @@ export class StorageTransport {
       rawUrl,
       useAuth,
     );
-    const isAbsolute = this.#isValidUrl(urlString);
-    const normalizedUrl =
-      !isAbsolute && !urlString.startsWith('/') ? `/${urlString}` : urlString;
+    let isAbsolute = isRawAbsolute;
+    let normalizedUrl = rawNormalizedUrl;
     if (urlString !== rawUrl) {
+      isAbsolute = this.#isValidUrl(urlString);
+      normalizedUrl =
+        !isAbsolute && !urlString.startsWith('/') ? `/${urlString}` : urlString;
       assertNoDotPathSegments(normalizedUrl, isAbsolute);
     }
 
@@ -567,6 +569,9 @@ export class StorageTransport {
     }
     if (hasParamToken && queryParameters) {
       for (const [key, value] of Object.entries(queryParameters)) {
+        if (!hasProjectIdToken(value)) {
+          continue;
+        }
         const stripped = stripOrRejectParamToken(value);
         if (stripped.remove) {
           delete queryParameters[key];

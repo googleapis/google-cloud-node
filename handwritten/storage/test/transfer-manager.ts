@@ -1400,12 +1400,25 @@ describe('Transfer Manager', () => {
             } as unknown as GaxiosResponse;
           });
 
+        const defaultUniverseCredentials = {
+          type: 'service_account',
+          client_email: 'test@example.iam.gserviceaccount.com',
+          private_key: 'not-a-real-key',
+        };
+
         for (const makeStorage of [
           () =>
             new Storage({
               apiEndpoint: CUSTOM_ENDPOINT,
               useAuthWithCustomEndpoint: false,
               credentials: OTHER_UNIVERSE_CREDENTIALS,
+            }),
+          () =>
+            new Storage({
+              apiEndpoint: CUSTOM_ENDPOINT,
+              useAuthWithCustomEndpoint: false,
+              universeDomain: '',
+              credentials: defaultUniverseCredentials,
             }),
           () => {
             const s = new Storage({apiEndpoint: CUSTOM_ENDPOINT});
@@ -1425,7 +1438,7 @@ describe('Transfer Manager', () => {
             makeStorage().bucket(BUCKET_NAME),
           ).uploadFileInChunks(filePath);
         }
-        assert.strictEqual(gaxiosStub.callCount, 9);
+        assert.strictEqual(gaxiosStub.callCount, 12);
 
         const authStorage = new Storage({
           apiEndpoint: CUSTOM_ENDPOINT,
@@ -1443,6 +1456,28 @@ describe('Transfer Manager', () => {
           /does not match the universe domain found in the credentials/,
         );
         assert.strictEqual(authReqStub.called, false);
+
+        const emptyUniverseStorage = new Storage({
+          apiEndpoint: CUSTOM_ENDPOINT,
+          useAuthWithCustomEndpoint: true,
+          universeDomain: '',
+          credentials: defaultUniverseCredentials,
+        });
+        const emptyUniverseReqStub = sandbox.stub(
+          emptyUniverseStorage.storageTransport.authClient,
+          'request',
+        );
+        await assert.rejects(
+          new TransferManager(
+            emptyUniverseStorage.bucket(BUCKET_NAME),
+          ).uploadFileInChunks(filePath),
+          {
+            message:
+              'The configured universe domain () does not match the universe domain found in the credentials (googleapis.com). ' +
+              "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
+          },
+        );
+        assert.strictEqual(emptyUniverseReqStub.called, false);
       });
 
       it('should inherit defaults, preserve errors across initiate/part/complete/abort, and abort via plain Gaxios', async () => {
