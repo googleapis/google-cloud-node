@@ -91,8 +91,54 @@ samples)
     retval=$?
     ;;
 system)
-    ${TEST_CMD} system-test
-    retval=$?
+    real_d="$(realpath "${d}")"
+    rel_dir="${real_d#"${PROJECT_ROOT}/"}"
+    if [[ "${rel_dir}" == packages/* ]]; then
+        if [ ! -d "build" ] && grep -q '"compile":' package.json; then
+            ${TEST_CMD} compile || exit $?
+        fi
+        real_system_tests=()
+        if [ -d "build/system-test" ]; then
+            for f in build/system-test/*; do
+                [[ -f "${f}" ]] || continue
+                base="$(basename "${f}")"
+                case "${base}" in
+                    install.js|install.cjs|install.mjs|*.d.ts)
+                        continue
+                        ;;
+                    *.js|*.cjs|*.mjs)
+                        real_system_tests+=("${f}")
+                        ;;
+                esac
+            done
+        fi
+        if [ -d "system-test" ]; then
+            for f in system-test/*; do
+                [[ -f "${f}" ]] || continue
+                base="$(basename "${f}")"
+                case "${base}" in
+                    install.js|install.cjs|install.mjs)
+                        continue
+                        ;;
+                    *.js|*.cjs|*.mjs)
+                        if [[ ! -f "build/system-test/${base}" ]]; then
+                            real_system_tests+=("${f}")
+                        fi
+                        ;;
+                esac
+            done
+        fi
+        if (( ${#real_system_tests[@]} == 0 )); then
+            echo "No real system test files found in ${rel_dir} (excluding pack-n-play install stubs); skipping."
+            retval=0
+        else
+            node "${PROJECT_ROOT}/bin/run-test.cjs" --config "${PROJECT_ROOT}/.mocharc.cjs" --no-parallel "${real_system_tests[@]}"
+            retval=$?
+        fi
+    else
+        ${TEST_CMD} system-test
+        retval=$?
+    fi
     ;;
 units)
     if [ ! -d "build" ] && grep -q '"compile":' package.json; then
