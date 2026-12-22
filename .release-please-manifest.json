@@ -50,7 +50,6 @@
   "packages/google-appengine": "5.3.1",
   "packages/google-apps-events-subscriptions": "0.5.1",
   "packages/google-apps-meet": "0.12.1",
-  "packages/google-area120-tables": "5.3.1",
   "packages/google-chat": "0.38.1",
   "packages/google-cloud-accessapproval": "5.3.1",
   "packages/google-cloud-advisorynotifications": "3.3.1",
