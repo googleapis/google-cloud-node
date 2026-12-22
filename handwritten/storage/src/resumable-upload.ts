@@ -955,8 +955,10 @@ export class Upload extends Writable {
           const res = await this.makeRequest(reqOpts);
           // We have successfully got a URI we can now create a new invocation id
           this.currentInvocationId.uri = crypto.randomUUID();
-          const respHeaders = new Headers(res.headers);
-          return respHeaders.get('location');
+          if (res.status === RESUMABLE_INCOMPLETE_STATUS_CODE) {
+            throw new Error('Unexpected 308 response.');
+          }
+          return this.checkLocation(new Headers(res.headers), true);
         } catch (err) {
           const e = err as GaxiosError;
           if (
@@ -1179,6 +1181,14 @@ export class Upload extends Writable {
     }
 
     const respHeaders = new Headers(resp.headers);
+    if (resp.status === RESUMABLE_INCOMPLETE_STATUS_CODE) {
+      try {
+        this.checkLocation(respHeaders);
+      } catch (err) {
+        this.destroy(err as Error);
+        return;
+      }
+    }
     // At this point we can safely create a new id for the chunk
     this.currentInvocationId.chunk = crypto.randomUUID();
 
@@ -1204,7 +1214,22 @@ export class Upload extends Writable {
       // We should not assume that the server received all bytes sent in the request.
       // https://cloud.google.com/storage/docs/performing-resumable-uploads#chunked-upload
       const range: string = respHeaders.get('range')!;
-      this.offset = Number(range.split('-')[1]) + 1;
+      const prevOffset = this.offset ?? 0;
+      const nextOffset = Number(range.split('-')[1]) + 1;
+      if (
+        !Number.isInteger(nextOffset) ||
+        nextOffset < 0 ||
+        (this.contentLength !== '*' && nextOffset > this.contentLength) ||
+        (this.numBytesWritten > prevOffset && nextOffset <= prevOffset)
+      ) {
+        this.destroy(
+          new Error(
+            'Upload failed: invalid or non-advancing 308 Range header.',
+          ),
+        );
+        return;
+      }
+      this.offset = nextOffset;
 
       // We should not assume that the server received all bytes sent in the request.
       // - https://cloud.google.com/storage/docs/performing-resumable-uploads#chunked-upload
@@ -1307,6 +1332,9 @@ export class Upload extends Writable {
 
     try {
       const resp = await this.makeRequest(opts);
+      if (resp.status === RESUMABLE_INCOMPLETE_STATUS_CODE) {
+        this.checkLocation(new Headers(resp.headers));
+      }
 
       // Successfully got the offset we can now create a new offset invocation id
       this.currentInvocationId.checkUploadStatus = crypto.randomUUID();
@@ -1390,6 +1418,7 @@ export class Upload extends Writable {
     const combinedReqOpts: GaxiosOptions = {
       ...this.customRequestOptions,
       ...reqOpts,
+      redirect: 'manual',
       headers: {
         ...this.#headersToObject(this.customRequestOptions.headers),
         ...this.#headersToObject(reqOpts.headers),
@@ -1438,6 +1467,7 @@ export class Upload extends Writable {
     const combinedReqOpts: GaxiosOptions = {
       ...this.customRequestOptions,
       ...reqOpts,
+      redirect: 'manual',
       headers: {
         ...this.#headersToObject(this.customRequestOptions.headers),
         ...this.#headersToObject(reqOpts.headers),
@@ -1564,6 +1594,27 @@ export class Upload extends Writable {
    */
   public isSuccessfulResponse(status: number): boolean {
     return status >= 200 && status < 300;
+  }
+
+  private checkLocation(headers: Headers, required = false): string {
+    const location = headers.get('location');
+    if (location === null && !required) return '';
+    const endpoint = new URL(this.apiEndpoint);
+    const parsed =
+      location &&
+      !/[\s\\]/.test(location) &&
+      URL.canParse(location, this.apiEndpoint)
+        ? new URL(location, endpoint)
+        : null;
+    if (
+      !parsed ||
+      parsed.username ||
+      parsed.password ||
+      parsed.origin !== endpoint.origin
+    ) {
+      throw new Error('Invalid resumable upload Location header.');
+    }
+    return parsed.href;
   }
 }
 
