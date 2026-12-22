@@ -100,6 +100,13 @@ if [[ "${RUN_TESTS_MODE}" == "RUN_UNIT_TESTS" ]]; then
     fi
 fi
 
+if [[ -n "${CORE_SYSTEM_LEG}" ]]; then
+    if [[ "${CORE_SYSTEM_LEG}" != "hermetic" && "${CORE_SYSTEM_LEG}" != "live" ]]; then
+        echo "Error: CORE_SYSTEM_LEG must be either hermetic or live." >&2
+        exit 1
+    fi
+fi
+
 # Then detect changes in the test scripts (triggers full test suite when ci/ changes).
 
 set +e
@@ -168,9 +175,19 @@ for subdir in "${subdirs[@]}"; do
             echo "Skipping ${TEST_TYPE} test for ${d} (no samples/package.json found)"
             continue
         fi
-        if [[ ("${subdir}" == "handwritten" || "${subdir}" == "core") && ("${TEST_TYPE}" == "samples" || "${TEST_TYPE}" == "system") ]]; then
-            echo "Skipping ${TEST_TYPE} test for handwritten and core packages: ${d}"
+        if [[ "${subdir}" == "handwritten" && ("${TEST_TYPE}" == "samples" || "${TEST_TYPE}" == "system") ]]; then
+            echo "Skipping ${TEST_TYPE} test for handwritten packages: ${d}"
             continue
+        fi
+        if [[ "${subdir}" == "core" && ("${TEST_TYPE}" == "samples" || ("${TEST_TYPE}" == "system" && "${IS_CORE}" != "true")) ]]; then
+            echo "Skipping ${TEST_TYPE} test for core packages: ${d}"
+            continue
+        fi
+        if [[ "${TEST_TYPE}" == "system" && "${CORE_SYSTEM_LEG}" == "live" ]]; then
+            if ! jq -e '.scripts["system-test:live"] != null' "${d}/package.json" > /dev/null 2>&1; then
+                echo "Skipping ${d} (no system-test:live script defined)"
+                continue
+            fi
         fi
 
         # System tests for packages are broken and blocking PRs.
@@ -228,8 +245,8 @@ for subdir in "${subdirs[@]}"; do
             if [[ "${changed}" -eq 0 ]]; then
                 echo "no change detected in ${d}, skipping"
             else
-                if [[ ( "${d}" == core/packages/* || "${d}" == core/dev-packages/* ) && "${IS_CORE}" == "true" && "${TEST_TYPE}" == "system" ]]; then
-                    echo "run system tests for core/packages in ${d}"
+                if [[ "${d}" == core/* && "${IS_CORE}" == "true" && "${TEST_TYPE}" == "system" ]]; then
+                    echo "run system tests for core in ${d}"
                     export RUN_INTERDEPENDENT_TESTS=true
                     should_test=true
                 elif [[ ( "${d}" == core/packages/* || "${d}" == core/dev-packages/* ) && "${IS_CORE}" == "true" && "${TEST_TYPE}" == "samples" ]]; then
@@ -258,8 +275,8 @@ for subdir in "${subdirs[@]}"; do
             fi
         else
             # If GIT_DIFF_ARG is empty, run all the tests.
-            if [[ ( "${d}" == core/packages/* || "${d}" == core/dev-packages/* ) && "${IS_CORE}" == "true" && "${TEST_TYPE}" == "system" ]]; then
-                echo "run system tests for core/packages in ${d}"
+            if [[ "${d}" == core/* && "${IS_CORE}" == "true" && "${TEST_TYPE}" == "system" ]]; then
+                echo "run system tests for core in ${d}"
                 export RUN_INTERDEPENDENT_TESTS=true
                 should_test=true
             elif [[ ( "${d}" == core/packages/* || "${d}" == core/dev-packages/* ) && "${IS_CORE}" == "true" && "${TEST_TYPE}" == "samples" ]]; then

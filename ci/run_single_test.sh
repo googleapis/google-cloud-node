@@ -91,8 +91,29 @@ samples)
     retval=$?
     ;;
 system)
-    ${TEST_CMD} system-test
-    retval=$?
+    if [[ -n "${CORE_SYSTEM_LEG}" ]]; then
+        if [[ "${CORE_SYSTEM_LEG}" != "hermetic" && "${CORE_SYSTEM_LEG}" != "live" ]]; then
+            echo "Error: CORE_SYSTEM_LEG must be either hermetic or live." >&2
+            exit 1
+        fi
+        if [[ "${CORE_SYSTEM_LEG}" == "live" ]]; then
+            if ! jq -e '.scripts["system-test:live"] != null' package.json > /dev/null 2>&1; then
+                echo "Error: package ${PROJECT} does not define a system-test:live script." >&2
+                exit 1
+            fi
+            ${TEST_CMD} run system-test:live
+            retval=$?
+        elif jq -e '.scripts["system-test:hermetic"] != null' package.json > /dev/null 2>&1; then
+            ${TEST_CMD} run system-test:hermetic
+            retval=$?
+        else
+            ${TEST_CMD} system-test
+            retval=$?
+        fi
+    else
+        ${TEST_CMD} system-test
+        retval=$?
+    fi
     ;;
 units)
     if [ ! -d "build" ] && grep -q '"compile":' package.json; then
