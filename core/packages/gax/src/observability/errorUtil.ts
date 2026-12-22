@@ -128,7 +128,21 @@ export function ensureGrpcStatusDetailsParsed(e: unknown): void {
       0
   ) {
     try {
-      GoogleError.parseGRPCStatusDetails(errWithMeta);
+      const parsed = GoogleError.parseGRPCStatusDetails(errWithMeta);
+      if (parsed !== errWithMeta) {
+        if (parsed.statusDetails !== undefined) {
+          errWithMeta.statusDetails = parsed.statusDetails;
+        }
+        if (parsed.reason !== undefined) {
+          errWithMeta.reason = parsed.reason;
+        }
+        if (parsed.domain !== undefined) {
+          errWithMeta.domain = parsed.domain;
+        }
+        if (parsed.errorInfoMetadata !== undefined) {
+          errWithMeta.errorInfoMetadata = parsed.errorInfoMetadata;
+        }
+      }
     } catch {
       // Ignore decoding errors.
     }

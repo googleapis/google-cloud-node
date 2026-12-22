@@ -16,7 +16,14 @@
 
 /* This file describes the gRPC-streaming. */
 
-import {Duplex, DuplexOptions, Readable, Stream, Writable} from 'stream';
+import {
+  Duplex,
+  DuplexOptions,
+  Readable,
+  Stream,
+  Writable,
+  PassThrough,
+} from 'stream';
 
 import {
   APICallback,
@@ -24,6 +31,7 @@ import {
   GRPCCallResult,
   RequestType,
   SimpleCallbackFunction,
+  ResponseType,
 } from '../apitypes';
 import {
   RetryOptions,
@@ -32,8 +40,6 @@ import {
 } from '../gax';
 import {GoogleError} from '../googleError';
 import {Status} from '../status';
-import {PassThrough} from 'stream';
-import {ResponseType} from '../apitypes';
 import {ResendRecorder} from '../observability/TracerHelper';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const duplexify: DuplexifyConstructor = require('duplexify');
@@ -50,6 +56,7 @@ export interface Duplexify extends Duplex {
   readonly destroyed: boolean;
   setWritable(writable: Writable | false | null): void;
   setReadable(readable: Readable | false | null): void;
+  destroy(error?: Error, cb?: () => void): this;
 }
 
 export interface DuplexifyConstructor {
@@ -132,17 +139,34 @@ export class StreamProxy extends duplexify implements GRPCCallResult {
       writable: type !== StreamType.SERVER_STREAMING,
     } as DuplexOptions);
     this.type = type;
-    this._callback = callback;
+    this._callback = callback
+      ? (err, response, next, rawResponse) => {
+          if (err && err.metadata) {
+            err = GoogleError.parseGRPCStatusDetails(err);
+          }
+          callback(err, response, next, rawResponse);
+        }
+      : callback;
     this._isCancelCalled = false;
     this._responseHasSent = false;
     this.rest = rest;
     this.gaxServerStreamingRetries = gaxServerStreamingRetries;
   }
+
+  destroy(err?: Error, cb?: () => void): this {
+    if (!this.destroyed && err && (err as GoogleError).metadata) {
+      err = GoogleError.parseGRPCStatusDetails(err as GoogleError);
+    }
+    return super.destroy(err, cb);
+  }
+
   private shouldRetryRequest(error: Error, retry: RetryOptions): boolean {
-    const e = GoogleError.parseGRPCStatusDetails(error);
-    let shouldRetry = this.defaultShouldRetry(e!, retry);
+    const e: GoogleError = (error as GoogleError).metadata
+      ? GoogleError.parseGRPCStatusDetails(error)
+      : error;
+    let shouldRetry = this.defaultShouldRetry(e, retry);
     if (retry.shouldRetryFn) {
-      shouldRetry = retry.shouldRetryFn(e!);
+      shouldRetry = retry.shouldRetryFn(e);
     }
     return shouldRetry;
   }
@@ -268,10 +292,6 @@ export class StreamProxy extends duplexify implements GRPCCallResult {
   forwardEvents(stream: Stream) {
     this.eventForwardHelper(stream);
     this.statusMetadataHelper(stream);
-
-    stream.on('error', error => {
-      GoogleError.parseGRPCStatusDetails(error);
-    });
   }
 
   /**
@@ -416,7 +436,9 @@ export class StreamProxy extends duplexify implements GRPCCallResult {
       error: Error,
       requestStream: CancellableStream,
     ) => {
-      const e = GoogleError.parseGRPCStatusDetails(error);
+      const e: GoogleError = (error as GoogleError).metadata
+        ? GoogleError.parseGRPCStatusDetails(error)
+        : error;
       e.note =
         'Exception occurred in retry method that was ' +
         'not classified as transient';
@@ -527,9 +549,9 @@ export class StreamProxy extends duplexify implements GRPCCallResult {
                   retries,
                 );
               } catch (error: unknown) {
-                const e = GoogleError.parseGRPCStatusDetails(
-                  error as GoogleError,
-                );
+                const e: GoogleError = (error as GoogleError).metadata
+                  ? GoogleError.parseGRPCStatusDetails(error as GoogleError)
+                  : (error as GoogleError);
                 // clean up the request stream and retryStreams, silently destroy it on the request stream
                 // but do raise it on destruction of the retryStream so the consumer can see it
                 requestStream.destroy();
