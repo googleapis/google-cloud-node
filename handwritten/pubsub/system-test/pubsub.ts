@@ -30,14 +30,18 @@ import {
   SchemaViews,
   ISchema,
   Duration,
-  Schema,
   SubscriptionOptions,
   SubscriptionCloseBehaviors,
 } from '../src';
 import {MessageOptions} from '../src/topic';
 import {TestResources} from 'google-test-utils';
 import {GoogleError} from 'google-gax';
-import {waitForMessage, waitForMessages, withSubscriptionScope} from './common';
+import {
+  deleteIgnoreNotFound,
+  waitForMessage,
+  waitForMessages,
+  withSubscriptionScope,
+} from './common';
 
 const pubsub = new PubSub();
 
@@ -94,27 +98,38 @@ describe('pubsub', () => {
 
     // Close out schemas first, since other things may be
     // depending on them.
-    const schemas: Schema[] = [];
+    const schemas: ISchema[] = [];
     for await (const s of pubsub.listSchemas()) {
-      schemas.push(pubsub.schema(s.name!));
+      schemas.push(s);
     }
     await Promise.all(
-      resources.filterForCleanup(schemas).map(x => x.delete?.())
+      resources
+        .filterForCleanup(schemas)
+        .filter(
+          (x): x is ISchema & {name: string} => typeof x.name === 'string',
+        )
+        .map(x => deleteIgnoreNotFound(() => pubsub.schema(x.name).delete())),
     );
 
     // Snapshots.
     await Promise.all(
-      resources.filterForCleanup(snaps).map(x => x.delete?.())
-    )
+      resources
+        .filterForCleanup(snaps)
+        .map(x => deleteIgnoreNotFound(() => x.delete?.())),
+    );
 
     // Subscriptions next.
     await Promise.all(
-      resources.filterForCleanup(subs).map(x => x.delete?.())
+      resources
+        .filterForCleanup(subs)
+        .map(x => deleteIgnoreNotFound(() => x.delete?.())),
     );
 
     // Finally topics.
     await Promise.all(
-      resources.filterForCleanup(topics).map(x => x.delete?.())
+      resources
+        .filterForCleanup(topics)
+        .map(x => deleteIgnoreNotFound(() => x.delete?.())),
     );
   }
 
@@ -309,63 +324,69 @@ describe('pubsub', () => {
 
         const deferred = defer();
 
-        // Make sure we're listening when the lease manager throws the messages at us.
-        subscription
-          .on('error', deferred.reject)
-          .on('message', (message: Message) => {
-            const key = message.orderingKey || '';
-            const data = message.data.toString();
-            const messages = pending[key];
+        try {
+          // Make sure we're listening when the lease manager throws the messages at us.
+          subscription
+            .on('error', deferred.reject)
+            .on('message', (message: Message) => {
+              const key = message.orderingKey || '';
+              const data = message.data.toString();
+              const messages = pending[key];
 
-            if (!messages) {
-              deferred.reject(
-                new Error(
-                  `Unknown key "${key}" for test data: ${JSON.stringify(
-                    pending,
-                    null,
-                    4
-                  )}`
-                )
-              );
-              subscription.close();
-              return;
+              if (!messages) {
+                deferred.reject(
+                  new Error(
+                    `Unknown key "${key}" for test data: ${JSON.stringify(
+                      pending,
+                      null,
+                      4,
+                    )}`,
+                  ),
+                );
+                return;
+              }
+
+              const expected = messages[0];
+
+              if (key && data !== expected) {
+                deferred.reject(
+                  new Error(
+                    `Expected "${expected}" but received "${data}" for key "${key}"`,
+                  ),
+                );
+                return;
+              }
+
+              message.ack();
+              messages.splice(messages.indexOf(data), 1);
+
+              if (!pending[key].length) delete pending[key];
+              if (!Object.keys(pending).length) {
+                deferred.resolve();
+              }
+            });
+
+          const publishes = input.map(({key, message}: Input) => {
+            const options: MessageOptions = {
+              data: Buffer.from(message),
+            };
+
+            if (key) {
+              options.orderingKey = key;
             }
 
-            const expected = messages[0];
-
-            if (key && data !== expected) {
-              deferred.reject(
-                new Error(
-                  `Expected "${expected}" but received "${data}" for key "${key}"`
-                )
-              );
-              subscription.close();
-              return;
-            }
-
-            message.ack();
-            messages.splice(messages.indexOf(data), 1);
-
-            if (!pending[key].length) delete pending[key];
-            if (!Object.keys(pending).length) {
-              deferred.resolve();
-            }
+            return topic.publishMessage(options);
           });
+          await Promise.all(publishes);
 
-        const publishes = input.map(({key, message}: Input) => {
-          const options: MessageOptions = {
-            data: Buffer.from(message),
-          };
-
-          if (key) {
-            options.orderingKey = key;
+          await deferred.promise;
+        } finally {
+          try {
+            await subscription.close();
+          } finally {
+            subscription.removeAllListeners();
           }
-
-          return topic.publishMessage(options);
-        });
-        await Promise.all(publishes);
-
-        await deferred.promise;
+        }
       });
     });
   });
