@@ -56,7 +56,7 @@ import {
   Cors,
   PreconditionOptions,
   IdempotencyStrategy,
-  isExplicitIdempotencyStrategy,
+  isExplicitRetryConditional,
   BucketOptions,
 } from './storage.js';
 import {
@@ -4642,7 +4642,8 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
     const persistentInvocationId = randomUUID();
     const upload = (numberOfRetries: number | undefined) => {
       const allowRetry =
-        this.storage.retryOptions.autoRetry !== false && numberOfRetries !== 0;
+        this.storage.retryOptions.autoRetry !== false &&
+        Boolean(numberOfRetries);
       const isSimpleUpload = options.resumable === false;
       const outerRetries = allowRetry && isSimpleUpload ? numberOfRetries : 0;
       const innerMaxRetries = !allowRetry || isSimpleUpload ? 0 : undefined;
@@ -4750,16 +4751,11 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
 
     // Do not retry if precondition option ifGenerationMatch is not set
     // and idempotencyStrategy is explicitly set to RetryConditional
-    const isExplicitConditional =
-      this.storage.retryOptions.idempotencyStrategy ===
-        IdempotencyStrategy.RetryConditional &&
-      isExplicitIdempotencyStrategy(this.storage.retryOptions);
     let maxRetries = this.storage.retryOptions.maxRetries;
     if (
       (options?.preconditionOpts?.ifGenerationMatch === undefined &&
-        this.instancePreconditionOpts?.ifGenerationMatch === undefined &&
         newFile.instancePreconditionOpts?.ifGenerationMatch === undefined &&
-        isExplicitConditional) ||
+        isExplicitRetryConditional(this.storage.retryOptions)) ||
       this.storage.retryOptions.idempotencyStrategy ===
         IdempotencyStrategy.RetryNever
     ) {

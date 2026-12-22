@@ -201,7 +201,7 @@ describe('Storage', () => {
       );
     });
 
-    it('should track explicit idempotencyStrategy when passed in constructor or assigned and preserve it on shallow copies', () => {
+    it('should track explicit idempotencyStrategy, sync to storageTransport, resolve undefined to default, and preserve on shallow copies', () => {
       const storageExplicit = new Storage({
         projectId: PROJECT_ID,
         retryOptions: {
@@ -216,38 +216,61 @@ describe('Storage', () => {
         isExplicitIdempotencyStrategy({...storageExplicit.retryOptions}),
         true,
       );
-
-      const storageAssigned = new Storage({
-        projectId: PROJECT_ID,
-      });
-      assert.strictEqual(
-        isExplicitIdempotencyStrategy(storageAssigned.retryOptions),
-        false,
-      );
-      assert.strictEqual(
-        isExplicitIdempotencyStrategy({...storageAssigned.retryOptions}),
-        false,
-      );
       assert.strictEqual(
         isExplicitIdempotencyStrategy(
-          Object.assign({}, storageAssigned.retryOptions),
+          storageExplicit.storageTransport.retryOptions,
         ),
-        false,
+        true,
       );
-      const copiedStorage = new Storage({
-        projectId: PROJECT_ID,
-        retryOptions: {...storageAssigned.retryOptions},
-      });
-      assert.strictEqual(
-        isExplicitIdempotencyStrategy(copiedStorage.retryOptions),
-        false,
-      );
+
+      const storageAssigned = new Storage({projectId: PROJECT_ID});
+      for (const copy of [
+        storageAssigned.retryOptions,
+        {...storageAssigned.retryOptions},
+        Object.assign({}, storageAssigned.retryOptions),
+        new Storage({
+          projectId: PROJECT_ID,
+          retryOptions: {...storageAssigned.retryOptions},
+        }).retryOptions,
+      ]) {
+        assert.strictEqual(isExplicitIdempotencyStrategy(copy), false);
+      }
 
       storageAssigned.retryOptions.idempotencyStrategy =
         IdempotencyStrategy.RetryConditional;
       assert.strictEqual(
         isExplicitIdempotencyStrategy(storageAssigned.retryOptions),
         true,
+      );
+      assert.strictEqual(
+        storageAssigned.storageTransport.retryOptions.idempotencyStrategy,
+        IdempotencyStrategy.RetryConditional,
+      );
+      assert.strictEqual(
+        isExplicitIdempotencyStrategy(
+          storageAssigned.storageTransport.retryOptions,
+        ),
+        true,
+      );
+
+      storageAssigned.retryOptions.idempotencyStrategy = undefined;
+      assert.strictEqual(
+        storageAssigned.retryOptions.idempotencyStrategy,
+        IdempotencyStrategy.RetryConditional,
+      );
+      assert.strictEqual(
+        isExplicitIdempotencyStrategy(storageAssigned.retryOptions),
+        false,
+      );
+      assert.strictEqual(
+        storageAssigned.storageTransport.retryOptions.idempotencyStrategy,
+        IdempotencyStrategy.RetryConditional,
+      );
+      assert.strictEqual(
+        isExplicitIdempotencyStrategy(
+          storageAssigned.storageTransport.retryOptions,
+        ),
+        false,
       );
     });
 
@@ -369,43 +392,27 @@ describe('Storage', () => {
     });
 
     it('should anchor ACL URL matching so objects named acl or defaultObjectAcl follow normal object retry rules', () => {
-      // Objects literally named `acl` or `defaultObjectAcl` should retry by default
-      for (const objectUrl of [
-        'https://storage.googleapis.com/storage/v1/b/my-bucket/o/acl',
-        'https://storage.googleapis.com/storage/v1/b/my-bucket/o/acl?userProject=p',
-        'https://storage.googleapis.com/storage/v1/b/my-bucket/o/defaultObjectAcl',
-        'https://storage.googleapis.com/storage/v1/b/my-bucket/o/defaultObjectAcl?userProject=p',
+      const base = 'https://storage.googleapis.com/storage/v1';
+      // Objects literally named `acl` or `defaultObjectAcl`
+      for (const path of [
+        '/b/my-bucket/o/acl',
+        '/b/my-bucket/o/acl?userProject=p',
+        '/b/my-bucket/o/defaultObjectAcl',
+        '/b/my-bucket/o/defaultObjectAcl?userProject=p',
+        '/b/acl/o/my-object',
       ]) {
-        assert.strictEqual(
-          isRequestIdempotent({method: 'DELETE', url: objectUrl}),
-          true,
-        );
-        assert.strictEqual(
-          isRequestIdempotent({method: 'PATCH', url: objectUrl}),
-          true,
-        );
-        // With explicit RetryConditional and no preconditions, objects should NOT retry
-        assert.strictEqual(
-          isRequestIdempotent({
-            method: 'DELETE',
-            url: objectUrl,
-            explicitRetryConditional: true,
-          }),
-          false,
-        );
-        assert.strictEqual(
-          isRequestIdempotent({
-            method: 'PATCH',
-            url: objectUrl,
-            explicitRetryConditional: true,
-          }),
-          false,
-        );
-        // With explicit RetryConditional AND precondition, objects SHOULD retry
+        const url = `${base}${path}`;
+        for (const method of ['DELETE', 'PATCH']) {
+          assert.strictEqual(isRequestIdempotent({method, url}), true);
+          assert.strictEqual(
+            isRequestIdempotent({method, url, explicitRetryConditional: true}),
+            false,
+          );
+        }
         assert.strictEqual(
           isRequestIdempotent({
             method: 'DELETE',
-            url: objectUrl,
+            url,
             params: {ifGenerationMatch: 1},
             explicitRetryConditional: true,
           }),
@@ -413,62 +420,40 @@ describe('Storage', () => {
         );
       }
 
-      // Bucket literally named `acl` and objects inside it
-      assert.strictEqual(
-        isRequestIdempotent({
-          method: 'DELETE',
-          url: 'https://storage.googleapis.com/storage/v1/b/acl',
-        }),
-        true,
-      );
-      assert.strictEqual(
-        isRequestIdempotent({
-          method: 'DELETE',
-          url: 'https://storage.googleapis.com/storage/v1/b/acl',
-          explicitRetryConditional: true,
-        }),
-        true,
-      );
-      assert.strictEqual(
-        isRequestIdempotent({
-          method: 'DELETE',
-          url: 'https://storage.googleapis.com/storage/v1/b/acl/o/my-object',
-        }),
-        true,
-      );
-      assert.strictEqual(
-        isRequestIdempotent({
-          method: 'DELETE',
-          url: 'https://storage.googleapis.com/storage/v1/b/acl/o/my-object',
-          explicitRetryConditional: true,
-        }),
-        false,
-      );
-
-      // Actual bucket ACL, defaultObjectAcl, and object ACL endpoints must NOT retry
-      for (const aclUrl of [
-        'https://storage.googleapis.com/storage/v1/b/my-bucket/acl',
-        'https://storage.googleapis.com/storage/v1/b/my-bucket/acl/allUsers',
-        'https://storage.googleapis.com/storage/v1/b/my-bucket/acl/allUsers?userProject=p',
-        'https://storage.googleapis.com/storage/v1/b/my-bucket/defaultObjectAcl',
-        'https://storage.googleapis.com/storage/v1/b/my-bucket/defaultObjectAcl/allUsers',
-        'https://storage.googleapis.com/storage/v1/b/my-bucket/o/my-object/acl',
-        'https://storage.googleapis.com/storage/v1/b/my-bucket/o/my-object/acl/allUsers',
-        'https://storage.googleapis.com/storage/v1/b/my-bucket/o/acl/acl/allUsers',
-        'https://storage.googleapis.com/storage/v1/b/my-bucket/o/defaultObjectAcl/acl/allUsers',
-      ]) {
-        assert.strictEqual(
-          isRequestIdempotent({method: 'DELETE', url: aclUrl}),
-          false,
-        );
+      // Bucket literally named `acl`
+      for (const explicitRetryConditional of [false, true]) {
         assert.strictEqual(
           isRequestIdempotent({
             method: 'DELETE',
-            url: aclUrl,
-            explicitRetryConditional: true,
+            url: `${base}/b/acl`,
+            explicitRetryConditional,
           }),
-          false,
+          true,
         );
+      }
+
+      // Actual bucket ACL, defaultObjectAcl, and object ACL endpoints must NOT retry
+      for (const path of [
+        '/b/my-bucket/acl',
+        '/b/my-bucket/acl/allUsers',
+        '/b/my-bucket/acl/allUsers?userProject=p',
+        '/b/my-bucket/defaultObjectAcl',
+        '/b/my-bucket/defaultObjectAcl/allUsers',
+        '/b/my-bucket/o/my-object/acl',
+        '/b/my-bucket/o/my-object/acl/allUsers',
+        '/b/my-bucket/o/acl/acl/allUsers',
+        '/b/my-bucket/o/defaultObjectAcl/acl/allUsers',
+      ]) {
+        for (const explicitRetryConditional of [false, true]) {
+          assert.strictEqual(
+            isRequestIdempotent({
+              method: 'DELETE',
+              url: `${base}${path}`,
+              explicitRetryConditional,
+            }),
+            false,
+          );
+        }
       }
     });
 

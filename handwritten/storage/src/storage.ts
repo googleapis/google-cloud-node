@@ -95,15 +95,13 @@ export enum IdempotencyStrategy {
   RetryNever,
 }
 
+/**
+ * @private
+ * @internal
+ */
 export const EXPLICIT_IDEMPOTENCY_STRATEGY = Symbol.for(
   'explicitIdempotencyStrategy',
 );
-
-export function isExplicitIdempotencyStrategy(
-  retryOptions?: RetryOptions,
-): boolean {
-  return Boolean(retryOptions?.[EXPLICIT_IDEMPOTENCY_STRATEGY]);
-}
 
 export interface RetryOptions {
   retryDelayMultiplier?: number;
@@ -113,7 +111,42 @@ export interface RetryOptions {
   maxRetries?: number;
   retryableErrorFn?: (err: GaxiosError) => boolean;
   idempotencyStrategy?: IdempotencyStrategy;
+}
+
+/**
+ * @private
+ * @internal
+ */
+export interface RetryOptionsInternal extends RetryOptions {
   [EXPLICIT_IDEMPOTENCY_STRATEGY]?: boolean;
+}
+
+/**
+ * @private
+ * @internal
+ */
+export function isExplicitIdempotencyStrategy(
+  retryOptions?: RetryOptions,
+): boolean {
+  return Boolean(
+    (retryOptions as RetryOptionsInternal | undefined)?.[
+      EXPLICIT_IDEMPOTENCY_STRATEGY
+    ],
+  );
+}
+
+/**
+ * @private
+ * @internal
+ */
+export function isExplicitRetryConditional(
+  retryOptions?: RetryOptions,
+): boolean {
+  return (
+    retryOptions?.idempotencyStrategy ===
+      IdempotencyStrategy.RetryConditional &&
+    isExplicitIdempotencyStrategy(retryOptions)
+  );
 }
 
 export interface PreconditionOptions {
@@ -985,8 +1018,9 @@ export class Storage {
       set: (val: boolean) => {
         explicitIdempotencyStrategy = Boolean(val);
         if (this.storageTransport?.retryOptions) {
-          this.storageTransport.retryOptions[EXPLICIT_IDEMPOTENCY_STRATEGY] =
-            explicitIdempotencyStrategy;
+          (this.storageTransport.retryOptions as RetryOptionsInternal)[
+            EXPLICIT_IDEMPOTENCY_STRATEGY
+          ] = explicitIdempotencyStrategy;
         }
       },
       enumerable: true,
@@ -997,13 +1031,15 @@ export class Storage {
       get() {
         return idempotencyStrategy;
       },
-      set: (val: IdempotencyStrategy) => {
-        idempotencyStrategy = val;
+      set: (val: IdempotencyStrategy | undefined) => {
+        idempotencyStrategy = val ?? IDEMPOTENCY_STRATEGY_DEFAULT;
         explicitIdempotencyStrategy = val !== undefined;
         if (this.storageTransport?.retryOptions) {
-          this.storageTransport.retryOptions.idempotencyStrategy = val;
-          this.storageTransport.retryOptions[EXPLICIT_IDEMPOTENCY_STRATEGY] =
-            explicitIdempotencyStrategy;
+          this.storageTransport.retryOptions.idempotencyStrategy =
+            idempotencyStrategy;
+          (this.storageTransport.retryOptions as RetryOptionsInternal)[
+            EXPLICIT_IDEMPOTENCY_STRATEGY
+          ] = explicitIdempotencyStrategy;
         }
       },
       enumerable: true,

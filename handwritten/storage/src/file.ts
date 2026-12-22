@@ -32,7 +32,7 @@ import {randomUUID} from 'crypto';
 import {
   ExceptionMessages,
   IdempotencyStrategy,
-  isExplicitIdempotencyStrategy,
+  isExplicitRetryConditional,
   PreconditionOptions,
   Storage,
 } from './storage.js';
@@ -1288,9 +1288,7 @@ class File extends ServiceObject<File, FileMetadata> {
     defaultRetryAlways = false,
   ): boolean {
     const isConditional = defaultRetryAlways
-      ? this.storage.retryOptions.idempotencyStrategy ===
-          IdempotencyStrategy.RetryConditional &&
-        isExplicitIdempotencyStrategy(this.storage.retryOptions)
+      ? isExplicitRetryConditional(this.storage.retryOptions)
       : this.storage.retryOptions.idempotencyStrategy ===
         IdempotencyStrategy.RetryConditional;
     return !(
@@ -5042,11 +5040,10 @@ class File extends ServiceObject<File, FileMetadata> {
       return true;
     }
 
-    const isExplicitConditional =
-      this.storage.retryOptions.idempotencyStrategy ===
-        IdempotencyStrategy.RetryConditional &&
-      isExplicitIdempotencyStrategy(this.storage.retryOptions);
-    if (!isExplicitConditional || typeof coreOpts !== 'object') {
+    if (
+      !isExplicitRetryConditional(this.storage.retryOptions) ||
+      typeof coreOpts !== 'object'
+    ) {
       return false;
     }
 
@@ -5060,15 +5057,11 @@ class File extends ServiceObject<File, FileMetadata> {
       return false;
     }
 
-    const nestedPreconditions = (
-      localPreconditionOptions as {preconditionOpts?: PreconditionOptions}
-    )?.preconditionOpts;
     return (
       coreOpts?.reqOpts?.queryParameters?.[preconditionKey] === undefined &&
       coreOpts?.reqOpts?.qs?.[preconditionKey] === undefined &&
       this.instancePreconditionOpts?.[preconditionKey] === undefined &&
-      localPreconditionOptions?.[preconditionKey] === undefined &&
-      nestedPreconditions?.[preconditionKey] === undefined
+      localPreconditionOptions?.[preconditionKey] === undefined
     );
   }
 

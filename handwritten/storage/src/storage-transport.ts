@@ -40,8 +40,10 @@ import {
   EXPLICIT_IDEMPOTENCY_STRATEGY,
   IdempotencyStrategy,
   isExplicitIdempotencyStrategy,
+  isExplicitRetryConditional,
   RETRYABLE_ERR_FN_DEFAULT,
   RetryOptions,
+  RetryOptionsInternal,
 } from './storage.js';
 
 export interface StandardStorageQueryParams {
@@ -143,12 +145,13 @@ export class StorageTransport {
       ? isExplicitIdempotencyStrategy(options.retryOptions)
       : options.retryOptions?.idempotencyStrategy !== undefined;
 
-    this.retryOptions = {
+    const retryOptions: RetryOptionsInternal = {
       ...options.retryOptions,
       [EXPLICIT_IDEMPOTENCY_STRATEGY]: explicitIdempotencyStrategy,
       retryableErrorFn:
         options.retryOptions?.retryableErrorFn || RETRYABLE_ERR_FN_DEFAULT,
     };
+    this.retryOptions = retryOptions;
     this.baseUrl = options.baseUrl;
     this.timeout = options.timeout;
     this.projectId = options.projectId;
@@ -220,10 +223,9 @@ export class StorageTransport {
     const isRetryDisabled =
       this.retryOptions.autoRetry === false ||
       this.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryNever;
-    const explicitRetryConditional =
-      this.retryOptions.idempotencyStrategy ===
-        IdempotencyStrategy.RetryConditional &&
-      isExplicitIdempotencyStrategy(this.retryOptions);
+    const explicitRetryConditional = isExplicitRetryConditional(
+      this.retryOptions,
+    );
     const isRetryAlways =
       this.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryAlways;
 
@@ -373,6 +375,19 @@ export class StorageTransport {
       ? 0
       : (reqOpts.maxRetries ?? this.retryOptions.maxRetries ?? 3);
 
+    const createNoContentResponse = (
+      resp: GaxiosResponse<T> | undefined,
+      config: GaxiosOptionsPrepared,
+    ): GaxiosResponse<T> =>
+      ({
+        ...(resp || {}),
+        config: resp?.config || config,
+        headers: resp?.headers || new Headers(),
+        status: 204,
+        statusText: 'No Content',
+        data: '' as unknown as T,
+      }) as GaxiosResponse<T>;
+
     return this.authClient.request<T>({
       adapter: async (
         opts: GaxiosOptions,
@@ -395,12 +410,10 @@ export class StorageTransport {
           const isRetry =
             retryCount > 0 || (opts.retryConfig?.currentRetryAttempt ?? 0) > 0;
           if (isRetry && isObjectDelete && resp.status === 404) {
-            return {
-              ...resp,
-              status: 204,
-              statusText: 'No Content',
-              data: '' as unknown as T,
-            };
+            return createNoContentResponse(
+              resp,
+              innerOpts as GaxiosOptionsPrepared,
+            );
           }
           return resp;
         } catch (err) {
@@ -411,14 +424,10 @@ export class StorageTransport {
             (gaxiosErr?.config?.retryConfig?.currentRetryAttempt ?? 0) > 0;
           const status = gaxiosErr?.response?.status ?? gaxiosErr?.status;
           if (isRetry && isObjectDelete && status === 404) {
-            return {
-              ...(gaxiosErr.response || {}),
-              config: gaxiosErr.config || (innerOpts as GaxiosOptionsPrepared),
-              headers: gaxiosErr.response?.headers || new Headers(),
-              status: 204,
-              statusText: 'No Content',
-              data: '' as unknown as T,
-            } as GaxiosResponse<T>;
+            return createNoContentResponse(
+              gaxiosErr.response,
+              gaxiosErr.config || (innerOpts as GaxiosOptionsPrepared),
+            );
           }
           if (hasOuterGaxios && gaxiosErr?.config) {
             gaxiosErr.config.retryConfig = opts.retryConfig;
