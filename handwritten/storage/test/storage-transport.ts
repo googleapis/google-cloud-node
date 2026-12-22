@@ -1180,16 +1180,32 @@ describe('Storage Transport', () => {
     // Plain EventEmitter with pipe/pause/resume (not instanceof Readable, no Symbol.asyncIterator).
     class LegacyStream extends EventEmitter {
       paused = false;
+      destroyed?: boolean;
+      errored?: Error | null;
+      onResume?: () => void;
+      onPause?: () => void;
+      private resumeWaiters: Array<() => void> = [];
       pipe<T extends NodeJS.WritableStream>(dest: T): T {
         return dest;
       }
       pause() {
         this.paused = true;
+        this.onPause?.();
         return this;
       }
       resume() {
         this.paused = false;
+        this.onResume?.();
+        const waiters = this.resumeWaiters.splice(0);
+        for (const resolve of waiters) {
+          resolve();
+        }
         return this;
+      }
+      waitForResume(): Promise<void> {
+        return new Promise(resolve => {
+          this.resumeWaiters.push(resolve);
+        });
       }
     }
 
@@ -1302,7 +1318,7 @@ describe('Storage Transport', () => {
       );
     });
 
-    it('should support plain-object part headers, Buffer/Uint8Array/ArrayBuffer parts, empty streams, and strip stale Content-Length', async () => {
+    it('should support plain-object part headers, Buffer/Uint8Array/ArrayBuffer/Blob parts, empty streams, and strip stale Content-Length', async () => {
       const cap = createCaptureHandler({responseBody: {ok: true}});
 
       await withServer(cap.handler, async endpoint => {
@@ -1339,6 +1355,10 @@ describe('Storage Transport', () => {
             },
             {
               headers: new Headers({'Content-Type': 'text/plain'}),
+              content: new Blob(['blob-part']) as unknown as Readable,
+            },
+            {
+              headers: new Headers({'Content-Type': 'text/plain'}),
               content: Readable.from([]),
             },
           ],
@@ -1354,14 +1374,84 @@ describe('Storage Transport', () => {
           Buffer.concat(cap.state.chunks),
           ctMatch[1],
         );
-        assert.strictEqual(parts.length, 5);
+        assert.strictEqual(parts.length, 6);
         assert.strictEqual(parts[0].headers, 'Content-Type: application/json');
         assert.strictEqual(parts[0].body.toString('utf8'), '{"meta":true}');
         assert.strictEqual(parts[1].body.toString('utf8'), 'buf-part');
         assert.strictEqual(parts[2].body.toString('utf8'), 'ABC');
         assert.strictEqual(parts[3].body.toString('utf8'), 'DEF');
-        assert.strictEqual(parts[4].body.length, 0);
+        assert.strictEqual(parts[4].body.toString('utf8'), 'blob-part');
+        assert.strictEqual(parts[5].body.length, 0);
       });
+    });
+
+    it('should reject multipart part Content-Type with CR/LF and unsupported {pipe}-only parts', async () => {
+      for (const badContentType of [
+        'text/plain\r\nX-Injected: true',
+        'text/plain\nX-Injected: true',
+      ]) {
+        const media = new PassThrough();
+        try {
+          const {reqPromise, addedListeners} = trackedMultipartRequest(
+            transport,
+            media,
+            {
+              multipart: [
+                {
+                  headers: {
+                    'Content-Type': badContentType,
+                  } as unknown as Headers,
+                  content: '{}',
+                },
+                {
+                  headers: new Headers({'Content-Type': 'text/plain'}),
+                  content: media,
+                },
+              ],
+            },
+          );
+          await assert.rejects(reqPromise, (err: unknown) => {
+            assert.ok(err instanceof TypeError);
+            assert.match(err.message, /CR or LF/);
+            return true;
+          });
+          assertListenersRemoved(media, addedListeners);
+        } finally {
+          media.destroy();
+        }
+      }
+
+      const sibling = new PassThrough();
+      try {
+        const {reqPromise, addedListeners} = trackedMultipartRequest(
+          transport,
+          sibling,
+          {
+            multipart: [
+              {
+                headers: new Headers({'Content-Type': 'text/plain'}),
+                content: {pipe: () => {}} as unknown as Readable,
+              },
+              {
+                headers: new Headers({'Content-Type': 'text/plain'}),
+                content: sibling,
+              },
+            ],
+          },
+        );
+        await assert.rejects(reqPromise, (err: unknown) => {
+          assert.ok(err instanceof TypeError);
+          assert.match(err.message, /Unsupported multipart part content/);
+          return true;
+        });
+        assertListenersRemoved(sibling, addedListeners);
+      } finally {
+        sibling.destroy();
+      }
+      assert.strictEqual(
+        (authClientStub.request as sinon.SinonStub).called,
+        false,
+      );
     });
 
     for (const scenario of [
@@ -1702,47 +1792,182 @@ describe('Storage Transport', () => {
       );
     });
 
-    it('should stream legacy EventEmitter streams directly and detach listeners on abort', async () => {
-      const cap = createCaptureHandler({trigger: 'legacy-chunk-1'});
+    it('should stream legacy EventEmitter streams directly and detach listeners on abort even if pause() throws', async () => {
+      for (const throwOnPause of [false, true]) {
+        const cap = createCaptureHandler({trigger: 'legacy-chunk-1'});
 
+        await withServer(cap.handler, async endpoint => {
+          const legacy = new LegacyStream();
+          const controller = new AbortController();
+          const resumed = legacy.waitForResume();
+          const {reqPromise, addedListeners} = trackedMultipartRequest(
+            createLiveTransport(endpoint),
+            legacy,
+            {signal: controller.signal},
+          );
+
+          await resumed;
+          legacy.emit('data', Buffer.from('legacy-chunk-1'));
+          await cap.triggered;
+
+          if (throwOnPause) {
+            legacy.onPause = () => {
+              throw new Error('pause boom');
+            };
+          }
+          const abortReason = new Error('abort legacy stream');
+          controller.abort(abortReason);
+
+          await assert.rejects(reqPromise, (err: GaxiosError) => {
+            assert.ok(err instanceof GaxiosError);
+            assert.strictEqual(err.code, 'AbortError');
+            assert.strictEqual(err.config?.signal?.reason, abortReason);
+            assert.ok(err.config?.body instanceof Readable);
+            assert.strictEqual(err.config.body.destroyed, true);
+            return true;
+          });
+
+          assert.strictEqual(cap.state.sawEnd, false);
+          assert.strictEqual(legacy.paused, true);
+          assertListenersRemoved(legacy, addedListeners);
+
+          // Subsequent error must only reach caller's listener (no detached wrapper crash).
+          const laterErr = new Error('later legacy error');
+          let observedLaterErr: Error | undefined;
+          legacy.once('error', (err: Error) => {
+            observedLaterErr = err;
+          });
+          legacy.emit('error', laterErr);
+          assert.strictEqual(observedLaterErr, laterErr);
+        });
+      }
+    });
+
+    it('should stream legacy EventEmitter multi-chunk, empty Buffer.alloc(0), onEnd, mid-stream error/close, queued-chunk error, and sync resume() error', async () => {
+      // 1. Multi-chunk + sync Buffer.alloc(0) inside resume() + onEnd.
+      const cap = createCaptureHandler({responseBody: {ok: true}});
       await withServer(cap.handler, async endpoint => {
         const legacy = new LegacyStream();
-        const controller = new AbortController();
+        let resumeCount = 0;
+        legacy.onResume = () => {
+          resumeCount++;
+          if (resumeCount === 1) {
+            // Sync empty chunk must NOT pause the stream or hang.
+            legacy.emit('data', Buffer.alloc(0));
+            assert.strictEqual(legacy.paused, false);
+            setImmediate(() => legacy.emit('data', Buffer.from('legacy-1-')));
+          } else if (resumeCount === 2) {
+            setImmediate(() => legacy.emit('data', Buffer.from('legacy-2')));
+          } else if (resumeCount === 3) {
+            setImmediate(() => legacy.emit('end'));
+          }
+        };
         const {reqPromise, addedListeners} = trackedMultipartRequest(
           createLiveTransport(endpoint),
           legacy,
-          {signal: controller.signal},
         );
-
-        await new Promise(resolve => setImmediate(resolve));
-        legacy.emit('data', Buffer.from('legacy-chunk-1'));
-        await cap.triggered;
-
-        const abortReason = new Error('abort legacy stream');
-        controller.abort(abortReason);
-
-        await assert.rejects(reqPromise, (err: GaxiosError) => {
-          assert.ok(err instanceof GaxiosError);
-          assert.strictEqual(err.code, 'AbortError');
-          assert.strictEqual(err.config?.signal?.reason, abortReason);
-          assert.ok(err.config?.body instanceof Readable);
-          assert.strictEqual(err.config.body.destroyed, true);
-          return true;
-        });
-
-        assert.strictEqual(cap.state.sawEnd, false);
-        assert.strictEqual(legacy.paused, true);
+        const resp = await reqPromise;
+        assert.strictEqual(resp.status, 200);
+        const ctMatch =
+          cap.state.headers['content-type']?.match(UUID_BOUNDARY_REGEX);
+        assert.ok(ctMatch);
+        const parts = parseMultipartParts(
+          Buffer.concat(cap.state.chunks),
+          ctMatch[1],
+        );
+        assert.strictEqual(parts[1].body.toString('utf8'), 'legacy-1-legacy-2');
         assertListenersRemoved(legacy, addedListeners);
-
-        // Subsequent error must only reach caller's listener (no detached wrapper crash).
-        const laterErr = new Error('later legacy error');
-        let observedLaterErr: Error | undefined;
-        legacy.once('error', (err: Error) => {
-          observedLaterErr = err;
-        });
-        legacy.emit('error', laterErr);
-        assert.strictEqual(observedLaterErr, laterErr);
       });
+
+      // 2. Mid-stream onError and premature onClose.
+      for (const mode of ['error', 'close'] as const) {
+        const midCap = createCaptureHandler({trigger: `legacy-${mode}-1`});
+        await withServer(midCap.handler, async endpoint => {
+          const legacy = new LegacyStream();
+          const resumed = legacy.waitForResume();
+          const {reqPromise, addedListeners} = trackedMultipartRequest(
+            createLiveTransport(endpoint),
+            legacy,
+          );
+          await resumed;
+          legacy.emit('data', Buffer.from(`legacy-${mode}-1`));
+          await midCap.triggered;
+
+          const legacyErr = new Error('legacy mid-stream boom');
+          if (mode === 'error') {
+            legacy.emit('error', legacyErr);
+          } else {
+            legacy.emit('close');
+          }
+
+          await assert.rejects(reqPromise, (err: GaxiosError) => {
+            assert.ok(err instanceof GaxiosError);
+            assert.strictEqual(err.config?.signal?.aborted, true);
+            if (mode === 'error') {
+              assert.strictEqual(err.config?.signal?.reason, legacyErr);
+            } else {
+              const reason = err.config?.signal?.reason as
+                NodeJS.ErrnoException | undefined;
+              assert.ok(reason instanceof Error);
+              assert.strictEqual(reason.code, 'ERR_STREAM_PREMATURE_CLOSE');
+            }
+            return true;
+          });
+          assert.strictEqual(midCap.state.sawEnd, false);
+          assertListenersRemoved(legacy, addedListeners);
+        });
+      }
+
+      // 3. Error mid-queue-drain stops before yielding remaining buffered chunks.
+      const queuedErr = new Error('queued legacy boom');
+      const queuedLegacy = new LegacyStream();
+      const qChunk1 = Buffer.alloc(getDefaultHighWaterMark(false), 0x41);
+      let queuedResumed = false;
+      queuedLegacy.onResume = () => {
+        if (!queuedResumed) {
+          queuedResumed = true;
+          queuedLegacy.emit('data', qChunk1);
+          queuedLegacy.emit('data', Buffer.from('q-chunk-2-must-not-yield'));
+        }
+      };
+      let seenText = '';
+      let emittedQueuedErr = false;
+      (authClientStub.request as sinon.SinonStub).callsFake(
+        async (opts: GaxiosOptions) => {
+          const body = opts.body as unknown as Readable;
+          for await (const chunk of body) {
+            seenText += (chunk as Buffer).toString('utf8');
+            if (!emittedQueuedErr && seenText.includes('AAAA')) {
+              emittedQueuedErr = true;
+              queuedLegacy.emit('error', queuedErr);
+            }
+          }
+          return {status: 200, data: {}, headers: new Headers()};
+        },
+      );
+      const queuedReq = trackedMultipartRequest(transport, queuedLegacy);
+      await assert.rejects(queuedReq.reqPromise, err => err === queuedErr);
+      assert.strictEqual(seenText.includes('q-chunk-2-must-not-yield'), false);
+      assertListenersRemoved(queuedLegacy, queuedReq.addedListeners);
+
+      // 4. Sync stream.errored set inside resume() fails cleanly instead of hanging.
+      const syncResumeErr = new Error('sync resume errored');
+      const syncErrLegacy = new LegacyStream();
+      syncErrLegacy.onResume = () => {
+        syncErrLegacy.errored = syncResumeErr;
+      };
+      (authClientStub.request as sinon.SinonStub).callsFake(
+        async (opts: GaxiosOptions) => {
+          const body = opts.body as unknown as Readable;
+          for await (const chunk of body) {
+            assert.ok(chunk);
+          }
+          return {status: 200, data: {}, headers: new Headers()};
+        },
+      );
+      const syncReq = trackedMultipartRequest(transport, syncErrLegacy);
+      await assert.rejects(syncReq.reqPromise, err => err === syncResumeErr);
+      assertListenersRemoved(syncErrLegacy, syncReq.addedListeners);
     });
 
     it('should detach media listeners and destroy unfinished multipartStream on early HTTP 200 response', async () => {
@@ -1820,6 +2045,63 @@ describe('Storage Transport', () => {
       });
     }
 
+    it('should handle pre-request destroyed, ended, and errored-on-close legacy streams without readableEnded', async () => {
+      // 1. Pre-destroyed without readableEnded rejects with ERR_STREAM_PREMATURE_CLOSE.
+      const preDestroyed = new LegacyStream();
+      preDestroyed.destroyed = true;
+      await assert.rejects(
+        transport.makeRequest({
+          url: '/upload',
+          method: 'POST',
+          multipart: multipartParts(preDestroyed),
+        }),
+        (err: NodeJS.ErrnoException) =>
+          err.code === 'ERR_STREAM_PREMATURE_CLOSE',
+      );
+      assert.strictEqual(
+        (authClientStub.request as sinon.SinonStub).called,
+        false,
+      );
+
+      // 2. Pre-request 'end' + 'close' without readableEnded completes as an empty part.
+      const {requestStub: endStub, delayedTransport: endTransport} =
+        createDelayedTransport();
+      const drained: Buffer[] = [];
+      endStub.callsFake(async (opts: GaxiosOptions) => {
+        for await (const chunk of opts.body as unknown as Readable) {
+          drained.push(chunk as Buffer);
+        }
+        return {
+          status: 200,
+          data: {ok: true},
+          headers: new Headers(),
+        } as unknown as GaxiosResponse;
+      });
+      const earlyEndLegacy = new LegacyStream();
+      const endReq = trackedMultipartRequest(endTransport, earlyEndLegacy);
+      earlyEndLegacy.emit('end');
+      earlyEndLegacy.emit('close');
+      const endResp = await endReq.reqPromise;
+      assert.strictEqual(endResp.status, 200);
+      assert.ok(Buffer.concat(drained).toString('utf8').includes('--\r\n'));
+      assertListenersRemoved(earlyEndLegacy, endReq.addedListeners);
+
+      // 3. Pre-request 'close' with stream.errored prefers stream.errored over premature close.
+      const {requestStub: closeStub, delayedTransport: closeTransport} =
+        createDelayedTransport();
+      const closeErr = new Error('errored before close');
+      const erroredCloseLegacy = new LegacyStream();
+      const closeReq = trackedMultipartRequest(
+        closeTransport,
+        erroredCloseLegacy,
+      );
+      erroredCloseLegacy.errored = closeErr;
+      erroredCloseLegacy.emit('close');
+      await assert.rejects(closeReq.reqPromise, err => err === closeErr);
+      assert.strictEqual(closeStub.called, false);
+      assertListenersRemoved(erroredCloseLegacy, closeReq.addedListeners);
+    });
+
     it('should disable gaxios retries on stream bodies while preserving hasPrecondition and setting byte-mode Readable', async () => {
       const requestStub = authClientStub.request as sinon.SinonStub;
       requestStub.resolves({data: {}, headers: new Map()});
@@ -1859,11 +2141,16 @@ describe('Storage Transport', () => {
       assert.strictEqual(reqOpts.multipart, originalMultipart);
     });
 
-    it('should redact sensitive headers cleanly on streaming multipart early 403 errors', async () => {
+    it('should redact sensitive headers cleanly on streaming multipart early 403 errors and tolerate non-function forEach/set fields', async () => {
       const cap = createCaptureHandler({
         trigger: 'early-403-chunk',
         earlyStatus: 403,
-        earlyBody: {error: {code: 403, message: 'Access Denied'}},
+        earlyBody: {
+          forEach: 'not-a-function',
+          set: 123,
+          client_secret: 'resp-secret',
+          error: {code: 403, message: 'Access Denied'},
+        },
       });
 
       await withServer(cap.handler, async endpoint => {
@@ -1892,6 +2179,56 @@ describe('Storage Transport', () => {
           media.destroy();
         }
       });
+
+      // Verify redactField tolerates non-function forEach/set on config.data and response.data.
+      await withServer(
+        (req, res) => {
+          req.resume();
+          req.once('end', () => {
+            res.writeHead(403, {'Content-Type': 'application/json'});
+            res.end(
+              JSON.stringify({
+                forEach: 'not-a-function',
+                set: 123,
+                client_secret: 'resp-secret',
+                error: {code: 403, message: 'Access Denied'},
+              }),
+            );
+          });
+        },
+        async endpoint => {
+          await assert.rejects(
+            createLiveTransport(endpoint).makeRequest({
+              url: '/upload-bin',
+              method: 'POST',
+              body: Buffer.from('x'),
+              data: {
+                forEach: 'not-a-function',
+                set: 123,
+                client_secret: 'req-secret',
+              },
+              maxRetries: 0,
+              responseType: 'json',
+            }),
+            (err: GaxiosError) => {
+              assert.strictEqual(err.code, 403);
+              assert.strictEqual(err.message, 'Access Denied');
+              assert.ok(
+                String(
+                  (err.config?.data as Record<string, unknown>)?.client_secret,
+                ).includes('REDACTED'),
+              );
+              assert.ok(
+                String(
+                  (err.response?.data as Record<string, unknown>)
+                    ?.client_secret,
+                ).includes('REDACTED'),
+              );
+              return true;
+            },
+          );
+        },
+      );
     });
 
     it('should redact sensitive headers without blocking the event loop on large binary error paths', async () => {

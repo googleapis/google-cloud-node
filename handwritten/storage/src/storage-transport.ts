@@ -98,11 +98,30 @@ function isStreamLike(value: unknown): boolean {
   }
   const obj = value as {
     pipe?: unknown;
+    on?: unknown;
+    once?: unknown;
+    removeListener?: unknown;
     [Symbol.asyncIterator]?: unknown;
   };
+  if (typeof obj[Symbol.asyncIterator] === 'function') {
+    return true;
+  }
   return (
-    typeof obj.pipe === 'function' ||
-    typeof obj[Symbol.asyncIterator] === 'function'
+    typeof obj.pipe === 'function' &&
+    typeof obj.on === 'function' &&
+    typeof obj.once === 'function' &&
+    typeof obj.removeListener === 'function'
+  );
+}
+
+function isSupportedMultipartContent(content: unknown): boolean {
+  return (
+    typeof content === 'string' ||
+    Buffer.isBuffer(content) ||
+    ArrayBuffer.isView(content) ||
+    content instanceof ArrayBuffer ||
+    (typeof Blob !== 'undefined' && content instanceof Blob) ||
+    isStreamLike(content)
   );
 }
 
@@ -122,20 +141,28 @@ function extractPartContentType(
   headers?: Headers | Record<string, string>,
 ): string {
   const defaultType = 'application/octet-stream';
-  if (!headers) {
-    return defaultType;
-  }
-  if (typeof (headers as Headers).get === 'function') {
-    return (headers as Headers).get('content-type') || defaultType;
-  }
-  if (typeof headers === 'object') {
-    for (const [key, value] of Object.entries(headers)) {
-      if (key.toLowerCase() === 'content-type' && value) {
-        return value;
+  let contentType: string | null | undefined;
+  if (headers) {
+    if (typeof (headers as Headers).get === 'function') {
+      contentType = (headers as Headers).get('content-type');
+    } else if (typeof headers === 'object') {
+      for (const [key, value] of Object.entries(headers)) {
+        if (key.toLowerCase() === 'content-type' && value) {
+          contentType = String(value);
+          break;
+        }
       }
     }
   }
-  return defaultType;
+  if (!contentType) {
+    return defaultType;
+  }
+  if (/[\r\n]/.test(contentType)) {
+    throw new TypeError(
+      'Multipart part Content-Type must not contain CR or LF characters.',
+    );
+  }
+  return contentType;
 }
 
 function normalizeChunk(chunk: unknown): Buffer {
@@ -158,8 +185,16 @@ function createMultipartStream(
   parts: MultipartPartLike[],
   boundary: string,
   earlyErrors: Map<object, Error>,
+  endedStreams: Set<object>,
   onPartError?: (err: Error) => void,
 ): Readable {
+  const partContentTypes = parts.map(part => {
+    if (!isSupportedMultipartContent(part.content)) {
+      throw new TypeError('Unsupported multipart part content.');
+    }
+    return extractPartContentType(part.headers);
+  });
+
   let destroyed = false;
   let detachActivePart: (() => void) | undefined;
 
@@ -179,7 +214,7 @@ function createMultipartStream(
 
   const checkPartState = (stream: EventEmitterStreamLike): 'ok' | 'ended' => {
     checkStreamErrors(stream);
-    if (stream.readableEnded) {
+    if (stream.readableEnded || endedStreams.has(stream)) {
       return 'ended';
     }
     if (stream.destroyed) {
@@ -239,7 +274,7 @@ function createMultipartStream(
           const onClose = () => {
             if (stream.errored) {
               fail(stream.errored);
-            } else if (stream.readableEnded) {
+            } else if (stream.readableEnded || endedStreams.has(stream)) {
               finish('end');
             } else {
               fail(earlyErrors.get(stream) ?? createPrematureCloseError());
@@ -371,13 +406,20 @@ function createMultipartStream(
         detachActivePart = undefined;
       }
     };
+    const pauseSafely = () => {
+      try {
+        stream.pause?.();
+      } catch {
+        // Best-effort pause; never block wake, destruction, or cleanup.
+      }
+    };
     const onData = (chunk: unknown) => {
       const buf = normalizeChunk(chunk);
       if (buf.length > 0) {
         queue.push(buf);
+        pauseSafely();
+        wake();
       }
-      stream.pause?.();
-      wake();
     };
     const onEnd = () => {
       ended = true;
@@ -390,7 +432,7 @@ function createMultipartStream(
       wake();
     };
     const onClose = () => {
-      if (!ended && !stream.readableEnded) {
+      if (!ended && !stream.readableEnded && !endedStreams.has(stream)) {
         streamError ??=
           stream.errored ??
           earlyErrors.get(stream) ??
@@ -403,8 +445,8 @@ function createMultipartStream(
     };
     const onDetach = () => {
       cleanup();
-      stream.pause?.();
       wake();
+      pauseSafely();
     };
 
     detachActivePart = onDetach;
@@ -415,17 +457,21 @@ function createMultipartStream(
 
     try {
       while (!destroyed) {
+        checkStreamErrors(stream);
+        if (streamError) {
+          throw streamError;
+        }
         while (queue.length > 0) {
           yield queue.shift()!;
           if (destroyed) {
             return;
           }
+          checkStreamErrors(stream);
+          if (streamError) {
+            throw streamError;
+          }
         }
-        checkStreamErrors(stream);
-        if (streamError) {
-          throw streamError;
-        }
-        if (ended) {
+        if (ended || checkPartState(stream) === 'ended') {
           return;
         }
         stream.resume?.();
@@ -434,6 +480,10 @@ function createMultipartStream(
           ended ||
           streamError ||
           earlyErrors.has(stream) ||
+          Boolean(stream.errored) ||
+          endedStreams.has(stream) ||
+          stream.readableEnded ||
+          stream.destroyed ||
           destroyed
         ) {
           continue;
@@ -448,13 +498,13 @@ function createMultipartStream(
   }
 
   async function* generateMultipartChunks(): AsyncGenerator<Buffer> {
-    for (const part of parts) {
+    for (let i = 0; i < parts.length; i++) {
       if (destroyed) {
         return;
       }
-      const contentType = extractPartContentType(part.headers);
+      const part = parts[i];
       yield Buffer.from(
-        `--${boundary}\r\nContent-Type: ${contentType}\r\n\r\n`,
+        `--${boundary}\r\nContent-Type: ${partContentTypes[i]}\r\n\r\n`,
       );
 
       const content = part.content;
@@ -467,6 +517,17 @@ function createMultipartStream(
         const buf = normalizeChunk(content);
         if (buf.length > 0) {
           yield buf;
+        }
+      } else if (typeof Blob !== 'undefined' && content instanceof Blob) {
+        if (content.size > 0) {
+          try {
+            yield* readAsyncIterablePart(
+              content.stream() as unknown as AsyncIterable<Uint8Array>,
+            );
+          } catch (err) {
+            onPartError?.(err instanceof Error ? err : new Error(String(err)));
+            throw err;
+          }
         }
       } else if (isStreamLike(content)) {
         try {
@@ -484,11 +545,15 @@ function createMultipartStream(
             yield* readAsyncIterablePart(content as AsyncIterable<unknown>);
           } else if (isEventEmitterStream(content)) {
             yield* readLegacyStreamPart(content);
+          } else {
+            throw new TypeError('Unsupported multipart part content.');
           }
         } catch (err) {
           onPartError?.(err instanceof Error ? err : new Error(String(err)));
           throw err;
         }
+      } else {
+        throw new TypeError('Unsupported multipart part content.');
       }
 
       if (destroyed) {
@@ -515,11 +580,13 @@ function createMultipartStream(
 
 function attachEarlyMultipartListeners(multipart: unknown): {
   earlyErrors: Map<object, Error>;
+  endedStreams: Set<object>;
   abortController?: AbortController;
   getFirstEarlyError: () => Error | undefined;
   cleanup: () => void;
 } {
   const earlyErrors = new Map<object, Error>();
+  const endedStreams = new Set<object>();
   const cleanupFns: Array<() => void> = [];
   let abortController: AbortController | undefined;
   let firstEarlyError: Error | undefined;
@@ -548,21 +615,27 @@ function attachEarlyMultipartListeners(multipart: unknown): {
         recordPartError(stream.errored);
         continue;
       }
-      if (stream.destroyed && stream.readableEnded === false) {
+      if (stream.readableEnded) {
+        endedStreams.add(stream);
+      }
+      if (
+        stream.destroyed &&
+        !stream.readableEnded &&
+        !endedStreams.has(stream)
+      ) {
         recordPartError(createPrematureCloseError());
         continue;
       }
 
-      let ended = Boolean(stream.readableEnded);
       const onEnd = () => {
-        ended = true;
+        endedStreams.add(stream);
       };
       const onError = (err: unknown) => {
         recordPartError(err instanceof Error ? err : new Error(String(err)));
       };
       const onClose = () => {
-        if (!ended && !stream.readableEnded) {
-          recordPartError(createPrematureCloseError());
+        if (!endedStreams.has(stream) && !stream.readableEnded) {
+          recordPartError(stream.errored ?? createPrematureCloseError());
         }
       };
       stream.once('end', onEnd);
@@ -579,6 +652,7 @@ function attachEarlyMultipartListeners(multipart: unknown): {
   let cleanedUp = false;
   return {
     earlyErrors,
+    endedStreams,
     abortController,
     getFirstEarlyError: () => firstEarlyError,
     cleanup: () => {
@@ -639,7 +713,8 @@ function redactStorageError<
     if (
       val instanceof FormData ||
       val instanceof URLSearchParams ||
-      ('forEach' in val && 'set' in val)
+      (typeof (val as {forEach?: unknown}).forEach === 'function' &&
+        typeof (val as {set?: unknown}).set === 'function')
     ) {
       (val as FormData | URLSearchParams).forEach((_, k) => {
         if (k === 'grant_type' || k === 'assertion' || /secret/.test(k)) {
@@ -839,6 +914,7 @@ export class StorageTransport {
     // failures cannot trigger unhandled 'error' events or hang the request.
     const {
       earlyErrors,
+      endedStreams,
       abortController: multipartAbortController,
       getFirstEarlyError,
       cleanup: cleanupPartListeners,
@@ -873,6 +949,7 @@ export class StorageTransport {
           requestOpts.multipart as MultipartPartLike[],
           multipartBoundary,
           earlyErrors,
+          endedStreams,
           err => {
             if (
               multipartAbortController &&
