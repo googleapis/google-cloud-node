@@ -551,6 +551,9 @@ describe('File', () => {
           throw err;
         });
         sandbox
+          .stub(storage.storageTransport.authClient, 'getClient')
+          .resolves();
+        sandbox
           .stub(storage.storageTransport.authClient, 'request')
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           .callsFake(async (opts: any) => outerGaxios.request(opts));
@@ -5955,6 +5958,9 @@ describe('File', () => {
             config: opts as GaxiosOptionsPrepared,
           } as unknown as GaxiosResponse;
         });
+        sandbox
+          .stub(storage.storageTransport.authClient, 'getClient')
+          .resolves();
         sandbox
           .stub(storage.storageTransport.authClient, 'request')
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
