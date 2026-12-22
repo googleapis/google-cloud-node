@@ -32,6 +32,7 @@ import AsyncRetry from 'async-retry';
 import {randomUUID} from 'crypto';
 import {
   convertObjKeysToSnakeCase,
+  encodeObjectName,
   handleContextValidation,
   getMime,
   getPLimit,
@@ -868,7 +869,7 @@ export enum BucketExceptionMessages {
  * const prefixes = [];
  *
  * function callback(err, files, nextQuery, apiResponse) {
- *   prefixes = prefixes.concat(apiResponse.prefixes);
+ *   prefixes.push(...(apiResponse.data.prefixes ?? []));
  *
  *   if (nextQuery) {
  *     bucket.getFiles(nextQuery, callback);
@@ -1019,12 +1020,14 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
        */
       /**
        * @typedef {array} DeleteBucketResponse
-       * @property {object} 0 The full API response.
+       * @property {object} 0 The full HTTP API response, with payload properties
+       *     nested under `apiResponse.data`.
        */
       /**
        * @callback DeleteBucketCallback
        * @param {?Error} err Request error, if any.
-       * @param {object} apiResponse The full API response.
+       * @param {object} apiResponse The full HTTP API response, with payload
+       *     properties nested under `apiResponse.data`.
        */
       /**
        * Delete the bucket.
@@ -1038,7 +1041,8 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
        * @param {string} [options.userProject] The ID of the project which will be
        *     billed for the request.
        * @param {DeleteBucketCallback} [callback] Callback function.
-       * @returns {Promise<DeleteBucketResponse>}
+       * @returns {Promise<DeleteBucketResponse>} Resolves with `[apiResponse]`,
+       *     where payload properties are nested under `apiResponse.data`.
        *
        * @example
        * ```
@@ -1171,13 +1175,15 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
       /**
        * @typedef {array} GetBucketMetadataResponse
        * @property {object} 0 The bucket metadata.
-       * @property {object} 1 The full API response.
+       * @property {object} 1 The full HTTP API response, with payload properties
+       *     nested under `apiResponse.data`.
        */
       /**
        * @callback GetBucketMetadataCallback
        * @param {?Error} err Request error, if any.
        * @param {object} metadata The bucket metadata.
-       * @param {object} apiResponse The full API response.
+       * @param {object} apiResponse The full HTTP API response, with payload
+       *     properties nested under `apiResponse.data`.
        */
       /**
        * @typedef {object} GetBucketMetadataOptions Configuration options for Bucket#getMetadata().
@@ -1196,7 +1202,8 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
        * @param {string} [options.userProject] The ID of the project which will be
        *     billed for the request.
        * @param {GetBucketMetadataCallback} [callback] Callback function.
-       * @returns {Promise<GetBucketMetadataResponse>}
+       * @returns {Promise<GetBucketMetadataResponse>} Resolves with `[metadata, apiResponse]`,
+       *     where payload properties are nested under `apiResponse.data`.
        *
        * @example
        * ```
@@ -1764,9 +1771,27 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
       return this.file(file);
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    sources = (sources as any).map(convertToFile);
-    const destinationFile = convertToFile(destination);
+    const userCallback = callback;
+    let destinationFile: File;
+    let encodedDestinationName: string;
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      sources = (sources as any).map(convertToFile);
+      destinationFile = convertToFile(destination);
+      encodedDestinationName = encodeObjectName(destinationFile.name);
+    } catch (err) {
+      if (userCallback) {
+        userCallback(err as Error, null, null);
+        return;
+      }
+      throw err;
+    }
+
+    this.disableAutoRetryConditionallyIdempotent_(
+      this.methods.setMetadata, // Not relevant but param is required
+      AvailableServiceObjectMethods.setMetadata, // Same as above
+      options,
+    );
     callback = callback || util.noop;
 
     void (async () => {
@@ -1854,55 +1879,55 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
         };
 
         // Make the request from the destination File object.
-        destinationFile.storageTransport
-          .makeRequest(
-            {
-              method: 'POST',
-              url: `/storage/v1/b/${this.name}/o/${encodeURIComponent(destinationFile.name)}/compose`,
-              maxRetries,
-              body: JSON.stringify({
-                destination: {
-                  contentType: destinationFile.metadata.contentType,
-                  contentEncoding: destinationFile.metadata.contentEncoding,
-                  contexts:
-                    requestQueryObject.contexts ||
-                    destinationFile.metadata.contexts,
-                },
-                sourceObjects: (sources as File[]).map(source => {
-                  const sourceObject = {
-                    name: source.name,
-                  } as SourceObject;
-
-                  const generation =
-                    source.generation ?? source.metadata?.generation;
-                  if (generation !== undefined) {
-                    sourceObject.generation = parseInt(generation.toString());
-                  }
-
-                  return sourceObject;
-                }),
-              }),
-              headers: {
-                'Content-Type': 'application/json',
+        void destinationFile.storageTransport.makeRequest(
+          {
+            method: 'POST',
+            url: `/storage/v1/b/${this.name}/o/${encodedDestinationName}/compose`,
+            maxRetries,
+            body: JSON.stringify({
+              destination: {
+                contentType: destinationFile.metadata.contentType,
+                contentEncoding: destinationFile.metadata.contentEncoding,
+                contexts:
+                  requestQueryObject.contexts ||
+                  destinationFile.metadata.contexts,
               },
-              queryParameters:
-                requestQueryObject as unknown as StorageQueryParameters,
-            },
-            (err, resp) => {
-              if (err) {
-                callback!(err, null, resp);
-                return;
-              }
+              sourceObjects: (sources as File[]).map(source => {
+                const sourceObject = {
+                  name: source.name,
+                } as SourceObject;
 
-              if (deleteSourceObjects) {
-                cleanupSourceObjects(resp);
-              } else {
-                callback!(null, destinationFile, resp);
-              }
+                const generation =
+                  source.generation ?? source.metadata?.generation;
+                if (generation !== undefined) {
+                  sourceObject.generation = parseInt(generation.toString());
+                }
+
+                return sourceObject;
+              }),
+            }),
+            headers: {
+              'Content-Type': 'application/json',
             },
-          )
-          ?.catch(err => callback!(err, null, null));
+            queryParameters:
+              requestQueryObject as unknown as StorageQueryParameters,
+          },
+          (err, resp) => {
+            this.storage.retryOptions.autoRetry = this.instanceRetryValue;
+            if (err) {
+              callback!(err, null, resp);
+              return;
+            }
+
+            if (deleteSourceObjects) {
+              cleanupSourceObjects(resp);
+            } else {
+              callback!(null, destinationFile, resp);
+            }
+          },
+        );
       } catch (err) {
+        this.storage.retryOptions.autoRetry = this.instanceRetryValue;
         callback!(err as Error, null, null);
       }
     })();
@@ -1951,13 +1976,15 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
   /**
    * @typedef {array} CreateChannelResponse
    * @property {Channel} 0 The new {@link Channel}.
-   * @property {object} 1 The full API response.
+   * @property {object} 1 The full HTTP API response, with payload properties
+   *     nested under `apiResponse.data`.
    */
   /**
    * @callback CreateChannelCallback
    * @param {?Error} err Request error, if any.
    * @param {Channel} channel The new {@link Channel}.
-   * @param {object} apiResponse The full API response.
+   * @param {object} apiResponse The full HTTP API response, with payload
+   *     properties nested under `apiResponse.data`.
    */
   /**
    * Create a channel that will be notified when objects in this bucket changes.
@@ -1987,7 +2014,8 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
    * @param {string} [options.userProject] The ID of the project which will be
    *     billed for the request.
    * @param {CreateChannelCallback} [callback] Callback function.
-   * @returns {Promise<CreateChannelResponse>}
+   * @returns {Promise<CreateChannelResponse>} Resolves with `[channel, apiResponse]`,
+   *     where payload properties are nested under `apiResponse.data`.
    *
    * @example
    * ```
@@ -2032,44 +2060,42 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
       options = optionsOrCallback;
     }
 
-    this.storageTransport
-      .makeRequest<CreateChannel>(
-        {
-          method: 'POST',
-          url: `${this.baseUrl}/${this.name}/o/watch`,
-          body: JSON.stringify(
-            Object.assign(
-              {
-                id,
-                type: 'web_hook',
-              },
-              config,
-            ),
+    void this.storageTransport.makeRequest<CreateChannel>(
+      {
+        method: 'POST',
+        url: `${this.baseUrl}/${this.name}/o/watch`,
+        body: JSON.stringify(
+          Object.assign(
+            {
+              id,
+              type: 'web_hook',
+            },
+            config,
           ),
-          queryParameters: options as unknown as StorageQueryParameters,
-        },
-        (err, data, resp) => {
-          if (err) {
-            callback!(err, null, resp);
-            return;
-          }
-          if (data && data.resourceId) {
-            const resourceId = data.resourceId;
-            const channel = this.storage.channel(id, resourceId);
+        ),
+        queryParameters: options as unknown as StorageQueryParameters,
+      },
+      (err, data, resp) => {
+        if (err) {
+          callback!(err, null, resp);
+          return;
+        }
+        if (data && data.resourceId) {
+          const resourceId = data.resourceId;
+          const channel = this.storage.channel(id, resourceId);
 
-            channel.metadata = data as BaseMetadata;
+          channel.metadata = data as BaseMetadata;
 
-            callback!(null, channel, resp);
-            return;
-          }
-          callback!(
-            new Error(BucketExceptionMessages.INVALID_CHANNEL_RESPONSE),
-            null,
-            resp,
-          );
-        },
-      )
-      .catch(err => callback!(err, null, null));
+          callback!(null, channel, resp);
+          return;
+        }
+        callback!(
+          new Error(BucketExceptionMessages.INVALID_CHANNEL_RESPONSE),
+          null,
+          resp,
+        );
+      },
+    );
   }
 
   createNotification(
@@ -2107,12 +2133,14 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
    * @callback CreateNotificationCallback
    * @param {?Error} err Request error, if any.
    * @param {Notification} notification The new {@link Notification}.
-   * @param {object} apiResponse The full API response.
+   * @param {object} apiResponse The full HTTP API response, with payload
+   *     properties nested under `apiResponse.data`.
    */
   /**
    * @typedef {array} CreateNotificationResponse
    * @property {Notification} 0 The new {@link Notification}.
-   * @property {object} 1 The full API response.
+   * @property {object} 1 The full HTTP API response, with payload properties
+   *     nested under `apiResponse.data`.
    */
   /**
    * Creates a notification subscription for the bucket.
@@ -2146,7 +2174,8 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
    * @param {string} [options.userProject] The ID of the project which will be
    *     billed for the request.
    * @param {CreateNotificationCallback} [callback] Callback function.
-   * @returns {Promise<CreateNotificationResponse>}
+   * @returns {Promise<CreateNotificationResponse>} Resolves with `[notification, apiResponse]`,
+   *     where payload properties are nested under `apiResponse.data`.
    * @throws {Error} If a valid topic is not provided.
    * @see Notification#create
    *
@@ -2227,32 +2256,30 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
       delete body.userProject;
     }
 
-    this.storageTransport
-      .makeRequest(
-        {
-          method: 'POST',
-          url: `${this.baseUrl}/${this.name}/notificationConfigs`,
-          body: JSON.stringify(convertObjKeysToSnakeCase(body)),
-          queryParameters: query as unknown as StorageQueryParameters,
-          retry: false,
-          headers: {
-            'Content-Type': 'application/json',
-          },
+    void this.storageTransport.makeRequest(
+      {
+        method: 'POST',
+        url: `${this.baseUrl}/${this.name}/notificationConfigs`,
+        body: JSON.stringify(convertObjKeysToSnakeCase(body)),
+        queryParameters: query as unknown as StorageQueryParameters,
+        retry: false,
+        headers: {
+          'Content-Type': 'application/json',
         },
-        (err, data, resp) => {
-          if (err) {
-            callback!(err, null, resp);
-            return;
-          }
+      },
+      (err, data, resp) => {
+        if (err) {
+          callback!(err, null, resp);
+          return;
+        }
 
-          const notification = this.notification(
-            (data as NotificationMetadata).id!,
-          );
-          notification.metadata = data as NotificationMetadata;
-          callback!(null, notification, resp);
-        },
-      )
-      .catch(err => callback!(err, null, null));
+        const notification = this.notification(
+          (data as NotificationMetadata).id!,
+        );
+        notification.metadata = data as NotificationMetadata;
+        callback!(null, notification, resp);
+      },
+    );
   }
 
   deleteFiles(query?: DeleteFilesOptions): Promise<void>;
@@ -2825,15 +2852,17 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
   /**
    * @typedef {array} GetFilesResponse
    * @property {File[]} 0 Array of {@link File} instances.
-   * @param {object} nextQuery 1 A query object to receive more results.
-   * @param {object} apiResponse 2 The full API response.
+   * @property {object} 1 nextQuery A query object to receive more results.
+   * @property {object} 2 The full HTTP API response, with payload properties
+   *     nested under `apiResponse.data`.
    */
   /**
    * @callback GetFilesCallback
    * @param {?Error} err Request error, if any.
    * @param {File[]} files Array of {@link File} instances.
    * @param {object} nextQuery A query object to receive more results.
-   * @param {object} apiResponse The full API response.
+   * @param {object} apiResponse The full HTTP API response, with payload
+   *     properties nested under `apiResponse.data`.
    */
   /**
    * Query object for listing files.
@@ -2844,7 +2873,7 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
    * @property {string} [delimiter] Results will contain only objects whose
    *     names, aside from the prefix, do not contain delimiter. Objects whose
    *     names, aside from the prefix, contain delimiter will have their name
-   *     truncated after the delimiter, returned in `apiResponse.prefixes`.
+   *     truncated after the delimiter, returned in `apiResponse.data.prefixes`.
    *     Duplicate prefixes are omitted.
    * @property {string} [endOffset] Filter results to objects whose names are
    * lexicographically before endOffset. If startOffset is also set, the objects
@@ -2895,7 +2924,7 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
    * @param {string} [query.delimiter] Results will contain only objects whose
    *     names, aside from the prefix, do not contain delimiter. Objects whose
    *     names, aside from the prefix, contain delimiter will have their name
-   *     truncated after the delimiter, returned in `apiResponse.prefixes`.
+   *     truncated after the delimiter, returned in `apiResponse.data.prefixes`.
    *     Duplicate prefixes are omitted.
    * @param {string} [query.endOffset] Filter results to objects whose names are
    * lexicographically before endOffset. If startOffset is also set, the objects
@@ -2933,7 +2962,8 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
    *     their versions.
    *
    * @param {GetFilesCallback} [callback] Callback function.
-   * @returns {Promise<GetFilesResponse>}
+   * @returns {Promise<GetFilesResponse>} Resolves with `[files, nextQuery, apiResponse]`,
+   *     where payload properties (such as `prefixes` and `nextPageToken`) are nested under `apiResponse.data`.
    *
    * @example
    * ```
@@ -2989,7 +3019,7 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
    *
    * ```
    * @example
-   * <h6>Simulating a File System</h6><p>With `autoPaginate: false`, it's possible to iterate over files which incorporate a common structure using a delimiter.</p><p>Consider the following remote objects:</p><ol><li>"a"</li><li>"a/b/c/d"</li><li>"b/d/e"</li></ol><p>Using a delimiter of `/` will return a single file, "a".</p><p>`apiResponse.prefixes` will return the "sub-directories" that were found:</p><ol><li>"a/"</li><li>"b/"</li></ol>
+   * <h6>Simulating a File System</h6><p>With `autoPaginate: false`, it's possible to iterate over files which incorporate a common structure using a delimiter.</p><p>Consider the following remote objects:</p><ol><li>"a"</li><li>"a/b/c/d"</li><li>"b/d/e"</li></ol><p>Using a delimiter of `/` will return a single file, "a".</p><p>`apiResponse.data.prefixes` will return the "sub-directories" that were found:</p><ol><li>"a/"</li><li>"b/"</li></ol>
    * ```
    * bucket.getFiles({
    *   autoPaginate: false,
@@ -2999,7 +3029,7 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
    *   //   {File} // File object for file "a"
    *   // ]
    *
-   *   // apiResponse.prefixes = [
+   *   // apiResponse.data.prefixes = [
    *   //   'a/',
    *   //   'b/'
    *   // ]
@@ -3019,7 +3049,7 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
    *
    *   // However, a "sub-directory" was found.
    *   // This prefix can be used to continue traversing the "file system".
-   *   // apiResponse.prefixes = [
+   *   // apiResponse.data.prefixes = [
    *   //   'a/b/'
    *   // ]
    * });
@@ -3075,20 +3105,21 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
       query.fields = `${query.fields},nextPageToken`;
     }
 
-    this.storageTransport
-      .makeRequest<GetFilesResponseData>(
-        {
-          url: `${this.baseUrl}/${this.name}/o`,
-          queryParameters: query as unknown as StorageQueryParameters,
-        },
-        (err, data, resp) => {
-          if (err) {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            (callback as any)(err, null, null, resp);
-            return;
-          }
-          const itemsArray = data?.items ?? [];
-          const files = itemsArray.map((file: FileMetadata) => {
+    void this.storageTransport.makeRequest<GetFilesResponseData>(
+      {
+        url: `${this.baseUrl}/${this.name}/o`,
+        queryParameters: query as unknown as StorageQueryParameters,
+      },
+      (err, data, resp) => {
+        if (err) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (callback as any)(err, null, null, resp);
+          return;
+        }
+        const itemsArray = data?.items ?? [];
+        let files: Array<File | FileMetadata>;
+        try {
+          files = itemsArray.map((file: FileMetadata) => {
             const options = {} as FileOptions;
 
             if (query.fields) {
@@ -3109,18 +3140,22 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
 
             return fileInstance;
           });
-
-          let nextQuery: object | null = null;
-          if (data?.nextPageToken) {
-            nextQuery = Object.assign({}, query, {
-              pageToken: data.nextPageToken,
-            });
-          }
+        } catch (mapErr) {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          (callback as any)(null, files, nextQuery, resp);
-        },
-      )
-      .catch(err => callback!(err));
+          (callback as any)(mapErr, null, null, resp);
+          return;
+        }
+
+        let nextQuery: object | null = null;
+        if (data?.nextPageToken) {
+          nextQuery = Object.assign({}, query, {
+            pageToken: data.nextPageToken,
+          });
+        }
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (callback as any)(null, files, nextQuery, resp);
+      },
+    );
   }
 
   getLabels(options?: GetLabelsOptions): Promise<GetLabelsResponse>;
@@ -3220,12 +3255,14 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
    * @param {?Error} err Request error, if any.
    * @param {Notification[]} notifications Array of {@link Notification}
    *     instances.
-   * @param {object} apiResponse The full API response.
+   * @param {object} apiResponse The full HTTP API response, with payload
+   *     properties nested under `apiResponse.data`.
    */
   /**
    * @typedef {array} GetNotificationsResponse
    * @property {Notification[]} 0 Array of {@link Notification} instances.
-   * @property {object} 1 The full API response.
+   * @property {object} 1 The full HTTP API response, with payload properties
+   *     nested under `apiResponse.data`.
    */
   /**
    * Retrieves a list of notification subscriptions for a given bucket.
@@ -3236,7 +3273,8 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
    * @param {string} [options.userProject] The ID of the project which will be
    *     billed for the request.
    * @param {GetNotificationsCallback} [callback] Callback function.
-   * @returns {Promise<GetNotificationsResponse>}
+   * @returns {Promise<GetNotificationsResponse>} Resolves with `[notifications, apiResponse]`,
+   *     where payload properties (such as `items`) are nested under `apiResponse.data`.
    *
    * @example
    * ```
@@ -3256,6 +3294,7 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
    * bucket.getNotifications().then(function(data) {
    *   const notifications = data[0];
    *   const apiResponse = data[1];
+   *   // Payload properties (e.g., `items`) are nested under `apiResponse.data`.
    * });
    *
    * ```
@@ -3274,28 +3313,26 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
       options = optionsOrCallback;
     }
 
-    this.storageTransport
-      .makeRequest<GetNotificationsResponseData>(
-        {
-          url: `${this.baseUrl}/${this.name}/notificationConfigs`,
-          queryParameters: options as unknown as StorageQueryParameters,
-        },
-        (err, data, resp) => {
-          if (err) {
-            callback!(err, null, resp);
-            return;
-          }
-          const itemsArray = data?.items ?? [];
-          const notifications = itemsArray.map(notification => {
-            const notificationInstance = this.notification(notification.id!);
-            notificationInstance.metadata = notification;
-            return notificationInstance;
-          });
+    void this.storageTransport.makeRequest<GetNotificationsResponseData>(
+      {
+        url: `${this.baseUrl}/${this.name}/notificationConfigs`,
+        queryParameters: options as unknown as StorageQueryParameters,
+      },
+      (err, data, resp) => {
+        if (err) {
+          callback!(err, null, resp);
+          return;
+        }
+        const itemsArray = data?.items ?? [];
+        const notifications = itemsArray.map(notification => {
+          const notificationInstance = this.notification(notification.id!);
+          notificationInstance.metadata = notification;
+          return notificationInstance;
+        });
 
-          callback!(null, notifications, resp);
-        },
-      )
-      .catch(err => callback!(err, null, null));
+        callback!(null, notifications, resp);
+      },
+    );
   }
 
   getSignedUrl(cfg: GetBucketSignedUrlConfig): Promise<GetSignedUrlResponse>;
@@ -3527,18 +3564,16 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
       throw new Error(BucketExceptionMessages.METAGENERATION_NOT_PROVIDED);
     }
 
-    this.storageTransport
-      .makeRequest(
-        {
-          method: 'POST',
-          url: `${this.baseUrl}/${this.name}/lockRetentionPolicy`,
-          queryParameters: {
-            ifMetagenerationMatch: metageneration,
-          },
+    void this.storageTransport.makeRequest(
+      {
+        method: 'POST',
+        url: `${this.baseUrl}/${this.name}/lockRetentionPolicy`,
+        queryParameters: {
+          ifMetagenerationMatch: metageneration,
         },
-        callback!,
-      )
-      .catch(err => callback!(err));
+      },
+      callback!,
+    );
   }
 
   /**
@@ -4050,20 +4085,21 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
         ? (optionsOrCallback as MetadataCallback<BucketMetadata>)
         : cb;
 
-    const disableRetry = this.shouldDisableAutoRetryConditionallyIdempotent_(
+    this.disableAutoRetryConditionallyIdempotent_(
       this.methods.setMetadata,
       AvailableServiceObjectMethods.setMetadata,
       options,
     );
-    const reqOpts = disableRetry ? {...options, maxRetries: 0} : options;
 
     void (async () => {
       let resp;
       try {
-        resp = await super.setMetadata(metadata, reqOpts);
+        resp = await super.setMetadata(metadata, options);
       } catch (err) {
         cb!(err as GaxiosError);
         return;
+      } finally {
+        this.storage.retryOptions.autoRetry = this.instanceRetryValue;
       }
       cb!(null, ...resp);
     })();
@@ -4607,13 +4643,18 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
     const upload = (numberOfRetries: number | undefined) => {
       const allowRetry =
         this.storage.retryOptions.autoRetry !== false && numberOfRetries !== 0;
+      const isSimpleUpload = options.resumable === false;
+      const outerRetries = allowRetry && isSimpleUpload ? numberOfRetries : 0;
+      const innerMaxRetries = !allowRetry || isSimpleUpload ? 0 : undefined;
       const returnValue = AsyncRetry(
         async (bail: (err: GaxiosError | Error) => void) => {
           await new Promise<void>((resolve, reject) => {
             const writable = newFile.createWriteStream({
               ...options,
               invocationId: persistentInvocationId,
-              ...(allowRetry ? {} : {maxRetries: 0}),
+              ...(innerMaxRetries !== undefined
+                ? {maxRetries: innerMaxRetries}
+                : {}),
             } as CreateWriteStreamOptionsInternal);
             if (options.onUploadProgress) {
               writable.on('progress', options.onUploadProgress);
@@ -4629,7 +4670,7 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
               .on('error', err => {
                 readStream.destroy();
                 if (
-                  allowRetry &&
+                  Boolean(outerRetries) &&
                   this.storage.retryOptions.retryableErrorFn!(
                     err as GaxiosError,
                   )
@@ -4645,7 +4686,7 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
           });
         },
         {
-          retries: allowRetry ? numberOfRetries : 0,
+          retries: outerRetries,
           factor: this.storage.retryOptions.retryDelayMultiplier,
           maxTimeout: this.storage.retryOptions.maxRetryDelay! * 1000, //convert to milliseconds
           maxRetryTime: this.storage.retryOptions.totalTimeout! * 1000, //convert to milliseconds
@@ -4828,10 +4869,6 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
     return this.id!;
   }
 
-  /**
-   * @deprecated No longer used internally; methods compute per-request retry
-   * limits without mutating shared `storage.retryOptions.autoRetry`.
-   */
   disableAutoRetryConditionallyIdempotent_(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     coreOpts: any,
@@ -4839,28 +4876,7 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
     localPreconditionOptions?: PreconditionOptions,
   ): void {
     if (
-      this.shouldDisableAutoRetryConditionallyIdempotent_(
-        coreOpts,
-        methodType,
-        localPreconditionOptions,
-      )
-    ) {
-      this.storage.retryOptions.autoRetry = false;
-    }
-  }
-
-  /**
-   * @internal
-   */
-  shouldDisableAutoRetryConditionallyIdempotent_(
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    coreOpts: any,
-    methodType: AvailableServiceObjectMethods,
-    localPreconditionOptions?: PreconditionOptions,
-  ): boolean {
-    if (
       typeof coreOpts === 'object' &&
-      coreOpts?.reqOpts?.queryParameters?.ifMetagenerationMatch === undefined &&
       coreOpts?.reqOpts?.qs?.ifMetagenerationMatch === undefined &&
       localPreconditionOptions?.ifMetagenerationMatch === undefined &&
       this.instancePreconditionOpts?.ifMetagenerationMatch === undefined &&
@@ -4869,15 +4885,13 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
       this.storage.retryOptions.idempotencyStrategy ===
         IdempotencyStrategy.RetryConditional
     ) {
-      return true;
+      this.storage.retryOptions.autoRetry = false;
     } else if (
       this.storage.retryOptions.idempotencyStrategy ===
       IdempotencyStrategy.RetryNever
     ) {
-      return true;
+      this.storage.retryOptions.autoRetry = false;
     }
-
-    return false;
   }
 }
 
