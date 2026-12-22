@@ -195,6 +195,17 @@ export class GaxiosError<T = ReturnType<JSON['parse']>> extends Error {
   ): AIPErrorInterface['error'] {
     let message = defaultErrorMessage;
 
+    // Redirect responses are not followed by default and their bodies commonly
+    // echo the Location URL (for example, an HTML redirect page), so omit
+    // redirect bodies from the extracted error message.
+    if (res.status >= 300 && res.status < 400) {
+      return {
+        message,
+        code: res.status,
+        status: res.statusText,
+      };
+    }
+
     // Use res.data as the error message
     if (typeof res.data === 'string') {
       message = res.data;
