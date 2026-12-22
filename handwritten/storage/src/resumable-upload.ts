@@ -30,6 +30,7 @@ import {RetryOptions, PreconditionOptions} from './storage.js';
 import * as crypto from 'crypto';
 import {GCCL_GCS_CMD_KEY, decorateHeaders} from './nodejs-common/util.js';
 import {
+  assertNoDotPathSegments,
   assertUniverseDomain,
   augmentError,
   buildGoogleAuthOptions,
@@ -1409,6 +1410,10 @@ export class Upload extends Writable {
       }
     }
 
+    if (combinedReqOpts.url) {
+      assertNoDotPathSegments(combinedReqOpts.url.toString());
+    }
+
     await assertUniverseDomain(this.authClient, this.universeDomain);
     try {
       const res = await this.authClient.request<{error?: object}>(
@@ -1457,17 +1462,24 @@ export class Upload extends Writable {
       }
     }
 
-    await assertUniverseDomain(this.authClient, this.universeDomain);
-    let res: GaxiosResponse;
     try {
-      res = await this.authClient.request(combinedReqOpts);
-    } catch (e) {
-      throw augmentError(e);
-    }
-    const successfulRequest = await this.onResponse(res);
-    this.removeListener('error', errorCallback);
+      if (combinedReqOpts.url) {
+        assertNoDotPathSegments(combinedReqOpts.url.toString());
+      }
 
-    return successfulRequest ? res : null;
+      await assertUniverseDomain(this.authClient, this.universeDomain);
+      let res: GaxiosResponse;
+      try {
+        res = await this.authClient.request(combinedReqOpts);
+      } catch (e) {
+        throw augmentError(e);
+      }
+      const successfulRequest = await this.onResponse(res);
+
+      return successfulRequest ? res : null;
+    } finally {
+      this.removeListener('error', errorCallback);
+    }
   }
 
   /**
