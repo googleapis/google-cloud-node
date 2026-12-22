@@ -22,6 +22,7 @@ const sinon = require('sinon');
 describe('close issues with invalid links', () => {
   let octokitStub;
   let issuesStub;
+  let fetchStub;
 
   beforeEach(() => {
     issuesStub = {
@@ -34,6 +35,7 @@ describe('close issues with invalid links', () => {
         issues: issuesStub,
       },
     };
+    fetchStub = sinon.stub(globalThis, 'fetch');
   });
 
   afterEach(() => {
@@ -47,6 +49,7 @@ describe('close issues with invalid links', () => {
     await closeInvalidLink({ github: octokitStub, context });
 
     sinon.assert.calledOnce(issuesStub.get);
+    sinon.assert.notCalled(fetchStub);
     sinon.assert.notCalled(issuesStub.createComment);
     sinon.assert.notCalled(issuesStub.update);
   });
@@ -54,10 +57,15 @@ describe('close issues with invalid links', () => {
   it('does not do anything if it is a bug with an appropriate link', async () => {
     const context = { repo: { owner: 'testOrg', repo: 'testRepo' }, issue: { number: 1 } };
     issuesStub.get.resolves({ data: { body: fs.readFileSync('./fixtures/validIssueBody.txt', 'utf-8') } });
+    fetchStub.resolves({ ok: true });
 
     await closeInvalidLink({ github: octokitStub, context });
 
     sinon.assert.calledOnce(issuesStub.get);
+    sinon.assert.calledOnceWithExactly(
+      fetchStub,
+      'https://gist.github.com/orgads/13cbf44c91923da27d8772b5f10489c9',
+    );
     sinon.assert.notCalled(issuesStub.createComment);
     sinon.assert.notCalled(issuesStub.update);
   });
@@ -65,10 +73,15 @@ describe('close issues with invalid links', () => {
   it('does not do anything if it is a bug with an appropriate link and the template changes', async () => {
     const context = { repo: { owner: 'testOrg', repo: 'testRepo' }, issue: { number: 1 } };
     issuesStub.get.resolves({ data: { body: fs.readFileSync('./fixtures/validIssueBodyDifferentLinkLocation.txt', 'utf-8') } });
+    fetchStub.resolves({ ok: true });
 
     await closeInvalidLink({ github: octokitStub, context });
 
     sinon.assert.calledOnce(issuesStub.get);
+    sinon.assert.calledOnceWithExactly(
+      fetchStub,
+      'https://gist.github.com/orgads/13cbf44c91923da27d8772b5f10489c9',
+    );
     sinon.assert.notCalled(issuesStub.createComment);
     sinon.assert.notCalled(issuesStub.update);
   });
@@ -80,6 +93,23 @@ describe('close issues with invalid links', () => {
     await closeInvalidLink({ github: octokitStub, context });
 
     sinon.assert.calledOnce(issuesStub.get);
+    sinon.assert.notCalled(fetchStub);
+    sinon.assert.calledOnce(issuesStub.createComment);
+    sinon.assert.calledOnce(issuesStub.update);
+  });
+
+  it('closes the issue if the link returns a non-OK HTTP status', async () => {
+    const context = { repo: { owner: 'testOrg', repo: 'testRepo' }, issue: { number: 1 } };
+    issuesStub.get.resolves({ data: { body: fs.readFileSync('./fixtures/validIssueBody.txt', 'utf-8') } });
+    fetchStub.resolves({ ok: false });
+
+    await closeInvalidLink({ github: octokitStub, context });
+
+    sinon.assert.calledOnce(issuesStub.get);
+    sinon.assert.calledOnceWithExactly(
+      fetchStub,
+      'https://gist.github.com/orgads/13cbf44c91923da27d8772b5f10489c9',
+    );
     sinon.assert.calledOnce(issuesStub.createComment);
     sinon.assert.calledOnce(issuesStub.update);
   });

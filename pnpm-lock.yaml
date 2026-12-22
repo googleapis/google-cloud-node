@@ -63,6 +63,19 @@ importers:
         specifier: ^5.8.3
         version: 5.9.3
 
+  .github/scripts:
+    dependencies:
+      js-yaml:
+        specifier: ^4.1.0
+        version: 4.3.2
+    devDependencies:
+      mocha:
+        specifier: ^10.0.0
+        version: 10.8.2
+      sinon:
+        specifier: 21.0.3
+        version: 21.0.3
+
   core/common:
     dependencies:
       '@google-cloud/projectify':
