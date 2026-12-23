@@ -512,6 +512,21 @@ function isUnauthorizedStatus(value: unknown): boolean {
   return value === 401 || value === '401';
 }
 
+function getInheritedPropertyDescriptor(
+  obj: object,
+  prop: PropertyKey,
+): PropertyDescriptor | undefined {
+  let proto = Object.getPrototypeOf(obj);
+  while (proto !== null) {
+    const desc = Object.getOwnPropertyDescriptor(proto, prop);
+    if (desc) {
+      return desc;
+    }
+    proto = Object.getPrototypeOf(proto);
+  }
+  return undefined;
+}
+
 /**
  * Safely assigns a property on an error object in place when writable/configurable,
  * or reconstructs a descriptor-preserving clone (retaining prototype, stack, and cause)
@@ -561,6 +576,27 @@ export function setErrorProperty<T extends object>(
         ? {...desc, writable: true, configurable: true}
         : {...desc, configurable: true};
   }
+  for (const prop of ['name', 'message', 'code'] as const) {
+    if (
+      prop === key ||
+      Object.prototype.hasOwnProperty.call(rawDescriptors, prop)
+    ) {
+      continue;
+    }
+    const inheritedDesc = getInheritedPropertyDescriptor(err, prop);
+    if (inheritedDesc) {
+      try {
+        descriptors[prop] = {
+          value: (err as Record<string, unknown>)[prop],
+          writable: true,
+          enumerable: inheritedDesc.enumerable ?? false,
+          configurable: true,
+        };
+      } catch {
+        // Ignore inherited getters that throw on read.
+      }
+    }
+  }
   descriptors[key] = {
     value,
     writable: true,
@@ -575,7 +611,10 @@ export function setErrorProperty<T extends object>(
       configurable: true,
     };
   }
-  if (!descriptors.cause && 'cause' in err) {
+  if (
+    !Object.prototype.hasOwnProperty.call(descriptors, 'cause') &&
+    'cause' in err
+  ) {
     descriptors.cause = {
       value: (err as {cause?: unknown}).cause,
       writable: true,

@@ -1787,190 +1787,347 @@ describe('universe domain', () => {
       );
     });
   });
+});
 
-  describe('setErrorProperty', () => {
-    it('should redefine a configurable read-only property in place via Object.defineProperty', () => {
-      const err = new Error('Original');
-      Object.defineProperty(err, 'code', {
-        value: 500,
-        writable: false,
-        enumerable: true,
-        configurable: true,
-      });
-
-      const result = setErrorProperty(err, 'code', 401);
-
-      assert.strictEqual(result, err);
-      assert.strictEqual((result as Error & {code?: number}).code, 401);
-      const desc = Object.getOwnPropertyDescriptor(result, 'code');
-      assert.strictEqual(desc?.writable, true);
-      assert.strictEqual(desc?.enumerable, true);
-      assert.strictEqual(desc?.configurable, true);
+describe('setErrorProperty', () => {
+  it('should redefine a configurable read-only property in place via Object.defineProperty', () => {
+    const err = new Error('Original');
+    Object.defineProperty(err, 'code', {
+      value: 500,
+      writable: false,
+      enumerable: true,
+      configurable: true,
     });
 
-    it('should fall back to Object.defineProperty when a no-op setter ignores assignment', () => {
-      const err = new Error('Original');
-      Object.defineProperty(err, 'message', {
-        get: () => 'Immutable getter value',
-        set: () => {},
-        enumerable: false,
-        configurable: true,
-      });
+    const result = setErrorProperty(err, 'code', 401);
 
-      const result = setErrorProperty(err, 'message', 'Updated message', false);
-
-      assert.strictEqual(result, err);
-      assert.strictEqual(result.message, 'Updated message');
-      const desc = Object.getOwnPropertyDescriptor(result, 'message');
-      assert.strictEqual(desc?.value, 'Updated message');
-      assert.strictEqual(desc?.writable, true);
-      assert.strictEqual(desc?.enumerable, false);
-      assert.strictEqual(desc?.configurable, true);
-    });
+    assert.strictEqual(result, err);
+    assert.strictEqual((result as Error & {code?: number}).code, 401);
+    const desc = Object.getOwnPropertyDescriptor(result, 'code');
+    assert.strictEqual(desc?.writable, true);
+    assert.strictEqual(desc?.enumerable, true);
+    assert.strictEqual(desc?.configurable, true);
   });
 
-  describe('augmentError', () => {
-    const cpuStarvationHint =
-      ' (Hint: This may be caused by severe CPU starvation or network throttling in constrained environments like Kubernetes.)';
-    const tokenExpirationHint =
-      ' (Hint: If this occurs intermittently under heavy load, check your container for CPU starvation which can cause tokens to expire in flight.)';
-
-    const createFetchError = (cause: unknown): TypeError & {cause?: unknown} =>
-      new (
-        TypeError as unknown as new (
-          message: string,
-          options?: {cause?: unknown},
-        ) => TypeError & {cause?: unknown}
-      )('fetch failed', {cause});
-
-    const createErrorWithCause = (
-      message: string,
-      cause: unknown,
-    ): Error & {cause?: unknown} =>
-      new (
-        Error as unknown as new (
-          message: string,
-          options?: {cause?: unknown},
-        ) => Error & {cause?: unknown}
-      )(message, {cause});
-
-    for (const tlsMessage of [
-      'Client network socket disconnected before secure TLS connection was established',
-      'TLS handshake timeout',
-      'TLS handshake timed out',
-    ]) {
-      it(`should append CPU starvation hint for TLS disconnect/timeout cause: "${tlsMessage}"`, () => {
-        const fetchError = createFetchError(new Error(tlsMessage));
-        const augmented = augmentError(fetchError);
-        assert.strictEqual(
-          augmented.message,
-          `fetch failed${cpuStarvationHint}`,
-        );
-      });
-    }
-
-    for (const unrelatedMessage of [
-      'TLS certificate verification failed',
-      'TLSv1 alert protocol version',
-      'TLS protocol error',
-      'TLS handshake failed: wrong version number',
-      'socket disconnected',
-      'connection timeout',
-      'request timed out',
-    ]) {
-      it(`should not append CPU starvation hint for non-matching cause: "${unrelatedMessage}"`, () => {
-        const fetchError = createFetchError(new Error(unrelatedMessage));
-        const augmented = augmentError(fetchError);
-        assert.strictEqual(augmented.message, 'fetch failed');
-      });
-    }
-
-    for (const primitiveOrNull of [null, undefined, 401, 'fetch failed']) {
-      it(`should return ${String(primitiveOrNull)} unchanged`, () => {
-        assert.strictEqual(augmentError(primitiveOrNull), primitiveOrNull);
-      });
-    }
-
-    it('should append 401 hint when error has a missing or non-string message', () => {
-      const missingMessageErr = {status: 401} as {
-        status: number;
-        message?: unknown;
-      };
-      const augmentedMissing = augmentError(missingMessageErr);
-      assert.strictEqual(augmentedMissing, missingMessageErr);
-      assert.strictEqual(augmentedMissing.message, tokenExpirationHint);
-
-      const nonStringMessageErr = {code: 401, message: 123} as {
-        code: number;
-        message?: unknown;
-      };
-      const augmentedNonString = augmentError(nonStringMessageErr);
-      assert.strictEqual(augmentedNonString, nonStringMessageErr);
-      assert.strictEqual(augmentedNonString.message, tokenExpirationHint);
+  it('should fall back to Object.defineProperty when a no-op setter ignores assignment', () => {
+    const err = new Error('Original');
+    Object.defineProperty(err, 'message', {
+      get: () => 'Immutable getter value',
+      set: () => {},
+      enumerable: false,
+      configurable: true,
     });
 
-    for (const [label, createError] of [
-      [
-        "status: '401'",
-        () => Object.assign(new Error('Invalid Credentials'), {status: '401'}),
-      ],
-      [
-        "code: '401'",
-        () => Object.assign(new Error('Invalid Credentials'), {code: '401'}),
-      ],
-      [
-        'response.status: 401',
-        () =>
-          Object.assign(new Error('Invalid Credentials'), {
-            response: {status: 401},
-          }),
-      ],
-      [
-        "response.status: '401'",
-        () =>
-          Object.assign(new Error('Invalid Credentials'), {
-            response: {status: '401'},
-          }),
-      ],
-    ] as const) {
-      it(`should append 401 hint when error has ${label}`, () => {
-        const err = createError();
-        const augmented = augmentError(err);
-        assert.strictEqual(
-          augmented.message,
-          `Invalid Credentials${tokenExpirationHint}`,
-        );
-      });
-    }
+    const result = setErrorProperty(err, 'message', 'Updated message', false);
 
-    it('should not append duplicate hints when called repeatedly on a 401 error', () => {
-      const err = Object.assign(new Error('Invalid Credentials'), {
-        status: 401,
-      });
+    assert.strictEqual(result, err);
+    assert.strictEqual(result.message, 'Updated message');
+    const desc = Object.getOwnPropertyDescriptor(result, 'message');
+    assert.strictEqual(desc?.value, 'Updated message');
+    assert.strictEqual(desc?.writable, true);
+    assert.strictEqual(desc?.enumerable, false);
+    assert.strictEqual(desc?.configurable, true);
+  });
 
-      const first = augmentError(err);
-      const second = augmentError(first);
+  it('should clone a frozen DOMException without throwing ERR_INVALID_THIS when reading name, message, or code', () => {
+    const domErr = Object.freeze(
+      new DOMException('The operation was aborted', 'AbortError'),
+    );
+    const originalStack = domErr.stack;
 
-      assert.strictEqual(second, first);
+    const withStatus = setErrorProperty(domErr, 'status', 401);
+    assert.notStrictEqual(withStatus, domErr);
+    assert.ok(withStatus instanceof DOMException);
+    assert.strictEqual(withStatus.name, 'AbortError');
+    assert.strictEqual(withStatus.message, 'The operation was aborted');
+    assert.strictEqual(withStatus.code, DOMException.ABORT_ERR);
+    assert.strictEqual(withStatus.stack, originalStack);
+    assert.strictEqual(
+      (withStatus as DOMException & {status?: number}).status,
+      401,
+    );
+
+    const withCode = setErrorProperty(domErr, 'code', 499);
+    assert.notStrictEqual(withCode, domErr);
+    assert.ok(withCode instanceof DOMException);
+    assert.strictEqual(withCode.name, 'AbortError');
+    assert.strictEqual(withCode.message, 'The operation was aborted');
+    assert.strictEqual(withCode.code, 499);
+    assert.strictEqual(withCode.stack, originalStack);
+  });
+
+  it('should preserve existing enumerable values opposite to defaults on mutable errors', () => {
+    const writableNonEnumCode = new Error('Original');
+    Object.defineProperty(writableNonEnumCode, 'code', {
+      value: 500,
+      writable: true,
+      enumerable: false,
+      configurable: true,
+    });
+    const res1 = setErrorProperty(writableNonEnumCode, 'code', 401, true);
+    assert.strictEqual(res1, writableNonEnumCode);
+    assert.strictEqual(
+      Object.getOwnPropertyDescriptor(res1, 'code')?.enumerable,
+      false,
+    );
+
+    const readOnlyNonEnumCode = new Error('Original');
+    Object.defineProperty(readOnlyNonEnumCode, 'code', {
+      value: 500,
+      writable: false,
+      enumerable: false,
+      configurable: true,
+    });
+    const res2 = setErrorProperty(readOnlyNonEnumCode, 'code', 401, true);
+    assert.strictEqual(res2, readOnlyNonEnumCode);
+    assert.strictEqual((res2 as Error & {code?: number}).code, 401);
+    assert.strictEqual(
+      Object.getOwnPropertyDescriptor(res2, 'code')?.enumerable,
+      false,
+    );
+
+    const writableEnumMessage = new Error('Original');
+    Object.defineProperty(writableEnumMessage, 'message', {
+      value: 'Original',
+      writable: true,
+      enumerable: true,
+      configurable: true,
+    });
+    const res3 = setErrorProperty(
+      writableEnumMessage,
+      'message',
+      'Updated',
+      false,
+    );
+    assert.strictEqual(res3, writableEnumMessage);
+    assert.strictEqual(
+      Object.getOwnPropertyDescriptor(res3, 'message')?.enumerable,
+      true,
+    );
+
+    const readOnlyEnumMessage = new Error('Original');
+    Object.defineProperty(readOnlyEnumMessage, 'message', {
+      value: 'Original',
+      writable: false,
+      enumerable: true,
+      configurable: true,
+    });
+    const res4 = setErrorProperty(
+      readOnlyEnumMessage,
+      'message',
+      'Updated',
+      false,
+    );
+    assert.strictEqual(res4, readOnlyEnumMessage);
+    assert.strictEqual(res4.message, 'Updated');
+    assert.strictEqual(
+      Object.getOwnPropertyDescriptor(res4, 'message')?.enumerable,
+      true,
+    );
+  });
+
+  it('should preserve existing enumerable values opposite to defaults on frozen errors', () => {
+    const frozenNonEnumCode = new Error('Original');
+    Object.defineProperty(frozenNonEnumCode, 'code', {
+      value: 500,
+      writable: true,
+      enumerable: false,
+      configurable: true,
+    });
+    Object.freeze(frozenNonEnumCode);
+
+    const res1 = setErrorProperty(frozenNonEnumCode, 'code', 401, true);
+    assert.notStrictEqual(res1, frozenNonEnumCode);
+    assert.strictEqual((res1 as Error & {code?: number}).code, 401);
+    assert.strictEqual(
+      Object.getOwnPropertyDescriptor(res1, 'code')?.enumerable,
+      false,
+    );
+
+    const frozenEnumMessage = new Error('Original');
+    Object.defineProperty(frozenEnumMessage, 'message', {
+      value: 'Original',
+      writable: true,
+      enumerable: true,
+      configurable: true,
+    });
+    Object.freeze(frozenEnumMessage);
+
+    const res2 = setErrorProperty(
+      frozenEnumMessage,
+      'message',
+      'Updated',
+      false,
+    );
+    assert.notStrictEqual(res2, frozenEnumMessage);
+    assert.strictEqual(res2.message, 'Updated');
+    assert.strictEqual(
+      Object.getOwnPropertyDescriptor(res2, 'message')?.enumerable,
+      true,
+    );
+  });
+});
+
+describe('augmentError', () => {
+  const cpuStarvationHint =
+    ' (Hint: This may be caused by severe CPU starvation or network throttling in constrained environments like Kubernetes.)';
+  const tokenExpirationHint =
+    ' (Hint: If this occurs intermittently under heavy load, check your container for CPU starvation which can cause tokens to expire in flight.)';
+
+  const createFetchError = (cause: unknown): TypeError & {cause?: unknown} =>
+    new (
+      TypeError as unknown as new (
+        message: string,
+        options?: {cause?: unknown},
+      ) => TypeError & {cause?: unknown}
+    )('fetch failed', {cause});
+
+  const createErrorWithCause = (
+    message: string,
+    cause: unknown,
+  ): Error & {cause?: unknown} =>
+    new (
+      Error as unknown as new (
+        message: string,
+        options?: {cause?: unknown},
+      ) => Error & {cause?: unknown}
+    )(message, {cause});
+
+  for (const tlsMessage of [
+    'Client network socket disconnected before secure TLS connection was established',
+    'TLS handshake timeout',
+    'TLS handshake timed out',
+  ]) {
+    it(`should append CPU starvation hint for TLS disconnect/timeout cause: "${tlsMessage}"`, () => {
+      const fetchError = createFetchError(new Error(tlsMessage));
+      const augmented = augmentError(fetchError);
+      assert.strictEqual(augmented.message, `fetch failed${cpuStarvationHint}`);
+    });
+  }
+
+  for (const unrelatedMessage of [
+    'TLS certificate verification failed',
+    'TLSv1 alert protocol version',
+    'TLS protocol error',
+    'TLS handshake failed: wrong version number',
+    'socket disconnected',
+    'connection timeout',
+    'request timed out',
+  ]) {
+    it(`should not append CPU starvation hint for non-matching cause: "${unrelatedMessage}"`, () => {
+      const fetchError = createFetchError(new Error(unrelatedMessage));
+      const augmented = augmentError(fetchError);
+      assert.strictEqual(augmented.message, 'fetch failed');
+    });
+  }
+
+  for (const primitiveOrNull of [null, undefined, 401, 'fetch failed']) {
+    it(`should return ${String(primitiveOrNull)} unchanged`, () => {
+      assert.strictEqual(augmentError(primitiveOrNull), primitiveOrNull);
+    });
+  }
+
+  it('should append 401 hint when error has a missing or non-string message', () => {
+    const missingMessageErr = {status: 401} as {
+      status: number;
+      message?: unknown;
+    };
+    const augmentedMissing = augmentError(missingMessageErr);
+    assert.strictEqual(augmentedMissing, missingMessageErr);
+    assert.strictEqual(augmentedMissing.message, tokenExpirationHint);
+
+    const nonStringMessageErr = {code: 401, message: 123} as {
+      code: number;
+      message?: unknown;
+    };
+    const augmentedNonString = augmentError(nonStringMessageErr);
+    assert.strictEqual(augmentedNonString, nonStringMessageErr);
+    assert.strictEqual(augmentedNonString.message, tokenExpirationHint);
+  });
+
+  for (const [label, createError] of [
+    [
+      "status: '401'",
+      () => Object.assign(new Error('Invalid Credentials'), {status: '401'}),
+    ],
+    [
+      "code: '401'",
+      () => Object.assign(new Error('Invalid Credentials'), {code: '401'}),
+    ],
+    [
+      'response.status: 401',
+      () =>
+        Object.assign(new Error('Invalid Credentials'), {
+          response: {status: 401},
+        }),
+    ],
+    [
+      "response.status: '401'",
+      () =>
+        Object.assign(new Error('Invalid Credentials'), {
+          response: {status: '401'},
+        }),
+    ],
+  ] as const) {
+    it(`should append 401 hint when error has ${label}`, () => {
+      const err = createError();
+      const augmented = augmentError(err);
       assert.strictEqual(
-        second.message,
+        augmented.message,
         `Invalid Credentials${tokenExpirationHint}`,
       );
     });
+  }
 
-    it('should not append duplicate hints when called repeatedly on a wrapped fetch timeout error', () => {
-      const undiciCause = Object.assign(new Error('Connect Timeout Error'), {
-        code: 'UND_ERR_CONNECT_TIMEOUT',
-      });
-      const fetchError = createFetchError(undiciCause);
-      const wrappedError = createErrorWithCause('Request failed', fetchError);
+  it('should augment a frozen 401 DOMException without throwing ERR_INVALID_THIS', () => {
+    const domErr = Object.freeze(
+      Object.assign(new DOMException('Invalid Credentials', 'AbortError'), {
+        status: 401,
+      }),
+    );
+    const originalStack = domErr.stack;
 
-      const first = augmentError(wrappedError);
-      const second = augmentError(first);
+    const augmented = augmentError(domErr);
 
-      assert.strictEqual(second, first);
-      assert.strictEqual(second.message, `Request failed${cpuStarvationHint}`);
+    assert.notStrictEqual(augmented, domErr);
+    assert.ok(augmented instanceof DOMException);
+    assert.strictEqual(augmented.name, 'AbortError');
+    assert.strictEqual(
+      augmented.message,
+      `Invalid Credentials${tokenExpirationHint}`,
+    );
+    assert.strictEqual(augmented.code, DOMException.ABORT_ERR);
+    assert.strictEqual(augmented.status, 401);
+    assert.strictEqual(augmented.stack, originalStack);
+  });
+
+  it('should not append duplicate hints when called repeatedly on a 401 error', () => {
+    const err = Object.assign(new Error('Invalid Credentials'), {
+      status: 401,
     });
+
+    const first = augmentError(err);
+    const second = augmentError(first);
+
+    assert.strictEqual(second, first);
+    assert.strictEqual(
+      second.message,
+      `Invalid Credentials${tokenExpirationHint}`,
+    );
+  });
+
+  it('should not append duplicate hints when called repeatedly on a wrapped fetch timeout error', () => {
+    const undiciCause = Object.assign(new Error('Connect Timeout Error'), {
+      code: 'UND_ERR_CONNECT_TIMEOUT',
+    });
+    const fetchError = createFetchError(undiciCause);
+    const wrappedError = createErrorWithCause('Request failed', fetchError);
+
+    const first = augmentError(wrappedError);
+    const second = augmentError(first);
+
+    assert.strictEqual(second, first);
+    assert.strictEqual(second.message, `Request failed${cpuStarvationHint}`);
   });
 });
 

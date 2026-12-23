@@ -118,6 +118,17 @@ describe('resumable-upload', () => {
   let REQ_OPTS: GaxiosOptions;
   let savedUniverseEnv: string | undefined;
   const keyFile = path.join(getDirName(), '../../../test/fixtures/keys.json');
+  const cpuStarvationHint =
+    ' (Hint: This may be caused by severe CPU starvation or network throttling in constrained environments like Kubernetes.)';
+  const tokenExpirationHint =
+    ' (Hint: If this occurs intermittently under heavy load, check your container for CPU starvation which can cause tokens to expire in flight.)';
+  const createFetchError = (cause: unknown): TypeError & {cause?: unknown} =>
+    new (
+      TypeError as unknown as new (
+        message: string,
+        options?: {cause?: unknown},
+      ) => TypeError & {cause?: unknown}
+    )('fetch failed', {cause});
 
   before(() => {
     mockery.enable({useCleanCache: false, warnOnUnregistered: false});
@@ -1302,8 +1313,6 @@ describe('resumable-upload', () => {
     });
 
     it('should augment 401 errors when makeRequestStream receives a 401 response without resp.data.error', done => {
-      const tokenExpirationHint =
-        ' (Hint: If this occurs intermittently under heavy load, check your container for CPU starvation which can cause tokens to expire in flight.)';
       delete up.makeRequestStream;
       up.uri = 'https://fake.googleapis.com/upload/session';
       up.upstreamEnded = true;
@@ -2097,8 +2106,6 @@ describe('resumable-upload', () => {
     });
 
     it('should augment 401 errors from response data before destroying the stream', done => {
-      const tokenExpirationHint =
-        ' (Hint: If this occurs intermittently under heavy load, check your container for CPU starvation which can cause tokens to expire in flight.)';
       const RESP = {
         data: {error: {code: 401, message: 'Invalid Credentials'}},
       };
@@ -2128,8 +2135,6 @@ describe('resumable-upload', () => {
     });
 
     it('should augment 401 errors when status is 401 without resp.data.error', done => {
-      const tokenExpirationHint =
-        ' (Hint: If this occurs intermittently under heavy load, check your container for CPU starvation which can cause tokens to expire in flight.)';
       const RESP = {data: {}, status: 401};
       up.on('metadata', done);
       up.destroy = (err: Error & {code?: number}) => {
@@ -3600,17 +3605,10 @@ describe('resumable-upload', () => {
     });
 
     it('should augment fetch connect timeout errors from authClient.request', async () => {
-      const cpuStarvationHint =
-        ' (Hint: This may be caused by severe CPU starvation or network throttling in constrained environments like Kubernetes.)';
       const cause = Object.assign(new Error('Connect Timeout Error'), {
         code: 'UND_ERR_CONNECT_TIMEOUT',
       });
-      const fetchError = new (
-        TypeError as unknown as new (
-          message: string,
-          options?: {cause?: unknown},
-        ) => TypeError & {cause?: unknown}
-      )('fetch failed', {cause});
+      const fetchError = createFetchError(cause);
       up.authClient = {
         request: async () => {
           throw fetchError;
@@ -3629,8 +3627,6 @@ describe('resumable-upload', () => {
     });
 
     it('should augment 401 errors from response data in makeRequest', async () => {
-      const tokenExpirationHint =
-        ' (Hint: If this occurs intermittently under heavy load, check your container for CPU starvation which can cause tokens to expire in flight.)';
       up.authClient = {
         request: async () => ({
           data: {error: {code: 401, message: 'Invalid Credentials'}},
@@ -3783,17 +3779,10 @@ describe('resumable-upload', () => {
     });
 
     it('should augment fetch connect timeout errors from authClient.request', async () => {
-      const cpuStarvationHint =
-        ' (Hint: This may be caused by severe CPU starvation or network throttling in constrained environments like Kubernetes.)';
       const cause = Object.assign(new Error('Connect Timeout Error'), {
         code: 'UND_ERR_CONNECT_TIMEOUT',
       });
-      const fetchError = new (
-        TypeError as unknown as new (
-          message: string,
-          options?: {cause?: unknown},
-        ) => TypeError & {cause?: unknown}
-      )('fetch failed', {cause});
+      const fetchError = createFetchError(cause);
       up.authClient = {
         request: async () => {
           throw fetchError;
@@ -3812,8 +3801,6 @@ describe('resumable-upload', () => {
     });
 
     it('should augment 401 errors from authClient.request', async () => {
-      const tokenExpirationHint =
-        ' (Hint: If this occurs intermittently under heavy load, check your container for CPU starvation which can cause tokens to expire in flight.)';
       const authError = Object.assign(new Error('Invalid Credentials'), {
         status: 401,
       });

@@ -398,13 +398,15 @@ export class StorageTransport {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   #decorateError(err: any) {
     try {
-      if (err && typeof err === 'object') {
-        const resolvedCode = err.response?.status || err.status || err.code;
-        if (resolvedCode !== undefined && err.code !== resolvedCode) {
-          err = setErrorProperty(err, 'code', resolvedCode);
+      let decorated = err;
+      if (decorated && typeof decorated === 'object') {
+        const resolvedCode =
+          decorated.response?.status || decorated.status || decorated.code;
+        if (resolvedCode !== undefined && decorated.code !== resolvedCode) {
+          decorated = setErrorProperty(decorated, 'code', resolvedCode);
         }
-        if (err.response?.data?.error) {
-          const apiError = err.response.data.error;
+        if (decorated.response?.data?.error) {
+          const apiError = decorated.response.data.error;
           let message: string | undefined;
           if (typeof apiError === 'string') {
             message = apiError;
@@ -428,15 +430,19 @@ export class StorageTransport {
               }
             }
             if (apiError.errors) {
-              err = setErrorProperty(err, 'errors', apiError.errors);
+              decorated = setErrorProperty(
+                decorated,
+                'errors',
+                apiError.errors,
+              );
             }
           }
           if (message !== undefined) {
-            err = setErrorProperty(err, 'message', message, false);
+            decorated = setErrorProperty(decorated, 'message', message, false);
           }
         }
       }
-      return augmentError(err);
+      return augmentError(decorated);
     } catch {
       // Best-effort enrichment; never suppress the original failure.
     }

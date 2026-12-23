@@ -890,6 +890,44 @@ describe('Storage Transport', () => {
         },
       );
     });
+
+    it('should clone and enrich errors and message on a frozen error when code already matches response.status', async () => {
+      const requestStub = authClientStub.request as sinon.SinonStub;
+      const apiErrors = [{reason: 'authError', message: 'Invalid Credentials'}];
+      const frozenError = Object.freeze(
+        Object.assign(new Error('Request failed with status code 401'), {
+          code: 401,
+          response: {
+            status: 401,
+            data: {
+              error: {
+                code: 401,
+                message: 'Invalid Credentials',
+                errors: apiErrors,
+              },
+            },
+          } as unknown as GaxiosResponse,
+        }),
+      );
+      const originalStack = frozenError.stack;
+      requestStub.rejects(frozenError);
+
+      await assert.rejects(
+        transport.makeRequest({url: '/test'}),
+        (err: Error & {code?: number; errors?: unknown[]}) => {
+          assert.notStrictEqual(err, frozenError);
+          assert.ok(err instanceof Error);
+          assert.strictEqual(err.code, 401);
+          assert.deepStrictEqual(err.errors, apiErrors);
+          assert.strictEqual(
+            err.message,
+            `Invalid Credentials${tokenExpirationHint}`,
+          );
+          assert.strictEqual(err.stack, originalStack);
+          return true;
+        },
+      );
+    });
   });
 
   describe('universe domain', () => {
