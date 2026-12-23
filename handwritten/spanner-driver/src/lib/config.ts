@@ -12,14 +12,70 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+import {isIP} from 'net';
 import type {Client} from './client.js';
 import type {ITypeOverrides} from './types.js';
+
+// Spanner resource ID grammars (rejects ';', '?', '/', '#', whitespace, and control chars).
+const PROJECT_ID_REGEX = /^(?:[a-z0-9:.-]+|DEFAULT_PROJECT_ID)$/;
+const INSTANCE_ID_REGEX = /^[a-z][a-z0-9-]*$/;
+const DATABASE_ID_REGEX = /^[a-z][a-z0-9_-]*$/;
+// Hostname regex matching go-sql-spanner HOSTGROUP (allows underscores for Docker/service names;
+// rejects scheme, path, query, port, whitespace, and control chars).
+const HOSTNAME_REGEX =
+  /^[a-zA-Z0-9_](?:[a-zA-Z0-9_-]{0,61}[a-zA-Z0-9_])?(?:\.[a-zA-Z0-9_](?:[a-zA-Z0-9_-]{0,61}[a-zA-Z0-9_])?)*$/;
+const PORT_STRING_REGEX = /^\d+$/;
+
+function validateResourceId(
+  name: string,
+  value: string,
+  pattern: RegExp,
+): void {
+  if (typeof value !== 'string' || !pattern.test(value)) {
+    throw new Error(
+      `Invalid Spanner ${name} ID: contains disallowed characters or does not match expected format.`,
+    );
+  }
+}
+
+function validateHost(host: string): void {
+  if (typeof host !== 'string' || host.length < 2 || host.length > 253) {
+    throw new Error(
+      'Invalid Spanner host: must be a valid hostname or IPv4 address.',
+    );
+  }
+  if (isIP(host) === 4 || HOSTNAME_REGEX.test(host)) {
+    return;
+  }
+  throw new Error(
+    'Invalid Spanner host: must be a valid hostname or IPv4 address.',
+  );
+}
+
+function validatePort(port: unknown): number {
+  let portNum: number;
+  if (typeof port === 'number') {
+    portNum = port;
+  } else if (typeof port === 'string' && PORT_STRING_REGEX.test(port)) {
+    portNum = Number(port);
+  } else {
+    throw new Error(
+      'Invalid Spanner port: must be an integer between 1 and 65535.',
+    );
+  }
+  if (!Number.isInteger(portNum) || portNum < 1 || portNum > 65535) {
+    throw new Error(
+      'Invalid Spanner port: must be an integer between 1 and 65535.',
+    );
+  }
+  return portNum;
+}
 
 /**
  * Configuration options for establishing a connection to Google Spanner.
  */
 export interface ClientConfig {
-  /** Connection DSN string or postgresql:// URL. */
+  /** Connection DSN string or postgresql:// URL. Passed directly to the driver without modification. */
   connectionString?: string;
   /** Custom host name or endpoint IP. */
   host?: string;
@@ -99,10 +155,18 @@ export function resolveDsn(config?: string | ClientConfig): string {
   const database = cfg?.database || process.env.SPANNER_DATABASE;
 
   if (project && instance && database) {
+    validateResourceId('project', project, PROJECT_ID_REGEX);
+    validateResourceId('instance', instance, INSTANCE_ID_REGEX);
+    validateResourceId('database', database, DATABASE_ID_REGEX);
+
     const resourcePath = `projects/${project}/instances/${instance}/databases/${database}`;
     if (cfg?.host) {
-      const endpoint = cfg.port ? `${cfg.host}:${cfg.port}` : cfg.host;
-      return `${endpoint}/${resourcePath}`;
+      validateHost(cfg.host);
+      if (cfg.port !== undefined && cfg.port !== null) {
+        const port = validatePort(cfg.port);
+        return `${cfg.host}:${port}/${resourcePath}`;
+      }
+      return `${cfg.host}/${resourcePath}`;
     }
     return resourcePath;
   }
