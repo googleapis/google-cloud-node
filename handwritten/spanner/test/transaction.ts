@@ -44,7 +44,8 @@ import {
 } from '../src/transaction';
 import {Session} from '../src/session';
 import {Row} from '../src/partial-result-stream';
-import {grpc} from 'google-gax';
+import {isFirstStatementFailedError} from '../src/transaction-runner';
+import {GoogleError, grpc} from 'google-gax';
 import * as through from 'through2';
 
 import {convertToIValue} from './partial-result-stream';
@@ -1215,14 +1216,19 @@ describe('Transaction', () => {
         fakeRequestStream.emit('error', testError);
       });
 
-      it('should trigger begin when non-aborted error occurs without transaction id in runner', done => {
+      it('should fail subsequent request fast with synthetic ABORTED after non-aborted inline-begin error', done => {
         PARTIAL_RESULT_STREAM.resetHistory();
-        const fakeRequestStream = through.obj();
-        REQUEST_STREAM.returns(fakeRequestStream);
+        const fakeRequestStream1 = through.obj();
+        let requestCount = 0;
+        REQUEST_STREAM.callsFake(() => {
+          requestCount++;
+          return fakeRequestStream1;
+        });
 
         snapshot.id = undefined;
+        snapshot._options = {readWrite: {}};
         snapshot._useInRunner = true;
-        const beginStub = sandbox.stub(snapshot, 'begin').resolves();
+        const beginStub = sandbox.stub(snapshot, 'begin');
 
         const testError = Object.assign(new Error('Internal server error'), {
           code: grpc.status.INTERNAL,
@@ -1232,14 +1238,93 @@ describe('Transaction', () => {
           try {
             assert.strictEqual(error, testError);
             assert.strictEqual(rows!.length, 0);
-            assert.strictEqual(beginStub.calledOnce, true);
-            done();
+            assert.strictEqual(beginStub.called, false);
           } catch (assertionError) {
             done(assertionError);
+            return;
           }
+
+          snapshot.run(QUERY, (secondError, secondRows) => {
+            try {
+              assert.ok(secondError);
+              assert.strictEqual(secondError!.code, grpc.status.ABORTED);
+              assert.strictEqual(
+                secondError!.details,
+                'Transaction aborted because its first statement failed.',
+              );
+              assert.strictEqual(
+                (secondError as Error & {cause?: unknown}).cause,
+                testError,
+              );
+              assert.strictEqual(
+                isFirstStatementFailedError(secondError),
+                true,
+              );
+              assert.strictEqual(secondRows!.length, 0);
+              assert.strictEqual(beginStub.called, false);
+              assert.strictEqual(requestCount, 1);
+              done();
+            } catch (assertionError) {
+              done(assertionError);
+            }
+          });
         });
 
-        fakeRequestStream.emit('error', testError);
+        fakeRequestStream1.emit('error', testError);
+      });
+
+      it('should preserve GoogleError prototype and extra properties when replaying genuine inline-begin ABORTED error', done => {
+        PARTIAL_RESULT_STREAM.resetHistory();
+        const fakeRequestStream1 = through.obj();
+        let requestCount = 0;
+        REQUEST_STREAM.callsFake(() => {
+          requestCount++;
+          return fakeRequestStream1;
+        });
+
+        snapshot.id = undefined;
+        snapshot._options = {readWrite: {}};
+
+        const abortedError = Object.assign(
+          new GoogleError('Transaction aborted'),
+          {
+            code: grpc.status.ABORTED,
+            note: 'lock conflict',
+            requestID: 'req-123',
+          },
+        );
+
+        snapshot.run(QUERY, error => {
+          try {
+            assert.strictEqual(error, abortedError);
+          } catch (assertionError) {
+            done(assertionError);
+            return;
+          }
+
+          snapshot.run(QUERY, secondError => {
+            try {
+              assert.ok(secondError);
+              assert.notStrictEqual(secondError, abortedError);
+              assert.ok(secondError instanceof GoogleError);
+              assert.strictEqual(secondError!.code, grpc.status.ABORTED);
+              assert.strictEqual(
+                (secondError as GoogleError).note,
+                'lock conflict',
+              );
+              assert.strictEqual(
+                (secondError as unknown as {requestID?: string}).requestID,
+                'req-123',
+              );
+              assert.strictEqual(requestCount, 1);
+              done();
+            } catch (assertionError) {
+              done(assertionError);
+            }
+          });
+        });
+
+        fakeRequestStream1.emit('error', abortedError);
       });
 
       it('should retry retryable error up to maxResumeRetries', done => {

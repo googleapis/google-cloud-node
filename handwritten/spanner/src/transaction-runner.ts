@@ -28,6 +28,17 @@ import IRequestOptions = google.spanner.v1.IRequestOptions;
 import IsolationLevel = google.spanner.v1.TransactionOptions.IsolationLevel;
 import ReadLockMode = google.spanner.v1.TransactionOptions.ReadWrite.ReadLockMode;
 import {getRetryInfo, RETRY_INFO_BIN} from './protos';
+import {
+  FirstStatementFailedError,
+  createFirstStatementFailedError,
+  isFirstStatementFailedError,
+} from './inline-begin';
+
+export {
+  FirstStatementFailedError,
+  createFirstStatementFailedError,
+  isFirstStatementFailedError,
+};
 
 const RETRYABLE: grpc.status[] = [grpc.status.ABORTED];
 
@@ -113,6 +124,7 @@ export class DeadlineError extends Error implements grpc.ServiceError {
 export abstract class Runner<T> {
   abstract runFn: Function;
   attempts: number;
+  private _syntheticAbortRetries = 0;
   session: Session;
   transaction?: Transaction;
   options: RunTransactionOptions;
@@ -155,6 +167,10 @@ export abstract class Runner<T> {
    * @returns {number} Delay in milliseconds.
    */
   getNextDelay(err: grpc.ServiceError): number {
+    if (isFirstStatementFailedError(err)) {
+      return 0;
+    }
+
     const retryInfo = err.metadata && err.metadata.get(RETRY_INFO_BIN);
 
     if (retryInfo && retryInfo.length) {
@@ -172,16 +188,21 @@ export abstract class Runner<T> {
       return secondsInMs + nanosInMs;
     }
 
+    const backoffAttempts = Math.max(
+      0,
+      this.attempts - this._syntheticAbortRetries,
+    );
+
     // Max backoff should be 32 seconds.
     return (
-      Math.pow(2, Math.min(this.attempts, 5)) * 1000 +
+      Math.pow(2, Math.min(backoffAttempts, 5)) * 1000 +
       Math.floor(Math.random() * 1000)
     );
   }
 
   /** Returns whether the given error should cause a transaction retry. */
   shouldRetry(err: grpc.ServiceError): boolean {
-    return RETRYABLE.includes(err.code!) || isRetryableInternalError(err);
+    return isRetryableTransactionError(err);
   }
   /**
    * Retrieves a transaction to run against.
@@ -200,13 +221,25 @@ export abstract class Runner<T> {
     const transaction = this.session.transaction(
       (this.session.parent as Database).queryOptions_,
     );
+    transaction.useInRunner();
+    if (this.options.requestOptions) {
+      transaction.requestOptions = Object.assign(
+        transaction.requestOptions || {},
+        this.options.requestOptions,
+      );
+    }
     transaction!.setReadWriteTransactionOptions(
       this.options as RunTransactionOptions,
     );
     transaction.multiplexedSessionPreviousTransactionId =
       this.multiplexedSessionPreviousTransactionId;
     if (this.attempts > 0) {
-      await transaction.begin();
+      try {
+        await transaction.begin();
+      } catch (err) {
+        transaction._discard(err as grpc.ServiceError);
+        throw err;
+      }
     }
     return transaction;
   }
@@ -227,28 +260,36 @@ export abstract class Runner<T> {
     // The transaction runner should always execute at least one attempt before
     // timing out.
     while (this.attempts === 0 || Date.now() - start < timeout) {
-      const transaction = await this.getTransaction();
+      let transaction: Transaction | undefined;
 
       try {
+        transaction = await this.getTransaction();
         return await this._run(transaction);
       } catch (e) {
         this.session.lastError = e as grpc.ServiceError;
         lastError = e as grpc.ServiceError;
       } finally {
-        this.multiplexedSessionPreviousTransactionId = transaction.id;
+        if (transaction?.id && transaction.id.length > 0) {
+          this.multiplexedSessionPreviousTransactionId = transaction.id;
+        }
       }
 
-      if (
-        !RETRYABLE.includes(lastError.code!) &&
-        !isRetryableInternalError(lastError)
-      ) {
+      if (!isRetryableTransactionError(lastError)) {
         throw lastError;
       }
 
+      // Clean up the failed attempt (unbind channel affinity and drain waiting
+      // calls) before retrying.
+      transaction?._discard(lastError);
+
       this.attempts += 1;
 
-      const delay = this.getNextDelay(lastError);
-      await new Promise(resolve => setTimeout(resolve, delay));
+      if (isFirstStatementFailedError(lastError)) {
+        this._syntheticAbortRetries += 1;
+      } else {
+        const delay = this.getNextDelay(lastError);
+        await new Promise(resolve => setTimeout(resolve, delay));
+      }
     }
 
     throw new DeadlineError(lastError!);
@@ -290,6 +331,7 @@ export class TransactionRunner extends Runner<void> {
     transaction: Transaction,
     reject: ErrorCallback,
   ): void {
+    transaction._setAbortInterceptor(reject);
     const request = transaction.request;
 
     transaction.request = promisify((config: object, callback: Function) => {
@@ -390,5 +432,25 @@ export function isRetryableInternalError(err: grpc.ServiceError): boolean {
       err.message.includes('RST_STREAM') ||
       err.message.includes('HTTP/2 error code: INTERNAL_ERROR') ||
       err.message.includes('Connection closed with unknown cause'))
+  );
+}
+
+/**
+ * Returns whether `Runner` currently retries the transaction for this error
+ * (`ABORTED` or a retryable `INTERNAL` error).
+ *
+ * TODO(https://github.com/googleapis/google-cloud-node/issues/10137): Retry
+ * retryable `INTERNAL` errors at the RPC/stream layer instead of retrying the
+ * entire transaction, and only retry `ABORTED` here.
+ *
+ * @private
+ */
+export function isRetryableTransactionError(err: unknown): boolean {
+  return Boolean(
+    err &&
+    typeof err === 'object' &&
+    (RETRYABLE.includes((err as grpc.ServiceError).code!) ||
+      (typeof (err as grpc.ServiceError).message === 'string' &&
+        isRetryableInternalError(err as grpc.ServiceError))),
   );
 }

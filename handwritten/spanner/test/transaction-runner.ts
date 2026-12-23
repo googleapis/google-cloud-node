@@ -33,10 +33,20 @@ const concat = require('concat-stream');
 
 class FakeTransaction extends EventEmitter {
   multiplexedSessionPreviousTransactionId;
+  requestOptions;
+  abortInterceptor?: (err: grpc.ServiceError) => void;
+  discardedWith?: grpc.ServiceError;
   async begin(): Promise<void> {}
+  end() {}
+  _discard(err: grpc.ServiceError) {
+    this.discardedWith = err;
+  }
   request() {}
   requestStream() {}
   useInRunner() {}
+  _setAbortInterceptor(interceptor: (err: grpc.ServiceError) => void) {
+    this.abortInterceptor = interceptor;
+  }
   setReadWriteTransactionOptions(options: RunTransactionOptions) {}
 }
 
@@ -61,6 +71,8 @@ describe('TransactionRunner', () => {
   let TransactionRunner;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let AsyncTransactionRunner;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let createFirstStatementFailedError;
 
   let fakeTransaction;
 
@@ -74,6 +86,7 @@ describe('TransactionRunner', () => {
     Runner = runners.Runner;
     TransactionRunner = runners.TransactionRunner;
     AsyncTransactionRunner = runners.AsyncTransactionRunner;
+    createFirstStatementFailedError = runners.createFirstStatementFailedError;
   });
 
   beforeEach(() => {
@@ -204,6 +217,11 @@ describe('TransactionRunner', () => {
 
         assert.strictEqual(delay, expectedDelay);
       });
+
+      it('should return 0 for first-statement-failed synthetic abort errors', () => {
+        const error = createFirstStatementFailedError();
+        assert.strictEqual(runner.getNextDelay(error), 0);
+      });
     });
 
     describe('getTransaction', () => {
@@ -233,6 +251,21 @@ describe('TransactionRunner', () => {
         runner.attempts++;
         await runner.getTransaction();
         assert.strictEqual(beginStub.callCount, 1);
+      });
+
+      it('should copy requestOptions onto retried transactions', async () => {
+        const expectedTransaction = new FakeTransaction();
+        sandbox.stub(expectedTransaction, 'begin').resolves();
+        sandbox.stub(SESSION, 'transaction').returns(expectedTransaction);
+        delete runner.transaction;
+        runner.options.requestOptions = {transactionTag: 'retry-tag'};
+        runner.attempts = 1;
+
+        const transaction = await runner.getTransaction();
+
+        assert.deepStrictEqual(transaction.requestOptions, {
+          transactionTag: 'retry-tag',
+        });
       });
 
       describe('when multiplexed session is enabled for read/write transaction', () => {
@@ -319,6 +352,87 @@ describe('TransactionRunner', () => {
         assert.strictEqual(delayStub.callCount, 1);
       });
 
+      it('should retry immediately without delay on first-statement-failed synthetic ABORTED errors', async () => {
+        const fakeReturnValue = 42;
+        const syntheticAbort = createFirstStatementFailedError();
+
+        runFn.onCall(0).rejects(syntheticAbort);
+        runFn.onCall(1).resolves(fakeReturnValue);
+
+        const delayStub = sandbox.stub(runner, 'getNextDelay');
+
+        const returnValue = await runner.run();
+
+        assert.strictEqual(returnValue, fakeReturnValue);
+        assert.strictEqual(runner.attempts, 1);
+        assert.strictEqual(delayStub.callCount, 0);
+        assert.strictEqual(fakeTransaction.discardedWith, syntheticAbort);
+      });
+
+      it('should not inflate backoff exponent on a genuine ABORTED after a synthetic first-statement retry', async () => {
+        const syntheticAbort = createFirstStatementFailedError();
+        const genuineAbort = new Error('aborted') as grpc.ServiceError;
+        genuineAbort.code = grpc.status.ABORTED;
+        genuineAbort.metadata = new grpc.Metadata();
+
+        const random = 0.25;
+        sandbox.stub(global.Math, 'random').returns(random);
+
+        let capturedDelay = -1;
+        const originalGetNextDelay = runner.getNextDelay.bind(runner);
+        sandbox.stub(runner, 'getNextDelay').callsFake(err => {
+          capturedDelay = originalGetNextDelay(err);
+          return 0;
+        });
+
+        runFn.onCall(0).rejects(syntheticAbort);
+        runFn.onCall(1).rejects(genuineAbort);
+        runFn.onCall(2).resolves('ok');
+
+        const result = await runner.run();
+
+        assert.strictEqual(result, 'ok');
+        assert.strictEqual(runner.attempts, 2);
+        // Backoff should use exponent 1 (only 1 genuine abort), not 2.
+        assert.strictEqual(
+          capturedDelay,
+          Math.pow(2, 1) * 1000 + Math.floor(random * 1000),
+        );
+      });
+
+      it('should preserve multiplexedSessionPreviousTransactionId when a retry fails with an empty transaction ID', async () => {
+        const fakeError = new Error('aborted') as grpc.ServiceError;
+        fakeError.code = grpc.status.ABORTED;
+
+        const fakeTransaction1 = Object.assign(new FakeTransaction(), {
+          id: Buffer.from('tx-1'),
+        });
+        const fakeTransaction2 = Object.assign(new FakeTransaction(), {
+          id: Buffer.alloc(0),
+        });
+        const fakeTransaction3 = Object.assign(new FakeTransaction(), {
+          id: Buffer.from('tx-3'),
+        });
+
+        getTransactionStub.onCall(0).resolves(fakeTransaction1);
+        getTransactionStub.onCall(1).resolves(fakeTransaction2);
+        getTransactionStub.onCall(2).resolves(fakeTransaction3);
+        sandbox.stub(runner, 'getNextDelay').returns(0);
+
+        runFn.onCall(0).rejects(fakeError);
+        runFn.onCall(1).rejects(fakeError);
+        runFn.onCall(2).callsFake(() => {
+          assert.deepStrictEqual(
+            runner.multiplexedSessionPreviousTransactionId,
+            fakeTransaction1.id,
+          );
+          return Promise.resolve('done');
+        });
+
+        const result = await runner.run();
+        assert.strictEqual(result, 'done');
+      });
+
       it('should throw a DeadlineError if the timeout is exceeded', done => {
         const fakeError = new Error('err') as grpc.ServiceError;
         fakeError.code = grpc.status.ABORTED;
@@ -346,18 +460,15 @@ describe('TransactionRunner', () => {
           const fakeError = new Error('err') as grpc.ServiceError;
           fakeError.code = grpc.status.ABORTED;
 
-          const fakeTransaction1 = Object.assign(
-            {id: randomUUID()},
-            new FakeTransaction(),
-          );
-          const fakeTransaction2 = Object.assign(
-            {id: randomUUID()},
-            new FakeTransaction(),
-          );
-          const fakeTransaction3 = Object.assign(
-            {id: randomUUID()},
-            new FakeTransaction(),
-          );
+          const fakeTransaction1 = Object.assign(new FakeTransaction(), {
+            id: randomUUID(),
+          });
+          const fakeTransaction2 = Object.assign(new FakeTransaction(), {
+            id: randomUUID(),
+          });
+          const fakeTransaction3 = Object.assign(new FakeTransaction(), {
+            id: randomUUID(),
+          });
 
           getTransactionStub.onCall(0).resolves(fakeTransaction1);
           getTransactionStub.onCall(1).resolves(fakeTransaction2);
@@ -524,6 +635,24 @@ describe('TransactionRunner', () => {
 
           assert.strictEqual(callbackStub.callCount, 1);
           assert.strictEqual(runFn.callCount, 2);
+        });
+
+        it('should retry immediately when abort interceptor is triggered', async () => {
+          const syntheticAbort = createFirstStatementFailedError();
+          runFn.resetBehavior();
+          runFn.onCall(0).callsFake((err, transaction) => {
+            assert.ifError(err);
+            transaction.abortInterceptor(syntheticAbort);
+          });
+          runFn.onCall(1).callsFake((err, transaction) => {
+            assert.ifError(err);
+            setImmediate(() => transaction.emit('end'));
+          });
+
+          await runner.run();
+
+          assert.strictEqual(runFn.callCount, 2);
+          assert.strictEqual(runner.attempts, 1);
         });
       });
 

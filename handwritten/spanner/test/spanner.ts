@@ -745,8 +745,6 @@ describe('Spanner with mock server', () => {
           }
         },
       );
-      // awaiting 10ms for begin call to finish its execution
-      await new Promise(resolve => setTimeout(resolve, 10));
       await database.close();
       const request = spannerMock.getRequests().find(val => {
         return (val as v1.ReadRequest).table === 'foo';
@@ -762,12 +760,17 @@ describe('Spanner with mock server', () => {
         request.requestOptions!.transactionTag,
         'transaction-tag',
       );
+      assert.strictEqual(
+        request.transaction?.begin?.readWrite?.readLockMode,
+        'OPTIMISTIC',
+      );
       const beginTxnRequest = spannerMock.getRequests().find(val => {
         return (val as v1.BeginTransactionRequest).options?.readWrite;
-      }) as v1.BeginTransactionRequest;
+      }) as v1.BeginTransactionRequest | undefined;
       assert.strictEqual(
-        beginTxnRequest.options?.readWrite!.readLockMode,
-        'OPTIMISTIC',
+        beginTxnRequest,
+        undefined,
+        'beginTransaction should not be called when transaction ends without follow-up requests',
       );
     });
 
@@ -2035,18 +2038,16 @@ describe('Spanner with mock server', () => {
             `1.${randIdForProcess}.1.1.2.1`,
           );
           assert.strictEqual(err!.code, grpc.status.INVALID_ARGUMENT);
-          // Only the update RPC should be retried and not the entire
-          // transaction.
+          // Only the update RPC should be attempted and not retried when the
+          // transaction is ended without continuing.
           assert.strictEqual(attempts, 1);
-          tx!
-            .commit()
-            .then(() => {
-              database
-                .close()
-                .then(() => done())
-                .catch(err => done(err));
-            })
-            .catch(done);
+          tx!.once('end', () => {
+            database
+              .close()
+              .then(() => done())
+              .catch(err => done(err));
+          });
+          tx!.end();
         });
       });
     });
@@ -3987,7 +3988,7 @@ describe('Spanner with mock server', () => {
             }
             const [rows] = await tx.run(selectSql);
             rows.forEach(() => rowCount++);
-            if (attempts === 1) {
+            if (attempts === 2) {
               spannerMock.setExecutionTime(
                 spannerMock.commit,
                 SimulatedExecutionTime.ofError(err),
@@ -3997,7 +3998,9 @@ describe('Spanner with mock server', () => {
             }
             await tx.commit();
           });
-          assert.strictEqual(attempts, 2);
+          // Attempt 1 fails on inline-begin invalidSql and retries immediately
+          // with explicit begin; attempt 2 aborts on commit; attempt 3 commits.
+          assert.strictEqual(attempts, 3);
           assert.strictEqual(rowCount, 6);
           await database.close();
           const beginTxnRequest = spannerMock
@@ -4006,27 +4009,30 @@ describe('Spanner with mock server', () => {
               val => (val as v1.BeginTransactionRequest).options?.readWrite,
             )
             .map(req => req as v1.BeginTransactionRequest);
-          // begin must have been requested twice
-          // one during explicit begin on unsucessful inline begin
-          // another time during retrying of aborted transaction
+          // begin must have been requested twice:
+          // once for the explicit-begin retry after the first statement failed,
+          // and once when retrying the aborted commit.
           assert.deepStrictEqual(beginTxnRequest.length, 2);
-          // there must be two transaction in the transactionObjects
-          // one aborted transaction, another retried transaction
-          assert.strictEqual(transactionObjects.length, 2);
-          // since, inline begin was sucessful before commit got abort
-          // hence, the first transaction will have the id not null/undefined
-          assert.notEqual(transactionObjects[0].id, undefined);
-          // multiplexedSessionPreviousTransactionId must be undefined for first transaction
+          // there must be three transactions in transactionObjects:
+          // attempt 1 (failed inline begin, no id), attempt 2 (aborted commit),
+          // and attempt 3 (succeeded).
+          assert.strictEqual(transactionObjects.length, 3);
+          assert.strictEqual(transactionObjects[0].id, undefined);
           assert.strictEqual(
             transactionObjects[0].multiplexedSessionPreviousTransactionId,
             undefined,
           );
-          // retried transction will have the id not null/undefined
           assert.notEqual(transactionObjects[1].id, undefined);
-          // multiplexedSessionPreviousTransactionId for retried transaction would be the id of aborted transaction
           assert.strictEqual(
             transactionObjects[1].multiplexedSessionPreviousTransactionId,
-            transactionObjects[0].id,
+            undefined,
+          );
+          assert.notEqual(transactionObjects[2].id, undefined);
+          // multiplexedSessionPreviousTransactionId for the third transaction
+          // must be the id of the second (commit-aborted) transaction.
+          assert.strictEqual(
+            transactionObjects[2].multiplexedSessionPreviousTransactionId,
+            transactionObjects[1].id,
           );
         });
       });
@@ -4959,7 +4965,9 @@ describe('Spanner with mock server', () => {
 
     it('should use beginTransaction on retry for unknown reason', async () => {
       const database = newTestDatabase();
+      let attempts = 0;
       await database.runTransactionAsync(async tx => {
+        attempts++;
         try {
           await tx.runUpdate(invalidSql);
           assert.fail('missing expected error');
@@ -4970,7 +4978,9 @@ describe('Spanner with mock server', () => {
           );
           assert.deepStrictEqual(
             (e as RequestIDError).requestID,
-            `1.${randIdForProcess}.1.1.2.1`,
+            attempts === 1
+              ? `1.${randIdForProcess}.1.1.2.1`
+              : `1.${randIdForProcess}.1.1.5.1`,
           );
         }
         await tx.run(selectSql);
@@ -4978,6 +4988,7 @@ describe('Spanner with mock server', () => {
       });
       await database.close();
 
+      assert.strictEqual(attempts, 2);
       const beginTxnRequest = spannerMock
         .getRequests()
         .filter(val => (val as v1.BeginTransactionRequest).options?.readWrite)
@@ -5020,7 +5031,9 @@ describe('Spanner with mock server', () => {
 
     it('should use beginTransaction for streaming on retry for unknown reason', async () => {
       const database = newTestDatabase();
+      let attempts = 0;
       await database.runTransactionAsync(async tx => {
+        attempts++;
         try {
           await getRowCountFromStreamingSql(tx!, {sql: invalidSql});
           assert.fail('missing expected error');
@@ -5031,7 +5044,9 @@ describe('Spanner with mock server', () => {
           );
           assert.deepStrictEqual(
             (e as RequestIDError).requestID,
-            `1.${randIdForProcess}.1.1.2.1`,
+            attempts === 1
+              ? `1.${randIdForProcess}.1.1.2.1`
+              : `1.${randIdForProcess}.1.1.5.1`,
           );
         }
         await tx.run(selectSql);
@@ -5039,6 +5054,7 @@ describe('Spanner with mock server', () => {
       });
       await database.close();
 
+      assert.strictEqual(attempts, 2);
       const beginTxnRequest = spannerMock
         .getRequests()
         .filter(val => (val as v1.BeginTransactionRequest).options?.readWrite)
@@ -5048,11 +5064,13 @@ describe('Spanner with mock server', () => {
 
     it('should use beginTransaction for streaming on retry for unknown reason with excludeTxnFromChangeStreams', async () => {
       const database = newTestDatabase();
+      let attempts = 0;
       await database.runTransactionAsync(
         {
           excludeTxnFromChangeStreams: true,
         },
         async tx => {
+          attempts++;
           try {
             await getRowCountFromStreamingSql(tx!, {sql: invalidSql});
             assert.fail('missing expected error');
@@ -5063,7 +5081,9 @@ describe('Spanner with mock server', () => {
             );
             assert.deepStrictEqual(
               (e as RequestIDError).requestID,
-              `1.${randIdForProcess}.1.1.2.1`,
+              attempts === 1
+                ? `1.${randIdForProcess}.1.1.2.1`
+                : `1.${randIdForProcess}.1.1.5.1`,
             );
           }
           await tx.run(selectSql);
@@ -5072,6 +5092,7 @@ describe('Spanner with mock server', () => {
       );
       await database.close();
 
+      assert.strictEqual(attempts, 2);
       const beginTxnRequest = spannerMock
         .getRequests()
         .filter(val => (val as v1.BeginTransactionRequest).options?.readWrite)
