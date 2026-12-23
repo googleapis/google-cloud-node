@@ -205,14 +205,72 @@ describe('signer', () => {
       });
 
       describe('version', () => {
-        it('should default to v2 if version is not given', async () => {
+        it('should default to v4 if version is not given', async () => {
+          const v4 = sandbox
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            .stub<any, any>(signer, 'getSignedUrlV4')
+            .resolves({});
           const v2 = sandbox
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             .stub<any, any>(signer, 'getSignedUrlV2')
             .resolves({});
 
           await signer.getSignedUrl(CONFIG);
-          assert(v2.calledOnce);
+          assert(v4.calledOnce);
+          assert(v2.notCalled);
+        });
+
+        it('should produce a v4 signed URL when version is omitted', async () => {
+          const signedUrl = await signer.getSignedUrl(CONFIG);
+          const {searchParams} = new URL(signedUrl);
+
+          assert.strictEqual(
+            searchParams.get('X-Goog-Algorithm'),
+            'GOOG4-RSA-SHA256',
+          );
+          assert.ok(searchParams.get('X-Goog-Credential'));
+          assert.ok(searchParams.get('X-Goog-Date'));
+          assert.strictEqual(searchParams.get('X-Goog-Expires'), '2');
+          assert.ok(searchParams.get('X-Goog-SignedHeaders'));
+          assert.ok(searchParams.get('X-Goog-Signature'));
+          assert.strictEqual(searchParams.has('GoogleAccessId'), false);
+          assert.strictEqual(searchParams.has('Expires'), false);
+          assert.strictEqual(searchParams.has('Signature'), false);
+        });
+
+        it('should enforce the v4 7-day max expiration when version is omitted', () => {
+          const SEVEN_DAYS = 7 * 24 * 60 * 60;
+
+          assert.throws(
+            () => {
+              void signer.getSignedUrl({
+                method: 'GET',
+                expires: NOW.valueOf() + (SEVEN_DAYS + 1) * 1000,
+              });
+            },
+            {
+              message: `Max allowed expiration is seven days (${SEVEN_DAYS} seconds).`,
+            },
+          );
+        });
+
+        it('should produce a v2 signed URL when version is v2, including expirations over 7 days', async () => {
+          const EIGHT_DAYS_MS = 8 * 24 * 60 * 60 * 1000;
+          const expires = NOW.valueOf() + EIGHT_DAYS_MS;
+          const signedUrl = await signer.getSignedUrl({
+            version: 'v2',
+            method: 'GET',
+            expires,
+          });
+          const {searchParams} = new URL(signedUrl);
+
+          assert.strictEqual(searchParams.get('GoogleAccessId'), CLIENT_EMAIL);
+          assert.strictEqual(
+            searchParams.get('Expires'),
+            Math.floor(expires / 1000).toString(),
+          );
+          assert.strictEqual(searchParams.get('Signature'), 'signature');
+          assert.strictEqual(searchParams.has('X-Goog-Algorithm'), false);
         });
 
         it('should use v2 if set', async () => {
@@ -380,28 +438,28 @@ describe('signer', () => {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             .spy<any, any>(signer, 'parseExpires');
 
-          const v2 = sandbox
+          const v4 = sandbox
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            .stub<any, any>(signer, 'getSignedUrlV2')
+            .stub<any, any>(signer, 'getSignedUrlV4')
             .resolves({});
 
           await signer.getSignedUrl(CONFIG);
           assert(parseExpires.calledOnceWith(CONFIG.expires));
-          const expiresInSeconds = parseExpires.getCall(0).lastArg;
+          const expiresInSeconds = parseExpires.getCall(0).returnValue;
 
-          assert(
-            (v2.getCall(0).args[0] as SignedUrlArgs).expiration,
+          assert.strictEqual(
+            (v4.getCall(0).args[0] as SignedUrlArgs).expiration,
             expiresInSeconds,
           );
         });
       });
 
       describe('URL style', () => {
-        let v2: sinon.SinonStub;
+        let v4: sinon.SinonStub;
         beforeEach(() => {
-          v2 = sandbox
+          v4 = sandbox
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            .stub<any, any>(signer, 'getSignedUrlV2')
+            .stub<any, any>(signer, 'getSignedUrlV4')
             .resolves({});
         });
 
@@ -409,8 +467,8 @@ describe('signer', () => {
           CONFIG.cname = 'http://www.example.com';
 
           const url = await signer.getSignedUrl(CONFIG);
-          const v2arg = v2.getCall(0).args[0];
-          assert.strictEqual(v2arg.cname, CONFIG.cname);
+          const v4arg = v4.getCall(0).args[0];
+          assert.strictEqual(v4arg.cname, CONFIG.cname);
           assert(url.startsWith(CONFIG.cname));
         });
 
@@ -419,8 +477,8 @@ describe('signer', () => {
           const expectedCname = `https://${bucket.name}.storage.googleapis.com`;
 
           await signer.getSignedUrl(CONFIG);
-          const v2arg = v2.getCall(0).args[0];
-          assert.strictEqual(v2arg.cname, expectedCname);
+          const v4arg = v4.getCall(0).args[0];
+          assert.strictEqual(v4arg.cname, expectedCname);
         });
 
         it('should use a universe domain with the virtual host', async () => {
@@ -430,8 +488,8 @@ describe('signer', () => {
           const expectedCname = `https://${bucket.name}.storage.my-universe.com`;
 
           await signer.getSignedUrl(CONFIG);
-          const v2arg = v2.getCall(0).args[0];
-          assert.strictEqual(v2arg.cname, expectedCname);
+          const v4arg = v4.getCall(0).args[0];
+          assert.strictEqual(v4arg.cname, expectedCname);
         });
 
         it('should take precedence in cname if both passed', async () => {
@@ -442,8 +500,8 @@ describe('signer', () => {
           };
 
           await signer.getSignedUrl(CONFIG);
-          const v2arg = v2.getCall(0).args[0];
-          assert.strictEqual(v2arg.cname, CONFIG.cname);
+          const v4arg = v4.getCall(0).args[0];
+          assert.strictEqual(v4arg.cname, CONFIG.cname);
         });
 
         it('should not pass cname parameter', async () => {
@@ -454,26 +512,51 @@ describe('signer', () => {
           };
 
           await signer.getSignedUrl(CONFIG);
-          const v2arg = v2.getCall(0).args[0];
-          assert.strictEqual(v2arg.cname, undefined);
+          const v4arg = v4.getCall(0).args[0];
+          assert.strictEqual(v4arg.cname, undefined);
         });
       });
 
       describe('composing signed URL', () => {
-        const query = {
-          GoogleAccessId: CLIENT_EMAIL,
-          Expires: NOW.valueOf() + 2000,
-          Signature: 'signature',
-        };
+        it('should insert user-provided queryParams for default v4', async () => {
+          const query = {
+            'X-Goog-Algorithm': 'GOOG4-RSA-SHA256',
+            'X-Goog-Credential': 'credential',
+            'X-Goog-Date': formatAsUTCISO(NOW, true),
+            'X-Goog-Expires': '2',
+            'X-Goog-SignedHeaders': 'host',
+            'X-Goog-Signature': 'signature',
+          };
+          sandbox
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            .stub<any, any>(signer, 'getSignedUrlV4')
+            .resolves({...query});
 
-        beforeEach(() => {
+          CONFIG.queryParams = {key: 'AZ!*()*%/f'};
+
+          const url = await signer.getSignedUrl(CONFIG);
+          assert(
+            url.includes(
+              qsStringify({
+                ...query,
+                ...CONFIG.queryParams,
+              }),
+            ),
+          );
+        });
+
+        it('should insert user-provided queryParams for explicit v2', async () => {
+          const query = {
+            GoogleAccessId: CLIENT_EMAIL,
+            Expires: NOW.valueOf() + 2000,
+            Signature: 'signature',
+          };
           sandbox
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             .stub<any, any>(signer, 'getSignedUrlV2')
-            .resolves(query) as sinon.SinonStub;
-        });
+            .resolves({...query});
 
-        it('should insert user-provided queryParams', async () => {
+          CONFIG.version = 'v2';
           CONFIG.queryParams = {key: 'AZ!*()*%/f'};
 
           const url = await signer.getSignedUrl(CONFIG);
@@ -493,14 +576,14 @@ describe('signer', () => {
         const encoded = encodeURI(file.name, false);
         const signedUrl = await signer.getSignedUrl(CONFIG);
 
-        const v2 = sandbox
+        const v4 = sandbox
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          .stub<any, any>(signer, 'getSignedUrlV2')
+          .stub<any, any>(signer, 'getSignedUrlV4')
           .resolves({});
 
         await signer.getSignedUrl(CONFIG);
-        const v2arg = v2.getCall(0).args[0] as SignedUrlArgs;
-        assert.strictEqual(v2arg.file, encoded);
+        const v4arg = v4.getCall(0).args[0] as SignedUrlArgs;
+        assert.strictEqual(v4arg.file, encoded);
         assert(signedUrl.includes(encoded));
       });
 
@@ -539,7 +622,7 @@ describe('signer', () => {
         };
         sandbox
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          .stub<any, any>(signer, 'getSignedUrlV2')
+          .stub<any, any>(signer, 'getSignedUrlV4')
           .resolves(query);
 
         const signedUrl = await signer.getSignedUrl(CONFIG);
