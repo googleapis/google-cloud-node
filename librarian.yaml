@@ -59,7 +59,6 @@ default:
       google/ai: '@google-ai'
       google/analytics: '@google-analytics'
       google/apps: '@google-apps'
-      google/area120: '@google/area120'
       google/chat: '@google-apps/chat'
       google/developers: '@google/developer'
       google/maps: '@googlemaps'
@@ -198,16 +197,6 @@ libraries:
       default_version: v2
       package_name: '@google-apps/meet'
       client_documentation_override: https://cloud.google.com/nodejs/docs/reference/meet/latest
-  - name: google-area120-tables
-    version: 5.3.1
-    apis:
-      - path: google/area120/tables/v1alpha1
-    copyright_year: "2026"
-    skip_generate: true
-    nodejs:
-      default_version: v1alpha1
-      package_name: '@google/area120-tables'
-      client_documentation_override: https://cloud.google.com/nodejs/docs/reference/area120-tables/latest
   - name: google-chat
     version: 0.38.1
     apis:
