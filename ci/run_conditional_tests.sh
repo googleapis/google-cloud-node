@@ -150,6 +150,29 @@ tests_with_credentials="core/packages/google-auth-library-nodejs/ packages/googl
 # Until these packages can be updated to be OS agnostic, we will skip them on Windows.
 windows_exempt_tests="core/ core/packages/ core/dev-packages/ .github/scripts/fixtures/ .github/scripts/tests/ core/packages/gapic-node-processing/ core/packages/typeless-sample-bot/ handwritten/cloud-profiler/"
 
+# Returns 0 if a generated GAPIC package under packages/* contains at least one
+# real live-GCP system test file in system-test/ (excluding generated
+# pack-n-play install.* stubs and non-test fixtures/data directories).
+has_real_package_system_tests() {
+    local pkg_dir="$1"
+    local sys_dir="${pkg_dir%/}/system-test"
+    [[ -d "${sys_dir}" ]] || return 1
+    local f base
+    for f in "${sys_dir}"/*; do
+        [[ -f "${f}" ]] || continue
+        base="$(basename "${f}")"
+        case "${base}" in
+            install.ts|install.js|install.cjs|install.mjs|*.d.ts)
+                continue
+                ;;
+            *.ts|*.js|*.cjs|*.mjs)
+                return 0
+                ;;
+        esac
+    done
+    return 1
+}
+
 # Gather all test directories into an array
 test_dirs=()
 
@@ -173,14 +196,19 @@ for subdir in "${subdirs[@]}"; do
             continue
         fi
 
-        # System tests for packages are broken and blocking PRs.
-        # See https://github.com/googleapis/google-cloud-node/issues/7976.
-        #
-        # Per https://github.com/googleapis/google-cloud-node/issues/7921,
-        # we are likely to permanently remove these tests in the near future.
+        # Generated packages/* carry pack-n-play system-test/install.ts stubs
+        # (broken in pnpm workspaces; see https://github.com/googleapis/google-cloud-node/issues/7976).
+        # Only run TEST_TYPE=system in non-core triggers for packages that
+        # contain real live-GCP system tests.
         if [[ "${subdir}" == "packages" && "${TEST_TYPE}" == "system" ]]; then
-            echo "Skipping ${TEST_TYPE} test for packages: ${d}"
-            continue
+            if [[ "${IS_CORE}" == "true" ]]; then
+                echo "Skipping ${TEST_TYPE} test for package ${d} in core trigger"
+                continue
+            fi
+            if ! has_real_package_system_tests "${d}"; then
+                echo "Skipping ${TEST_TYPE} test for packages: ${d} (no real system tests)"
+                continue
+            fi
         fi
 
         # Sample tests for packages are broken/flaky and blocking PRs.

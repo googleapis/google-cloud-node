@@ -8,7 +8,20 @@ github:
     branch: ^main$
     commentControl: COMMENTS_ENABLED_FOR_EXTERNAL_CONTRIBUTORS_ONLY
 id: fc5c25d5-4b77-468d-9316-e9dc9bfe1079
+ignoredFiles:
+- '**/CHANGELOG.md'
+- '**/README.md'
+- .release-please-manifest.json
 includeBuildLogs: INCLUDE_BUILD_LOGS_WITH_STATUS
+includedFiles:
+- packages/google-cloud-billing-budgets/**
+- packages/google-cloud-speech/**
+- packages/google-cloud-vision/**
+- packages/google-cloud-webrisk/**
+- packages/google-devtools-cloudbuild/**
+- ci/cloudbuild.yaml
+- ci/run_conditional_tests.sh
+- ci/run_single_test.sh
 name: packages-system-presubmit-node
 resourceName: projects/long-door-651/locations/global/triggers/fc5c25d5-4b77-468d-9316-e9dc9bfe1079
 serviceAccount: projects/long-door-651/serviceAccounts/kokoro-system-test@long-door-651.iam.gserviceaccount.com
