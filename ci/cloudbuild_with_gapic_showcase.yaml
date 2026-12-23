@@ -14,7 +14,7 @@
 
 options:
   dynamic_substitutions: true
-  machineType: 'E2_HIGHCPU_32'
+  machineType: 'E2_HIGHCPU_8'
   diskSizeGb: '100'
 
 substitutions:
@@ -23,29 +23,48 @@ substitutions:
   _NODE_VERSION: "22"
   _REPO_OWNER: "googleapis"
   _REPO_NAME: "google-cloud-node"
+  _IS_CORE: "true"
+  _SHOWCASE_VERSION: "0.45.0"
+  _CORE_SYSTEM_LEG: "all"
 
 logsBucket: 'gs://${_LOGS_BUCKET}/logs/google-cloud-node/${_BUILD_TYPE}/${COMMIT_SHA}/${TRIGGER_NAME}'
-timeout: 32400s
+timeout: 7200s
 
 steps:
-  - id: 'Clone Showcase'
-    name: 'gcr.io/cloud-builders/git'
-    args: ['clone', 'https://github.com/googleapis/gapic-showcase.git', 'gapic-showcase']
+  - id: 'Download Showcase'
+    name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'bash'
+    args:
+      - '-ceu'
+      - |
+        set -o pipefail
+        case "${_CORE_SYSTEM_LEG}" in
+          all|hermetic) ;;
+          live)
+            echo "Skipping gapic-showcase download for live-only run."
+            exit 0
+            ;;
+          *)
+            echo "Error: invalid _CORE_SYSTEM_LEG='${_CORE_SYSTEM_LEG}' (expected all, hermetic, or live)." >&2
+            exit 1
+            ;;
+        esac
+        mkdir -p /workspace/bin
+        tarball="/tmp/gapic-showcase-${_SHOWCASE_VERSION}-linux-amd64.tar.gz"
+        curl -fsSL \
+          "https://github.com/googleapis/gapic-showcase/releases/download/v${_SHOWCASE_VERSION}/gapic-showcase-${_SHOWCASE_VERSION}-linux-amd64.tar.gz" \
+          -o "$${tarball}"
+        tar -xzf "$${tarball}" -C /workspace/bin gapic-showcase
+        rm -f "$${tarball}"
+        chmod +x /workspace/bin/gapic-showcase
+        test -x /workspace/bin/gapic-showcase
+    waitFor: ['-']
 
-  - id: 'Build Showcase'
-    name: 'golang:1.25'
-    entrypoint: 'go'
-    args: ['install', './cmd/gapic-showcase']
-    dir: 'gapic-showcase'
-    env:
-      - 'GOPATH=/workspace'
-      - 'GOCACHE=/workspace/.cache/go-build'
-    waitFor: ['Clone Showcase']
   - name: 'gcr.io/cloud-builders/docker'
     id: 'Pull Image for Cache'
     entrypoint: 'bash'
     args: ['-c', 'docker pull gcr.io/${PROJECT_ID}/google-cloud-node-${_NODE_VERSION} || exit 0']
-    waitFor: ['Build Showcase']
+    waitFor: ['-']
 
   - name: 'gcr.io/cloud-builders/docker'
     id: 'Build Test Image'
@@ -66,6 +85,7 @@ steps:
     waitFor: ['Build Test Image']
 
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    id: 'Cancel Superseded Builds'
     entrypoint: "bash"
     args: ["ci/deletecloudbuild.sh"]
     env:
@@ -73,32 +93,133 @@ steps:
     waitFor: ['Push Test Image']
 
   - name: gcr.io/${PROJECT_ID}/google-cloud-node-${_NODE_VERSION}
-    id: "run-tests"
-    timeout: 32400s
+    id: "run-hermetic-tests"
+    timeout: 5400s
     entrypoint: "bash"
     args:
-      - '-c'
+      - '-ceu'
       - |
-        echo "Starting gapic-showcase server in background..."
-        /workspace/bin/gapic-showcase run &        
-        echo "Waiting for server at localhost:7469..."
-        until bash -c "exec 3<>/dev/tcp/localhost/7469" 2>/dev/null; do
+        set -o pipefail
+        case "${_CORE_SYSTEM_LEG}" in
+          all|hermetic) ;;
+          live)
+            echo "Skipping hermetic core system-test leg for live-only run."
+            exit 0
+            ;;
+          *)
+            echo "Error: invalid _CORE_SYSTEM_LEG='${_CORE_SYSTEM_LEG}' (expected all, hermetic, or live)." >&2
+            exit 1
+            ;;
+        esac
+        echo "Starting pinned gapic-showcase (${_SHOWCASE_VERSION}) server in background..."
+        /workspace/bin/gapic-showcase run &
+        showcase_pid=$$!
+        cleanup() {
+          kill "$${showcase_pid}" 2>/dev/null || true
+          wait "$${showcase_pid}" 2>/dev/null || true
+        }
+        trap cleanup EXIT
+
+        echo "Waiting for server at localhost:7469 (timeout: 30s)..."
+        ready=false
+        for ((i = 1; i <= 30; i++)); do
+          if ! kill -0 "$${showcase_pid}" 2>/dev/null; then
+            echo "Error: gapic-showcase exited before becoming ready." >&2
+            exit 1
+          fi
+          if bash -c "exec 3<>/dev/tcp/localhost/7469" 2>/dev/null; then
+            ready=true
+            break
+          fi
           echo "Waiting for server..."
           sleep 1
         done
+        if [[ "$${ready}" != "true" ]]; then
+          echo "Error: Timed out waiting for gapic-showcase at localhost:7469 after 30s." >&2
+          exit 1
+        fi
         echo "Server is ready!"
-        echo "Running conditional tests: ci/run_conditional_tests.sh"
+        echo "Running hermetic core system tests: ci/run_conditional_tests.sh"
         ci/run_conditional_tests.sh
     env:
     - 'BUILD_TYPE=${_BUILD_TYPE}'
     - 'TEST_TYPE=${_TEST_TYPE}'
+    - 'CORE_SYSTEM_LEG=hermetic'
+    - 'SHOWCASE_BIN=/workspace/bin/gapic-showcase'
+    - 'SHOWCASE_PORT=7470'
     - 'BUILD_ID=$BUILD_ID'
     - 'PROJECT_ID=$PROJECT_ID'
     - 'REPO_OWNER=${_REPO_OWNER}'
     - 'REPO_NAME=${_REPO_NAME}'
     - 'COMMIT_SHA=$COMMIT_SHA'
     - 'IS_CORE=${_IS_CORE}'
-    waitFor: ['Push Test Image']
+    waitFor: ['Download Showcase', 'Push Test Image']
+
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    id: 'Fetch Credentials'
+    entrypoint: 'bash'
+    args:
+      - '-ceu'
+      - |
+        set -o pipefail
+        case "${_CORE_SYSTEM_LEG}" in
+          all|live) ;;
+          hermetic)
+            echo "Skipping credential fetch for hermetic-only run."
+            exit 0
+            ;;
+          *)
+            echo "Error: invalid _CORE_SYSTEM_LEG='${_CORE_SYSTEM_LEG}' (expected all, hermetic, or live)." >&2
+            exit 1
+            ;;
+        esac
+        gcloud secrets versions access latest \
+          --project=cloud-devrel-kokoro-resources \
+          --secret=long-door-651-kokoro-system-test-service-account \
+          --format='get(payload.data)' \
+          | tr '_-' '/+' \
+          | base64 -d > /workspace/google_application_credentials.json
+        test -s /workspace/google_application_credentials.json
+    waitFor: ['run-hermetic-tests']
+
+  - name: gcr.io/${PROJECT_ID}/google-cloud-node-${_NODE_VERSION}
+    id: "run-live-gcp-tests"
+    timeout: 3600s
+    entrypoint: "bash"
+    args:
+      - '-ceu'
+      - |
+        set -o pipefail
+        case "${_CORE_SYSTEM_LEG}" in
+          all|live) ;;
+          hermetic)
+            echo "Skipping live-GCP core system-test leg for hermetic-only run."
+            exit 0
+            ;;
+          *)
+            echo "Error: invalid _CORE_SYSTEM_LEG='${_CORE_SYSTEM_LEG}' (expected all, hermetic, or live)." >&2
+            exit 1
+            ;;
+        esac
+        if [[ ! -s "$${GOOGLE_APPLICATION_CREDENTIALS}" ]]; then
+          echo "Error: GOOGLE_APPLICATION_CREDENTIALS file is missing or empty." >&2
+          exit 1
+        fi
+        echo "Running IAM-authenticated live-GCP core system tests: ci/run_conditional_tests.sh"
+        ci/run_conditional_tests.sh
+    env:
+    - 'BUILD_TYPE=${_BUILD_TYPE}'
+    - 'TEST_TYPE=${_TEST_TYPE}'
+    - 'CORE_SYSTEM_LEG=live'
+    - 'GOOGLE_APPLICATION_CREDENTIALS=/workspace/google_application_credentials.json'
+    - 'GCLOUD_PROJECT=$PROJECT_ID'
+    - 'BUILD_ID=$BUILD_ID'
+    - 'PROJECT_ID=$PROJECT_ID'
+    - 'REPO_OWNER=${_REPO_OWNER}'
+    - 'REPO_NAME=${_REPO_NAME}'
+    - 'COMMIT_SHA=$COMMIT_SHA'
+    - 'IS_CORE=${_IS_CORE}'
+    waitFor: ['Fetch Credentials']
 
 images:
   - 'gcr.io/${PROJECT_ID}/google-cloud-node-${_NODE_VERSION}'
