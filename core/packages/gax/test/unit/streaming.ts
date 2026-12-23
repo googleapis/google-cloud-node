@@ -365,6 +365,116 @@ describe('streaming', () => {
     });
   });
 
+  describe('server streaming retries cancellation', () => {
+    const retry = () =>
+      gax.createRetryOptions([14], {
+        ...gax.createDefaultBackoffSettings(),
+        totalTimeoutMillis: undefined,
+        maxRetries: 3,
+        initialRetryDelayMillis: 100,
+      });
+    const unavailable = () =>
+      Object.assign(new Error('unavailable'), {code: 14});
+
+    it('does not dispatch a retry when cancelled during backoff', () => {
+      const clock = sinon.useFakeTimers();
+      try {
+        const requests: PassThrough[] = [];
+        const proxy = new StreamProxy(
+          streaming.StreamType.SERVER_STREAMING,
+          () => {},
+          false,
+          true,
+        );
+        proxy.on('error', () => {});
+        proxy.setStream(
+          () => {
+            const stream = new PassThrough({objectMode: true}) as PassThrough & {
+              cancel: sinon.SinonSpy;
+            };
+            stream.cancel = sinon.spy();
+            requests.push(stream);
+            return stream;
+          },
+          {},
+          {},
+          retry(),
+        );
+        requests[0].emit('error', unavailable());
+        proxy.cancel();
+        clock.tick(1000);
+        assert.strictEqual(requests.length, 1);
+      } finally {
+        clock.restore();
+      }
+    });
+
+    it('cancels the active attempt after a retry', () => {
+      const clock = sinon.useFakeTimers();
+      try {
+        const requests: PassThrough[] = [];
+        const proxy = new StreamProxy(
+          streaming.StreamType.SERVER_STREAMING,
+          () => {},
+          false,
+          true,
+        );
+        proxy.on('error', () => {});
+        proxy.setStream(
+          () => {
+            const stream = new PassThrough({objectMode: true}) as PassThrough & {
+              cancel: sinon.SinonSpy;
+            };
+            stream.cancel = sinon.spy();
+            requests.push(stream);
+            return stream;
+          },
+          {},
+          {},
+          retry(),
+        );
+        requests[0].emit('error', unavailable());
+        clock.tick(1000);
+        assert.strictEqual(requests.length, 2);
+        proxy.cancel();
+        assert.strictEqual(
+          (requests[1] as PassThrough & {cancel: sinon.SinonSpy}).cancel.callCount,
+          1,
+        );
+      } finally {
+        clock.restore();
+      }
+    });
+
+    it('does not throw or dispatch when cancelled before setup', () => {
+      const requests: PassThrough[] = [];
+      const proxy = new StreamProxy(
+        streaming.StreamType.SERVER_STREAMING,
+        () => {},
+        false,
+        true,
+      );
+      proxy.on('error', () => {});
+      proxy.cancel();
+      assert.doesNotThrow(() =>
+        proxy.setStream(
+          () => {
+            const stream = new PassThrough({objectMode: true}) as PassThrough & {
+              cancel: sinon.SinonSpy;
+            };
+            stream.cancel = sinon.spy();
+            requests.push(stream);
+            return stream;
+          },
+          {},
+          {},
+          retry(),
+        ),
+      );
+      assert.strictEqual(requests.length, 0);
+    });
+  });
+
   it('emit response when stream received metadata event', done => {
     const responseMetadata = {metadata: true};
     const expectedStatus = {code: 0, metadata: responseMetadata};
