@@ -73,9 +73,7 @@ export interface DefaultAwsSecurityCredentialsSupplierOptions {
  * 5. Inject x-goog-cloud-target-resource into header and serialize the
  *    signed request. This will be the subject-token to pass to GCP STS.
  */
-export class DefaultAwsSecurityCredentialsSupplier
-  implements AwsSecurityCredentialsSupplier
-{
+export class DefaultAwsSecurityCredentialsSupplier implements AwsSecurityCredentialsSupplier {
   private readonly regionUrl?: string;
   private readonly securityCredentialsUrl?: string;
   private readonly imdsV2SessionTokenUrl?: string;
@@ -124,6 +122,7 @@ export class DefaultAwsSecurityCredentialsSupplier
       );
     }
     const opts: GaxiosOptions = {
+      redirect: 'manual',
       ...this.additionalGaxiosOptions,
       url: this.regionUrl,
       method: 'GET',
@@ -189,6 +188,7 @@ export class DefaultAwsSecurityCredentialsSupplier
    */
   async #getImdsV2SessionToken(transporter: Gaxios): Promise<string> {
     const opts: GaxiosOptions = {
+      redirect: 'manual',
       ...this.additionalGaxiosOptions,
       url: this.imdsV2SessionTokenUrl,
       method: 'PUT',
@@ -217,6 +217,7 @@ export class DefaultAwsSecurityCredentialsSupplier
       );
     }
     const opts: GaxiosOptions = {
+      redirect: 'manual',
       ...this.additionalGaxiosOptions,
       url: this.securityCredentialsUrl,
       method: 'GET',
@@ -243,6 +244,7 @@ export class DefaultAwsSecurityCredentialsSupplier
     transporter: Gaxios,
   ): Promise<AwsSecurityCredentialsResponse> {
     const opts = {
+      redirect: 'manual',
       ...this.additionalGaxiosOptions,
       url: `${this.securityCredentialsUrl}/${roleName}`,
       headers: headers,

@@ -84,6 +84,7 @@ export class UrlSubjectTokenSupplier implements SubjectTokenSupplier {
     context: ExternalAccountSupplierContext,
   ): Promise<string> {
     const opts: GaxiosOptions = {
+      redirect: 'manual',
       ...this.additionalGaxiosOptions,
       url: this.url,
       method: 'GET',
