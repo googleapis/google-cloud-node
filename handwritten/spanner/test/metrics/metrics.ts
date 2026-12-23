@@ -214,7 +214,8 @@ describe('Test metrics with mock server', () => {
       spannerMock.removeExecutionTimes();
       // Reset the MetricsFactoryReader to an in-memory reader for the tests
       MetricsTracerFactory.enabled = true;
-      factory = MetricsTracerFactory.getInstance(PROJECT_ID);
+      factory = MetricsTracerFactory.create(PROJECT_ID);
+      (spanner as any)._metricsTracerFactory = factory;
       await factory!.resetMeterProvider();
       reader = new InMemoryMetricReader();
       factory!.getMeterProvider([reader]);

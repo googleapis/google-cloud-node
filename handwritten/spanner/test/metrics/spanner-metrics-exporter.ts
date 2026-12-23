@@ -15,7 +15,11 @@
 import * as assert from 'assert';
 import * as crypto from 'crypto';
 import * as sinon from 'sinon';
-import {MeterProvider, MetricReader} from '@opentelemetry/sdk-metrics';
+import {
+  MeterProvider,
+  MetricReader,
+  PeriodicExportingMetricReader,
+} from '@opentelemetry/sdk-metrics';
 import {GoogleAuth, JWT} from 'google-auth-library';
 import {Spanner, v1} from '../../src';
 import {MetricsTracerFactory} from '../../src/metrics/metrics-tracer-factory';
@@ -47,15 +51,42 @@ const CLIENT_HASH = 'test-hash';
 const INSTANCE_CONFIG = 'test-config';
 const DATABASE_ID = 'test-db';
 const LOCATION = 'test-location';
+const DEFAULT_CLIENT_METADATA = {
+  clientUid: 'test-uid',
+  clientName: 'spanner-nodejs/test',
+  location: LOCATION,
+};
+
+const getMetricsTracerFactory = (
+  spanner: Spanner,
+): MetricsTracerFactory | null =>
+  (spanner as unknown as {_metricsTracerFactory: MetricsTracerFactory | null})
+    ._metricsTracerFactory;
 
 const auth = new GoogleAuth();
 
 // Ensure custom exporter is valid
 describe('CustomExporter', () => {
   it('should construct an exporter', () => {
-    const exporter = new CloudMonitoringMetricsExporter({auth}, PROJECT_ID);
+    const exporter = new CloudMonitoringMetricsExporter(
+      {auth},
+      PROJECT_ID,
+      DEFAULT_CLIENT_METADATA,
+    );
     assert.ok(typeof exporter.export === 'function');
     assert.ok(typeof exporter.shutdown === 'function');
+  });
+
+  it('should reject construction without clientMetadata', () => {
+    assert.throws(
+      () =>
+        new CloudMonitoringMetricsExporter(
+          {auth},
+          PROJECT_ID,
+          undefined as any,
+        ),
+      /clientMetadata is required/,
+    );
   });
 
   it('should construct an exporter with credentials', () => {
@@ -66,18 +97,30 @@ describe('CustomExporter', () => {
       },
     });
     auth.getProjectId = sinon.stub().resolves(PROJECT_ID);
-    const exporter = new CloudMonitoringMetricsExporter({auth}, PROJECT_ID);
+    const exporter = new CloudMonitoringMetricsExporter(
+      {auth},
+      PROJECT_ID,
+      DEFAULT_CLIENT_METADATA,
+    );
 
     assert(exporter);
   });
 
   it('should be able to shutdown', async () => {
-    const exporter = new CloudMonitoringMetricsExporter({auth}, PROJECT_ID);
+    const exporter = new CloudMonitoringMetricsExporter(
+      {auth},
+      PROJECT_ID,
+      DEFAULT_CLIENT_METADATA,
+    );
     await assert.doesNotReject(exporter.shutdown());
   });
 
   it('should be able to force flush', async () => {
-    const exporter = new CloudMonitoringMetricsExporter({auth}, PROJECT_ID);
+    const exporter = new CloudMonitoringMetricsExporter(
+      {auth},
+      PROJECT_ID,
+      DEFAULT_CLIENT_METADATA,
+    );
     await assert.doesNotReject(exporter.forceFlush());
   });
 
@@ -86,6 +129,7 @@ describe('CustomExporter', () => {
     const exporter = new CloudMonitoringMetricsExporter(
       {auth, universeDomain: 'my-tpc.example'},
       PROJECT_ID,
+      DEFAULT_CLIENT_METADATA,
     );
     const client = (exporter as any)._client;
     assert.strictEqual(client._universeDomain, 'my-tpc.example');
@@ -101,6 +145,7 @@ describe('CustomExporter', () => {
         new CloudMonitoringMetricsExporter(
           {auth, universeDomain: ''},
           PROJECT_ID,
+          DEFAULT_CLIENT_METADATA,
         ),
       /universeDomain cannot be empty/,
     );
@@ -109,6 +154,7 @@ describe('CustomExporter', () => {
         new CloudMonitoringMetricsExporter(
           {auth, universeDomain: '   '},
           PROJECT_ID,
+          DEFAULT_CLIENT_METADATA,
         ),
       /universeDomain cannot be empty/,
     );
@@ -120,6 +166,7 @@ describe('CustomExporter', () => {
     const authExporter = new CloudMonitoringMetricsExporter(
       {auth: tpcAuth},
       PROJECT_ID,
+      DEFAULT_CLIENT_METADATA,
     );
     const authClient = (authExporter as any)._client;
     assert.strictEqual(authClient._universeDomain, 'auth-tpc.example');
@@ -131,6 +178,7 @@ describe('CustomExporter', () => {
       const envExporter = new CloudMonitoringMetricsExporter(
         {auth: new GoogleAuth()},
         PROJECT_ID,
+        DEFAULT_CLIENT_METADATA,
       );
       const envClient = (envExporter as any)._client;
       assert.strictEqual(envClient._universeDomain, 'env-tpc.example');
@@ -140,6 +188,7 @@ describe('CustomExporter', () => {
       const defaultExporter = new CloudMonitoringMetricsExporter(
         {auth: new GoogleAuth()},
         PROJECT_ID,
+        DEFAULT_CLIENT_METADATA,
       );
       const defaultClient = (defaultExporter as any)._client;
       assert.strictEqual(defaultClient._universeDomain, 'googleapis.com');
@@ -161,6 +210,7 @@ describe('CustomExporter', () => {
     const hostOnly = new CloudMonitoringMetricsExporter(
       {auth, apiEndpoint: 'monitoring.custom-universe.example'},
       PROJECT_ID,
+      DEFAULT_CLIENT_METADATA,
     );
     assert.strictEqual(
       (hostOnly as any)._client._opts.servicePath,
@@ -171,6 +221,7 @@ describe('CustomExporter', () => {
     const hostWithPort = new CloudMonitoringMetricsExporter(
       {auth, apiEndpoint: 'monitoring.custom-universe.example:8443'},
       PROJECT_ID,
+      DEFAULT_CLIENT_METADATA,
     );
     assert.strictEqual(
       (hostWithPort as any)._client._opts.servicePath,
@@ -181,6 +232,7 @@ describe('CustomExporter', () => {
     const ipv6NoPort = new CloudMonitoringMetricsExporter(
       {auth, apiEndpoint: '[::1]'},
       PROJECT_ID,
+      DEFAULT_CLIENT_METADATA,
     );
     assert.strictEqual((ipv6NoPort as any)._client._opts.servicePath, '[::1]');
     assert.strictEqual((ipv6NoPort as any)._client._opts.port, 443);
@@ -188,6 +240,7 @@ describe('CustomExporter', () => {
     const ipv6WithPort = new CloudMonitoringMetricsExporter(
       {auth, apiEndpoint: '[::1]:8443'},
       PROJECT_ID,
+      DEFAULT_CLIENT_METADATA,
     );
     assert.strictEqual(
       (ipv6WithPort as any)._client._opts.servicePath,
@@ -244,6 +297,7 @@ describe('CustomExporter', () => {
           new CloudMonitoringMetricsExporter(
             {auth, apiEndpoint: bad},
             PROJECT_ID,
+            DEFAULT_CLIENT_METADATA,
           ),
         Error,
         `Expected exporter with apiEndpoint=${JSON.stringify(bad)} to throw`,
@@ -258,6 +312,7 @@ describe('CustomExporter', () => {
       const envHostExporter = new CloudMonitoringMetricsExporter(
         {auth},
         PROJECT_ID,
+        DEFAULT_CLIENT_METADATA,
       );
       assert.strictEqual(
         (envHostExporter as any)._client._opts.servicePath,
@@ -269,6 +324,7 @@ describe('CustomExporter', () => {
       const overrideExporter = new CloudMonitoringMetricsExporter(
         {auth, apiEndpoint: 'explicit.custom-universe.example:9443'},
         PROJECT_ID,
+        DEFAULT_CLIENT_METADATA,
       );
       assert.strictEqual(
         (overrideExporter as any)._client._opts.servicePath,
@@ -280,6 +336,7 @@ describe('CustomExporter', () => {
       const explicitUndefinedExporter = new CloudMonitoringMetricsExporter(
         {auth, apiEndpoint: undefined},
         PROJECT_ID,
+        DEFAULT_CLIENT_METADATA,
       );
       assert.strictEqual(
         (explicitUndefinedExporter as any)._client._opts.servicePath,
@@ -295,6 +352,7 @@ describe('CustomExporter', () => {
       const whitespaceHostExporter = new CloudMonitoringMetricsExporter(
         {auth},
         PROJECT_ID,
+        DEFAULT_CLIENT_METADATA,
       );
       assert.strictEqual(
         (whitespaceHostExporter as any)._client._opts.servicePath,
@@ -402,10 +460,7 @@ describe('CustomExporter', () => {
         /does not match the universe domain found in the credentials \(tpc\.example\)/,
       );
 
-      const factory = MetricsTracerFactory.getInstance(
-        PROJECT_ID,
-        'googleapis.com',
-      );
+      const factory = getMetricsTracerFactory(spanner);
       assert.ok(factory);
       metricsClient = (factory as any)._metricReaders[0]._exporter._client;
       await assert.rejects(
@@ -477,10 +532,7 @@ describe('CustomExporter', () => {
           /does not match the universe domain found in the credentials \(tpc\.example\)/,
         );
 
-        const factory = MetricsTracerFactory.getInstance(
-          PROJECT_ID,
-          'googleapis.com',
-        );
+        const factory = getMetricsTracerFactory(spanner);
         assert.ok(factory);
         metricsClient = (factory as any)._metricReaders[0]._exporter._client;
         await assert.rejects(
@@ -550,6 +602,7 @@ describe('CustomExporter', () => {
     const exporter = new CloudMonitoringMetricsExporter(
       {auth, apiEndpoint: 'https://monitoring.custom-universe.example:8443'},
       PROJECT_ID,
+      DEFAULT_CLIENT_METADATA,
     );
     assert.strictEqual(
       (exporter as any)._client._opts.servicePath,
@@ -589,6 +642,7 @@ describe('CustomExporter', () => {
     const exporter = new CloudMonitoringMetricsExporter(
       {auth, apiEndpoint: 'dns:///monitoring.custom-universe.example:8443'},
       PROJECT_ID,
+      DEFAULT_CLIENT_METADATA,
     );
     assert.strictEqual(
       (exporter as any)._client._opts.servicePath,
@@ -645,6 +699,7 @@ describe('CustomExporter', () => {
         apiEndpoint: 'dns://8.8.8.8/monitoring.custom-universe.example:8443',
       },
       PROJECT_ID,
+      DEFAULT_CLIENT_METADATA,
     );
     const client = (exporter as any)._client;
     try {
@@ -716,7 +771,11 @@ describe('Export', () => {
   let exporter: CloudMonitoringMetricsExporter;
 
   beforeEach(() => {
-    exporter = new CloudMonitoringMetricsExporter({auth}, PROJECT_ID);
+    exporter = new CloudMonitoringMetricsExporter(
+      {auth},
+      PROJECT_ID,
+      DEFAULT_CLIENT_METADATA,
+    );
     reader = new InMemoryMetricReader();
     const resource = resourceFromAttributes({
       ['project_id']: PROJECT_ID,
@@ -930,6 +989,7 @@ describe('Export', () => {
       const permExporter = new CloudMonitoringMetricsExporter(
         {auth},
         PROJECT_ID,
+        DEFAULT_CLIENT_METADATA,
       );
       const permErr = Object.assign(new Error('denied'), {
         code: status.PERMISSION_DENIED,
@@ -950,7 +1010,12 @@ describe('Export', () => {
     }
   });
 
-  it('should forward non-default universeDomain and monitoringEndpoint to transformResourceMetricToTimeSeriesArray during export', async () => {
+  it('should forward clientMetadata to transformResourceMetricToTimeSeriesArray during export', async () => {
+    const clientMetadata = {
+      clientUid: 'client-uid-123',
+      clientName: 'spanner-nodejs/test',
+      location: 'us-central1',
+    };
     const scopedExporter = new CloudMonitoringMetricsExporter(
       {
         auth,
@@ -958,6 +1023,7 @@ describe('Export', () => {
         apiEndpoint: 'monitoring.my-tpc.example:8443',
       },
       PROJECT_ID,
+      clientMetadata,
     );
     attempt_counter.add(1, metricAttributes);
     const {resourceMetrics} = await reader.collect();
@@ -975,16 +1041,171 @@ describe('Export', () => {
       });
       assert.strictEqual(result.code, ExportResultCode.SUCCESS);
       assert.strictEqual(transformSpy.calledOnce, true);
-      assert.strictEqual(transformSpy.firstCall.args[1], PROJECT_ID);
-      assert.strictEqual(transformSpy.firstCall.args[2], 'my-tpc.example');
-      assert.strictEqual(
-        transformSpy.firstCall.args[3],
-        'monitoring.my-tpc.example:8443',
-      );
+      assert.strictEqual(transformSpy.firstCall.args[1], clientMetadata);
       assert.strictEqual(sendStub.calledOnce, true);
     } finally {
       transformSpy.restore();
       sendStub.restore();
+    }
+  });
+
+  it('should close the underlying MetricServiceClient once on shutdown and ignore close errors', async () => {
+    const testExporter = new CloudMonitoringMetricsExporter(
+      {auth},
+      PROJECT_ID,
+      DEFAULT_CLIENT_METADATA,
+    );
+    const closeStub = sinon
+      .stub((testExporter as any)._client, 'close')
+      .resolves();
+    const failingExporter = new CloudMonitoringMetricsExporter(
+      {auth},
+      PROJECT_ID,
+      DEFAULT_CLIENT_METADATA,
+    );
+    const failingCloseStub = sinon
+      .stub((failingExporter as any)._client, 'close')
+      .rejects(new Error('client init failed'));
+    try {
+      await testExporter.shutdown();
+      await testExporter.shutdown();
+      assert.strictEqual(closeStub.calledOnce, true);
+
+      await assert.doesNotReject(() => failingExporter.shutdown());
+      assert.strictEqual(failingCloseStub.calledOnce, true);
+    } finally {
+      closeStub.restore();
+      failingCloseStub.restore();
+    }
+  });
+
+  it('should return FAILED from export() after shutdown() without calling MetricServiceClient', async () => {
+    const testExporter = new CloudMonitoringMetricsExporter(
+      {auth},
+      PROJECT_ID,
+      DEFAULT_CLIENT_METADATA,
+    );
+    const closeStub = sinon
+      .stub((testExporter as any)._client, 'close')
+      .resolves();
+    const sendSpy = sinon.spy(testExporter as any, '_sendTimeSeries');
+    const createTimeSeriesSpy = sinon.spy(
+      (testExporter as any)._client,
+      'createTimeSeries',
+    );
+    try {
+      attempt_counter.add(1, metricAttributes);
+      const {resourceMetrics} = await reader.collect();
+
+      await testExporter.shutdown();
+
+      const result = await new Promise<ExportResult>(resolve => {
+        testExporter.export(resourceMetrics, resolve);
+      });
+      assert.strictEqual(result.code, ExportResultCode.FAILED);
+      assert.ok(result.error);
+      assert.match(result.error.message, /shut down/);
+      assert.strictEqual(sendSpy.called, false);
+      assert.strictEqual(createTimeSeriesSpy.called, false);
+    } finally {
+      closeStub.restore();
+      sendSpy.restore();
+      createTimeSeriesSpy.restore();
+    }
+  });
+
+  it('should isolate exported TimeSeries across multiple clients on the same domain', async () => {
+    const sandbox = sinon.createSandbox();
+    sandbox
+      .stub(MetricsTracerFactory as any, '_detectClientLocation')
+      .resolves('us-central1');
+    MetricsTracerFactory.enabled = true;
+    await MetricsTracerFactory.resetInstance();
+
+    const factoryA = MetricsTracerFactory.create('project-a')!;
+    const factoryB = MetricsTracerFactory.create('project-b')!;
+    const authA = new GoogleAuth();
+    const authB = new GoogleAuth();
+    const exporterA = new CloudMonitoringMetricsExporter(
+      {auth: authA},
+      'project-a',
+      factoryA,
+    );
+    const exporterB = new CloudMonitoringMetricsExporter(
+      {auth: authB},
+      'project-b',
+      factoryB,
+    );
+
+    const callsA: Array<{name: string; timeSeries: any[]}> = [];
+    const callsB: Array<{name: string; timeSeries: any[]}> = [];
+    sandbox
+      .stub((exporterA as any)._client, 'createTimeSeries')
+      .callsFake(async (req: unknown) => {
+        callsA.push(req as {name: string; timeSeries: any[]});
+        return [{}];
+      });
+    sandbox
+      .stub((exporterB as any)._client, 'createTimeSeries')
+      .callsFake(async (req: unknown) => {
+        callsB.push(req as {name: string; timeSeries: any[]});
+        return [{}];
+      });
+
+    const readerA = new PeriodicExportingMetricReader({
+      exporter: exporterA,
+      exportIntervalMillis: 60000,
+    });
+    const readerB = new PeriodicExportingMetricReader({
+      exporter: exporterB,
+      exportIntervalMillis: 60000,
+    });
+
+    try {
+      factoryA.getMeterProvider([readerA]);
+      factoryB.getMeterProvider([readerB]);
+
+      const tracerA = factoryA.createMetricsTracer(
+        'executeSql',
+        'projects/project-a/instances/inst-a/databases/db-a',
+      )!;
+      tracerA.recordOperationStart();
+      tracerA.recordOperationCompletion();
+
+      const tracerB = factoryB.createMetricsTracer(
+        'executeSql',
+        'projects/project-b/instances/inst-b/databases/db-b',
+      )!;
+      tracerB.recordOperationStart();
+      tracerB.recordOperationCompletion();
+
+      await readerA.forceFlush();
+      await readerB.forceFlush();
+
+      assert.strictEqual(callsA.length, 1);
+      assert.strictEqual(callsA[0].name, 'projects/project-a');
+      assert.ok(callsA[0].timeSeries.length > 0);
+      for (const ts of callsA[0].timeSeries) {
+        assert.strictEqual(ts.resource.labels.project_id, 'project-a');
+        assert.strictEqual(ts.resource.labels.instance_id, 'inst-a');
+        assert.strictEqual(ts.metric.labels.database, 'db-a');
+        assert.strictEqual(ts.metric.labels.client_uid, factoryA.clientUid);
+      }
+
+      assert.strictEqual(callsB.length, 1);
+      assert.strictEqual(callsB[0].name, 'projects/project-b');
+      assert.ok(callsB[0].timeSeries.length > 0);
+      for (const ts of callsB[0].timeSeries) {
+        assert.strictEqual(ts.resource.labels.project_id, 'project-b');
+        assert.strictEqual(ts.resource.labels.instance_id, 'inst-b');
+        assert.strictEqual(ts.metric.labels.database, 'db-b');
+        assert.strictEqual(ts.metric.labels.client_uid, factoryB.clientUid);
+      }
+    } finally {
+      await factoryA.shutdown();
+      await factoryB.shutdown();
+      await MetricsTracerFactory.resetInstance();
+      sandbox.restore();
     }
   });
 

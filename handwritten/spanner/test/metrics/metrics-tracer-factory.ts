@@ -28,8 +28,15 @@ import {transformResourceMetricToTimeSeriesArray} from '../../src/metrics/transf
 import {CloudMonitoringMetricsExporter} from '../../src/metrics/spanner-metrics-exporter';
 import {Spanner} from '../../src';
 
+const getMetricsTracerFactory = (
+  spanner: Spanner,
+): MetricsTracerFactory | null =>
+  (spanner as unknown as {_metricsTracerFactory: MetricsTracerFactory | null})
+    ._metricsTracerFactory;
+
 describe('MetricsTracerFactory', () => {
   let sandbox: sinon.SinonSandbox;
+  let factory: MetricsTracerFactory;
   let mockExporter: CloudMonitoringMetricsExporter;
   let recordAttemptLatencyStub: sinon.SinonStub;
   let addAttemptCounterStub: sinon.SinonStub;
@@ -92,7 +99,8 @@ describe('MetricsTracerFactory', () => {
       exporter: mockExporter,
       exportIntervalMillis: 60000,
     });
-    MetricsTracerFactory.getInstance('project-id')!.getMeterProvider([reader]);
+    factory = MetricsTracerFactory.create('project-id')!;
+    factory.getMeterProvider([reader]);
   });
 
   afterEach(async () => {
@@ -100,8 +108,7 @@ describe('MetricsTracerFactory', () => {
   });
 
   it('should use the set meter provider', async () => {
-    const factory = MetricsTracerFactory.getInstance('project-id');
-    const tracer = factory!.createMetricsTracer(
+    const tracer = factory.createMetricsTracer(
       'some-method',
       'projects/project/instances/instance/databases/database',
       '1.1a2bc3d4.1.1.1.1',
@@ -133,31 +140,28 @@ describe('MetricsTracerFactory', () => {
   });
 
   it('should initialize metric instruments when enabled', () => {
-    const factory = MetricsTracerFactory.getInstance('project-id');
-
-    assert.deepStrictEqual(factory!.instrumentAttemptLatency, {
+    assert.deepStrictEqual(factory.instrumentAttemptLatency, {
       record: recordAttemptLatencyStub,
     });
-    assert.deepStrictEqual(factory!.instrumentAttemptCounter, {
+    assert.deepStrictEqual(factory.instrumentAttemptCounter, {
       add: addAttemptCounterStub,
     });
-    assert.deepStrictEqual(factory!.instrumentOperationLatency, {
+    assert.deepStrictEqual(factory.instrumentOperationLatency, {
       record: recordOperationLatencyStub,
     });
-    assert.deepStrictEqual(factory!.instrumentOperationCounter, {
+    assert.deepStrictEqual(factory.instrumentOperationCounter, {
       add: addOperationCounterStub,
     });
-    assert.deepStrictEqual(factory!.instrumentGfeLatency, {
+    assert.deepStrictEqual(factory.instrumentGfeLatency, {
       record: recordGfeLatencyStub,
     });
-    assert.deepStrictEqual(factory!.instrumentGfeConnectivityErrorCount, {
+    assert.deepStrictEqual(factory.instrumentGfeConnectivityErrorCount, {
       add: addGfeConnectivityErrorCountStub,
     });
   });
 
   it('should create a MetricsTracer instance', () => {
-    const factory = MetricsTracerFactory.getInstance('project-id');
-    const tracer = factory!.createMetricsTracer(
+    const tracer = factory.createMetricsTracer(
       'some-method',
       'method-name',
       '1.1a2bc3d4.1.1.1.1',
@@ -166,13 +170,12 @@ describe('MetricsTracerFactory', () => {
   });
 
   it('should create independent MetricsTracer instances directly', () => {
-    const factory = MetricsTracerFactory.getInstance('project-id');
-    const tracer1 = factory!.createMetricsTracer(
+    const tracer1 = factory.createMetricsTracer(
       'some-method',
       'method-name',
       '1.1a2bc3d4.1.1.1.1',
     );
-    const tracer2 = factory!.createMetricsTracer(
+    const tracer2 = factory.createMetricsTracer(
       'some-method',
       'method-name',
       '1.1a2bc3d4.1.1.1.1',
@@ -181,21 +184,20 @@ describe('MetricsTracerFactory', () => {
     assert.ok(tracer1);
     assert.ok(tracer2);
     assert.notStrictEqual(tracer1, tracer2);
-    assert.strictEqual(factory!.getCurrentTracer('1.1a2bc3d4.1.1.1.1'), null);
+    assert.strictEqual(factory.getCurrentTracer('1.1a2bc3d4.1.1.1.1'), null);
     assert.doesNotThrow(() => {
-      factory!.clearCurrentTracer('1.1a2bc3d4.1.1.1.1');
+      factory.clearCurrentTracer('1.1a2bc3d4.1.1.1.1');
     });
   });
 
   it('should not schedule background cleanup interval', () => {
     const setIntervalSpy = sandbox.spy(global, 'setInterval');
-    MetricsTracerFactory.getInstance('project-id');
+    MetricsTracerFactory.create('project-id');
     assert.strictEqual(setIntervalSpy.called, false);
   });
 
   it('should correctly set default attributes', () => {
-    const factory = MetricsTracerFactory.getInstance('project-id');
-    const tracer = factory!.createMetricsTracer(
+    const tracer = factory.createMetricsTracer(
       'test-method',
       'projects/project/instances/instance/databases/database',
       '1.1a2bc3d4.1.1.1.1',
@@ -215,10 +217,9 @@ describe('MetricsTracerFactory', () => {
   });
 
   it('should return null when createMetricsTracer is called and factory is disabled', () => {
-    const factory = MetricsTracerFactory.getInstance('project-id');
     MetricsTracerFactory.enabled = false;
-    assert.strictEqual(MetricsTracerFactory.getInstance('project-id'), null);
-    const tracer = factory!.createMetricsTracer(
+    assert.strictEqual(MetricsTracerFactory.create('project-id'), null);
+    const tracer = factory.createMetricsTracer(
       'some-method',
       'projects/project/instances/instance/databases/database',
       '1.1a2bc3d4.1.1.1.1',
@@ -228,8 +229,7 @@ describe('MetricsTracerFactory', () => {
   });
 
   it('should create tracer successfully when requestId is omitted', () => {
-    const factory = MetricsTracerFactory.getInstance('project-id');
-    const tracer = factory!.createMetricsTracer(
+    const tracer = factory.createMetricsTracer(
       'some-method',
       'projects/project/instances/instance/databases/database',
     );
@@ -237,8 +237,7 @@ describe('MetricsTracerFactory', () => {
   });
 
   it('should create tracer with fallback attributes when formattedName is malformed', () => {
-    const factory = MetricsTracerFactory.getInstance('project-id');
-    const tracer = factory!.createMetricsTracer('some-method', '');
+    const tracer = factory.createMetricsTracer('some-method', '');
     assert.ok(tracer);
     assert.strictEqual(
       tracer!.clientAttributes[Constants.METRIC_LABEL_KEY_DATABASE],
@@ -250,31 +249,22 @@ describe('MetricsTracerFactory', () => {
     );
   });
 
-  it('should update singleton _projectId if initially created without one', async () => {
-    await MetricsTracerFactory.resetInstance();
-    const initialFactory = MetricsTracerFactory.getInstance();
-    assert.ok(initialFactory);
-    assert.strictEqual((initialFactory as any)._projectId, '');
+  it('should create distinct isolated instances per create() call', () => {
+    const factoryA = MetricsTracerFactory.create('project-a');
+    const factoryB = MetricsTracerFactory.create('project-b');
+    const factoryA2 = MetricsTracerFactory.create('project-a');
 
-    const updatedFactory = MetricsTracerFactory.getInstance(
-      'resolved-project-id',
-    );
-    assert.strictEqual(updatedFactory, initialFactory);
-    assert.strictEqual(
-      (updatedFactory as any)._projectId,
-      'resolved-project-id',
-    );
-
-    // Subsequent call with different project ID should not overwrite already set project ID
-    const thirdFactory = MetricsTracerFactory.getInstance(
-      'different-project-id',
-    );
-    assert.strictEqual(thirdFactory, initialFactory);
-    assert.strictEqual((thirdFactory as any)._projectId, 'resolved-project-id');
+    assert.ok(factoryA);
+    assert.ok(factoryB);
+    assert.ok(factoryA2);
+    assert.notStrictEqual(factoryA, factoryB);
+    assert.notStrictEqual(factoryA, factoryA2);
+    assert.strictEqual(factoryA.projectId, 'project-a');
+    assert.strictEqual(factoryB.projectId, 'project-b');
+    assert.notStrictEqual(factoryA.clientUid, factoryB.clientUid);
   });
 
   it('should share attributes cache across tracers for the same method and resource', () => {
-    const factory = MetricsTracerFactory.getInstance('project-id')!;
     const tracer1 = factory.createMetricsTracer(
       'ExecuteSql',
       'projects/project/instances/instance/databases/database',
@@ -299,7 +289,6 @@ describe('MetricsTracerFactory', () => {
   });
 
   it('should use distinct attributes caches for different methods or resources', () => {
-    const factory = MetricsTracerFactory.getInstance('project-id')!;
     const sqlTracer = factory.createMetricsTracer(
       'ExecuteSql',
       'projects/project/instances/instance/databases/database',
@@ -328,7 +317,6 @@ describe('MetricsTracerFactory', () => {
   });
 
   it('should use distinct attributes caches for different databases', () => {
-    const factory = MetricsTracerFactory.getInstance('project-id')!;
     const databaseOneTracer = factory.createMetricsTracer(
       'ExecuteSql',
       'projects/project/instances/instance/databases/database-1',
@@ -359,7 +347,6 @@ describe('MetricsTracerFactory', () => {
   });
 
   it('should reset attributes cache when resetMeterProvider is called', async () => {
-    const factory = MetricsTracerFactory.getInstance('project-id')!;
     factory.createMetricsTracer(
       'ExecuteSql',
       'projects/project/instances/instance/databases/database',
@@ -372,7 +359,6 @@ describe('MetricsTracerFactory', () => {
   });
 
   it('should reset attributes cache when resetInstance is called', async () => {
-    const factory = MetricsTracerFactory.getInstance('project-id')!;
     factory.createMetricsTracer(
       'ExecuteSql',
       'projects/project/instances/instance/databases/database',
@@ -381,7 +367,7 @@ describe('MetricsTracerFactory', () => {
     assert.strictEqual(factory['_attributesCache'].size, 1);
 
     await MetricsTracerFactory.resetInstance();
-    const newFactory = MetricsTracerFactory.getInstance('project-id')!;
+    const newFactory = MetricsTracerFactory.create('project-id')!;
     assert.strictEqual(newFactory['_attributesCache'].size, 0);
   });
 });
@@ -623,7 +609,7 @@ describe('MetricsTracerFactory location detection failures', () => {
         .stub(MetricsTracerFactory as any, '_detectClientLocation')
         .returns(locationPromise);
 
-      const factory = MetricsTracerFactory.getInstance('test-project');
+      const factory = MetricsTracerFactory.create('test-project');
 
       rejectLocation(new Error('Unexpected detector failure'));
       await locationPromise.catch(() => {});
@@ -751,7 +737,7 @@ describe('MetricsTracerFactory exported location', () => {
       exportIntervalMillis: 60000,
     });
 
-    const factory = MetricsTracerFactory.getInstance('test-project')!;
+    const factory = MetricsTracerFactory.create('test-project')!;
     factory.getMeterProvider([reader]);
     assert.strictEqual(factory['_location'], 'global');
 
@@ -771,7 +757,7 @@ describe('MetricsTracerFactory exported location', () => {
     assert.strictEqual(exported.length, 1);
     const timeSeries = transformResourceMetricToTimeSeriesArray(
       exported[0],
-      'test-project',
+      factory,
     );
     assert.ok(timeSeries.length > 0);
     assert.strictEqual(timeSeries[0].resource!.labels!.location, 'us-central1');
@@ -794,7 +780,7 @@ describe('MetricsTracerFactory exported location', () => {
     }
 
     const reader = new DirectCollectReader();
-    const factory = MetricsTracerFactory.getInstance('test-project')!;
+    const factory = MetricsTracerFactory.create('test-project')!;
     factory.getMeterProvider([reader]);
     assert.strictEqual(factory.location, 'global');
 
@@ -824,12 +810,63 @@ describe('MetricsTracerFactory exported location', () => {
     );
     const timeSeries = transformResourceMetricToTimeSeriesArray(
       resourceMetrics,
-      'test-project',
+      factory,
     );
     assert.ok(timeSeries.length > 0);
     assert.strictEqual(timeSeries[0].resource!.labels!.location, 'us-central1');
 
     await reader.shutdown();
+  });
+
+  it('should cache host location detection across multiple client factories', async () => {
+    const detectStub = sandbox
+      .stub(MetricsTracerFactory as any, '_detectClientLocation')
+      .resolves('us-east1');
+
+    const factoryA = MetricsTracerFactory.create('project-a')!;
+    const factoryB = MetricsTracerFactory.create('project-b')!;
+    assert.strictEqual(detectStub.callCount, 1);
+
+    await Promise.all([
+      factoryA['_locationPromise'],
+      factoryB['_locationPromise'],
+    ]);
+
+    assert.strictEqual(factoryA.location, 'us-east1');
+    assert.strictEqual(factoryB.location, 'us-east1');
+
+    // Subsequent factories pick up the cached host location synchronously.
+    const factoryC = MetricsTracerFactory.create('project-c')!;
+    assert.strictEqual(detectStub.callCount, 1);
+    assert.strictEqual(factoryC.location, 'us-east1');
+    assert.strictEqual(factoryC['_locationPromise'], null);
+  });
+
+  it('should not pollute the cached location if an in-flight lookup resolves after resetInstance()', async () => {
+    let resolveStale!: (location: string) => void;
+    const stalePromise = new Promise<string>(resolve => {
+      resolveStale = resolve;
+    });
+    const detectStub = sandbox
+      .stub(MetricsTracerFactory as any, '_detectClientLocation')
+      .onFirstCall()
+      .returns(stalePromise)
+      .onSecondCall()
+      .resolves('us-west1');
+
+    const factoryBeforeReset = MetricsTracerFactory.create('project-old')!;
+    assert.strictEqual(detectStub.callCount, 1);
+
+    await MetricsTracerFactory.resetInstance();
+
+    // Resolve the stale lookup after reset; it must not populate the fresh cache.
+    resolveStale('us-east1');
+    await factoryBeforeReset['_locationPromise'];
+
+    const factoryAfterReset = MetricsTracerFactory.create('project-new')!;
+    assert.strictEqual(detectStub.callCount, 2);
+    await factoryAfterReset['_locationPromise'];
+    assert.strictEqual(factoryAfterReset.location, 'us-west1');
   });
 });
 
@@ -878,7 +915,7 @@ describe('MetricsTracerFactory getMeterProvider readers', () => {
   });
 
   it('should bind MetricReader passed to getMeterProvider([reader]) even if getMeterProvider() was called earlier', async () => {
-    const factory = MetricsTracerFactory.getInstance('test-project')!;
+    const factory = MetricsTracerFactory.create('test-project')!;
 
     assert.strictEqual(factory.hasMetricReaders(), false);
     const initialMeterProvider = factory.getMeterProvider();
@@ -899,7 +936,7 @@ describe('MetricsTracerFactory getMeterProvider readers', () => {
   });
 
   it('should keep returning the same MeterProvider for calls without readers', () => {
-    const factory = MetricsTracerFactory.getInstance('test-project')!;
+    const factory = MetricsTracerFactory.create('test-project')!;
     const reader = new InMemoryMetricReader();
 
     const meterProvider = factory.getMeterProvider([reader]);
@@ -909,7 +946,7 @@ describe('MetricsTracerFactory getMeterProvider readers', () => {
   });
 
   it('should warn instead of silently ignoring readers once readers are bound', async () => {
-    const factory = MetricsTracerFactory.getInstance('test-project')!;
+    const factory = MetricsTracerFactory.create('test-project')!;
     const boundReader = new InMemoryMetricReader();
     const meterProvider = factory.getMeterProvider([boundReader]);
 
@@ -930,57 +967,104 @@ describe('MetricsTracerFactory getMeterProvider readers', () => {
     await boundReader.shutdown();
   });
 
-  it('should initialize metrics synchronously when projectId is known and avoid duplicate warnings for multiple instances', () => {
+  it('should initialize distinct factories synchronously when projectId is known without duplicate warnings', async () => {
     const spanner1 = new Spanner({
       projectId: 'test-project',
     });
     assert.ok(spanner1);
 
-    const factory = MetricsTracerFactory.getInstance('test-project')!;
-    assert.ok(factory);
-    assert.strictEqual(factory.hasMetricReaders(), true);
+    const factory1 = getMetricsTracerFactory(spanner1);
+    assert.ok(factory1);
+    assert.strictEqual(factory1.hasMetricReaders(), true);
 
     const spanner2 = new Spanner({
       projectId: 'test-project',
     });
     assert.ok(spanner2);
 
-    // Must not log a warning because hasMetricReaders() prevented re-registering
+    const factory2 = getMetricsTracerFactory(spanner2);
+    assert.ok(factory2);
+    assert.strictEqual(factory2.hasMetricReaders(), true);
+    assert.notStrictEqual(factory1, factory2);
     assert.ok(warnStub.notCalled);
+
+    await spanner1.close();
+    await spanner2.close();
   });
 
-  it('should scope instances by (universeDomain, monitoringEndpoint) and reset all on resetInstance', async () => {
-    const defaultFactory = MetricsTracerFactory.getInstance('p1');
-    const explicitDefaultFactory = MetricsTracerFactory.getInstance(
-      'p1',
-      'googleapis.com',
-    );
-    const customUniverseFactory = MetricsTracerFactory.getInstance(
-      'p1',
-      'custom-universe.example',
-    );
-    const customHostFactory = MetricsTracerFactory.getInstance(
-      'p1',
-      'custom-universe.example',
-      'monitoring.custom-universe.example:8443',
-    );
+  it('should shut down a single factory independently and reset all remaining factories on resetInstance', async () => {
+    const factoryA = MetricsTracerFactory.create('project-a')!;
+    const factoryB = MetricsTracerFactory.create('project-b')!;
+    const readerA = new InMemoryMetricReader();
+    const readerB = new InMemoryMetricReader();
+    factoryA.getMeterProvider([readerA]);
+    factoryB.getMeterProvider([readerB]);
 
-    assert.strictEqual(defaultFactory, explicitDefaultFactory);
-    assert.notStrictEqual(defaultFactory, customUniverseFactory);
-    assert.notStrictEqual(customUniverseFactory, customHostFactory);
+    assert.notStrictEqual(factoryA, factoryB);
 
-    const resetSpyDefault = sandbox.spy(defaultFactory!, 'resetMeterProvider');
-    const resetSpyCustom = sandbox.spy(
-      customHostFactory!,
-      'resetMeterProvider',
-    );
+    const resetSpyA = sandbox.spy(factoryA, 'resetMeterProvider');
+    const resetSpyB = sandbox.spy(factoryB, 'resetMeterProvider');
+
+    // Shutting down factoryA must not shut down factoryB.
+    await factoryA.shutdown();
+    assert.strictEqual(resetSpyA.calledOnce, true);
+    assert.strictEqual(resetSpyB.called, false);
+    assert.strictEqual(factoryA.hasMetricReaders(), false);
+    assert.strictEqual(factoryB.hasMetricReaders(), true);
+
+    // resetInstance shuts down remaining active factories without re-shutting down factoryA.
     await MetricsTracerFactory.resetInstance();
+    assert.strictEqual(resetSpyA.calledOnce, true);
+    assert.strictEqual(resetSpyB.calledOnce, true);
+    assert.strictEqual(factoryB.hasMetricReaders(), false);
+  });
 
-    assert.strictEqual(resetSpyDefault.calledOnce, true);
-    assert.strictEqual(resetSpyCustom.calledOnce, true);
-    assert.notStrictEqual(
-      MetricsTracerFactory.getInstance('p1', 'custom-universe.example'),
-      customUniverseFactory,
-    );
+  it('should shut down all factories concurrently and keep failed factories tracked when one shutdown throws', async () => {
+    const factoryA = MetricsTracerFactory.create('project-a')!;
+    const factoryB = MetricsTracerFactory.create('project-b')!;
+    const factoryC = MetricsTracerFactory.create('project-c')!;
+
+    let releaseB!: () => void;
+    const bWait = new Promise<void>(resolve => {
+      releaseB = resolve;
+    });
+    const bStarted = new Promise<void>(resolve => {
+      sandbox.stub(factoryB, 'resetMeterProvider').callsFake(async () => {
+        resolve();
+        await bWait;
+      });
+    });
+
+    const resetStubA = sandbox
+      .stub(factoryA, 'resetMeterProvider')
+      .rejects(new Error('shutdown-a-failed'));
+    const resetStubC = sandbox.stub(factoryC, 'resetMeterProvider').resolves();
+
+    const resetPromise = MetricsTracerFactory.resetInstance();
+
+    // Both B and C must start concurrently without waiting for each other or aborting on A's failure.
+    await bStarted;
+    assert.strictEqual(resetStubA.calledOnce, true);
+    assert.strictEqual(resetStubC.calledOnce, true);
+
+    releaseB();
+
+    await assert.rejects(() => resetPromise, /shutdown-a-failed/);
+
+    // B and C succeeded and were removed; A failed and remains tracked for retry.
+    const activeInstances = (
+      MetricsTracerFactory as unknown as {
+        _activeInstances: Set<MetricsTracerFactory>;
+      }
+    )._activeInstances;
+    assert.strictEqual(activeInstances.has(factoryA), true);
+    assert.strictEqual(activeInstances.has(factoryB), false);
+    assert.strictEqual(activeInstances.has(factoryC), false);
+
+    // Retrying resetInstance after A recovers shuts down and removes A cleanly.
+    resetStubA.resolves();
+    await MetricsTracerFactory.resetInstance();
+    assert.strictEqual(resetStubA.calledTwice, true);
+    assert.strictEqual(activeInstances.size, 0);
   });
 });
