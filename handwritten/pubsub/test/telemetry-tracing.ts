@@ -536,6 +536,47 @@ describe('OpenTelemetryTracer', () => {
         'gcp_pubsub',
       );
     });
+
+    it('skips adding links to ended message spans in ack and modack rpc spans', () => {
+      const subName = 'subTest';
+      const endedAckMsg = otel.PubsubSpans.createReceiveSpan(
+        {attributes: {}},
+        subName,
+        undefined,
+        'test',
+      ) as trace.Span;
+      const endedModackMsg = otel.PubsubSpans.createReceiveSpan(
+        {attributes: {}},
+        subName,
+        undefined,
+        'test',
+      ) as trace.Span;
+      const ackAddLinkSpy = sinon.spy(endedAckMsg, 'addLink');
+      const modackAddLinkSpy = sinon.spy(endedModackMsg, 'addLink');
+
+      endedAckMsg.end();
+      endedModackMsg.end();
+
+      const ackSpan = otel.PubsubSpans.createAckRpcSpan(
+        [endedAckMsg],
+        subName,
+        'test',
+      );
+      const modackSpan = otel.PubsubSpans.createModackRpcSpan(
+        [endedModackMsg],
+        subName,
+        'modack',
+        'test',
+      );
+
+      assert.ok(ackSpan);
+      assert.ok(modackSpan);
+      assert.strictEqual(ackAddLinkSpy.called, false);
+      assert.strictEqual(modackAddLinkSpy.called, false);
+
+      ackSpan.end();
+      modackSpan.end();
+    });
   });
 
   describe('PubsubEvents', () => {

@@ -295,6 +295,17 @@ function isSampled(span: Span) {
   return sampled;
 }
 
+function linkMessageSpansToRpc(
+  messageSpans: (Span | undefined)[],
+  rpcSpan: Span,
+): void {
+  messageSpans.forEach(m => {
+    if (m && isSampled(m) && m.isRecording()) {
+      m.addLink({context: rpcSpan.spanContext()});
+    }
+  });
+}
+
 /**
  * Contains utility methods for creating spans.
  *
@@ -552,12 +563,7 @@ export class PubsubSpans {
     span?.setAttribute('messaging.batch.message_count', messageSpans.length);
 
     if (span) {
-      // Also attempt to link from the subscribe span(s) back to the publish RPC span.
-      messageSpans.forEach(m => {
-        if (m && isSampled(m)) {
-          m.addLink({context: span.spanContext()});
-        }
-      });
+      linkMessageSpansToRpc(messageSpans, span);
     }
 
     return span;
@@ -600,12 +606,7 @@ export class PubsubSpans {
     span?.setAttribute('messaging.batch.message_count', messageSpans.length);
 
     if (span) {
-      // Also attempt to link from the subscribe span(s) back to the publish RPC span.
-      messageSpans.forEach(m => {
-        if (m && isSampled(m)) {
-          m.addLink({context: span.spanContext()});
-        }
-      });
+      linkMessageSpansToRpc(messageSpans, span);
     }
 
     if (deadline) {
