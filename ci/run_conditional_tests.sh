@@ -148,13 +148,18 @@ tests_with_credentials="core/packages/google-auth-library-nodejs/ packages/googl
 # on Windows due to incompatible npm scripts.
 #
 # Until these packages can be updated to be OS agnostic, we will skip them on Windows.
-windows_exempt_tests="core/ core/packages/ core/dev-packages/ .github/scripts/fixtures/ .github/scripts/tests/ core/packages/gapic-node-processing/ core/packages/typeless-sample-bot/ handwritten/cloud-profiler/"
+windows_exempt_tests="core/ core/packages/ core/dev-packages/ .github/scripts/ core/packages/gapic-node-processing/ core/packages/typeless-sample-bot/ handwritten/cloud-profiler/"
 
 # Gather all test directories into an array
 test_dirs=()
 
 for subdir in "${subdirs[@]}"; do
-    for d in "${subdir}"/*/; do
+    if [ -f "${subdir}/package.json" ]; then
+        candidate_dirs=("${subdir%/}/")
+    else
+        candidate_dirs=("${subdir}"/*/)
+    fi
+    for d in "${candidate_dirs[@]}"; do
         [[ -d "$d" ]] || continue
         if [ -s "ignore.json" ] && jq -e ".ignored[] | select(. == \"$d\")" ignore.json > /dev/null 2>&1; then
             echo "Skipping ${d} (explicitly ignored in ignore.json)"
@@ -230,7 +235,6 @@ for subdir in "${subdirs[@]}"; do
             else
                 if [[ ( "${d}" == core/packages/* || "${d}" == core/dev-packages/* ) && "${IS_CORE}" == "true" && "${TEST_TYPE}" == "system" ]]; then
                     echo "run system tests for core/packages in ${d}"
-                    export RUN_INTERDEPENDENT_TESTS=true
                     should_test=true
                 elif [[ ( "${d}" == core/packages/* || "${d}" == core/dev-packages/* ) && "${IS_CORE}" == "true" && "${TEST_TYPE}" == "samples" ]]; then
                     if [[ "${tests_with_credentials[*]}" =~ "${d}" ]] && [[ -n "${GOOGLE_APPLICATION_CREDENTIALS}" ]]; then
@@ -260,7 +264,6 @@ for subdir in "${subdirs[@]}"; do
             # If GIT_DIFF_ARG is empty, run all the tests.
             if [[ ( "${d}" == core/packages/* || "${d}" == core/dev-packages/* ) && "${IS_CORE}" == "true" && "${TEST_TYPE}" == "system" ]]; then
                 echo "run system tests for core/packages in ${d}"
-                export RUN_INTERDEPENDENT_TESTS=true
                 should_test=true
             elif [[ ( "${d}" == core/packages/* || "${d}" == core/dev-packages/* ) && "${IS_CORE}" == "true" && "${TEST_TYPE}" == "samples" ]]; then
                 if [[ "${tests_with_credentials[*]}" =~ "${d}" ]] && [[ -n "${GOOGLE_APPLICATION_CREDENTIALS}" ]]; then

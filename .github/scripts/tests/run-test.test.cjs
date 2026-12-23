@@ -268,7 +268,12 @@ describe('bin/run-test.cjs .only support', () => {
       {
         cwd: repoRoot,
         encoding: 'utf8',
-        env: {...process.env, JS_RUNTIME: 'node'},
+        env: {
+          ...process.env,
+          JS_RUNTIME: 'node',
+          MOCHA_REPORTER: 'spec',
+          MOCHA_REPORTER_OUTPUT: '',
+        },
       },
     );
     assert.strictEqual(
@@ -315,6 +320,8 @@ describe('bin/run-test.cjs .only support', () => {
         env: {
           ...process.env,
           JS_RUNTIME: '',
+          MOCHA_REPORTER: 'spec',
+          MOCHA_REPORTER_OUTPUT: '',
           npm_config_user_agent: 'bun/1.2.0 npm/? node/v22.0.0',
         },
       },
@@ -335,7 +342,12 @@ describe('bin/run-test.cjs .only support', () => {
       {
         cwd: tmpDir,
         encoding: 'utf8',
-        env: {...process.env, JS_RUNTIME: 'node'},
+        env: {
+          ...process.env,
+          JS_RUNTIME: 'node',
+          MOCHA_REPORTER: 'spec',
+          MOCHA_REPORTER_OUTPUT: '',
+        },
       },
     );
     assert.strictEqual(resEmpty.status, 0);
@@ -357,7 +369,12 @@ describe('bin/run-test.cjs .only support', () => {
       {
         cwd: tmpDir,
         encoding: 'utf8',
-        env: {...process.env, JS_RUNTIME: 'node'},
+        env: {
+          ...process.env,
+          JS_RUNTIME: 'node',
+          MOCHA_REPORTER: 'spec',
+          MOCHA_REPORTER_OUTPUT: '',
+        },
       },
     );
     assert.strictEqual(resMulti.status, 1);
