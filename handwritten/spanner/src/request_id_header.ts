@@ -20,15 +20,7 @@ import * as grpc from '@grpc/grpc-js';
 import {getActiveOrNoopSpan} from './instrument';
 const randIdForProcess = randomBytes(8).toString('hex');
 const REQUEST_HEADER_VERSION = 1;
-
-function getProcessId(): string {
-  return (
-    process.env.SPANNER_PROCESS_ID ||
-    process.env.GOOGLE_CLOUD_SPANNER_PROCESS_ID ||
-    randIdForProcess
-  );
-}
-const PROCESS_PREFIX = `${REQUEST_HEADER_VERSION}.${getProcessId()}.`;
+const PROCESS_PREFIX = `${REQUEST_HEADER_VERSION}.${randIdForProcess}.`;
 const X_GOOG_SPANNER_REQUEST_ID_HEADER = 'x-goog-spanner-request-id';
 
 class AtomicCounter {
@@ -57,7 +49,7 @@ class AtomicCounter {
 }
 
 function getRequestIdPrefix(clientId = 1, channelId = 0): string {
-  return `${REQUEST_HEADER_VERSION}.${getProcessId()}.${clientId ?? 1}.${channelId ?? 0}.`;
+  return `${PROCESS_PREFIX}${clientId ?? 1}.${channelId ?? 0}.`;
 }
 
 function craftRequestId(
@@ -248,7 +240,6 @@ export {
   attributeXGoogSpannerRequestIdToActiveSpan,
   craftRequestId,
   createRequestIdInterceptor,
-  getProcessId,
   getRequestIdPrefix,
   injectRequestIDIntoError,
   injectRequestIDIntoHeaders,

@@ -6802,30 +6802,31 @@ describe('Spanner with mock server', () => {
       await database.close();
     });
 
-    it('respects custom process ID override via environment variable during API calls', async () => {
-      process.env.SPANNER_PROCESS_ID = '0123456789abcdef';
-      try {
-        const database = newTestDatabase();
-        xGoogReqIDInterceptor.reset();
-        await database.run(selectSql);
+    it('uses a consistent 16-char lowercase hex process ID across API calls', async () => {
+      assert.match(randIdForProcess, /^[0-9a-f]{16}$/);
+      const database = newTestDatabase();
+      xGoogReqIDInterceptor.reset();
+      await database.run(selectSql);
+      await database.run(selectSql);
 
-        const execCalls = xGoogReqIDInterceptor
-          .getStreamingCalls()
-          .filter(
-            c => c.method === '/google.spanner.v1.Spanner/ExecuteStreamingSql',
-          );
-        assert.ok(execCalls.length > 0, 'Expected ExecuteStreamingSql call');
-        for (const call of execCalls) {
-          assert.match(
-            call.reqId,
-            /^1\.0123456789abcdef\.\d+\.0\.\d+\.\d+$/,
-            `Expected request ID with custom process ID '0123456789abcdef', got ${call.reqId}`,
-          );
-        }
-        await database.close();
-      } finally {
-        delete process.env.SPANNER_PROCESS_ID;
+      const execCalls = xGoogReqIDInterceptor
+        .getStreamingCalls()
+        .filter(
+          c => c.method === '/google.spanner.v1.Spanner/ExecuteStreamingSql',
+        );
+      assert.strictEqual(
+        execCalls.length,
+        2,
+        'Expected 2 ExecuteStreamingSql calls',
+      );
+      for (const call of execCalls) {
+        assert.match(call.reqId, X_GOOG_REQ_ID_REGEX);
+        assert.ok(
+          call.reqId.startsWith(`1.${randIdForProcess}.`),
+          `Expected request ID to start with process prefix '1.${randIdForProcess}.', got ${call.reqId}`,
+        );
       }
+      await database.close();
     });
 
     it('parallel execution: concurrent Spanner API calls assign unique request IDs without duplicates', async () => {

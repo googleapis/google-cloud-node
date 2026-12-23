@@ -31,7 +31,6 @@ import {
   attributeXGoogSpannerRequestIdToActiveSpan,
   craftRequestId,
   createRequestIdInterceptor,
-  getProcessId,
   getRequestIdPrefix,
   injectRequestIDIntoError,
   injectRequestIDIntoHeaders,
@@ -177,33 +176,6 @@ describe('RequestId', () => {
         craftRequestId(null as any, null as any, null as any, null as any),
         `1.${randIdForProcess}.1.0.1.1`,
       );
-      done();
-    });
-
-    it('respects SPANNER_PROCESS_ID environment variable override', done => {
-      process.env.SPANNER_PROCESS_ID = 'customproc123';
-      try {
-        assert.strictEqual(getProcessId(), 'customproc123');
-        assert.strictEqual(
-          craftRequestId(1, 0, 1, 1),
-          '1.customproc123.1.0.1.1',
-        );
-      } finally {
-        delete process.env.SPANNER_PROCESS_ID;
-      }
-      assert.strictEqual(getProcessId(), randIdForProcess);
-      done();
-    });
-
-    it('respects GOOGLE_CLOUD_SPANNER_PROCESS_ID environment variable override', done => {
-      process.env.GOOGLE_CLOUD_SPANNER_PROCESS_ID = 'proc9876';
-      try {
-        assert.strictEqual(getProcessId(), 'proc9876');
-        assert.strictEqual(craftRequestId(2, 0, 3, 1), '1.proc9876.2.0.3.1');
-      } finally {
-        delete process.env.GOOGLE_CLOUD_SPANNER_PROCESS_ID;
-      }
-      assert.strictEqual(getProcessId(), randIdForProcess);
       done();
     });
   });
@@ -796,8 +768,11 @@ describe('RequestId', () => {
   });
 
   describe('PROCESS_PREFIX', () => {
-    it('is derived from getProcessId()', () => {
-      assert.strictEqual(PROCESS_PREFIX, `1.${getProcessId()}.`);
+    it('is derived from randIdForProcess and used in request IDs', () => {
+      assert.match(randIdForProcess, /^[0-9a-f]{16}$/);
+      assert.strictEqual(PROCESS_PREFIX, `1.${randIdForProcess}.`);
+      assert.ok(getRequestIdPrefix(1, 0).startsWith(PROCESS_PREFIX));
+      assert.ok(craftRequestId(1, 0, 1, 1).startsWith(PROCESS_PREFIX));
     });
   });
 });
