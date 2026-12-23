@@ -1446,19 +1446,20 @@ export abstract class Expression
   }
 
   /**
-   * Creates an expression that removes leading and trailing characters from a string or byte array.
+   * Creates an expression that removes leading and trailing whitespace or a specified set of
+   * characters or bytes from a string or byte array.
    *
    * @example
    * ```typescript
    * // Trim whitespace from the 'userInput' field
    * field("userInput").trim();
    *
-   * // Trim quotes from the 'userInput' field
-   * field("userInput").trim('"');
+   * // Trim all leading and trailing '_' and '-' characters from the 'userInput' field
+   * field("userInput").trim('_-');
    * ```
-   * @param valueToTrim Optional This parameter is treated as a set of characters or bytes that will be
-   * trimmed from the input. If not specified, then whitespace will be trimmed.
-   * @returns A new `Expr` representing the trimmed string or byte array.
+   * @param valueToTrim Optional. Treated as a set of characters or bytes to trim (not as a
+   * substring or byte sequence). If not specified, whitespace will be trimmed.
+   * @returns A new `Expression` representing the trimmed string or byte array.
    */
   trim(
     valueToTrim?: string | Expression | Uint8Array | Buffer,
@@ -1478,13 +1479,13 @@ export abstract class Expression
    * // Trim whitespace from the beginning of the 'userInput' field
    * field("userInput").ltrim();
    *
-   * // Trim quotes from the beginning of the 'userInput' field
-   * field("userInput").ltrim('"');
+   * // Trim all leading '_' and '-' characters from the 'userInput' field
+   * field("userInput").ltrim('_-');
    * ```
    *
-   * @param valueToTrim Optional. A string or byte array containing the characters/bytes to trim.
-   * If not specified, whitespace will be trimmed.
-   * @returns A new `Expression` representing the trimmed string.
+   * @param valueToTrim Optional. Treated as a set of characters or bytes to trim (not as a
+   * substring or byte sequence). If not specified, whitespace will be trimmed.
+   * @returns A new `Expression` representing the trimmed string or byte array.
    */
   ltrim(
     valueToTrim?: string | Expression | Uint8Array | Buffer,
@@ -1504,12 +1505,12 @@ export abstract class Expression
    * // Trim whitespace from the end of the 'userInput' field
    * field("userInput").rtrim();
    *
-   * // Trim quotes from the end of the 'userInput' field
-   * field("userInput").rtrim('"');
+   * // Trim all trailing '_' and '-' characters from the 'userInput' field
+   * field("userInput").rtrim('_-');
    * ```
    *
-   * @param valueToTrim Optional. A string or byte array containing the characters/bytes to trim.
-   * If not specified, whitespace will be trimmed.
+   * @param valueToTrim Optional. Treated as a set of characters or bytes to trim (not as a
+   * substring or byte sequence). If not specified, whitespace will be trimmed.
    * @returns A new `Expression` representing the trimmed string or byte array.
    */
   rtrim(
@@ -7274,21 +7275,21 @@ export function toUpper(expr: Expression | string): FunctionExpression {
 }
 
 /**
- *
- * Creates an expression that removes leading and trailing whitespace from a string or byte array.
+ * Creates an expression that removes leading and trailing whitespace or a specified set of
+ * characters or bytes from a string or byte array.
  *
  * ```typescript
  * // Trim whitespace from the 'userInput' field
  * trim("userInput");
  *
- * // Trim quotes from the 'userInput' field
- * trim("userInput", '"');
+ * // Trim all leading and trailing '_' and '-' characters from the 'userInput' field
+ * trim("userInput", '_-');
  * ```
  *
  * @param fieldName The name of the field containing the string or byte array.
- * @param valueToTrim Optional This parameter is treated as a set of characters or bytes that will be
- * trimmed from the input. If not specified, then whitespace will be trimmed.
- * @returns A new `Expr` representing the trimmed string.
+ * @param valueToTrim Optional. Treated as a set of characters or bytes to trim (not as a
+ * substring or byte sequence). If not specified, whitespace will be trimmed.
+ * @returns A new `Expression` representing the trimmed string or byte array.
  */
 export function trim(
   fieldName: string,
@@ -7296,21 +7297,21 @@ export function trim(
 ): FunctionExpression;
 
 /**
- *
- * Creates an expression that removes leading and trailing characters from a string or byte array expression.
+ * Creates an expression that removes leading and trailing whitespace or a specified set of
+ * characters or bytes from a string or byte array expression.
  *
  * ```typescript
  * // Trim whitespace from the 'userInput' field
  * trim(field("userInput"));
  *
- * // Trim quotes from the 'userInput' field
- * trim(field("userInput"), '"');
+ * // Trim all leading and trailing '_' and '-' characters from the 'userInput' field
+ * trim(field("userInput"), '_-');
  * ```
  *
  * @param stringExpression The expression representing the string or byte array to trim.
- * @param valueToTrim Optional This parameter is treated as a set of characters or bytes that will be
- * trimmed from the input. If not specified, then whitespace will be trimmed.
- * @returns A new `Expr` representing the trimmed string or byte array.
+ * @param valueToTrim Optional. Treated as a set of characters or bytes to trim (not as a
+ * substring or byte sequence). If not specified, whitespace will be trimmed.
+ * @returns A new `Expression` representing the trimmed string or byte array.
  */
 export function trim(
   stringExpression: Expression,
@@ -7329,15 +7330,15 @@ export function trim(
  * @example
  * ```typescript
  * // Trim whitespace from the beginning of the 'userInput' field
- * ltrim(field("userInput"));
+ * ltrim("userInput");
  *
- * // Trim quotes from the beginning of the 'userInput' field
- * ltrim(field("userInput"), '"');
+ * // Trim all leading '_' and '-' characters from the 'userInput' field
+ * ltrim("userInput", '_-');
  * ```
  *
  * @param fieldName The name of the field containing the string or byte array.
- * @param valueToTrim- Optional. A string or byte array containing the characters/bytes to trim.
- * If not specified, whitespace will be trimmed.
+ * @param valueToTrim Optional. Treated as a set of characters or bytes to trim (not as a
+ * substring or byte sequence). If not specified, whitespace will be trimmed.
  * @returns A new `Expression` representing the trimmed string or byte array.
  */
 export function ltrim(
@@ -7353,13 +7354,13 @@ export function ltrim(
  * // Trim whitespace from the beginning of the 'userInput' field
  * ltrim(field("userInput"));
  *
- * // Trim quotes from the beginning of the 'userInput' field
- * ltrim(field("userInput"), '"');
+ * // Trim all leading '_' and '-' characters from the 'userInput' field
+ * ltrim(field("userInput"), '_-');
  * ```
  *
  * @param expression The expression representing the string or byte array.
- * @param valueToTrim Optional. A string or byte array containing the characters/bytes to trim.
- * If not specified, whitespace will be trimmed.
+ * @param valueToTrim Optional. Treated as a set of characters or bytes to trim (not as a
+ * substring or byte sequence). If not specified, whitespace will be trimmed.
  * @returns A new `Expression` representing the trimmed string or byte array.
  */
 export function ltrim(
@@ -7379,15 +7380,15 @@ export function ltrim(
  * @example
  * ```typescript
  * // Trim whitespace from the end of the 'userInput' field
- * rtrim(field("userInput"));
+ * rtrim("userInput");
  *
- * // Trim quotes from the end of the 'userInput' field
- * rtrim(field("userInput"), '"');
+ * // Trim all trailing '_' and '-' characters from the 'userInput' field
+ * rtrim("userInput", '_-');
  * ```
  *
  * @param fieldName The name of the field containing the string or byte array.
- * @param valueToTrim Optional. A string or byte array containing the characters/bytes to trim.
- * If not specified, whitespace will be trimmed.
+ * @param valueToTrim Optional. Treated as a set of characters or bytes to trim (not as a
+ * substring or byte sequence). If not specified, whitespace will be trimmed.
  * @returns A new `Expression` representing the trimmed string or byte array.
  */
 export function rtrim(
@@ -7403,13 +7404,13 @@ export function rtrim(
  * // Trim whitespace from the end of the 'userInput' field
  * rtrim(field("userInput"));
  *
- * // Trim quotes from the end of the 'userInput' field
- * rtrim(field("userInput"), '"');
+ * // Trim all trailing '_' and '-' characters from the 'userInput' field
+ * rtrim(field("userInput"), '_-');
  * ```
  *
  * @param expression The expression representing the string or byte array.
- * @param valueToTrim Optional. A string or byte array containing the characters/bytes to trim.
- * If not specified, whitespace will be trimmed.
+ * @param valueToTrim Optional. Treated as a set of characters or bytes to trim (not as a
+ * substring or byte sequence). If not specified, whitespace will be trimmed.
  * @returns A new `Expression` representing the trimmed string or byte array.
  */
 export function rtrim(
