@@ -159,26 +159,101 @@ export function getCommonHeaders(
 }
 
 // Default retry/backoff parameters from spanner_client_config.json
+export const DEFAULT_TOTAL_TIMEOUT_MS = 3600000; // 1 hour
 const DEFAULT_INITIAL_RETRY_DELAY_MS = 100;
 const DEFAULT_MAX_RETRY_DELAY_MS = 60000;
 const DEFAULT_RETRY_DELAY_MULTIPLIER = 1.3;
+const MIN_SERVER_RETRY_DELAY_MS = 1;
+export const MAX_SET_TIMEOUT_MS = 2147483647; // 2^31 - 1 (Node.js setTimeout limit)
 
 /**
- * Extracts server-supplied retry delay (in ms) from `google.rpc.retryinfo-bin`
- * trailing metadata if present, otherwise computes jittered exponential backoff.
+ * Checks whether the given error is a retryable internal error.
+ * @param err the error to check
+ * @return true if the error is a retryable internal error, and otherwise false.
  */
-export function getNextRetryDelayMs(
+export function isRetryableInternalError(err: grpc.ServiceError): boolean {
+  return (
+    err.code === grpc.status.INTERNAL &&
+    typeof err.message === 'string' &&
+    (err.message.includes(
+      'Received unexpected EOS on DATA frame from server',
+    ) ||
+      err.message.includes('RST_STREAM') ||
+      err.message.includes('HTTP/2 error code: INTERNAL_ERROR') ||
+      err.message.includes('Connection closed with unknown cause'))
+  );
+}
+
+/**
+ * Checks whether a streaming RPC error is eligible for retry based on GAX retry
+ * options.
+ */
+export function isRetryableStreamError(
   err: grpc.ServiceError,
-  retryAttempt: number,
-  backoffSettings?: Partial<
-    NonNullable<NonNullable<CallOptions['retry']>['backoffSettings']>
-  >,
-): number {
+  retry?: CallOptions['retry'],
+): boolean {
+  if (retry === null || !err || typeof err.code !== 'number') {
+    return false;
+  }
+  const retryableCodes = retry?.retryCodes ?? [grpc.status.UNAVAILABLE];
+  const allowsNetworkRetries = retryableCodes.includes(grpc.status.UNAVAILABLE);
+  return (
+    retryableCodes.includes(err.code) ||
+    (allowsNetworkRetries && isRetryableInternalError(err))
+  );
+}
+
+/**
+ * Resolves streaming retry timeout, maxRetries, and backoff settings from GAX
+ * call options with sensible defaults.
+ */
+export function resolveStreamRetryOptions(
+  gaxOptions?: CallOptions,
+  options?: {
+    fallbackMaxRetries?: number;
+    defaultMaxRetriesWithoutTimeout?: number;
+  },
+): {
+  backoffSettings:
+    | Partial<NonNullable<NonNullable<CallOptions['retry']>['backoffSettings']>>
+    | undefined;
+  timeout: number;
+  maxRetries: number;
+} {
+  const backoffSettings = gaxOptions?.retry?.backoffSettings;
+  const hasExplicitTimeout =
+    gaxOptions?.timeout !== undefined ||
+    backoffSettings?.totalTimeoutMillis !== undefined;
+  const timeout =
+    gaxOptions?.timeout ??
+    backoffSettings?.totalTimeoutMillis ??
+    DEFAULT_TOTAL_TIMEOUT_MS;
+  const maxRetries =
+    gaxOptions?.maxRetries ??
+    backoffSettings?.maxRetries ??
+    options?.fallbackMaxRetries ??
+    (hasExplicitTimeout
+      ? Infinity
+      : (options?.defaultMaxRetriesWithoutTimeout ?? Infinity));
+  return {backoffSettings, timeout, maxRetries};
+}
+
+/**
+ * Extracts and validates a server-supplied retry delay (in ms) from
+ * `google.rpc.retryinfo-bin` trailing metadata. Positive delays are clamped to
+ * `[MIN_SERVER_RETRY_DELAY_MS, maxDelayMs]`; absent, malformed, or non-positive
+ * delays return `null` so callers fall back to exponential backoff.
+ */
+export function extractServerRetryDelayMs(
+  err: grpc.ServiceError,
+  maxDelayMs = MAX_SET_TIMEOUT_MS,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  retryInfoDecoder: any = RetryInfo,
+): number | null {
   try {
     const retryInfoValues = err?.metadata?.get?.(RETRY_INFO_BIN);
     if (retryInfoValues && retryInfoValues.length > 0) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const {retryDelay} = (RetryInfo as any).decode(retryInfoValues[0]);
+      const {retryDelay} = retryInfoDecoder.decode(retryInfoValues[0]);
       if (retryDelay) {
         let {seconds} = retryDelay;
         if (
@@ -191,21 +266,45 @@ export function getNextRetryDelayMs(
         const secondsInMs = Math.floor(Number(seconds || 0)) * 1000;
         const nanosInMs = Math.floor(Number(retryDelay.nanos || 0)) / 1e6;
         const delayMs = secondsInMs + nanosInMs;
-        if (delayMs >= 0) {
-          return delayMs;
+        if (Number.isFinite(delayMs) && delayMs > 0) {
+          return Math.min(
+            Math.max(delayMs, MIN_SERVER_RETRY_DELAY_MS),
+            maxDelayMs,
+          );
         }
       }
     }
   } catch {
     // Fall back to exponential backoff if RetryInfo extraction or decoding fails.
   }
+  return null;
+}
 
+/**
+ * Extracts server-supplied retry delay (in ms) from `google.rpc.retryinfo-bin`
+ * trailing metadata if present and positive (capped to maxDelay), otherwise
+ * computes jittered exponential backoff.
+ */
+export function getNextRetryDelayMs(
+  err: grpc.ServiceError,
+  retryAttempt: number,
+  backoffSettings?: Partial<
+    NonNullable<NonNullable<CallOptions['retry']>['backoffSettings']>
+  >,
+): number {
   const initialDelay =
     backoffSettings?.initialRetryDelayMillis ?? DEFAULT_INITIAL_RETRY_DELAY_MS;
-  const maxDelay =
-    backoffSettings?.maxRetryDelayMillis ?? DEFAULT_MAX_RETRY_DELAY_MS;
+  const maxDelay = Math.min(
+    backoffSettings?.maxRetryDelayMillis ?? DEFAULT_MAX_RETRY_DELAY_MS,
+    MAX_SET_TIMEOUT_MS,
+  );
   const multiplier =
     backoffSettings?.retryDelayMultiplier ?? DEFAULT_RETRY_DELAY_MULTIPLIER;
+
+  const serverDelayMs = extractServerRetryDelayMs(err, maxDelay);
+  if (serverDelayMs !== null) {
+    return serverDelayMs;
+  }
 
   const unclampedDelay =
     initialDelay * Math.pow(multiplier, Math.max(0, retryAttempt - 1));
@@ -213,5 +312,5 @@ export function getNextRetryDelayMs(
 
   // Jitter in [0.8 * cappedDelay, 1.2 * cappedDelay]
   const jitterFactor = 0.8 + Math.random() * 0.4;
-  return Math.floor(cappedDelay * jitterFactor);
+  return Math.min(MAX_SET_TIMEOUT_MS, Math.floor(cappedDelay * jitterFactor));
 }

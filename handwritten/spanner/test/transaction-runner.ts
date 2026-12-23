@@ -204,6 +204,21 @@ describe('TransactionRunner', () => {
 
         assert.strictEqual(delay, expectedDelay);
       });
+
+      it('should fall back to exponential backoff when `retryInfo` is zero or fails to decode', () => {
+        const random = 0.5;
+        runner.attempts = 2;
+        sandbox.stub(global.Math, 'random').returns(random);
+        const expectedDelay = Math.pow(2, 2) * 1000 + Math.floor(random * 1000);
+
+        DECODE.withArgs(FAKE_RETRY_INFO).returns({
+          retryDelay: {seconds: 0, nanos: 0},
+        });
+        assert.strictEqual(runner.getNextDelay(FAKE_ERROR), expectedDelay);
+
+        DECODE.withArgs(FAKE_RETRY_INFO).throws(new Error('Malformed proto'));
+        assert.strictEqual(runner.getNextDelay(FAKE_ERROR), expectedDelay);
+      });
     });
 
     describe('getTransaction', () => {

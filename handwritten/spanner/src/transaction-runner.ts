@@ -20,14 +20,21 @@ import * as through from 'through2';
 
 import {Session} from './session';
 import {Transaction} from './transaction';
-import {NormalCallback} from './common';
+import {
+  MAX_SET_TIMEOUT_MS,
+  NormalCallback,
+  extractServerRetryDelayMs,
+  isRetryableInternalError,
+} from './common';
 import {Database} from './database';
 import {protos} from '@google-cloud/spanner-api';
 import google = protos.google;
 import IRequestOptions = google.spanner.v1.IRequestOptions;
 import IsolationLevel = google.spanner.v1.TransactionOptions.IsolationLevel;
 import ReadLockMode = google.spanner.v1.TransactionOptions.ReadWrite.ReadLockMode;
-import {getRetryInfo, RETRY_INFO_BIN} from './protos';
+import {getRetryInfo} from './protos';
+
+export {isRetryableInternalError};
 
 const RETRYABLE: grpc.status[] = [grpc.status.ABORTED];
 
@@ -155,21 +162,13 @@ export abstract class Runner<T> {
    * @returns {number} Delay in milliseconds.
    */
   getNextDelay(err: grpc.ServiceError): number {
-    const retryInfo = err.metadata && err.metadata.get(RETRY_INFO_BIN);
-
-    if (retryInfo && retryInfo.length) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const {retryDelay} = (RetryInfo as any).decode(retryInfo[0]);
-      let {seconds} = retryDelay;
-
-      if (typeof seconds !== 'number') {
-        seconds = seconds.toNumber();
-      }
-
-      const secondsInMs = Math.floor(seconds) * 1000;
-      const nanosInMs = Math.floor(retryDelay.nanos) / 1e6;
-
-      return secondsInMs + nanosInMs;
+    const serverDelayMs = extractServerRetryDelayMs(
+      err,
+      MAX_SET_TIMEOUT_MS,
+      RetryInfo,
+    );
+    if (serverDelayMs !== null) {
+      return serverDelayMs;
     }
 
     // Max backoff should be 32 seconds.
@@ -248,6 +247,10 @@ export abstract class Runner<T> {
       this.attempts += 1;
 
       const delay = this.getNextDelay(lastError);
+      const elapsed = Date.now() - start;
+      if (elapsed >= timeout || elapsed + delay >= timeout) {
+        break;
+      }
       await new Promise(resolve => setTimeout(resolve, delay));
     }
 
@@ -374,21 +377,4 @@ export class AsyncTransactionRunner<T> extends Runner<T> {
   protected _run(transaction: Transaction): Promise<T> {
     return this.runFn(transaction);
   }
-}
-
-/**
- * Checks whether the given error is a retryable internal error.
- * @param error the error to check
- * @return true if the error is a retryable internal error, and otherwise false.
- */
-export function isRetryableInternalError(err: grpc.ServiceError): boolean {
-  return (
-    err.code === grpc.status.INTERNAL &&
-    (err.message.includes(
-      'Received unexpected EOS on DATA frame from server',
-    ) ||
-      err.message.includes('RST_STREAM') ||
-      err.message.includes('HTTP/2 error code: INTERNAL_ERROR') ||
-      err.message.includes('Connection closed with unknown cause'))
-  );
 }
