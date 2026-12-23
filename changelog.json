@@ -5,6 +5,96 @@
       "changes": [
         {
           "type": "fix",
+          "sha": "8185919c18c0134398da057aeac736aaf663300d",
+          "message": "Enforce retry limits and convert retry delays to ms",
+          "issues": [
+            "9990"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "fix",
+          "sha": "2a6a7d2862fa9ecf6c7838db44e1cacdab6073ec",
+          "message": "Reject dot-only object names and path segments",
+          "issues": [
+            "10062"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "fix",
+          "sha": "d5c7596877f6d59826a1c63e2c5f07ffef2a0fd6",
+          "message": "Invoke callback once on failed requests",
+          "issues": [
+            "10082"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "fix",
+          "sha": "ef7d5203319a138831bf7fd3263674f35644db3c",
+          "message": "Normalize 404 status checks in ServiceObject",
+          "issues": [
+            "9922"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "fix",
+          "sha": "643f79962d12815ec921f2a86158c1cc440ac6cb",
+          "message": "Validate bucket name and safely construct XML multipart upload URLs",
+          "issues": [
+            "10051"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "fix",
+          "sha": "d87a1bc64b1a5e1d788e36a70224c78b61ba8cdf",
+          "message": "Stop leaking transport options in File.delete() URL",
+          "issues": [
+            "9977"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "fix",
+          "sha": "9194db7245125b82842785c264bc7600b3ef9d1b",
+          "message": "Defer clientOptions universe conflicts to request time",
+          "issues": [
+            "10152"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "fix",
+          "sha": "00da6170529d2079d95bc621a67be843e6351335",
+          "message": "Preserve whitespace-only and empty universe domain values",
+          "issues": [
+            "10124"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "fix",
+          "sha": "4e76f401a77ff2ddd6688c9546d6fcefda5ed75e",
+          "message": "Emit standard universe domain mismatch error",
+          "issues": [
+            "10135"
+          ],
+          "scope": "storage"
+        }
+      ],
+      "version": "9.1.1",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/storage",
+      "id": "0f99ea66-0da4-43d6-808d-b3a8dffb5212",
+      "createTime": "2026-12-23T16:55:00.752Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
           "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
           "message": "Bump google-gax minimum version to ^6.18.1",
           "issues": [
@@ -118554,5 +118644,5 @@
       "createTime": "2023-01-28T04:18:24.718Z"
     }
   ],
-  "updateTime": "2026-12-16T16:47:45.734Z"
+  "updateTime": "2026-12-23T16:55:00.752Z"
 }
