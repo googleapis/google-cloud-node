@@ -5,6 +5,13 @@
 
 [1]: https://www.npmjs.com/package/gcp-metadata?activeTab=versions
 
+## [9.3.1](https://github.com/googleapis/google-cloud-node/compare/gcp-metadata-v9.3.0...gcp-metadata-v9.3.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **gcp-metadata:** Disallow automatic redirects on metadata requests ([#10160](https://github.com/googleapis/google-cloud-node/issues/10160)) ([0b04c60](https://github.com/googleapis/google-cloud-node/commit/0b04c60f963498ed4ad7ecd58c90662530fec2ee))
+
 ## [9.3.0](https://github.com/googleapis/google-cloud-node/compare/gcp-metadata-v9.2.3...gcp-metadata-v9.3.0) (2026-12-07)
 
 

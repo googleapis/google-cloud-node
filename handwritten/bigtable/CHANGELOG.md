@@ -5,6 +5,14 @@
 
 [1]: https://www.npmjs.com/package/@google-cloud/bigtable?activeTab=versions
 
+## [7.6.5](https://github.com/googleapis/google-cloud-node/compare/bigtable-v7.6.4...bigtable-v7.6.5) (2026-12-23)
+
+
+### Bug Fixes
+
+* **bigtable:** Avoid export * as syntax in admin index ([#10156](https://github.com/googleapis/google-cloud-node/issues/10156)) ([40cca49](https://github.com/googleapis/google-cloud-node/commit/40cca498427bc1b9f22a7c69b76c4b8ad717545f))
+* **bigtable:** Replace MapIterator return types for cloud-rad ([#10177](https://github.com/googleapis/google-cloud-node/issues/10177)) ([be85292](https://github.com/googleapis/google-cloud-node/commit/be85292b022ae9fc6f8284636b7e987e0e4cb197))
+
 ## [7.6.4](https://github.com/googleapis/google-cloud-node/compare/bigtable-v7.6.3...bigtable-v7.6.4) (2026-12-16)
 
 
