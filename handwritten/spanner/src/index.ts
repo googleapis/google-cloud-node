@@ -99,11 +99,15 @@ import * as v1 from './v1';
 import {
   ObservabilityOptions,
   ensureInitialContextManagerSet,
+  getActiveOrNoopSpan,
   isTracingEnabled,
 } from './instrument';
 import {
+  AtomicCounter,
   attributeXGoogSpannerRequestIdToActiveSpan,
+  createRequestIdInterceptor,
   injectRequestIDIntoError,
+  newAtomicCounter,
   nextSpannerClientId,
 } from './request_id_header';
 import {PeriodicExportingMetricReader} from '@opentelemetry/sdk-metrics';
@@ -437,6 +441,7 @@ class Spanner extends GrpcService {
   private _isInSecureCredentials: boolean;
   private _metricsEnabled = false;
   readonly _nthClientId: number;
+  private _nthRequest: AtomicCounter;
   private _pendingProjectIdCallbacks?: Array<
     (error: Error | null, projectId?: string) => void
   >;
@@ -605,6 +610,7 @@ class Spanner extends GrpcService {
       this._observabilityOptions?.enableEndToEndTracing,
     );
     this._nthClientId = nextSpannerClientId();
+    this._nthRequest = newAtomicCounter(0);
     this._universeDomain = universeEndpoint;
     this.projectId_ = options.projectId;
     this.configureMetrics_(options.disableBuiltInMetrics);
@@ -612,6 +618,15 @@ class Spanner extends GrpcService {
 
   get universeDomain() {
     return this._universeDomain;
+  }
+
+  _nextNthRequest(): number {
+    return this._nthRequest.increment();
+  }
+
+  // Only for deterministic testing.
+  _resetNthRequest(): void {
+    this._nthRequest.reset();
   }
 
   /**
@@ -2097,6 +2112,9 @@ class Spanner extends GrpcService {
           projectId!,
         );
       }
+      // Captured here (not inside the interceptor) so gax retries, which run
+      // asynchronously, still update the span of the originating operation.
+      let requestIdSpan: ReturnType<typeof getActiveOrNoopSpan> | undefined;
       if (isTracingEnabled(this._observabilityOptions)) {
         // Do context propagation
         propagation.inject(context.active(), config.headers, {
@@ -2105,7 +2123,7 @@ class Spanner extends GrpcService {
           },
         });
         // Attach the x-goog-spanner-request-id to the currently active span.
-        attributeXGoogSpannerRequestIdToActiveSpan(config);
+        requestIdSpan = attributeXGoogSpannerRequestIdToActiveSpan(config);
       }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const customInterceptors: any[] =
@@ -2113,9 +2131,11 @@ class Spanner extends GrpcService {
       const shouldIntercept =
         this._metricsEnabled &&
         (config.client === 'SpannerClient' || config.metricsTracer);
-      const interceptors = shouldIntercept
-        ? [...customInterceptors, MetricInterceptor]
-        : customInterceptors;
+      const interceptors = [
+        ...customInterceptors,
+        createRequestIdInterceptor(config, requestIdSpan),
+        ...(shouldIntercept ? [MetricInterceptor] : []),
+      ];
       const headers = Object.assign(
         {},
         config.gaxOpts?.otherArgs?.headers,

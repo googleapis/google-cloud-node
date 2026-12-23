@@ -122,6 +122,7 @@ import {
 import {
   AtomicCounter,
   X_GOOG_SPANNER_REQUEST_ID_HEADER,
+  X_GOOG_SPANNER_REQUEST_ID_SPAN_ATTR,
   getRequestIdPrefix,
   newAtomicCounter,
 } from './request_id_header';
@@ -205,6 +206,7 @@ interface BatchWriteAttemptParams {
   hasExplicitTimeout: boolean;
   options?: BatchWriteOptions;
   metricsTracer?: RequestConfig['metricsTracer'];
+  span?: Span;
 }
 
 export type GetSessionsOptions = PagedOptionsWithFilter;
@@ -390,7 +392,7 @@ class Database extends common.GrpcServiceObject {
   > | null;
   _observabilityOptions?: ObservabilityOptions; // TODO: exmaine if we can remove it
   private _traceConfig: traceConfig;
-  private _nthRequest: AtomicCounter;
+  private _fallbackNthRequest?: AtomicCounter;
   private _clientIdValue = 1;
   public get _clientId(): number {
     return this._clientIdValue;
@@ -400,12 +402,12 @@ class Database extends common.GrpcServiceObject {
     this._updateRequestIdPrefix();
   }
 
-  private _channelIdValue = 1;
+  private _channelIdValue = 0;
   public get _channelId(): number {
     return this._channelIdValue;
   }
   public set _channelId(value: number) {
-    this._channelIdValue = value ?? 1;
+    this._channelIdValue = value ?? 0;
     this._updateRequestIdPrefix();
   }
 
@@ -416,7 +418,7 @@ class Database extends common.GrpcServiceObject {
     );
   }
 
-  public _requestIdPrefix: string = getRequestIdPrefix(1, 1);
+  public _requestIdPrefix: string = getRequestIdPrefix(1, 0);
   constructor(
     instance: Instance,
     name: string,
@@ -517,7 +519,6 @@ class Database extends common.GrpcServiceObject {
     };
 
     this.request = instance.request;
-    this._nthRequest = newAtomicCounter(0);
     const spanner = instance.parent as Spanner | undefined;
     this._clientId =
       spanner?._nthClientId ??
@@ -540,7 +541,14 @@ class Database extends common.GrpcServiceObject {
   }
 
   _nextNthRequest(): number {
-    return this._nthRequest.increment();
+    const spanner = this._getSpanner();
+    if (typeof spanner?._nextNthRequest === 'function') {
+      return spanner._nextNthRequest();
+    }
+    if (!this._fallbackNthRequest) {
+      this._fallbackNthRequest = newAtomicCounter(0);
+    }
+    return this._fallbackNthRequest.increment();
   }
 
   /**
@@ -2059,12 +2067,18 @@ class Database extends common.GrpcServiceObject {
       }
     }
 
+    const headers = this._metadataWithRequestId(
+      this._nextNthRequest(),
+      1,
+      this.commonHeaders_,
+    );
+
     return this.requestStream({
       client: 'SpannerClient',
       method: 'listSessionsStream',
       reqOpts,
       gaxOpts,
-      headers: this.commonHeaders_,
+      headers,
     });
   }
 
@@ -3805,6 +3819,7 @@ class Database extends common.GrpcServiceObject {
     hasExplicitTimeout,
     options,
     metricsTracer,
+    span,
   }: BatchWriteAttemptParams): Readable {
     const reqOpts: spannerClient.spanner.v1.IBatchWriteRequest = {
       session: session.formattedName_!,
@@ -3817,6 +3832,10 @@ class Database extends common.GrpcServiceObject {
       attempt,
       this.commonHeaders_,
     );
+    const requestId = headers[X_GOOG_SPANNER_REQUEST_ID_HEADER];
+    if (span && requestId) {
+      span.setAttribute(X_GOOG_SPANNER_REQUEST_ID_SPAN_ATTR, requestId);
+    }
     if (this._getSpanner()?.routeToLeaderEnabled) {
       addLeaderAwareRoutingHeader(headers);
     }
@@ -3893,6 +3912,7 @@ class Database extends common.GrpcServiceObject {
           hasExplicitTimeout,
           options,
           metricsTracer,
+          span,
         });
       },
       {

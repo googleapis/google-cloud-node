@@ -480,7 +480,7 @@ describe('Database', () => {
         Object.assign(
           {
             [LEADER_AWARE_ROUTING_HEADER]: 'true',
-            [X_GOOG_SPANNER_REQUEST_ID_HEADER]: craftRequestId(1, 1, 1, 1),
+            [X_GOOG_SPANNER_REQUEST_ID_HEADER]: craftRequestId(1, 0, 1, 1),
           },
           database.commonHeaders_,
         ),
@@ -792,7 +792,7 @@ describe('Database', () => {
         Object.assign(
           {
             [LEADER_AWARE_ROUTING_HEADER]: 'true',
-            [X_GOOG_SPANNER_REQUEST_ID_HEADER]: craftRequestId(1, 1, 1, 1),
+            [X_GOOG_SPANNER_REQUEST_ID_HEADER]: craftRequestId(1, 0, 1, 1),
           },
           database.commonHeaders_,
         ),
@@ -837,7 +837,7 @@ describe('Database', () => {
       assert.strictEqual(headers[LEADER_AWARE_ROUTING_HEADER], undefined);
       assert.strictEqual(
         headers[X_GOOG_SPANNER_REQUEST_ID_HEADER],
-        craftRequestId(1, 1, 1, 1),
+        craftRequestId(1, 0, 1, 1),
       );
     });
 
@@ -987,7 +987,7 @@ describe('Database', () => {
           });
           assert.strictEqual(
             firstCallArgs.headers[X_GOOG_SPANNER_REQUEST_ID_HEADER],
-            craftRequestId(1, 1, 1, 1),
+            craftRequestId(1, 0, 1, 1),
           );
 
           // Second attempt only sends mutationGroup2 (unacknowledged)
@@ -1002,7 +1002,7 @@ describe('Database', () => {
           // Same nthRequest (1), attempt incremented to 2
           assert.strictEqual(
             secondCallArgs.headers[X_GOOG_SPANNER_REQUEST_ID_HEADER],
-            craftRequestId(1, 1, 1, 2),
+            craftRequestId(1, 0, 1, 2),
           );
 
           assert.strictEqual(receivedResponses.length, 2);
@@ -2624,7 +2624,7 @@ describe('Database', () => {
           Object.assign(
             {
               [LEADER_AWARE_ROUTING_HEADER]: 'true',
-              [X_GOOG_SPANNER_REQUEST_ID_HEADER]: craftRequestId(1, 1, 1, 1),
+              [X_GOOG_SPANNER_REQUEST_ID_HEADER]: craftRequestId(1, 0, 1, 1),
             },
             database.commonHeaders_,
           ),
@@ -2971,7 +2971,7 @@ describe('Database', () => {
         assert.deepStrictEqual(config.gaxOpts, gaxOpts);
         assert.deepStrictEqual(config.headers, {
           ...database.commonHeaders_,
-          [X_GOOG_SPANNER_REQUEST_ID_HEADER]: craftRequestId(1, 1, 1, 1),
+          [X_GOOG_SPANNER_REQUEST_ID_HEADER]: craftRequestId(1, 0, 1, 1),
         });
         done();
       };
@@ -3149,7 +3149,10 @@ describe('Database', () => {
         assert.notStrictEqual(config.reqOpts, OPTIONS);
 
         assert.deepStrictEqual(config.gaxOpts, OPTIONS.gaxOptions);
-        assert.deepStrictEqual(config.headers, database.commonHeaders_);
+        assert.deepStrictEqual(config.headers, {
+          ...database.commonHeaders_,
+          [X_GOOG_SPANNER_REQUEST_ID_HEADER]: craftRequestId(1, 0, 1, 1),
+        });
         return returnValue;
       };
 

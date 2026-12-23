@@ -975,6 +975,51 @@ describe('batchWriteStream', () => {
     });
   });
 
+  it('should preserve requestID on DeadlineError when total timeout is exceeded', done => {
+    const attemptStream = through.obj();
+    const reqId = '1.0123456789abcdef.1.0.5.2';
+
+    const stream = batchWriteStream(
+      [group0],
+      () => {
+        setImmediate(() => {
+          const err = Object.assign(
+            makeServiceError(
+              grpc.status.UNAVAILABLE,
+              `Temporary disconnect (x-goog-spanner-request-id: ${reqId})`,
+            ),
+            {requestID: reqId},
+          );
+          attemptStream.emit('error', err);
+        });
+        return attemptStream;
+      },
+      {
+        gaxOptions: {
+          retry: {
+            backoffSettings: {
+              initialRetryDelayMillis: 1000,
+              retryDelayMultiplier: 1.3,
+              maxRetryDelayMillis: 2000,
+              totalTimeoutMillis: 50,
+            },
+          },
+        },
+      },
+    );
+
+    stream.on('error', (err: grpc.ServiceError & {requestID?: string}) => {
+      assert.ok(err instanceof DeadlineError);
+      assert.strictEqual(err.code, grpc.status.DEADLINE_EXCEEDED);
+      assert.strictEqual(err.requestID, reqId);
+      assert.strictEqual(
+        err.message,
+        `Deadline for Transaction exceeded. (x-goog-spanner-request-id: ${reqId})`,
+      );
+      done();
+    });
+  });
+
   it('should cease retrying and emit final error when maxRetries is exhausted', done => {
     const attemptStreams: Transform[] = [
       through.obj(),
