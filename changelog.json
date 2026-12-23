@@ -11,6 +11,41 @@
             "10142"
           ],
           "scope": "deps"
+        },
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        },
+        {
+          "type": "fix",
+          "sha": "4663119236d00dcc044afc0c1a046faa1d8dd390",
+          "message": "Disable stripInternal in tsconfig",
+          "issues": [
+            "9866"
+          ],
+          "scope": "storage-control"
+        }
+      ],
+      "version": "0.15.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/storage-control",
+      "id": "eac27d52-6de9-4c28-9ce6-c6c9f12ccfa2",
+      "createTime": "2026-12-23T16:55:01.150Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
+          "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10142"
+          ],
+          "scope": "deps"
         }
       ],
       "version": "7.2.1",
@@ -118554,5 +118589,5 @@
       "createTime": "2023-01-28T04:18:24.718Z"
     }
   ],
-  "updateTime": "2026-12-16T16:47:45.734Z"
+  "updateTime": "2026-12-23T16:55:01.150Z"
 }
