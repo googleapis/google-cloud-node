@@ -15,6 +15,7 @@
 import * as pjy from '@google-cloud/projectify';
 import arrify = require('arrify');
 import * as assert from 'assert';
+import * as crypto from 'crypto';
 import {describe, it, before, beforeEach, after, afterEach} from 'mocha';
 import * as gax from 'google-gax';
 import {proxyquire} from 'google-test-utils';
@@ -2202,5 +2203,93 @@ describe('PubSub', () => {
       sandbox.stub(client!, 'close').resolves();
       await pubsub.close();
     });
+  });
+});
+
+describe('PubSub universe domain validation (unmocked)', () => {
+  const {privateKey} = crypto.generateKeyPairSync('rsa', {modulusLength: 2048});
+  const credentials = {
+    type: 'service_account',
+    client_email: 'sa@test-project.iam.gserviceaccount.com',
+    private_key: privateKey.export({type: 'pkcs8', format: 'pem'}) as string,
+  };
+
+  let prevEmulatorHost: string | undefined;
+  let prevUniverseDomain: string | undefined;
+
+  beforeEach(() => {
+    prevEmulatorHost = process.env.PUBSUB_EMULATOR_HOST;
+    prevUniverseDomain = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+    delete process.env.PUBSUB_EMULATOR_HOST;
+    delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+  });
+
+  afterEach(() => {
+    if (prevEmulatorHost === undefined) {
+      delete process.env.PUBSUB_EMULATOR_HOST;
+    } else {
+      process.env.PUBSUB_EMULATOR_HOST = prevEmulatorHost;
+    }
+    if (prevUniverseDomain === undefined) {
+      delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+    } else {
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = prevUniverseDomain;
+    }
+  });
+
+  it('should reject mismatched universeDomain and credentials on gRPC clients', async () => {
+    const realPubSub = new pubsubTypes.PubSub({
+      projectId: 'test-project',
+      universeDomain: 'my-universe.example',
+      credentials,
+    });
+    try {
+      assert.strictEqual(
+        await realPubSub.auth.getUniverseDomain(),
+        'googleapis.com',
+      );
+
+      const publisherClient = (await realPubSub.getClientAsync_({
+        client: 'PublisherClient',
+      })) as unknown as v1real.PublisherClient;
+      await assert.rejects(
+        () => publisherClient.initialize(),
+        /does not match the universe domain found in the credentials \(googleapis\.com\)/,
+      );
+
+      const schemaClient = await realPubSub.getSchemaClient();
+      await assert.rejects(
+        () => schemaClient.initialize(),
+        /does not match the universe domain found in the credentials \(googleapis\.com\)/,
+      );
+    } finally {
+      await realPubSub.close().catch(() => {});
+    }
+  });
+
+  it('should reject mismatched universeDomain and credentials on REST fallback', async () => {
+    const options: pubsubTypes.ClientConfig & gax.ClientOptions = {
+      projectId: 'test-project',
+      universeDomain: 'my-universe.example',
+      credentials,
+      fallback: true,
+    };
+    const realPubSub = new pubsubTypes.PubSub(options);
+    try {
+      assert.strictEqual(
+        await realPubSub.auth.getUniverseDomain(),
+        'googleapis.com',
+      );
+
+      const publisherClient = (await realPubSub.getClientAsync_({
+        client: 'PublisherClient',
+      })) as unknown as v1real.PublisherClient;
+      await assert.rejects(
+        () => publisherClient.initialize(),
+        /does not match the universe domain found in the credentials \(googleapis\.com\)/,
+      );
+    } finally {
+      await realPubSub.close().catch(() => {});
+    }
   });
 });
