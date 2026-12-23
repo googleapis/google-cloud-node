@@ -140,6 +140,7 @@ describe('googleauth', () => {
         GOOGLE_APPLICATION_CREDENTIALS: undefined,
         google_application_credentials: undefined,
         GOOGLE_CLOUD_QUOTA_PROJECT: undefined,
+        METADATA_SERVER_DETECTION: undefined,
         HOME: path.join('/', 'fake', 'user'),
       });
       sandbox.stub(process, 'env').value(envVars);
@@ -187,6 +188,7 @@ describe('googleauth', () => {
     afterEach(() => {
       nock.cleanAll();
       sandbox.restore();
+      gcpMetadata.setGCPResidency(null);
     });
 
     function mockWindows() {
@@ -1252,6 +1254,47 @@ describe('googleauth', () => {
       assert.strict.notEqual(auth.isGCE, true);
       await auth._checkIsGCE();
       assert.strictEqual(auth.isGCE, expected);
+    });
+
+    it('_checkIsGCE should respect METADATA_SERVER_DETECTION=none even when GCP residency is true', async () => {
+      gcpMetadata.setGCPResidency(true);
+      mockEnvVar('METADATA_SERVER_DETECTION', 'none');
+
+      const isGCE = await auth._checkIsGCE();
+      assert.strictEqual(isGCE, false);
+      assert.strictEqual(auth.isGCE, false);
+    });
+
+    it('_checkIsGCE should respect METADATA_SERVER_DETECTION=ping-only even when GCP residency is true', async () => {
+      gcpMetadata.setGCPResidency(true);
+      mockEnvVar('METADATA_SERVER_DETECTION', 'ping-only');
+      mockEnvVar('GCE_METADATA_HOST', '127.0.0.1:8080');
+      const scope = nock('http://127.0.0.1:8080')
+        .get(instancePath)
+        .reply(404);
+
+      const isGCE = await auth._checkIsGCE();
+      assert.strictEqual(isGCE, false);
+      assert.strictEqual(auth.isGCE, false);
+      scope.done();
+    });
+
+    it('_checkIsGCE should respect METADATA_SERVER_DETECTION=bios-only without pinging metadata server', async () => {
+      gcpMetadata.setGCPResidency(true);
+      mockEnvVar('METADATA_SERVER_DETECTION', 'bios-only');
+
+      const isGCE = await auth._checkIsGCE();
+      assert.strictEqual(isGCE, true);
+      assert.strictEqual(auth.isGCE, true);
+    });
+
+    it('_checkIsGCE should respect METADATA_SERVER_DETECTION=assume-present even when GCP residency is false', async () => {
+      gcpMetadata.setGCPResidency(false);
+      mockEnvVar('METADATA_SERVER_DETECTION', 'assume-present');
+
+      const isGCE = await auth._checkIsGCE();
+      assert.strictEqual(isGCE, true);
+      assert.strictEqual(auth.isGCE, true);
     });
 
     it('getCredentials should get metadata from the server when running on GCE', async () => {
