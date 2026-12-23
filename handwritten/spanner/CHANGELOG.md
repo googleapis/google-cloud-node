@@ -5,6 +5,61 @@
 
 [1]: https://www.npmjs.com/package/nodejs-spanner?activeTab=versions
 
+## [10.0.0](https://github.com/googleapis/google-cloud-node/compare/spanner-v9.1.1...spanner-v10.0.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* **Spanner:** Update cloud-spanner to minimum Node version of 22 ([#9291](https://github.com/googleapis/google-cloud-node/issues/9291))
+* **Spanner:** upgrade OpenTelemetry to v2 ([#9329](https://github.com/googleapis/google-cloud-node/issues/9329))
+
+### Features
+
+* **spanner:** Remove session pool and only use multiplexed sessions ([#9567](https://github.com/googleapis/google-cloud-node/issues/9567)) ([dd43d94](https://github.com/googleapis/google-cloud-node/commit/dd43d94a4cde1de6f7573434a377e358fee3b931))
+* **Spanner:** Update cloud-spanner to minimum Node version of 22 ([#9291](https://github.com/googleapis/google-cloud-node/issues/9291)) ([ecd5bfd](https://github.com/googleapis/google-cloud-node/commit/ecd5bfd0e8ad8d2cf3b9fe003f7e35f2bbd592f5))
+* **Spanner:** Upgrade OpenTelemetry to v2 ([#9329](https://github.com/googleapis/google-cloud-node/issues/9329)) ([ed3a44e](https://github.com/googleapis/google-cloud-node/commit/ed3a44e7f396b1f71aa29c8291a740aaab4fef0b))
+* **test-utils:** Add runtime detection predicates and cross-engine assertion helpers ([#9492](https://github.com/googleapis/google-cloud-node/issues/9492)) ([f971bb5](https://github.com/googleapis/google-cloud-node/commit/f971bb559f3033441d4d20648fa4827b2c0f95d0))
+* **tools:** Add individual CLI flags for Bun monkey patches ([#9533](https://github.com/googleapis/google-cloud-node/issues/9533)) ([a5eec89](https://github.com/googleapis/google-cloud-node/commit/a5eec894b054e0605fd8e79591a88393bb2697c6))
+* Update API sources and regenerate ([#10018](https://github.com/googleapis/google-cloud-node/issues/10018)) ([e8a022e](https://github.com/googleapis/google-cloud-node/commit/e8a022ee2ae9cb41912d5e8e4d8d3617c6180779))
+* Update API sources and regenerate ([#9849](https://github.com/googleapis/google-cloud-node/issues/9849)) ([7144c27](https://github.com/googleapis/google-cloud-node/commit/7144c2745bb0c2bf8f19743c93e34b4bd0d50ba7))
+
+
+### Bug Fixes
+
+* **deps:** Bump google-gax minimum version to ^6.18.1 ([#10140](https://github.com/googleapis/google-cloud-node/issues/10140)) ([cda9d99](https://github.com/googleapis/google-cloud-node/commit/cda9d99546d562cf1941163747e8011d793e2cb7))
+* **spanner:** Avoid treating params.fields as pre-encoded Struct in Snapshot.encodeParams ([#10014](https://github.com/googleapis/google-cloud-node/issues/10014)) ([0a2f4a9](https://github.com/googleapis/google-cloud-node/commit/0a2f4a97fc46e8f4815fbc596ee4eaa40d9993de))
+* **spanner:** Ensure OpenTelemetry context manager on cached tracing path ([#9728](https://github.com/googleapis/google-cloud-node/issues/9728)) ([3097189](https://github.com/googleapis/google-cloud-node/commit/30971894d0b75eb89f6ec0ca12ba71bfe40fef56))
+* **Spanner:** ExcludeTxnFromChangeStreams field and request headers i… ([#9618](https://github.com/googleapis/google-cloud-node/issues/9618)) ([7a5db11](https://github.com/googleapis/google-cloud-node/commit/7a5db1185a0c21a6f554f8c6bf640144178d5b9c))
+* **spanner:** Fix universeDomain validation and default endpoint metrics ([#10000](https://github.com/googleapis/google-cloud-node/issues/10000)) ([1b25ba8](https://github.com/googleapis/google-cloud-node/commit/1b25ba84f65d0ce82175c73de9da2d388318b59d))
+* **spanner:** Prefer AsyncLocalStorageContextManager in OpenTelemetry instrumentation ([#9610](https://github.com/googleapis/google-cloud-node/issues/9610)) ([2405101](https://github.com/googleapis/google-cloud-node/commit/2405101edaec264681f17d1038a6f65d126c7ea4))
+* **spanner:** Preserve query immutability and optimize trace config handling ([#9264](https://github.com/googleapis/google-cloud-node/issues/9264)) ([db1b7ed](https://github.com/googleapis/google-cloud-node/commit/db1b7ed3ab00b586cce6cab39875ff1f5a3ee1b4))
+* **spanner:** Preserve validateOnly option when etag is omitted in InstanceConfig.delete ([#9989](https://github.com/googleapis/google-cloud-node/issues/9989)) ([36ab9cf](https://github.com/googleapis/google-cloud-node/commit/36ab9cf0d5c18afa8af2bc78c19f60c263710ad4))
+* **spanner:** Refine Database.getOperations name filter ([#10002](https://github.com/googleapis/google-cloud-node/issues/10002)) ([745e456](https://github.com/googleapis/google-cloud-node/commit/745e456f7692f3f4d5154dc22df8e976463479a1))
+* **spanner:** Respect universeDomain and custom endpoints in metrics ([#9957](https://github.com/googleapis/google-cloud-node/issues/9957)) ([3ce79be](https://github.com/googleapis/google-cloud-node/commit/3ce79be100165f129e0f96794e266beef6a413d1))
+* **Spanner:** Retry and resume BatchWrite streams on UNAVAILABLE ([#9758](https://github.com/googleapis/google-cloud-node/issues/9758)) ([b86d909](https://github.com/googleapis/google-cloud-node/commit/b86d909f3fc7d158af7ae5c758bea985a6f99f1f))
+* **spanner:** Support https:// and dns:// formats in SPANNER_MONITORING_HOST ([#9983](https://github.com/googleapis/google-cloud-node/issues/9983)) ([fc6da41](https://github.com/googleapis/google-cloud-node/commit/fc6da415b8d95575b6010d80d6e87a5562650bbc))
+* **spanner:** Use full formatted resource names as cache keys ([#9991](https://github.com/googleapis/google-cloud-node/issues/9991)) ([62a6c9a](https://github.com/googleapis/google-cloud-node/commit/62a6c9ad44c8d7a24973d92693bbf84af93d2724))
+* **spanner:** Validate and quote database and table names in DDL statements ([#10096](https://github.com/googleapis/google-cloud-node/issues/10096)) ([d433325](https://github.com/googleapis/google-cloud-node/commit/d4333258fb78c42833dd5a4d4d5296ec6b33e5b0))
+* **test-utils:** Make google-test-utils a private workspace package ([#9525](https://github.com/googleapis/google-cloud-node/issues/9525)) ([be25b6f](https://github.com/googleapis/google-cloud-node/commit/be25b6fa1a6c6c90337ecad8afdcbcaeb477ded2))
+* **tools:** Address follow-up review comments from [#9533](https://github.com/googleapis/google-cloud-node/issues/9533) ([#9553](https://github.com/googleapis/google-cloud-node/issues/9553)) ([901a99b](https://github.com/googleapis/google-cloud-node/commit/901a99b9a091b0a56adf53fb84c6b51bdaadd8ea))
+
+
+### Performance Improvements
+
+* **spanner:** Bypass gRPC message interception in metrics interceptor ([#9306](https://github.com/googleapis/google-cloud-node/issues/9306)) ([a44180d](https://github.com/googleapis/google-cloud-node/commit/a44180d659ff8734fcacd8e294fc9c8c0a181071))
+* **spanner:** Cache OTel attribute objects in metrics tracer ([#9309](https://github.com/googleapis/google-cloud-node/issues/9309)) ([244dc8a](https://github.com/googleapis/google-cloud-node/commit/244dc8ad723b0bd522ee73d1227cdbe6fe13eda1))
+* **spanner:** Carry MetricsTracer on call context instead of global registry ([#9310](https://github.com/googleapis/google-cloud-node/issues/9310)) ([cadb10a](https://github.com/googleapis/google-cloud-node/commit/cadb10a6342e192a9aae4277efa1c67428c1e7f2))
+* **spanner:** Disable gRPC channelz by default ([#9320](https://github.com/googleapis/google-cloud-node/issues/9320)) ([11c257b](https://github.com/googleapis/google-cloud-node/commit/11c257b5a64b0d360f2c9d47c412e59e9fd5a756))
+* **spanner:** Eliminate per-RPC regex operations in metrics layer ([#9308](https://github.com/googleapis/google-cloud-node/issues/9308)) ([25b0486](https://github.com/googleapis/google-cloud-node/commit/25b04860d27af606b15219e6744f83e10b9a0caa))
+* **spanner:** Hoist AFE timing check to skip AFE metrics ([#9313](https://github.com/googleapis/google-cloud-node/issues/9313)) ([4f56e9d](https://github.com/googleapis/google-cloud-node/commit/4f56e9d0697558f4c6e48bb8e6400402745094ee))
+* **spanner:** Optimize chunk processing, adopt resumable chunk queue, and add event-driven backpressure ([#9336](https://github.com/googleapis/google-cloud-node/issues/9336)) ([3efbf66](https://github.com/googleapis/google-cloud-node/commit/3efbf665d696a48abd6182e433d107bdb10d24a6))
+* **spanner:** Optimize codec.getType and reuse type singletons ([#9366](https://github.com/googleapis/google-cloud-node/issues/9366)) ([1b1b411](https://github.com/googleapis/google-cloud-node/commit/1b1b411769fc0847e23a52cadaf3c6225ae281ea))
+* **spanner:** Optimize prepareGapicRequest dispatch and eliminate deep cloning ([#9271](https://github.com/googleapis/google-cloud-node/issues/9271)) ([9491cf2](https://github.com/googleapis/google-cloud-node/commit/9491cf2ae38c7e6001fce796ab601eb0cc8d6f01))
+* **spanner:** Optimize request ID generation and counter management ([#9447](https://github.com/googleapis/google-cloud-node/issues/9447)) ([7c87954](https://github.com/googleapis/google-cloud-node/commit/7c8795424fe5bacc7e27b415bcfefca795877d0d))
+* **spanner:** Single-pass protobuf value encoding in codec ([#9350](https://github.com/googleapis/google-cloud-node/issues/9350)) ([5aab70c](https://github.com/googleapis/google-cloud-node/commit/5aab70cd9d0904e4f3e280689da904cd0c63153a))
+* **spanner:** Skip no-op release listener for queries on multiplexed sessions ([#9445](https://github.com/googleapis/google-cloud-node/issues/9445)) ([bfa6bd9](https://github.com/googleapis/google-cloud-node/commit/bfa6bd98c1a2306a222a12d8f99740172b55f1f5))
+* **spanner:** Synchronous multiplexed session hand-off for non-stream callers ([#9362](https://github.com/googleapis/google-cloud-node/issues/9362)) ([dbbc55c](https://github.com/googleapis/google-cloud-node/commit/dbbc55c508cf886863dff00e12ce362026515661))
+
 ## [9.1.1](https://github.com/googleapis/google-cloud-node/compare/spanner-v9.1.0...spanner-v9.1.1) (2026-11-23)
 
 
