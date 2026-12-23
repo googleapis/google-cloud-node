@@ -386,6 +386,23 @@ describe('errorUtil', () => {
       });
     });
 
+    it('resolveErrorInfo decodes binary grpc-status-details-bin on plain gRPC Error instances', () => {
+      const encoded = grpcErrorWithEncodedErrorInfo();
+      const plainGrpcErr = Object.assign(new Error('API disabled'), {
+        code: Status.PERMISSION_DENIED,
+        metadata: encoded.metadata,
+      });
+      assert(!(plainGrpcErr instanceof GoogleError));
+      assert.deepStrictEqual(resolveErrorInfo(plainGrpcErr), {
+        reason: 'SERVICE_DISABLED',
+        domain: 'googleapis.com',
+        metadataAttributes: {
+          'gcp.errors.metadata.service': 'translate.googleapis.com',
+          'gcp.errors.metadata.consumer': 'projects/123',
+        },
+      });
+    });
+
     it('ensureGrpcStatusDetailsParsed skips binary decoding when domain or errorInfoMetadata is already populated', () => {
       const errWithDomain = grpcErrorWithEncodedErrorInfo();
       errWithDomain.domain = 'custom.googleapis.com';
