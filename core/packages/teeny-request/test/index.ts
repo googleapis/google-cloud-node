@@ -865,6 +865,56 @@ describe('teeny', () => {
             );
           });
         }
+
+        originHits = 0;
+        targetHits = 0;
+        currentStatus = 302;
+        await new Promise<void>((resolve, reject) => {
+          teenyRequest(
+            {
+              uri: `${originBase}/follow`,
+              redirect: 'follow',
+            },
+            (err, res, body) => {
+              if (err) return reject(err);
+              try {
+                assert.strictEqual(res.statusCode, 200);
+                assert.deepStrictEqual(body, {leaked: true});
+                assert.strictEqual(originHits, 1);
+                assert.strictEqual(targetHits, 1);
+                resolve();
+              } catch (e) {
+                reject(e);
+              }
+            },
+          );
+        });
+
+        originHits = 0;
+        targetHits = 0;
+        currentStatus = 302;
+        await new Promise<void>((resolve, reject) => {
+          teenyRequest(
+            {
+              uri: `${originBase}/error`,
+              redirect: 'error',
+            },
+            err => {
+              try {
+                assert.ok(err);
+                assert.strictEqual(
+                  (err as {type?: string}).type,
+                  'no-redirect',
+                );
+                assert.strictEqual(originHits, 1);
+                assert.strictEqual(targetHits, 0);
+                resolve();
+              } catch (e) {
+                reject(e);
+              }
+            },
+          );
+        });
       }
     } finally {
       if (!hadBun) {
