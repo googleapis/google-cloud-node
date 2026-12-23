@@ -74,7 +74,7 @@ export class StreamConnection extends EventEmitter {
 
   open() {
     if (this.isOpen()) {
-      this.close();
+      this.closeConnection();
     }
     this._lastConnectionError = null;
     const callOptions = this.resolveCallOptions(
@@ -365,15 +365,12 @@ export class StreamConnection extends EventEmitter {
     this.trace(
       `reconnect called with ${this._pendingWrites.length} pending writes`,
     );
-    this.close();
+    this.closeConnection();
     this.open();
     this.emit('reconnect');
   }
 
-  /**
-   * Close the bi-directional stream connection.
-   */
-  close() {
+  private closeConnection() {
     if (this.isConnectionClosed() || !this._connection) {
       return;
     }
@@ -382,6 +379,14 @@ export class StreamConnection extends EventEmitter {
     this.emit('close');
     this._connection.destroy();
     this._connection = null;
+  }
+
+  /**
+   * Close the bi-directional stream connection.
+   */
+  close() {
+    this.closeConnection();
+    this._writeClient._removeConnection?.(this);
   }
 
   /**
