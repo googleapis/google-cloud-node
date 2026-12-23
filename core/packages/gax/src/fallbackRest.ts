@@ -138,6 +138,22 @@ export function decodeResponse(
   response: Buffer | ArrayBuffer,
   httpStatusCode?: number,
 ): {} {
+  if (
+    !ok &&
+    httpStatusCode !== undefined &&
+    httpStatusCode >= 300 &&
+    httpStatusCode < 400
+  ) {
+    // Redirect responses are not followed and their bodies commonly echo the
+    // Location URL (for example, an HTML redirect page), so keep the HTTP
+    // status and gRPC code mapping while omitting the body from the message.
+    const error = new GoogleError(
+      `Unexpected HTTP redirect response from RPC ${rpc.name} with status ${httpStatusCode}`,
+    );
+    error.httpStatusCode = httpStatusCode;
+    error.code = rpcCodeFromHttpStatusCode(httpStatusCode);
+    throw error;
+  }
   // eslint-disable-next-line n/no-unsupported-features/node-builtins
   const decodedString = new TextDecoder().decode(response);
   if (!decodedString) {

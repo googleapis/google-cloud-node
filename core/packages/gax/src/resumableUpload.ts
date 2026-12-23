@@ -515,6 +515,7 @@ export class ResumableUploadSession {
           },
           signal: controller.signal,
           responseType: 'text',
+          redirect: 'manual',
           timeout: this.getPerRequestTimeoutMs(),
           validateStatus: () => true,
         })
@@ -1522,6 +1523,7 @@ export class ResumableUploadSession {
               : Buffer.from(body),
         signal: controller.signal,
         responseType: 'stream',
+        redirect: 'manual',
         timeout: this.getPerRequestTimeoutMs(),
         validateStatus: () => true,
       })) as unknown as Response;
