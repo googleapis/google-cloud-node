@@ -14,6 +14,24 @@
   "gitAuthor": null,
   "packageRules": [
     {
+      "description": "Override the 3-day security:minimumReleaseAgeNpm preset from config:best-practices to enforce the 21-day npm release soak",
+      "matchDatasources": [
+        "npm"
+      ],
+      "minimumReleaseAge": "21 days"
+    },
+    {
+      "description": "Opt dependency update types without release timestamps out of minimumReleaseAge",
+      "matchUpdateTypes": [
+        "replacement",
+        "pin",
+        "bump",
+        "lockfileUpdate",
+        "rollback"
+      ],
+      "minimumReleaseAge": null
+    },
+    {
       "extends": [
         "packages:linters"
       ],
@@ -31,6 +49,7 @@
   ],
   "lockFileMaintenance": {
     "enabled": true,
+    "minimumReleaseAge": null,
     "schedule": [
       "* 9 * * 1"
     ],
