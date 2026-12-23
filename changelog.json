@@ -5,6 +5,59 @@
       "changes": [
         {
           "type": "fix",
+          "sha": "cda9d99546d562cf1941163747e8011d793e2cb7",
+          "message": "Bump google-gax minimum version to ^6.18.1",
+          "issues": [
+            "10140"
+          ],
+          "scope": "deps"
+        },
+        {
+          "type": "fix",
+          "sha": "d094fb611974a5cfbbde87ee39b7f1befd9b0718",
+          "message": "Enforce 10 MiB payload byte budget in BulkWriter",
+          "issues": [
+            "10068"
+          ],
+          "scope": "firestore"
+        },
+        {
+          "type": "feat",
+          "sha": "e8a022ee2ae9cb41912d5e8e4d8d3617c6180779",
+          "message": "Update API sources and regenerate",
+          "issues": [
+            "10018"
+          ]
+        },
+        {
+          "type": "feat",
+          "sha": "232b3acc352454b1587f4973d11f034bc136ac47",
+          "message": "Added support for window functions in Pipelines",
+          "issues": [
+            "9437"
+          ],
+          "scope": "firestore"
+        },
+        {
+          "type": "fix",
+          "sha": "70fa398279636cc5b0725cfaa5f6481f1e6c038b",
+          "message": "Update upsert documentIdExpression test and docs for omitted collection",
+          "issues": [
+            "10023"
+          ],
+          "scope": "firestore"
+        }
+      ],
+      "version": "9.5.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/firestore",
+      "id": "edb6a70e-0202-4ea7-b97e-4d2cbc07fb40",
+      "createTime": "2026-12-23T16:55:00.979Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
           "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
           "message": "Bump google-gax minimum version to ^6.18.1",
           "issues": [
@@ -118554,5 +118607,5 @@
       "createTime": "2023-01-28T04:18:24.718Z"
     }
   ],
-  "updateTime": "2026-12-16T16:47:45.734Z"
+  "updateTime": "2026-12-23T16:55:00.979Z"
 }
