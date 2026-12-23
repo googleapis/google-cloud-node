@@ -14,6 +14,7 @@
 
 import {describe, it, beforeEach} from 'mocha';
 import {expect} from 'chai';
+import * as sinon from 'sinon';
 
 import {RateLimiter} from '../src/rate-limiter';
 
@@ -112,5 +113,55 @@ describe('RateLimiter', () => {
     expect(
       limiter.calculateCapacity(new Date(1000 * 60 * 1000).getTime()),
     ).to.equal(1000000);
+  });
+
+  it('is unaffected by the system clock being set back', () => {
+    const clock = sinon.useFakeTimers({
+      now: 1_000_000,
+      toFake: ['Date', 'performance'],
+    });
+    try {
+      const limiter = new RateLimiter(
+        /* initialCapacity= */ 500,
+        /* multiplier= */ 1.5,
+        /* multiplierMillis= */ 5 * 60 * 1000,
+        /* maximumCapacity= */ 10000,
+      );
+      expect(limiter.tryMakeRequest(500)).to.be.true;
+
+      // The system clock is corrected backwards by 10 seconds, for example by
+      // NTP, while 500 ms really pass.
+      clock.setSystemTime(990_000);
+      clock.tick(500);
+
+      expect(limiter.getNextRequestDelayMs(500)).to.equal(500);
+      expect(limiter.tryMakeRequest(251)).to.be.false;
+      expect(limiter.tryMakeRequest(250)).to.be.true;
+    } finally {
+      clock.restore();
+    }
+  });
+
+  it('is unaffected by the system clock being set forward', () => {
+    const clock = sinon.useFakeTimers({
+      now: 1_000_000,
+      toFake: ['Date', 'performance'],
+    });
+    try {
+      const limiter = new RateLimiter(
+        /* initialCapacity= */ 500,
+        /* multiplier= */ 1.5,
+        /* multiplierMillis= */ 5 * 60 * 1000,
+        /* maximumCapacity= */ 10000,
+      );
+      expect(limiter.tryMakeRequest(500)).to.be.true;
+
+      // One hour forward is twelve ramp-up periods of 5 minutes.
+      clock.setSystemTime(1_000_000 + 60 * 60 * 1000);
+
+      expect(limiter.tryMakeRequest(1)).to.be.false;
+    } finally {
+      clock.restore();
+    }
   });
 });

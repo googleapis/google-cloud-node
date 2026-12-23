@@ -2540,7 +2540,9 @@ describe('BulkWriter payload byte budget', () => {
 
   describe('constructor throttling batch size clamping', () => {
     it('clamps initial batch size when initialOpsPerSecond < 20', async () => {
-      const clock = sinon.useFakeTimers({toFake: ['Date']});
+      const clock = sinon.useFakeTimers({
+        toFake: ['Date', 'performance'],
+      });
       try {
         setTimeoutHandler((fn, timeout) => {
           clock.tick(timeout);
@@ -2586,7 +2588,9 @@ describe('BulkWriter payload byte budget', () => {
     });
 
     it('clamps initial batch size when maxOpsPerSecond < 20', async () => {
-      const clock = sinon.useFakeTimers({toFake: ['Date']});
+      const clock = sinon.useFakeTimers({
+        toFake: ['Date', 'performance'],
+      });
       try {
         setTimeoutHandler((fn, timeout) => {
           clock.tick(timeout);
