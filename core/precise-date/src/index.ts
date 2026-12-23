@@ -120,7 +120,11 @@ export class PreciseDate extends Date {
   ) {
     super();
 
-    if (time && typeof time !== 'number' && !(time instanceof Date)) {
+    if (
+      (time || typeof time === 'bigint') &&
+      typeof time !== 'number' &&
+      !(time instanceof Date)
+    ) {
       if (typeof time === 'string' && isFullISOString(time)) {
         const pd = parseFullISO(time as string);
         this.setFullTime(pd.getFullTimeString());
