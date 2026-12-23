@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [4.2.1](https://github.com/googleapis/google-cloud-node/compare/proto3-json-serializer-v4.2.0...proto3-json-serializer-v4.2.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **proto3-json-serializer:** Respect Uint8Array byteOffset in bytesToProto3JSON ([#10103](https://github.com/googleapis/google-cloud-node/issues/10103)) ([9ae67a3](https://github.com/googleapis/google-cloud-node/commit/9ae67a392ef8c284cb4514dbbc100c0ddc406be4))
+
 ## [4.2.0](https://github.com/googleapis/google-cloud-node/compare/proto3-json-serializer-v4.1.0...proto3-json-serializer-v4.2.0) (2026-12-07)
 
 

@@ -5,6 +5,13 @@
 
 [1]: https://www.npmjs.com/package/@google-cloud/profiler?activeTab=versions
 
+## [8.3.2](https://github.com/googleapis/google-cloud-node/compare/cloud-profiler-v8.3.1...cloud-profiler-v8.3.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* **profiler:** Export Config type for cloud-rad compatibility ([#10181](https://github.com/googleapis/google-cloud-node/issues/10181)) ([10d94f0](https://github.com/googleapis/google-cloud-node/commit/10d94f0411164d128860b6ca841ecfd6eaa9b91a))
+
 ## [8.3.1](https://github.com/googleapis/google-cloud-node/compare/cloud-profiler-v8.3.0...cloud-profiler-v8.3.1) (2026-12-15)
 
 

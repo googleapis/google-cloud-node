@@ -5,6 +5,13 @@
 
 [1]: https://www.npmjs.com/package/@google-cloud/pubsub?activeTab=versions
 
+## [6.5.3](https://github.com/googleapis/google-cloud-node/compare/pubsub-v6.5.2...pubsub-v6.5.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* **pubsub:** Dispense pending messages during WaitForProcessing close ([#9781](https://github.com/googleapis/google-cloud-node/issues/9781)) ([0481f5d](https://github.com/googleapis/google-cloud-node/commit/0481f5d24234c9cf0bf58ea10deb0ee1935081e3)), refs [#8330](https://github.com/googleapis/google-cloud-node/issues/8330)
+
 ## [6.5.2](https://github.com/googleapis/google-cloud-node/compare/pubsub-v6.5.1...pubsub-v6.5.2) (2026-12-15)
 
 

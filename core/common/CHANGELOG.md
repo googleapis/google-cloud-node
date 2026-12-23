@@ -5,6 +5,13 @@
 
 [1]: https://www.npmjs.com/package/@google-cloud/common?activeTab=versions
 
+## [8.3.1](https://github.com/googleapis/google-cloud-node/compare/common-v8.3.0...common-v8.3.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **common:** Validate absolute request URI origin against baseUrl ([#10118](https://github.com/googleapis/google-cloud-node/issues/10118)) ([fe80cda](https://github.com/googleapis/google-cloud-node/commit/fe80cda3c0b370478543465be967d453fc8b365c))
+
 ## [8.3.0](https://github.com/googleapis/google-cloud-node/compare/common-v8.2.2...common-v8.3.0) (2026-12-07)
 
 
