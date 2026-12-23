@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+import {Status} from 'google-gax';
 import {Message, Subscription} from '../src';
 
 export interface WaitForMessagesOptions {
@@ -169,5 +170,30 @@ export async function withSubscriptionScope<T>(
     return await fn(scope);
   } finally {
     scope.cleanup();
+  }
+}
+
+function isNotFoundError(err: unknown): boolean {
+  return (
+    typeof err === 'object' &&
+    err !== null &&
+    'code' in err &&
+    err.code === Status.NOT_FOUND
+  );
+}
+
+/**
+ * Executes an asynchronous resource deletion, ignoring gRPC NOT_FOUND errors
+ * caused by concurrent test cleanup runs or eventual consistency.
+ */
+export async function deleteIgnoreNotFound(
+  deleteFn: () => Promise<unknown> | undefined,
+): Promise<void> {
+  try {
+    await deleteFn();
+  } catch (err: unknown) {
+    if (!isNotFoundError(err)) {
+      throw err;
+    }
   }
 }
