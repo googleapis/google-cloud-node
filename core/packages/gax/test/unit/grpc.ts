@@ -424,6 +424,20 @@ describe('grpc', () => {
         /Could not load the default credentials/,
       );
       assert.strictEqual(stubAuth.getUniverseDomain.callCount, 0);
+
+      stubAuth.getClient.resolves(new Compute({universeDomain: 'other.com'}));
+      stubAuth.getUniverseDomain.reset();
+      stubAuth.getUniverseDomain.resolves('other.com');
+      await assert.rejects(
+        // @ts-ignore
+        grpcClient.createStub(DummyStub, {
+          servicePath: 'foo.example.com',
+          port: 443,
+          universeDomain: 'example.com',
+        }),
+        /configured universe domain \(example\.com\) does not match.*\(other\.com\)/,
+      );
+      assert.strictEqual(stubAuth.getUniverseDomain.callCount, 1);
     });
 
     it('strips universeDomain before constructing GoogleAuth', async () => {

@@ -185,6 +185,19 @@ describe('createStub', () => {
       universeDomain: 'example.com',
     });
     assert.strictEqual(typeof passThroughStub.echo, 'function');
+
+    const explicitComputeClient = new GrpcClient({
+      auth: new GoogleAuth({
+        authClient: new Compute({universeDomain: 'other.com'}),
+      }),
+    });
+    await assert.rejects(
+      explicitComputeClient.createStub(echoService, {
+        ...stubOptions,
+        universeDomain: 'example.com',
+      }),
+      /configured universe domain \(example\.com\) does not match.*\(other\.com\)/,
+    );
   });
 
   it('uses GoogleAuth.getUniverseDomain() during fallback universe validation', async () => {
