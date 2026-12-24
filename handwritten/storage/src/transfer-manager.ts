@@ -36,6 +36,7 @@ import {isIPv4} from 'net';
 import {GCCL_GCS_CMD_KEY} from './nodejs-common/util.js';
 import {buildAsyncRetryOptions} from './storage-transport.js';
 import {
+  augmentError,
   assertUniverseDomain,
   encodeURI as encodeUriPath,
   fixedEncodeURIComponent,
@@ -591,9 +592,9 @@ export class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
       this.bucket.storage.retryOptions.autoRetry &&
       this.bucket.storage.retryOptions.retryableErrorFn!(err as GaxiosError)
     ) {
-      throw err;
+      throw augmentError(err);
     } else {
-      bail(err);
+      bail(augmentError(err));
     }
   }
 }

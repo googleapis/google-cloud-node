@@ -33,6 +33,7 @@ import {GCCL_GCS_CMD_KEY, decorateHeaders} from './nodejs-common/util.js';
 import {
   assertNoDotPathSegments,
   assertUniverseDomain,
+  augmentError,
   buildGoogleAuthOptions,
   isCustomEndpoint,
   normalizeUniverseDomain,
@@ -1168,7 +1169,7 @@ export class Upload extends Writable {
   // the response body.
   private async responseHandler(resp: GaxiosResponse) {
     if (resp.data.error) {
-      this.destroy(resp.data.error);
+      this.destroy(augmentError(resp.data.error));
       return;
     }
 
@@ -1227,7 +1228,7 @@ export class Upload extends Writable {
         err.errors = [resp?.data];
       }
 
-      this.destroy(err);
+      this.destroy(augmentError(err));
     } else if (this.isSuccessfulResponse(resp.status)) {
       const serverCrc32c = resp.data.crc32c;
       const serverMd5 = resp.data.md5Hash;
@@ -1415,13 +1416,17 @@ export class Upload extends Writable {
     }
 
     await assertUniverseDomain(this.authClient, this.universeDomain);
-    const res = await this.authClient.request<{error?: object}>(
-      combinedReqOpts,
-    );
-    if (res.data && res.data.error) {
-      throw res.data.error;
+    try {
+      const res = await this.authClient.request<{error?: object}>(
+        combinedReqOpts,
+      );
+      if (res.data && res.data.error) {
+        throw res.data.error;
+      }
+      return res;
+    } catch (e) {
+      throw augmentError(e);
     }
-    return res;
   }
 
   private async makeRequestStream(reqOpts: GaxiosOptions) {
@@ -1464,7 +1469,12 @@ export class Upload extends Writable {
       }
 
       await assertUniverseDomain(this.authClient, this.universeDomain);
-      const res = await this.authClient.request(combinedReqOpts);
+      let res: GaxiosResponse;
+      try {
+        res = await this.authClient.request(combinedReqOpts);
+      } catch (e) {
+        throw augmentError(e);
+      }
       const successfulRequest = await this.onResponse(res);
 
       return successfulRequest ? res : null;
