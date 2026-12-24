@@ -17,7 +17,7 @@ import {proxyquire} from 'google-test-utils';
 import assert from 'assert';
 import {describe, it, beforeEach, afterEach} from 'mocha';
 import {util, ServiceObject} from '../src/nodejs-common/index.js';
-import {HmacKeyMetadata, IdempotencyStrategy} from '../src/index.js';
+import {HmacKey, HmacKeyMetadata, IdempotencyStrategy} from '../src/index.js';
 
 const sandbox = sinon.createSandbox();
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -104,6 +104,49 @@ describe('HmacKey', () => {
       };
 
       hmacKey.setMetadata({accessId: ACCESS_ID}, done);
+    });
+  });
+
+  describe('setMetadata', () => {
+    it('should pass maxRetries: 0 based on etag and idempotencyStrategy without mutating shared autoRetry', async () => {
+      const storage = {
+        projectId: 'my-project',
+        retryOptions: {
+          autoRetry: true,
+          idempotencyStrategy: IdempotencyStrategy.RetryConditional,
+        },
+      };
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const realHmacKey = new HmacKey(storage as any, ACCESS_ID);
+
+      const seenMaxRetries: Array<number | undefined> = [];
+      sandbox
+        .stub(ServiceObject.prototype, 'setMetadata')
+        .callsFake(async (_metadata, opts) => {
+          assert.strictEqual(storage.retryOptions.autoRetry, true);
+          seenMaxRetries.push((opts as {maxRetries?: number})?.maxRetries);
+          return [{} as HmacKeyMetadata];
+        });
+
+      // RetryConditional: absent etag disables retries; present etag allows retries
+      await realHmacKey.setMetadata({state: 'INACTIVE'});
+      assert.strictEqual(storage.retryOptions.autoRetry, true);
+
+      await realHmacKey.setMetadata({state: 'INACTIVE', etag: 'test-etag'});
+      assert.strictEqual(storage.retryOptions.autoRetry, true);
+
+      // RetryAlways: absent etag still allows retries
+      storage.retryOptions.idempotencyStrategy =
+        IdempotencyStrategy.RetryAlways;
+      await realHmacKey.setMetadata({state: 'INACTIVE'});
+      assert.strictEqual(storage.retryOptions.autoRetry, true);
+
+      // RetryNever: even present etag disables retries
+      storage.retryOptions.idempotencyStrategy = IdempotencyStrategy.RetryNever;
+      await realHmacKey.setMetadata({state: 'INACTIVE', etag: 'test-etag'});
+      assert.strictEqual(storage.retryOptions.autoRetry, true);
+
+      assert.deepStrictEqual(seenMaxRetries, [0, undefined, undefined, 0]);
     });
   });
 });
