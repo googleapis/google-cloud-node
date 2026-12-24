@@ -89,6 +89,9 @@ describe('Transfer Manager', () => {
         isDirectory: () => {
           return false;
         },
+        isSymbolicLink: () => {
+          return false;
+        },
       } as Stats);
     });
 
@@ -192,6 +195,142 @@ describe('Transfer Manager', () => {
       await transferManager.uploadManyFiles(paths, {
         customDestinationBuilder: transformationFunc,
       });
+    });
+  });
+
+  describe('uploadManyFiles symbolic links', () => {
+    let tempRoot: string | undefined;
+    const dirLinkType = process.platform === 'win32' ? 'junction' : 'dir';
+
+    async function createFileSymlinkIfPermitted(
+      targetPath: string,
+      linkPath: string,
+    ): Promise<boolean> {
+      try {
+        await fsp.symlink(targetPath, linkPath, 'file');
+        return true;
+      } catch (err) {
+        if (
+          process.platform !== 'win32' ||
+          (err as NodeJS.ErrnoException).code !== 'EPERM'
+        ) {
+          throw err;
+        }
+        // File symbolic links may require elevated privileges on Windows;
+        // directory junctions still verify symbolic link skipping.
+        return false;
+      }
+    }
+
+    beforeEach(async () => {
+      tempRoot = await fsp.mkdtemp(path.join(tmpdir(), 'tm-upload-'));
+    });
+
+    afterEach(async () => {
+      if (tempRoot) {
+        await fsp.rm(tempRoot, {recursive: true, force: true});
+        tempRoot = undefined;
+      }
+    });
+
+    it('should skip symbolic links when uploading a directory', async () => {
+      const uploadDir = path.join(tempRoot!, 'upload');
+      const nestedDir = path.join(uploadDir, 'nested');
+      const externalDir = path.join(tempRoot!, 'external');
+      await fsp.mkdir(nestedDir, {recursive: true});
+      await fsp.mkdir(externalDir);
+
+      const regularFile = path.join(uploadDir, 'regular.txt');
+      const nestedRegularFile = path.join(nestedDir, 'nested-regular.txt');
+      const targetFile = path.join(externalDir, 'target.txt');
+      const nestedExternalFile = path.join(externalDir, 'nested.txt');
+      await fsp.writeFile(regularFile, 'example-content');
+      await fsp.writeFile(nestedRegularFile, 'example-nested-regular');
+      await fsp.writeFile(targetFile, 'example-target');
+      await fsp.writeFile(nestedExternalFile, 'example-nested');
+
+      const linkedFile = path.join(uploadDir, 'linked-file.txt');
+      const linkedDir = path.join(uploadDir, 'linked-dir');
+      await fsp.symlink(externalDir, linkedDir, dirLinkType);
+      await createFileSymlinkIfPermitted(targetFile, linkedFile);
+
+      const uploadedPaths: string[] = [];
+      sandbox.stub(bucket, 'upload').callsFake(filePath => {
+        uploadedPaths.push(filePath);
+        return Promise.resolve([{name: filePath}]);
+      });
+
+      const result = await transferManager.uploadManyFiles(uploadDir);
+      assert.deepStrictEqual(
+        uploadedPaths.sort(),
+        [regularFile, nestedRegularFile].sort(),
+      );
+      assert.strictEqual(result.length, 2);
+    });
+
+    it('should skip a top-level symbolic link directory', async () => {
+      const externalDir = path.join(tempRoot!, 'external');
+      await fsp.mkdir(externalDir);
+      await fsp.writeFile(
+        path.join(externalDir, 'target.txt'),
+        'example-target',
+      );
+
+      const linkedDir = path.join(tempRoot!, 'linked-dir');
+      await fsp.symlink(externalDir, linkedDir, dirLinkType);
+
+      const uploadStub = sandbox.stub(bucket, 'upload');
+
+      const directResult = await transferManager.uploadManyFiles(linkedDir);
+      const trailingSepResult = await transferManager.uploadManyFiles(
+        `${linkedDir}${path.sep}`,
+      );
+
+      if (process.platform !== 'win32') {
+        const regularDir = path.join(tempRoot!, 'backslash-dir');
+        const backslashLink = path.join(tempRoot!, 'backslash-dir\\');
+        await fsp.mkdir(regularDir);
+        await fsp.symlink(externalDir, backslashLink, dirLinkType);
+        const backslashResult =
+          await transferManager.uploadManyFiles(backslashLink);
+        assert.deepStrictEqual(backslashResult, []);
+      }
+
+      assert.strictEqual(uploadStub.callCount, 0);
+      assert.deepStrictEqual(directResult, []);
+      assert.deepStrictEqual(trailingSepResult, []);
+    });
+
+    it('should skip symbolic links in a file path list', async () => {
+      const externalDir = path.join(tempRoot!, 'external');
+      await fsp.mkdir(externalDir);
+      const regularFile = path.join(tempRoot!, 'regular.txt');
+      const targetFile = path.join(externalDir, 'target.txt');
+      await fsp.writeFile(regularFile, 'example-content');
+      await fsp.writeFile(targetFile, 'example-target');
+
+      const linkedDir = path.join(tempRoot!, 'linked-dir');
+      const linkedFile = path.join(tempRoot!, 'linked-file.txt');
+      await fsp.symlink(externalDir, linkedDir, dirLinkType);
+      const hasFileSymlink = await createFileSymlinkIfPermitted(
+        targetFile,
+        linkedFile,
+      );
+
+      const uploadedPaths: string[] = [];
+      sandbox.stub(bucket, 'upload').callsFake(filePath => {
+        uploadedPaths.push(filePath);
+        return Promise.resolve([{name: filePath}]);
+      });
+
+      const filePaths = [
+        ...(hasFileSymlink ? [linkedFile] : []),
+        linkedDir,
+        regularFile,
+      ];
+      const result = await transferManager.uploadManyFiles(filePaths);
+      assert.deepStrictEqual(uploadedPaths, [regularFile]);
+      assert.strictEqual(result.length, 1);
     });
   });
 

@@ -630,9 +630,14 @@ export class TransferManager {
    * Upload multiple files in parallel to the bucket. This is a convenience method
    * that utilizes {@link Bucket#upload} to perform the upload.
    *
+   * Symbolic links (including top-level directory symbolic links, nested
+   * symbolic links encountered during directory traversal, and symbolic links
+   * provided in a file path array) are skipped and omitted from the returned
+   * {@link UploadResponse} array.
+   *
    * @param {array | string} [filePathsOrDirectory] An array of fully qualified paths to the files or a directory name.
-   * If a directory name is provided, the directory will be recursively walked and all files will be added to the upload list.
-   * to be uploaded to the bucket
+   * If a directory name is provided, the directory will be recursively walked and all files will be added to the upload list
+   * to be uploaded to the bucket.
    * @param {UploadManyFilesOptions} [options] Configuration options.
    * @returns {Promise<UploadResponse[]>}
    *
@@ -679,10 +684,21 @@ export class TransferManager {
     const promises: Promise<UploadResponse>[] = [];
     let allPaths: string[] = [];
     if (!Array.isArray(filePathsOrDirectory)) {
-      for await (const curPath of this.getPathsFromDirectory(
-        filePathsOrDirectory,
-      )) {
-        allPaths.push(curPath);
+      const parsedRoot = path.parse(filePathsOrDirectory).root;
+      const trailingSepPattern =
+        process.platform === 'win32' ? /[\\/]+$/ : /\/+$/;
+      const trimmedPath = filePathsOrDirectory.replace(trailingSepPattern, '');
+      const rootPath =
+        trimmedPath.length > parsedRoot.length
+          ? trimmedPath
+          : parsedRoot || filePathsOrDirectory;
+      const rootStat = await fsp.lstat(rootPath);
+      if (!rootStat.isSymbolicLink()) {
+        for await (const curPath of this.getPathsFromDirectory(
+          filePathsOrDirectory,
+        )) {
+          allPaths.push(curPath);
+        }
       }
     } else {
       allPaths = filePathsOrDirectory;
@@ -690,7 +706,7 @@ export class TransferManager {
 
     for (const filePath of allPaths) {
       const stat = await fsp.lstat(filePath);
-      if (stat.isDirectory()) {
+      if (stat.isDirectory() || stat.isSymbolicLink()) {
         continue;
       }
 
@@ -1174,10 +1190,15 @@ export class TransferManager {
       withFileTypes: true,
     });
     for (const curFileOrDirectory of filesAndSubdirectories) {
+      if (curFileOrDirectory.isSymbolicLink()) {
+        continue;
+      }
       const fullPath = path.join(directory, curFileOrDirectory.name);
-      curFileOrDirectory.isDirectory()
-        ? yield* this.getPathsFromDirectory(fullPath)
-        : yield fullPath;
+      if (curFileOrDirectory.isDirectory()) {
+        yield* this.getPathsFromDirectory(fullPath);
+      } else {
+        yield fullPath;
+      }
     }
   }
 }
