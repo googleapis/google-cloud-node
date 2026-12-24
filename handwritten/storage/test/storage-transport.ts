@@ -31,8 +31,10 @@ import sinon, {createSandbox} from 'sinon';
 import assert from 'assert';
 import {GCCL_GCS_CMD_KEY} from '../src/nodejs-common/util.js';
 import {
+  EXPLICIT_IDEMPOTENCY_STRATEGY,
   IdempotencyStrategy,
   RETRYABLE_ERR_FN_DEFAULT,
+  RetryOptionsInternal,
   Storage,
 } from '../src/storage.js';
 import {
@@ -589,6 +591,286 @@ describe('Storage Transport', () => {
         },
       );
     });
+
+    it('should handle default, explicit, and implicit-symbol RetryConditional strategies per request', async () => {
+      const requestStub = authClientStub.request as sinon.SinonStub;
+      requestStub.resolves({data: {}, headers: new Map()});
+
+      const makeTransport = (retryOptions: RetryOptionsInternal) =>
+        new StorageTransport({
+          apiEndpoint: baseUrl,
+          baseUrl,
+          authClient: authClientStub,
+          projectId: 'project-id',
+          retryOptions: {
+            maxRetries: 3,
+            retryDelayMultiplier: 2,
+            maxRetryDelay: 100,
+            totalTimeout: 1000,
+            retryableErrorFn: RETRYABLE_ERR_FN_DEFAULT,
+            ...retryOptions,
+          },
+          scopes: ['https://www.googleapis.com/auth/cloud-platform'],
+          packageJson: {name: 'test-package', version: '1.0.0'},
+        });
+
+      const explicitTransport = makeTransport({
+        idempotencyStrategy: IdempotencyStrategy.RetryConditional,
+      });
+      const implicitSymbolTransport = makeTransport({
+        idempotencyStrategy: IdempotencyStrategy.RetryConditional,
+        [EXPLICIT_IDEMPOTENCY_STRATEGY]: false,
+      });
+
+      const checkShouldRetry = async (
+        t: StorageTransport,
+        reqOpts: StorageRequestOptions,
+      ) => {
+        requestStub.resetHistory();
+        await t.makeRequest(reqOpts);
+        const callArgs = requestStub.getCall(0).args[0];
+        return {
+          callArgs,
+          shouldRetry: callArgs.retryConfig.shouldRetry({
+            response: {status: 503},
+            config: callArgs,
+          } as unknown as GaxiosError),
+        };
+      };
+
+      const objectOps: StorageRequestOptions[] = [
+        {method: 'DELETE', url: '/storage/v1/b/bucket/o/object'},
+        {method: 'PATCH', url: '/storage/v1/b/bucket/o/object'},
+        {method: 'POST', url: '/upload/storage/v1/b/bucket/o'},
+      ];
+
+      for (const reqOpts of objectOps) {
+        const defaultRes = await checkShouldRetry(transport, reqOpts);
+        assert.strictEqual(defaultRes.callArgs.explicitRetryConditional, false);
+        assert.strictEqual(defaultRes.shouldRetry, true);
+
+        const explicitRes = await checkShouldRetry(explicitTransport, reqOpts);
+        assert.strictEqual(explicitRes.callArgs.explicitRetryConditional, true);
+        assert.strictEqual(explicitRes.shouldRetry, false);
+      }
+
+      // Bucket PATCH without preconditions still does not retry by default
+      const bucketPatchRes = await checkShouldRetry(transport, {
+        method: 'PATCH',
+        url: '/storage/v1/b/bucket',
+      });
+      assert.strictEqual(bucketPatchRes.shouldRetry, false);
+
+      // Passing explicit symbol false preserves default retries (matches new Storage())
+      const implicitRes = await checkShouldRetry(implicitSymbolTransport, {
+        method: 'DELETE',
+        url: '/storage/v1/b/bucket/o/object',
+      });
+      assert.strictEqual(implicitRes.callArgs.explicitRetryConditional, false);
+      assert.strictEqual(implicitRes.shouldRetry, true);
+
+      // Explicit RetryConditional with a precondition still retries
+      const precondRes = await checkShouldRetry(explicitTransport, {
+        method: 'DELETE',
+        url: '/storage/v1/b/bucket/o/object',
+        queryParameters: {ifGenerationMatch: 1},
+      });
+      assert.strictEqual(precondRes.callArgs.explicitRetryConditional, true);
+      assert.strictEqual(precondRes.callArgs.hasPrecondition, true);
+      assert.strictEqual(precondRes.shouldRetry, true);
+    });
+
+    it('should convert 404 to 204 only on retried object DELETE, preserve Fetch headers, disable nested retries, and enforce maxRetries', async () => {
+      const makeError = (status: number, config: GaxiosOptionsPrepared) => {
+        const err = new GaxiosError(`HTTP ${status}`, config, {
+          status,
+          statusText: `HTTP ${status}`,
+          headers: new Headers({'x-test': 'from-error'}),
+          data: {},
+          config,
+        } as unknown as GaxiosResponse);
+        err.status = status;
+        return err;
+      };
+
+      const outerGaxios = new Gaxios();
+      const innerGaxios = new Gaxios();
+      const outcomes: Array<number | {resolveResponse: GaxiosResponse}> = [];
+      let innerCalls = 0;
+      sandbox.stub(innerGaxios, 'request').callsFake(async opts => {
+        innerCalls++;
+        assert.strictEqual(opts?.retry, false);
+        assert.strictEqual(opts?.retryConfig, undefined);
+        const next = outcomes.shift() ?? 404;
+        if (typeof next === 'object') {
+          return next.resolveResponse;
+        }
+        throw makeError(next, opts as GaxiosOptionsPrepared);
+      });
+
+      let seenRetryErrParams: unknown;
+      const customTransport = new StorageTransport({
+        apiEndpoint: baseUrl,
+        baseUrl,
+        authClient: authClientStub,
+        gaxiosInstance: innerGaxios,
+        projectId: 'project-id',
+        retryOptions: {
+          maxRetries: 2,
+          retryDelayMultiplier: 0.001,
+          maxRetryDelay: 1,
+          totalTimeout: 1000,
+          retryableErrorFn: (err: GaxiosError) => {
+            seenRetryErrParams = err?.config?.params;
+            return RETRYABLE_ERR_FN_DEFAULT(err);
+          },
+        },
+        scopes: ['https://www.googleapis.com/auth/cloud-platform'],
+        packageJson: {name: 'test-package', version: '1.0.0'},
+      });
+
+      const requestStub = authClientStub.request as sinon.SinonStub;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      requestStub.callsFake(async (opts: any) => outerGaxios.request(opts));
+
+      // 2-attempt retry on object DELETE (503 -> 404 error) with queryParameters preserves err.config.params and resolves 204 with ok: true
+      outcomes.push(503, 404);
+      innerCalls = 0;
+      seenRetryErrParams = undefined;
+      const resp = await customTransport.makeRequest({
+        method: 'DELETE',
+        url: '/storage/v1/b/bucket/o/object',
+        queryParameters: {userProject: 'proj-1'},
+      });
+      assert.strictEqual(resp.status, 204);
+      assert.strictEqual(resp.ok, true);
+      assert.strictEqual(resp.headers.get('x-test'), 'from-error');
+      assert.deepStrictEqual(seenRetryErrParams, {userProject: 'proj-1'});
+      assert.strictEqual(innerCalls, 2);
+
+      // Retried 404 resolved as Fetch Response (non-enumerable headers/ok getters) preserves headers, ok, & config
+      const fetchResp = new Response('', {
+        status: 404,
+        headers: {'x-test': 'from-fetch'},
+      }) as unknown as GaxiosResponse;
+      outcomes.push(503, {resolveResponse: fetchResp});
+      innerCalls = 0;
+      const respFromTry = await customTransport.makeRequest({
+        method: 'DELETE',
+        url: '/storage/v1/b/bucket/o/object',
+      });
+      assert.strictEqual(respFromTry.status, 204);
+      assert.strictEqual(respFromTry.ok, true);
+      assert.strictEqual(respFromTry.headers.get('x-test'), 'from-fetch');
+      assert.ok(respFromTry.config);
+      assert.strictEqual(innerCalls, 2);
+
+      // Initial 404 on object DELETE rejects with 404
+      outcomes.push(404);
+      innerCalls = 0;
+      await assert.rejects(
+        customTransport.makeRequest({
+          method: 'DELETE',
+          url: '/storage/v1/b/bucket/o/object',
+        }),
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (err: any) => err.code === 404,
+      );
+      assert.strictEqual(innerCalls, 1);
+
+      // Retried 404 on GET or bucket DELETE must NOT be converted to 204
+      for (const reqOpts of [
+        {method: 'GET', url: '/storage/v1/b/bucket/o/object'},
+        {method: 'DELETE', url: '/storage/v1/b/bucket'},
+      ] as StorageRequestOptions[]) {
+        outcomes.push(503, 404);
+        innerCalls = 0;
+        await assert.rejects(
+          customTransport.makeRequest(reqOpts),
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (err: any) => err.code === 404,
+        );
+        assert.strictEqual(innerCalls, 2);
+      }
+
+      // reqOpts.maxRetries: 0 disables retries (1 attempt only)
+      outcomes.push(503, 200);
+      innerCalls = 0;
+      await assert.rejects(
+        customTransport.makeRequest({
+          method: 'DELETE',
+          url: '/storage/v1/b/bucket/o/object',
+          maxRetries: 0,
+        }),
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (err: any) => err.code === 503,
+      );
+      assert.strictEqual(innerCalls, 1);
+
+      // Retry exhaustion stops after maxRetries + 1 attempts (1 initial + 2 retries = 3)
+      outcomes.length = 0;
+      outcomes.push(503, 503, 503, 503);
+      innerCalls = 0;
+      await assert.rejects(
+        customTransport.makeRequest({
+          method: 'DELETE',
+          url: '/storage/v1/b/bucket/o/object',
+        }),
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (err: any) => err.code === 503,
+      );
+      assert.strictEqual(innerCalls, 3);
+
+      // Simulated 401/403 token-refresh replay (no retry) returning 404 rejects with 404
+      outcomes.length = 0;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      requestStub.callsFake(async (opts: any) => {
+        try {
+          return await opts.adapter(opts, () => Promise.resolve({}));
+        } catch {
+          return opts.adapter(opts, () => Promise.resolve({}));
+        }
+      });
+      outcomes.push(401, 404);
+      innerCalls = 0;
+      await assert.rejects(
+        customTransport.makeRequest({
+          method: 'DELETE',
+          url: '/storage/v1/b/bucket/o/object',
+        }),
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (err: any) => err.code === 404,
+      );
+      assert.strictEqual(innerCalls, 2);
+
+      // shouldRetry caps via Math.max(currentRetryAttempt, retryCount) even if currentRetryAttempt stays 0
+      requestStub.resetHistory();
+      requestStub.resolves({data: {}, headers: new Map()});
+      await customTransport.makeRequest({
+        method: 'DELETE',
+        url: '/storage/v1/b/bucket/o/object',
+      });
+      const callArgs = requestStub.getCall(0).args[0];
+      const errWithZeroAttempt = {
+        response: {status: 503},
+        config: {
+          ...callArgs,
+          retryConfig: {...callArgs.retryConfig, currentRetryAttempt: 0},
+        },
+      } as unknown as GaxiosError;
+      assert.strictEqual(
+        callArgs.retryConfig.shouldRetry(errWithZeroAttempt),
+        true,
+      );
+      assert.strictEqual(
+        callArgs.retryConfig.shouldRetry(errWithZeroAttempt),
+        true,
+      );
+      assert.strictEqual(
+        callArgs.retryConfig.shouldRetry(errWithZeroAttempt),
+        false,
+      );
+    });
   });
 
   describe('universe domain', () => {
@@ -977,6 +1259,12 @@ describe('Storage Transport', () => {
       assert.strictEqual(retryConfig.shouldRetry!(mkHttpErr(1)), true);
       assert.strictEqual(retryConfig.shouldRetry!(mkHttpErr(2)), false);
 
+      const netRetryConfig = buildGaxiosRetryConfig({
+        maxRetries: 2,
+        maxRetryDelay: 64,
+        totalTimeout: 600,
+        retryableErrorFn: RETRYABLE_ERR_FN_DEFAULT,
+      });
       const mkNetErr = (attempt: number) =>
         ({
           code: 'ECONNREFUSED',
@@ -992,8 +1280,8 @@ describe('Storage Transport', () => {
           },
         }) as unknown as GaxiosError;
 
-      assert.strictEqual(retryConfig.shouldRetry!(mkNetErr(0)), true);
-      assert.strictEqual(retryConfig.shouldRetry!(mkNetErr(1)), false);
+      assert.strictEqual(netRetryConfig.shouldRetry!(mkNetErr(0)), true);
+      assert.strictEqual(netRetryConfig.shouldRetry!(mkNetErr(1)), false);
     });
 
     it('should stop retrying once totalTimeout has elapsed or is zero', () => {
@@ -1559,12 +1847,16 @@ describe('Storage Transport', () => {
       }
     });
 
-    it('should send only 1 HTTP request for unguarded simple uploads and RetryNever on 503', async () => {
+    it('should send only 1 HTTP request for unguarded simple uploads under explicit RetryConditional and RetryNever on 503', async () => {
       const storage = new Storage({
         projectId: 'p',
         authClient: createAuthClient(),
         apiEndpoint: endpoint,
-        retryOptions: {maxRetries: 2, maxRetryDelay: 0},
+        retryOptions: {
+          maxRetries: 2,
+          maxRetryDelay: 0,
+          idempotencyStrategy: IdempotencyStrategy.RetryConditional,
+        },
       });
 
       // Unguarded File#save({resumable: false}) under RetryConditional
@@ -1828,6 +2120,7 @@ describe('Storage Transport', () => {
         retryOptions: {
           maxRetries: 2,
           maxRetryDelay: 0,
+          idempotencyStrategy: IdempotencyStrategy.RetryConditional,
         },
       });
 

@@ -3856,6 +3856,32 @@ describe('resumable-upload', () => {
         },
       };
 
+      it('should fall back to reqOpts config when resp.config is missing', async () => {
+        up.getRetryDelay = () => 1;
+        up.retryOptions.retryableErrorFn = RETRYABLE_ERR_FN_DEFAULT;
+        const respWithoutConfig = {
+          status: 503,
+          statusText: 'Service Unavailable',
+          data: 'unavailable',
+        };
+        const reqOpts = {
+          method: 'POST',
+          url: `${BASE_URI}/${BUCKET}/o`,
+        };
+
+        // Without fallback config, RETRYABLE_ERR_FN_DEFAULT fails closed
+        assert.strictEqual(up.onResponse(respWithoutConfig), true);
+        assert.strictEqual(up.numRetries, 0);
+
+        // With fallback reqOpts config via makeRequestStream/onResponse, retry runs
+        up.authClient = {
+          request: async () => respWithoutConfig,
+        };
+        const res = await up.makeRequestStream(reqOpts);
+        assert.strictEqual(res, null);
+        assert.strictEqual(up.numRetries, 1);
+      });
+
       it('should increase the retry count if less than limit', () => {
         up.getRetryDelay = () => 1;
         assert.strictEqual(up.numRetries, 0);

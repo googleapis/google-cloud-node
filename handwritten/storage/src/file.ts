@@ -32,6 +32,7 @@ import {randomUUID} from 'crypto';
 import {
   ExceptionMessages,
   IdempotencyStrategy,
+  isExplicitRetryConditional,
   PreconditionOptions,
   Storage,
 } from './storage.js';
@@ -1284,12 +1285,19 @@ class File extends ServiceObject<File, FileMetadata> {
    */
   private shouldRetryBasedOnPreconditionAndIdempotencyStrat(
     options?: PreconditionOptions,
+    defaultRetryAlways = false,
   ): boolean {
+    const isConditional = defaultRetryAlways
+      ? isExplicitRetryConditional(this.storage.retryOptions)
+      : this.storage.retryOptions.idempotencyStrategy ===
+        IdempotencyStrategy.RetryConditional;
+    const hasGenerationPin =
+      defaultRetryAlways && this.generation !== undefined;
     return !(
       (options?.ifGenerationMatch === undefined &&
         this.instancePreconditionOpts?.ifGenerationMatch === undefined &&
-        this.storage.retryOptions.idempotencyStrategy ===
-          IdempotencyStrategy.RetryConditional) ||
+        !hasGenerationPin &&
+        isConditional) ||
       this.storage.retryOptions.idempotencyStrategy ===
         IdempotencyStrategy.RetryNever
     );
@@ -2065,18 +2073,6 @@ class File extends ServiceObject<File, FileMetadata> {
     callback =
       typeof optionsOrCallback === 'function' ? optionsOrCallback : callback;
 
-    const retryOptions = {...this.storage.retryOptions};
-    if (
-      (options?.preconditionOpts?.ifGenerationMatch === undefined &&
-        this.instancePreconditionOpts?.ifGenerationMatch === undefined &&
-        this.storage.retryOptions.idempotencyStrategy ===
-          IdempotencyStrategy.RetryConditional) ||
-      this.storage.retryOptions.idempotencyStrategy ===
-        IdempotencyStrategy.RetryNever
-    ) {
-      retryOptions.autoRetry = false;
-    }
-
     resumableUpload.createURI(
       {
         authClient: this.storage.storageTransport.authClient,
@@ -2093,7 +2089,15 @@ class File extends ServiceObject<File, FileMetadata> {
         private: options.private,
         public: options.public,
         userProject: options.userProject || this.userProject,
-        retryOptions,
+        retryOptions: {
+          ...this.storage.retryOptions,
+          autoRetry: this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(
+            options?.preconditionOpts,
+            true,
+          )
+            ? this.storage.retryOptions.autoRetry
+            : false,
+        },
         params: options?.preconditionOpts || this.instancePreconditionOpts,
         universeDomain: this.bucket.storage.universeDomain,
         useAuthWithCustomEndpoint: this.storage.useAuthWithCustomEndpoint,
@@ -4543,34 +4547,38 @@ class File extends ServiceObject<File, FileMetadata> {
     );
     if (validationError) return validationError;
 
-    let maxRetries = this.storage.retryOptions.maxRetries;
-    if (
-      !this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(
+    const allowRetry =
+      this.storage.retryOptions.autoRetry !== false &&
+      this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(
         options?.preconditionOpts,
-      )
-    ) {
-      maxRetries = 0;
-    }
-    const persistentInvocationId = randomUUID();
-    const isRetryableData =
+        true,
+      );
+    const isSimpleUpload = options.resumable === false;
+    const isReplayableData =
       typeof data === 'string' ||
       Buffer.isBuffer(data) ||
       data instanceof Uint8Array ||
       typeof data === 'function';
     // For resumable uploads (`resumable !== false`), Upload handles its own
-    // session/chunk retries; only let outer AsyncRetry retry simple uploads.
-    const outerMaxRetries = options.resumable === false ? maxRetries : 0;
+    // session/chunk retries; only let outer AsyncRetry retry replayable simple uploads.
+    const outerRetries =
+      allowRetry && isSimpleUpload && isReplayableData
+        ? this.storage.retryOptions.maxRetries
+        : 0;
+    const innerMaxRetries =
+      !allowRetry || (isSimpleUpload && isReplayableData) ? 0 : undefined;
     const asyncRetryOptions = buildAsyncRetryOptions(
       this.storage.retryOptions,
-      outerMaxRetries,
+      outerRetries,
     );
+    const persistentInvocationId = randomUUID();
     const returnValue = AsyncRetry(async (bail: (err: Error) => void) => {
       return new Promise<void>((resolve, reject) => {
         const writable = this.createWriteStream({
           ...options,
           invocationId: persistentInvocationId,
-          ...(options.resumable === false && isRetryableData
-            ? {maxRetries: 0}
+          ...(innerMaxRetries !== undefined
+            ? {maxRetries: innerMaxRetries}
             : {}),
         } as CreateWriteStreamOptionsInternal);
 
@@ -4806,15 +4814,14 @@ class File extends ServiceObject<File, FileMetadata> {
     options: CreateResumableUploadOptions = {},
   ): void {
     options.metadata ??= {};
-
-    const retryOptions = {...this.storage.retryOptions};
-    if (
-      !this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(
+    const internalOptions = options as CreateWriteStreamOptionsInternal;
+    const allowRetry =
+      internalOptions.maxRetries !== 0 &&
+      this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(
         options.preconditionOpts,
-      )
-    ) {
-      retryOptions.autoRetry = false;
-    }
+        true,
+      );
+
     const cfg = {
       authClient: this.storage.storageTransport.authClient,
       apiEndpoint: this.storage.apiEndpoint,
@@ -4831,7 +4838,13 @@ class File extends ServiceObject<File, FileMetadata> {
       public: options.public,
       uri: options.uri,
       userProject: options.userProject || this.userProject,
-      retryOptions,
+      retryOptions: {
+        ...this.storage.retryOptions,
+        ...(internalOptions.maxRetries !== undefined
+          ? {maxRetries: internalOptions.maxRetries}
+          : {}),
+        autoRetry: allowRetry ? this.storage.retryOptions.autoRetry : false,
+      },
       params: options?.preconditionOpts || this.instancePreconditionOpts,
       chunkSize: options?.chunkSize,
       highWaterMark: options?.highWaterMark,
@@ -4937,11 +4950,10 @@ class File extends ServiceObject<File, FileMetadata> {
     }
 
     if (
-      (reqOpts.queryParameters?.ifGenerationMatch === undefined &&
-        this.storage?.retryOptions?.idempotencyStrategy ===
-          IdempotencyStrategy.RetryConditional) ||
-      this.storage?.retryOptions?.idempotencyStrategy ===
-        IdempotencyStrategy.RetryNever
+      !this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(
+        reqOpts.queryParameters as PreconditionOptions,
+        true,
+      )
     ) {
       reqOpts.maxRetries = 0;
     }
@@ -5005,32 +5017,28 @@ class File extends ServiceObject<File, FileMetadata> {
     }
 
     if (
-      typeof coreOpts === 'object' &&
-      coreOpts?.reqOpts?.qs?.ifGenerationMatch === undefined &&
-      coreOpts?.reqOpts?.queryParameters?.ifGenerationMatch === undefined &&
-      this.instancePreconditionOpts?.ifGenerationMatch === undefined &&
-      localPreconditionOptions?.ifGenerationMatch === undefined &&
-      methodType === AvailableServiceObjectMethods.delete &&
-      this.storage.retryOptions.idempotencyStrategy ===
-        IdempotencyStrategy.RetryConditional
+      !isExplicitRetryConditional(this.storage.retryOptions) ||
+      typeof coreOpts !== 'object'
     ) {
-      return true;
+      return false;
     }
 
-    if (
-      typeof coreOpts === 'object' &&
-      coreOpts?.reqOpts?.qs?.ifMetagenerationMatch === undefined &&
-      coreOpts?.reqOpts?.queryParameters?.ifMetagenerationMatch === undefined &&
-      this.instancePreconditionOpts?.ifMetagenerationMatch === undefined &&
-      localPreconditionOptions?.ifMetagenerationMatch === undefined &&
-      methodType === AvailableServiceObjectMethods.setMetadata &&
-      this.storage.retryOptions.idempotencyStrategy ===
-        IdempotencyStrategy.RetryConditional
-    ) {
-      return true;
+    const preconditionKey =
+      methodType === AvailableServiceObjectMethods.delete
+        ? 'ifGenerationMatch'
+        : methodType === AvailableServiceObjectMethods.setMetadata
+          ? 'ifMetagenerationMatch'
+          : undefined;
+    if (!preconditionKey) {
+      return false;
     }
 
-    return false;
+    return (
+      coreOpts?.reqOpts?.queryParameters?.[preconditionKey] === undefined &&
+      coreOpts?.reqOpts?.qs?.[preconditionKey] === undefined &&
+      this.instancePreconditionOpts?.[preconditionKey] === undefined &&
+      localPreconditionOptions?.[preconditionKey] === undefined
+    );
   }
 
   disableAutoRetryConditionallyIdempotent_(

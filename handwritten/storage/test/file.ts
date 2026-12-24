@@ -41,6 +41,7 @@ import {
   GetSignedUrlConfig,
   MoveOptions,
   RequestError,
+  SaveOptions,
   SetFileMetadataOptions,
   STORAGE_POST_POLICY_BASE_URL,
   CreateWriteStreamOptionsInternal,
@@ -51,12 +52,17 @@ import {
   Readable,
   Stream,
   Transform,
+  Writable,
   pipeline,
 } from 'stream';
 import * as crypto from 'crypto';
 import duplexify from 'duplexify';
 import {GCCL_GCS_CMD_KEY} from '../src/nodejs-common/util.js';
-import {ExceptionMessages, IdempotencyStrategy} from '../src/storage.js';
+import {
+  ExceptionMessages,
+  IdempotencyStrategy,
+  RetryOptions,
+} from '../src/storage.js';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as tmp from 'tmp';
@@ -120,6 +126,7 @@ describe('File', () => {
   // md5 hash of 'test data'
   const MD5_HASH = '63M6AMDJ0zbmVpGjerVCkw==';
 
+  let defaultRetryableErrorFn: RetryOptions['retryableErrorFn'];
   let savedSuiteUniverseEnv: string | undefined;
   let savedUniverseEnv: string | undefined;
 
@@ -128,6 +135,7 @@ describe('File', () => {
     delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
     sandbox = createSandbox();
     STORAGE = new Storage({projectId: PROJECT_ID});
+    defaultRetryableErrorFn = STORAGE.retryOptions.retryableErrorFn;
     storageTransport = sandbox.createStubInstance(StorageTransport);
     STORAGE.storageTransport = storageTransport;
     ProxiedFile = proxyquire('../src/file.js', {
@@ -147,6 +155,10 @@ describe('File', () => {
   beforeEach(() => {
     savedUniverseEnv = process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
     delete process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN;
+    STORAGE.retryOptions.autoRetry = true;
+    STORAGE.retryOptions.maxRetries = 3;
+    STORAGE.retryOptions.retryableErrorFn = defaultRetryableErrorFn;
+    STORAGE.retryOptions.idempotencyStrategy = undefined;
     BUCKET = new Bucket(STORAGE, 'bucket-name');
 
     file = new File(BUCKET, FILE_NAME);
@@ -428,6 +440,133 @@ describe('File', () => {
           assert.strictEqual(localStorage.retryOptions.autoRetry, true);
           done();
         });
+      });
+
+      it('should keep retries enabled by default, pass local maxRetries: 0 when RetryConditional is explicit unless top-level/instance precondition is set, and cover disableAutoRetryConditionallyIdempotent_', async () => {
+        const captured: StorageRequestOptions[] = [];
+        STORAGE.storageTransport.makeRequest = sandbox
+          .stub()
+          .callsFake((reqOpts, cb) => {
+            captured.push(reqOpts);
+            assert.strictEqual(file.storage.retryOptions.autoRetry, true);
+            const resp = {status: 204, data: ''};
+            if (cb) cb(null, resp.data, resp);
+            return Promise.resolve(resp);
+          });
+
+        // Default implicit RetryConditional: retries enabled without preconditions
+        await file.delete();
+        assert.strictEqual(captured[0].maxRetries, undefined);
+
+        // Explicit RetryConditional: unpreconditioned and nested preconditionOpts disable retries
+        file.storage.retryOptions.idempotencyStrategy =
+          IdempotencyStrategy.RetryConditional;
+        await file.delete();
+        assert.strictEqual(captured[1].maxRetries, 0);
+        assert.strictEqual(captured[1].queryParameters?.maxRetries, undefined);
+
+        await file.delete({
+          preconditionOpts: {ifGenerationMatch: 0},
+        } as unknown as Record<string, unknown>);
+        assert.strictEqual(captured[2].maxRetries, 0);
+
+        // Top-level precondition keeps retries enabled
+        await file.delete({ifGenerationMatch: 0});
+        assert.strictEqual(captured[3].maxRetries, undefined);
+
+        // Instance precondition on File keeps retries enabled without call options
+        const instancePrecondFile = new File(BUCKET, 'instance-precond-file', {
+          preconditionOpts: {ifGenerationMatch: 0},
+        });
+        await instancePrecondFile.delete();
+        assert.strictEqual(captured[4].maxRetries, undefined);
+
+        // Direct disableAutoRetryConditionallyIdempotent_ checks
+        const directFile = new File(BUCKET, 'direct-file');
+        const directMethods = (
+          directFile as unknown as {
+            methods: {delete: unknown; setMetadata: unknown};
+          }
+        ).methods;
+        directFile.disableAutoRetryConditionallyIdempotent_(
+          directMethods.delete,
+          AvailableServiceObjectMethods.delete,
+          {preconditionOpts: {ifGenerationMatch: 0}} as unknown as Record<
+            string,
+            unknown
+          >,
+        );
+        assert.strictEqual(STORAGE.retryOptions.autoRetry, false);
+
+        STORAGE.retryOptions.autoRetry = true;
+        directFile.disableAutoRetryConditionallyIdempotent_(
+          {reqOpts: {queryParameters: {ifGenerationMatch: 0}}},
+          AvailableServiceObjectMethods.delete,
+        );
+        assert.strictEqual(STORAGE.retryOptions.autoRetry, true);
+
+        directFile.disableAutoRetryConditionallyIdempotent_(
+          directMethods.delete,
+          AvailableServiceObjectMethods.delete,
+          {ifGenerationMatch: 0},
+        );
+        assert.strictEqual(STORAGE.retryOptions.autoRetry, true);
+
+        STORAGE.retryOptions.idempotencyStrategy =
+          IdempotencyStrategy.RetryNever;
+        directFile.disableAutoRetryConditionallyIdempotent_(
+          directMethods.setMetadata,
+          AvailableServiceObjectMethods.setMetadata,
+          {ifMetagenerationMatch: 1},
+        );
+        assert.strictEqual(STORAGE.retryOptions.autoRetry, false);
+      });
+
+      it('should recover 404 on retried file.delete() as 204 with ok: true', async () => {
+        const storage = new Storage({
+          projectId: PROJECT_ID,
+          retryOptions: {
+            maxRetries: 2,
+            retryDelayMultiplier: 0.001,
+            maxRetryDelay: 1,
+            totalTimeout: 1000,
+          },
+        });
+        const outerGaxios = new Gaxios();
+        const innerGaxios = storage.storageTransport.gaxiosInstance;
+        const statuses = [503, 404];
+        sandbox.stub(innerGaxios, 'request').callsFake(async opts => {
+          const status = statuses.shift() ?? 404;
+          const err = new GaxiosError(
+            `HTTP ${status}`,
+            opts as GaxiosOptionsPrepared,
+            {
+              status,
+              statusText: `HTTP ${status}`,
+              headers: new Headers({'x-test': 'delete-retry'}),
+              data: {},
+              config: opts as GaxiosOptionsPrepared,
+            } as unknown as GaxiosResponse,
+          );
+          err.status = status;
+          throw err;
+        });
+        sandbox
+          .stub(storage.storageTransport.authClient, 'getClient')
+          .resolves();
+        sandbox
+          .stub(storage.storageTransport.authClient, 'request')
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          .callsFake(async (opts: any) => outerGaxios.request(opts));
+
+        const deleteFile = new File(
+          new Bucket(storage, 'bucket-name'),
+          FILE_NAME,
+        );
+        const [resp] = await deleteFile.delete();
+        assert.strictEqual(resp.status, 204);
+        assert.strictEqual(resp.ok, true);
+        assert.strictEqual(resp.headers.get('x-test'), 'delete-retry');
       });
     });
 
@@ -760,6 +899,7 @@ describe('File', () => {
         .stub()
         .callsFake(reqOpts => {
           assert.strictEqual(reqOpts.queryParameters.sourceGeneration, 1);
+          assert.strictEqual(reqOpts.maxRetries, 0);
           done();
         });
 
@@ -4755,6 +4895,27 @@ describe('File', () => {
       file.moveFileAtomic(newFile, options, assert.ifError);
     });
 
+    it('should not treat File generation as a retry precondition', async () => {
+      for (const generation of [0, 1]) {
+        const versionedFile = new File(BUCKET, `name-${generation}`, {
+          generation,
+        });
+        const newFile = new File(BUCKET, 'new-file');
+        let capturedReqOpts: StorageRequestOptions | undefined;
+
+        versionedFile.storageTransport.makeRequest = sandbox
+          .stub()
+          .callsFake((reqOpts, callback) => {
+            capturedReqOpts = reqOpts;
+            callback(null, {}, {});
+            return Promise.resolve();
+          });
+
+        await versionedFile.moveFileAtomic(newFile);
+        assert.strictEqual(capturedReqOpts?.maxRetries, 0);
+      }
+    });
+
     describe('destination types', () => {
       function assertPathEquals(
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -5739,6 +5900,323 @@ describe('File', () => {
       assert.strictEqual(retryCount, 2);
     });
 
+    it('should retry by default when precondition is absent, unless RetryConditional is explicit', async () => {
+      let retryCount = 0;
+      file.storage.retryOptions.autoRetry = true;
+      file.storage.retryOptions.maxRetries = 2;
+      file.storage.retryOptions.idempotencyStrategy = undefined;
+      file.storage.retryOptions.retryableErrorFn = () => true;
+
+      sandbox.stub(file, 'createWriteStream').callsFake(() => {
+        retryCount++;
+        return new DelayedStream500Error(retryCount);
+      });
+
+      await file.save(DATA, {resumable: false});
+      assert.strictEqual(retryCount, 2);
+
+      // Explicitly setting RetryConditional disables unpreconditioned retries
+      retryCount = 0;
+      file.storage.retryOptions.idempotencyStrategy =
+        IdempotencyStrategy.RetryConditional;
+      await assert.rejects(() => file.save(DATA, {resumable: false}));
+      assert.strictEqual(retryCount, 1);
+      assert.strictEqual(file.storage.retryOptions.autoRetry, true);
+    });
+
+    it('should not leak autoRetry = false across concurrent file.save calls on the same Storage client', async () => {
+      const storage = new Storage({
+        projectId: PROJECT_ID,
+        retryOptions: {
+          autoRetry: true,
+          maxRetries: 2,
+          idempotencyStrategy: IdempotencyStrategy.RetryConditional,
+          retryableErrorFn: () => true,
+        },
+      });
+      const sharedBucket = new Bucket(storage, 'shared-bucket');
+      const unprecondFile = new File(sharedBucket, 'file-no-precond');
+      const precondFile = new File(sharedBucket, 'file-with-precond');
+
+      let unprecondAttempts = 0;
+      let precondAttempts = 0;
+      let releaseUnprecond!: () => void;
+      const unprecondGate = new Promise<void>(resolve => {
+        releaseUnprecond = resolve;
+      });
+      const unprecondStarted = new Promise<void>(resolve => {
+        sandbox.stub(unprecondFile, 'createWriteStream').callsFake(opts => {
+          unprecondAttempts++;
+          assert.strictEqual(
+            (opts as CreateWriteStreamOptionsInternal)?.maxRetries,
+            0,
+          );
+          assert.strictEqual(storage.retryOptions.autoRetry, true);
+          resolve();
+          return new Writable({
+            write(_c, _e, cb) {
+              cb();
+            },
+            final(cb) {
+              void (async () => {
+                await unprecondGate;
+                cb(new HTTPError('transient error', 500));
+              })();
+            },
+          });
+        });
+      });
+
+      sandbox.stub(precondFile, 'createWriteStream').callsFake(opts => {
+        precondAttempts++;
+        assert.strictEqual(
+          (opts as CreateWriteStreamOptionsInternal)?.maxRetries,
+          0,
+        );
+        assert.strictEqual(storage.retryOptions.autoRetry, true);
+        return new DelayedStream500Error(precondAttempts);
+      });
+
+      const unprecondPromise = unprecondFile.save(DATA, {resumable: false});
+      await unprecondStarted;
+      const precondPromise = precondFile.save(DATA, {
+        resumable: false,
+        preconditionOpts: {ifGenerationMatch: 0},
+      });
+      releaseUnprecond();
+
+      await assert.rejects(unprecondPromise, /transient error/);
+      await precondPromise;
+      assert.strictEqual(unprecondAttempts, 1);
+      assert.strictEqual(precondAttempts, 2);
+      assert.strictEqual(storage.retryOptions.autoRetry, true);
+    });
+
+    it('should not stack outer AsyncRetry on resumable uploads when createWriteStream fails with a retryable error', async () => {
+      let createWriteStreamCalls = 0;
+      file.storage.retryOptions.autoRetry = true;
+      file.storage.retryOptions.maxRetries = 2;
+      file.storage.retryOptions.retryableErrorFn = () => true;
+
+      sandbox.stub(file, 'createWriteStream').callsFake(opts => {
+        createWriteStreamCalls++;
+        assert.strictEqual(
+          (opts as CreateWriteStreamOptionsInternal)?.maxRetries,
+          undefined,
+        );
+        return new DelayedStream500Error(1);
+      });
+
+      await assert.rejects(
+        () => file.save(DATA, {resumable: true}),
+        /first error/,
+      );
+      assert.strictEqual(createWriteStreamCalls, 1);
+    });
+
+    it('should pass maxRetries: 0 on resumable: true when retries are disallowed', async () => {
+      const scenarios: Array<{
+        retryOptions: Partial<RetryOptions>;
+        saveOptions: SaveOptions;
+      }> = [
+        {
+          retryOptions: {autoRetry: false, maxRetries: 2},
+          saveOptions: {resumable: true},
+        },
+        {
+          retryOptions: {
+            autoRetry: true,
+            maxRetries: 2,
+            idempotencyStrategy: IdempotencyStrategy.RetryConditional,
+          },
+          saveOptions: {resumable: true},
+        },
+        {
+          retryOptions: {
+            autoRetry: true,
+            maxRetries: 2,
+            idempotencyStrategy: IdempotencyStrategy.RetryNever,
+          },
+          saveOptions: {
+            resumable: true,
+            preconditionOpts: {ifGenerationMatch: 0},
+          },
+        },
+      ];
+
+      for (const {retryOptions, saveOptions} of scenarios) {
+        const storage = new Storage({
+          projectId: PROJECT_ID,
+          retryOptions: {
+            ...retryOptions,
+            retryableErrorFn: () => true,
+          },
+        });
+        const targetFile = new File(
+          new Bucket(storage, 'bucket-name'),
+          FILE_NAME,
+        );
+        let calls = 0;
+        let capturedMaxRetries: number | undefined;
+
+        sandbox.stub(targetFile, 'createWriteStream').callsFake(opts => {
+          calls++;
+          capturedMaxRetries = (opts as CreateWriteStreamOptionsInternal)
+            ?.maxRetries;
+          return new DelayedStream500Error(1);
+        });
+
+        await assert.rejects(
+          () => targetFile.save(DATA, saveOptions),
+          /first error/,
+        );
+        assert.strictEqual(calls, 1);
+        assert.strictEqual(capturedMaxRetries, 0);
+        assert.strictEqual(
+          storage.retryOptions.autoRetry,
+          retryOptions.autoRetry ?? true,
+        );
+      }
+    });
+
+    it('should count this.generation on file.save under explicit RetryConditional', async () => {
+      const storage = new Storage({
+        projectId: PROJECT_ID,
+        retryOptions: {
+          autoRetry: true,
+          maxRetries: 2,
+          idempotencyStrategy: IdempotencyStrategy.RetryConditional,
+          retryableErrorFn: () => true,
+        },
+      });
+      const sharedBucket = new Bucket(storage, 'bucket-name');
+
+      for (const generation of [0, 123]) {
+        const genFile = new File(sharedBucket, `gen-${generation}`, {
+          generation,
+        });
+
+        // Replayable simple upload retries via outer AsyncRetry (inner maxRetries: 0)
+        let simpleAttempts = 0;
+        const simpleStub = sandbox
+          .stub(genFile, 'createWriteStream')
+          .callsFake(opts => {
+            simpleAttempts++;
+            assert.strictEqual(
+              (opts as CreateWriteStreamOptionsInternal)?.maxRetries,
+              0,
+            );
+            return new DelayedStream500Error(simpleAttempts);
+          });
+        await genFile.save(DATA, {resumable: false});
+        assert.strictEqual(simpleAttempts, 2);
+        simpleStub.restore();
+
+        // Non-replayable Readable simple upload preserves inner retries (maxRetries: undefined)
+        let streamMaxRetries: number | undefined = -1;
+        const streamStub = sandbox
+          .stub(genFile, 'createWriteStream')
+          .callsFake(opts => {
+            streamMaxRetries = (opts as CreateWriteStreamOptionsInternal)
+              ?.maxRetries;
+            return new DelayedStreamNoError();
+          });
+        await genFile.save(Readable.from([DATA]), {resumable: false});
+        assert.strictEqual(streamMaxRetries, undefined);
+        streamStub.restore();
+
+        // Resumable upload keeps inner Upload retries enabled (maxRetries: undefined)
+        let resumableCalls = 0;
+        let resumableMaxRetries: number | undefined = -1;
+        const resumableStub = sandbox
+          .stub(genFile, 'createWriteStream')
+          .callsFake(opts => {
+            resumableCalls++;
+            resumableMaxRetries = (opts as CreateWriteStreamOptionsInternal)
+              ?.maxRetries;
+            return new DelayedStream500Error(1);
+          });
+        await assert.rejects(
+          () => genFile.save(DATA, {resumable: true}),
+          /first error/,
+        );
+        assert.strictEqual(resumableCalls, 1);
+        assert.strictEqual(resumableMaxRetries, undefined);
+        resumableStub.restore();
+      }
+
+      // Unpinned File without preconditions still disables retries under explicit RetryConditional
+      const unpinnedFile = new File(sharedBucket, 'unpinned-file');
+      let unpinnedStreamMaxRetries: number | undefined;
+      sandbox.stub(unpinnedFile, 'createWriteStream').callsFake(opts => {
+        unpinnedStreamMaxRetries = (opts as CreateWriteStreamOptionsInternal)
+          ?.maxRetries;
+        return new DelayedStreamNoError();
+      });
+      await unpinnedFile.save(Readable.from([DATA]), {resumable: false});
+      assert.strictEqual(unpinnedStreamMaxRetries, 0);
+    });
+
+    it('should preserve inner transport retries for non-replayable Readable and AsyncIterable simple uploads', async () => {
+      const makeAsyncIterable = async function* () {
+        yield Buffer.from(DATA);
+      };
+
+      for (const source of [Readable.from([DATA]), makeAsyncIterable()]) {
+        const storage = new Storage({
+          projectId: PROJECT_ID,
+          retryOptions: {
+            maxRetries: 2,
+            retryDelayMultiplier: 0.001,
+            maxRetryDelay: 1,
+            totalTimeout: 1000,
+          },
+        });
+        const outerGaxios = new Gaxios();
+        const innerGaxios = storage.storageTransport.gaxiosInstance;
+        let innerAttempts = 0;
+        sandbox.stub(innerGaxios, 'request').callsFake(async opts => {
+          innerAttempts++;
+          if (innerAttempts === 1) {
+            const err = new GaxiosError(
+              'Service Unavailable',
+              opts as GaxiosOptionsPrepared,
+              {
+                status: 503,
+                statusText: 'Service Unavailable',
+                headers: new Headers(),
+                data: {},
+                config: opts as GaxiosOptionsPrepared,
+              } as unknown as GaxiosResponse,
+            );
+            err.status = 503;
+            throw err;
+          }
+          return {
+            status: 200,
+            statusText: 'OK',
+            headers: new Headers(),
+            data: {name: FILE_NAME},
+            config: opts as GaxiosOptionsPrepared,
+          } as unknown as GaxiosResponse;
+        });
+        sandbox
+          .stub(storage.storageTransport.authClient, 'getClient')
+          .resolves();
+        sandbox
+          .stub(storage.storageTransport.authClient, 'request')
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          .callsFake(async (opts: any) => outerGaxios.request(opts));
+
+        const uploadFile = new File(
+          new Bucket(storage, 'bucket-name'),
+          FILE_NAME,
+        );
+        await uploadFile.save(source, {resumable: false, validation: false});
+        assert.strictEqual(innerAttempts, 2);
+      }
+    });
+
     for (const resumable of [false, true]) {
       it(`should reject credentials of another universe domain (resumable: ${resumable})`, async () => {
         const storage = new Storage({
@@ -5781,6 +6259,102 @@ describe('File', () => {
         {overrideUnlockedRetention: true},
         assert.ifError,
       );
+    });
+
+    it('should keep retries enabled by default, disable per-request under explicit RetryConditional (including nested preconditionOpts), and avoid leaking autoRetry concurrently', async () => {
+      const storage = new Storage({projectId: PROJECT_ID});
+      const sharedBucket = new Bucket(storage, 'shared-bucket');
+      const fileA = new File(sharedBucket, 'file-a');
+      const fileB = new File(sharedBucket, 'file-b');
+
+      const capturedByUrl = new Map<string, StorageRequestOptions>();
+      storage.storageTransport.makeRequest = sandbox
+        .stub()
+        .callsFake(async (reqOpts: StorageRequestOptions, cb) => {
+          assert.strictEqual(storage.retryOptions.autoRetry, true);
+          capturedByUrl.set(reqOpts.url?.toString() || '', reqOpts);
+          const resp = {status: 200, data: {name: 'ok'}};
+          if (cb) cb(null, resp.data, resp);
+          return resp;
+        });
+
+      // Default implicit RetryConditional: retries enabled without precondition
+      await fileA.setMetadata({contentType: 'text/plain'});
+      assert.strictEqual(
+        capturedByUrl.get('/storage/v1/b/shared-bucket/o/file-a')?.maxRetries,
+        undefined,
+      );
+
+      // Explicit RetryConditional: nested preconditionOpts is ignored; top-level ifMetagenerationMatch enables retries
+      storage.retryOptions.idempotencyStrategy =
+        IdempotencyStrategy.RetryConditional;
+      await fileA.setMetadata({contentType: 'text/plain'}, {
+        preconditionOpts: {ifMetagenerationMatch: 1},
+      } as unknown as Record<string, unknown>);
+      assert.strictEqual(
+        capturedByUrl.get('/storage/v1/b/shared-bucket/o/file-a')?.maxRetries,
+        0,
+      );
+      assert.strictEqual(
+        capturedByUrl.get('/storage/v1/b/shared-bucket/o/file-a')
+          ?.queryParameters?.maxRetries,
+        undefined,
+      );
+
+      // Explicit RetryConditional: instance precondition keeps retries enabled without call options
+      const fileInstancePrecond = new File(
+        sharedBucket,
+        'file-instance-precond',
+        {preconditionOpts: {ifMetagenerationMatch: 1}},
+      );
+      await fileInstancePrecond.setMetadata({contentType: 'text/plain'});
+      assert.strictEqual(
+        capturedByUrl.get('/storage/v1/b/shared-bucket/o/file-instance-precond')
+          ?.maxRetries,
+        undefined,
+      );
+
+      // Concurrent unpreconditioned vs preconditioned calls do not race on shared autoRetry
+      capturedByUrl.clear();
+      let releaseFirst!: () => void;
+      const firstGate = new Promise<void>(resolve => {
+        releaseFirst = resolve;
+      });
+      const firstInFlight = new Promise<void>(resolve => {
+        storage.storageTransport.makeRequest = sandbox
+          .stub()
+          .callsFake(async (reqOpts: StorageRequestOptions, cb) => {
+            assert.strictEqual(storage.retryOptions.autoRetry, true);
+            const url = reqOpts.url?.toString() || '';
+            capturedByUrl.set(url, reqOpts);
+            if (url.endsWith('/file-a')) {
+              resolve();
+              await firstGate;
+            }
+            const resp = {status: 200, data: {name: 'ok'}};
+            if (cb) cb(null, resp.data, resp);
+            return resp;
+          });
+      });
+
+      const p1 = fileA.setMetadata({contentType: 'text/plain'});
+      await firstInFlight;
+      const p2 = fileB.setMetadata(
+        {contentType: 'text/plain'},
+        {ifMetagenerationMatch: 1},
+      );
+      releaseFirst();
+
+      await Promise.all([p1, p2]);
+      assert.strictEqual(
+        capturedByUrl.get('/storage/v1/b/shared-bucket/o/file-a')?.maxRetries,
+        0,
+      );
+      assert.strictEqual(
+        capturedByUrl.get('/storage/v1/b/shared-bucket/o/file-b')?.maxRetries,
+        undefined,
+      );
+      assert.strictEqual(storage.retryOptions.autoRetry, true);
     });
   });
 
@@ -6361,10 +6935,169 @@ describe('File', () => {
         });
         assert.strictEqual(file.storage.retryOptions.autoRetry, true);
       });
+      it('should pass local retryOptions to resumableUpload.upload and createURI without mutating shared autoRetry', async () => {
+        const capturedUploadCfgs: Array<{retryOptions?: RetryOptions}> = [];
+        const capturedCreateUriCfgs: Array<{retryOptions?: RetryOptions}> = [];
+        const ResumableProxiedFile: typeof File = proxyquire('../src/file.js', {
+          './resumable-upload.js': {
+            upload: (cfg: {retryOptions?: RetryOptions}) => {
+              capturedUploadCfgs.push(cfg);
+              return new PassThrough();
+            },
+            createURI: (
+              cfg: {retryOptions?: RetryOptions},
+              cb: (err: Error | null, uri?: string) => void,
+            ) => {
+              capturedCreateUriCfgs.push(cfg);
+              cb(null, 'https://example.com/uri');
+            },
+          },
+        }).File;
+
+        const storage = new Storage({projectId: PROJECT_ID});
+        const proxiedFile = new ResumableProxiedFile(
+          new Bucket(storage, 'bucket-name'),
+          FILE_NAME,
+        );
+
+        // Default implicit RetryConditional: autoRetry stays true without preconditions
+        proxiedFile.startResumableUpload_(duplexify());
+        await proxiedFile.createResumableUpload();
+        assert.strictEqual(capturedUploadCfgs[0].retryOptions?.autoRetry, true);
+        assert.strictEqual(
+          capturedCreateUriCfgs[0].retryOptions?.autoRetry,
+          true,
+        );
+
+        // Explicit maxRetries: 0 disables retries locally
+        proxiedFile.startResumableUpload_(duplexify(), {
+          maxRetries: 0,
+        } as CreateWriteStreamOptionsInternal);
+        assert.strictEqual(
+          capturedUploadCfgs[1].retryOptions?.autoRetry,
+          false,
+        );
+        assert.strictEqual(capturedUploadCfgs[1].retryOptions?.maxRetries, 0);
+        assert.strictEqual(storage.retryOptions.autoRetry, true);
+
+        // Explicit RetryConditional without preconditions disables retries locally
+        storage.retryOptions.idempotencyStrategy =
+          IdempotencyStrategy.RetryConditional;
+        proxiedFile.startResumableUpload_(duplexify());
+        await proxiedFile.createResumableUpload();
+        assert.strictEqual(
+          capturedUploadCfgs[2].retryOptions?.autoRetry,
+          false,
+        );
+        assert.strictEqual(
+          capturedCreateUriCfgs[1].retryOptions?.autoRetry,
+          false,
+        );
+        assert.strictEqual(storage.retryOptions.autoRetry, true);
+
+        // Explicit RetryConditional with ifGenerationMatch keeps retries enabled
+        proxiedFile.startResumableUpload_(duplexify(), {
+          preconditionOpts: {ifGenerationMatch: 0},
+        });
+        await proxiedFile.createResumableUpload({
+          preconditionOpts: {ifGenerationMatch: 0},
+        });
+        assert.strictEqual(capturedUploadCfgs[3].retryOptions?.autoRetry, true);
+        assert.strictEqual(
+          capturedCreateUriCfgs[2].retryOptions?.autoRetry,
+          true,
+        );
+
+        // Generation-pinned Files (including generation: 0) keep retries enabled under explicit RetryConditional
+        for (const generation of [0, 123]) {
+          const genFile = new ResumableProxiedFile(
+            new Bucket(storage, 'bucket-name'),
+            `gen-${generation}`,
+            {generation},
+          );
+          const uploadIndex = capturedUploadCfgs.length;
+          const createUriIndex = capturedCreateUriCfgs.length;
+          genFile.startResumableUpload_(duplexify());
+          await genFile.createResumableUpload();
+          assert.strictEqual(
+            capturedUploadCfgs[uploadIndex].retryOptions?.autoRetry,
+            true,
+          );
+          assert.strictEqual(
+            capturedCreateUriCfgs[createUriIndex].retryOptions?.autoRetry,
+            true,
+          );
+        }
+
+        // RetryNever still disables retries even on a generation-pinned File
+        storage.retryOptions.idempotencyStrategy =
+          IdempotencyStrategy.RetryNever;
+        const retryNeverGenFile = new ResumableProxiedFile(
+          new Bucket(storage, 'bucket-name'),
+          'gen-never',
+          {generation: 0},
+        );
+        const neverUploadIndex = capturedUploadCfgs.length;
+        const neverCreateUriIndex = capturedCreateUriCfgs.length;
+        retryNeverGenFile.startResumableUpload_(duplexify());
+        await retryNeverGenFile.createResumableUpload();
+        assert.strictEqual(
+          capturedUploadCfgs[neverUploadIndex].retryOptions?.autoRetry,
+          false,
+        );
+        assert.strictEqual(
+          capturedCreateUriCfgs[neverCreateUriIndex].retryOptions?.autoRetry,
+          false,
+        );
+      });
     });
   });
 
   describe('startSimpleUpload_', () => {
+    it('should forward maxRetries and set maxRetries: 0 only when retries are disallowed', async () => {
+      const captured: StorageRequestOptions[] = [];
+      file.storageTransport.makeRequest = sandbox
+        .stub()
+        .callsFake((reqOpts: StorageRequestOptions) => {
+          captured.push(reqOpts);
+          return Promise.resolve({});
+        });
+
+      // Default implicit RetryConditional: retries enabled without precondition
+      await file.startSimpleUpload_(duplexify(), {});
+      assert.strictEqual(captured[0].maxRetries, undefined);
+
+      // Explicit options.maxRetries is forwarded
+      await file.startSimpleUpload_(duplexify(), {maxRetries: 0});
+      assert.strictEqual(captured[1].maxRetries, 0);
+
+      // Explicit RetryConditional without precondition disables retries
+      file.storage.retryOptions.idempotencyStrategy =
+        IdempotencyStrategy.RetryConditional;
+      await file.startSimpleUpload_(duplexify(), {});
+      assert.strictEqual(captured[2].maxRetries, 0);
+
+      // Explicit RetryConditional with ifGenerationMatch keeps retries enabled
+      await file.startSimpleUpload_(duplexify(), {
+        preconditionOpts: {ifGenerationMatch: 0},
+      });
+      assert.strictEqual(captured[3].maxRetries, undefined);
+
+      // Generation-pinned Files (including generation: 0) retain retries under explicit RetryConditional
+      for (const generation of [0, 123]) {
+        const genFile = new File(BUCKET, `gen-file-${generation}`, {
+          generation,
+        });
+        const idx = captured.length;
+        await genFile.startSimpleUpload_(duplexify(), {});
+        assert.strictEqual(
+          captured[idx].queryParameters?.ifGenerationMatch,
+          generation,
+        );
+        assert.strictEqual(captured[idx].maxRetries, undefined);
+      }
+    });
+
     it('should get a writable stream', async done => {
       file.storageTransport.makeRequest = sandbox.stub().callsFake(() => {
         done();
