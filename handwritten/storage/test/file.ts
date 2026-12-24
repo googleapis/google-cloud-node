@@ -6774,6 +6774,19 @@ describe('File', () => {
       });
     }
 
+    it('should pass FileOptions to the created File', () => {
+      const result = File.from(
+        'https://storage.googleapis.com/mybucket/myfile',
+        STORAGE,
+        {generation: 1},
+      );
+
+      assert(result);
+      assert.strictEqual(result.bucket.name, 'mybucket');
+      assert.strictEqual(result.name, 'myfile');
+      assert.strictEqual(result.generation, 1);
+    });
+
     it('should parse an https url whose object name contains a gs scheme', () => {
       const httpsUrl =
         'https://storage.googleapis.com/mybucket/dir/gs://otherbucket/otherfile';
@@ -6802,6 +6815,26 @@ describe('File', () => {
       {
         description: 'trailing newline content after an https:// url',
         url: 'https://storage.googleapis.com/mybucket/myfile\nextra',
+      },
+      {
+        description: 'an empty object name in a gs:// url',
+        url: 'gs://mybucket/',
+      },
+      {
+        description: 'an empty object name in an https:// url',
+        url: 'https://storage.googleapis.com/mybucket/',
+      },
+      {
+        description: 'an http:// scheme',
+        url: 'http://storage.googleapis.com/mybucket/myfile',
+      },
+      {
+        description: 'non-literal dot characters in the host',
+        url: 'https://storageXgoogleapisXcom/mybucket/myfile',
+      },
+      {
+        description: 'uppercase characters in the bucket name',
+        url: 'gs://MyBucket/myfile',
       },
     ];
 
