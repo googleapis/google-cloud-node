@@ -3206,6 +3206,22 @@ describe('Storage Transport', () => {
         lazyParam.lazyReqStub.secondCall.args[0].url,
         `${baseUrl}/storage/v1/projects/detected-project/hmacKeys`,
       );
+
+      // 4c. Project placeholder triggers getProjectId once on a fresh transport
+      const lazyProjectParam = createLazyTransport();
+      await lazyProjectParam.lazyTransport.makeRequest({
+        url: '/storage/v1/b',
+        queryParameters: {project: undefined},
+      });
+      assert.strictEqual(lazyProjectParam.lazyProjectStub.calledOnce, true);
+      const lazyProjectReq = lazyProjectParam.lazyReqStub.firstCall
+        .args[0] as StorageRequestOptions;
+      assert.deepStrictEqual(lazyProjectReq.params, {
+        project: 'detected-project',
+      });
+      assert.deepStrictEqual(lazyProjectReq.queryParameters, {
+        project: 'detected-project',
+      });
     });
   });
 });
