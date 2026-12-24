@@ -6206,7 +6206,7 @@ describe('File', () => {
           public: true,
           private: false,
           predefinedAcl: undefined,
-          uri: 'http://resumable-uri',
+          uri: 'https://storage.googleapis.com/upload/storage/v1/b/bucket-name/o?upload_id=resumable-uri',
           userProject: 'user-project-id',
           chunkSize: 262144, // 256 KiB
         };

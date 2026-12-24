@@ -2413,6 +2413,10 @@ class File extends ServiceObject<File, FileMetadata> {
         // remove temporary noop listener as we now create a pipeline that handles the errors
         emitStream.removeListener('error', noop);
 
+        if (!fileWriteStream.destroyed && options.resumable !== false) {
+          this.startResumableUpload_(fileWriteStream, options);
+        }
+
         if (fileWriteStream.destroyed) {
           let callbackCalled = false;
           const onError = (err: Error) => {
@@ -2500,8 +2504,6 @@ class File extends ServiceObject<File, FileMetadata> {
             fileWriteStream,
             options as CreateWriteStreamOptionsInternal,
           );
-        } else {
-          this.startResumableUpload_(fileWriteStream, options);
         }
       } catch (e) {
         pipelineCallback(e as Error);

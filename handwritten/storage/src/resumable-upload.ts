@@ -48,6 +48,68 @@ const RESUMABLE_INCOMPLETE_STATUS_CODE = 308;
 
 export {PROTOCOL_REGEX};
 
+/**
+ * Validates that a resumable upload session URI is a well-formed `http:` or
+ * `https:` URL with no embedded credentials and an origin matching
+ * `apiEndpoint`.
+ */
+function assertValidSessionUri(
+  uri: string | undefined,
+  apiEndpoint: string,
+): void {
+  if (typeof uri !== 'string' || uri.trim().length === 0) {
+    throw new Error(
+      'Invalid resumable upload URI: URI must be a non-empty http(s) URL.',
+    );
+  }
+
+  let parsedUri: URL;
+  try {
+    parsedUri = new URL(uri);
+  } catch {
+    throw new Error(
+      'Invalid resumable upload URI: URI must be a valid http(s) URL.',
+    );
+  }
+
+  if (parsedUri.protocol !== 'http:' && parsedUri.protocol !== 'https:') {
+    throw new Error(
+      'Invalid resumable upload URI: protocol must be http: or https:.',
+    );
+  }
+
+  if (parsedUri.username !== '' || parsedUri.password !== '') {
+    throw new Error(
+      'Invalid resumable upload URI: embedded credentials are not allowed.',
+    );
+  }
+
+  let parsedEndpoint: URL;
+  try {
+    parsedEndpoint = new URL(apiEndpoint);
+  } catch {
+    throw new Error(
+      'Invalid API endpoint: endpoint must be a valid http(s) URL.',
+    );
+  }
+
+  if (
+    parsedEndpoint.protocol !== 'http:' &&
+    parsedEndpoint.protocol !== 'https:'
+  ) {
+    throw new Error('Invalid API endpoint: protocol must be http: or https:.');
+  }
+
+  if (
+    parsedUri.protocol !== parsedEndpoint.protocol ||
+    parsedUri.origin !== parsedEndpoint.origin
+  ) {
+    throw new Error(
+      `Invalid resumable upload URI: origin "${parsedUri.origin}" does not match configured API endpoint origin "${parsedEndpoint.origin}".`,
+    );
+  }
+}
+
 export interface ErrorWithCode extends Error {
   code: number;
   status?: number | string;
@@ -513,7 +575,10 @@ export class Upload extends Writable {
 
     const autoRetry = cfg.retryOptions.autoRetry;
     this.uriProvidedManually = !!cfg.uri;
-    this.uri = cfg.uri;
+    if (cfg.uri !== undefined) {
+      assertValidSessionUri(cfg.uri, this.apiEndpoint);
+      this.uri = cfg.uri;
+    }
 
     if (this.offset) {
       // we're resuming an incomplete upload
@@ -982,6 +1047,9 @@ export class Upload extends Writable {
 
   private async continueUploading() {
     this.offset ?? (await this.getAndSetOffset());
+    if (this.destroyed) {
+      return;
+    }
 
     return this.startUploading();
   }
@@ -1410,6 +1478,10 @@ export class Upload extends Writable {
       }
     }
 
+    if (this.uri !== undefined || combinedReqOpts.url === undefined) {
+      assertValidSessionUri(this.uri, this.apiEndpoint);
+    }
+
     if (combinedReqOpts.url) {
       assertNoDotPathSegments(combinedReqOpts.url.toString());
     }
@@ -1459,6 +1531,10 @@ export class Upload extends Writable {
     }
 
     try {
+      if (this.uri !== undefined || combinedReqOpts.url === undefined) {
+        assertValidSessionUri(this.uri, this.apiEndpoint);
+      }
+
       if (combinedReqOpts.url) {
         assertNoDotPathSegments(combinedReqOpts.url.toString());
       }
@@ -1684,10 +1760,11 @@ export function createURI(
  * @param cfg A configuration to use. `uri` is required.
  * @returns the current upload status
  */
-export function checkUploadStatus(
+export async function checkUploadStatus(
   cfg: UploadConfig & Required<Pick<UploadConfig, 'uri'>>,
 ) {
   const up = new Upload(cfg);
+  assertValidSessionUri(up.uri, up.apiEndpoint);
 
   return up.checkUploadStatus();
 }

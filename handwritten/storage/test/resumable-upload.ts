@@ -28,22 +28,25 @@ import {
   MAX_RETRY_DEFAULT,
   RETRYABLE_ERR_FN_DEFAULT,
   IdempotencyStrategy,
+  Storage,
 } from '../src/storage.js';
 
 import {
   ApiError,
+  checkUploadStatus,
   CreateUriCallback,
   PROTOCOL_REGEX,
   UploadConfig,
   Upload,
 } from '../src/resumable-upload.js';
+import * as gaxios from 'gaxios';
 import {
   GaxiosOptions,
   GaxiosError,
   GaxiosResponse,
   GaxiosOptionsPrepared,
 } from 'gaxios';
-import {OAuth2Client} from 'google-auth-library';
+import {AuthClient, OAuth2Client} from 'google-auth-library';
 import {GCCL_GCS_CMD_KEY} from '../src/nodejs-common/util.js';
 import {getDirName} from '../src/util.js';
 import {FileExceptionMessages} from '../src/file.js';
@@ -275,7 +278,7 @@ describe('resumable-upload', () => {
         bucket: BUCKET,
         file: FILE,
         offset,
-        uri: 'https://example.com',
+        uri: 'https://storage.googleapis.com/upload/storage/v1/b/bucket-name/o?upload_id=abc',
         retryOptions: RETRY_OPTIONS,
       });
 
@@ -365,7 +368,8 @@ describe('resumable-upload', () => {
     });
 
     it('should localize the uri', () => {
-      const uri = 'http://www.blah.com/';
+      const uri =
+        'https://storage.googleapis.com/upload/storage/v1/b/bucket-name/o?upload_id=abc';
       const upWithUri = upload({
         bucket: BUCKET,
         file: FILE,
@@ -3808,6 +3812,7 @@ describe('resumable-upload', () => {
       const retryingUpload = upload({
         bucket: BUCKET,
         file: FILE,
+        apiEndpoint: API_ENDPOINT,
         uri: `${BASE_URI}/${BUCKET}/o/../x`,
         authClient: {
           request: requestStub,
@@ -4997,6 +5002,286 @@ describe('resumable-upload', () => {
           "Invalid request URL: path cannot contain '.' or '..' segments.",
       });
       assert.strictEqual(requestStub.called, false);
+    });
+  });
+
+  describe('resumable session uri validation', () => {
+    const UNTRUSTED_URI = 'https://example.invalid/session';
+    const VALID_DEFAULT_URI =
+      'https://storage.googleapis.com/upload/storage/v1/b/bucket-name/o?upload_id=valid&foo=bar';
+    const CSEK_KEY = Buffer.alloc(32);
+    const PAYLOAD = Buffer.from('sensitive upload payload');
+    const ORIGIN_MISMATCH_REGEX =
+      /Invalid resumable upload URI: origin "https:\/\/example\.invalid" does not match configured API endpoint origin "https:\/\/storage\.googleapis\.com"\./;
+
+    let uriSandbox: sinon.SinonSandbox;
+
+    beforeEach(() => {
+      uriSandbox = sinon.createSandbox();
+    });
+
+    afterEach(() => {
+      uriSandbox.restore();
+    });
+
+    function createStubAuthClient() {
+      const captured: Array<{reqOpts: GaxiosOptions; body: Buffer}> = [];
+      const requestStub = uriSandbox
+        .stub()
+        .callsFake(async (reqOpts: GaxiosOptions) => {
+          const chunks: Buffer[] = [];
+          if (reqOpts.body instanceof Readable) {
+            for await (const chunk of reqOpts.body) {
+              chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+            }
+          }
+          const body = Buffer.concat(chunks);
+          captured.push({reqOpts, body});
+          return reqOpts.body instanceof Readable
+            ? {
+                status: 200,
+                headers: {},
+                data: {name: FILE, bucket: BUCKET, size: String(body.length)},
+              }
+            : {status: 308, headers: {}, data: {}};
+        });
+      const authClient = {
+        request: requestStub,
+        getClient: uriSandbox
+          .stub()
+          .resolves({universeDomain: 'googleapis.com'}),
+      };
+      return {authClient, captured, requestStub};
+    }
+
+    function makeConfig(overrides: Partial<UploadConfig> = {}): UploadConfig {
+      return {
+        bucket: BUCKET,
+        file: FILE,
+        key: CSEK_KEY,
+        userProject: USER_PROJECT,
+        retryOptions: {...RETRY_OPTIONS, autoRetry: false, maxRetries: 0},
+        ...overrides,
+      };
+    }
+
+    function writeAndFinish(stream: Writable): Promise<void> {
+      return new Promise((resolve, reject) => {
+        stream.once('error', reject);
+        stream.once('finish', resolve);
+        stream.end(PAYLOAD);
+      });
+    }
+
+    function writeAndExpectError(stream: Writable): Promise<Error> {
+      return new Promise((resolve, reject) => {
+        stream.once('error', resolve);
+        stream.once('finish', () => reject(new Error('Expected stream error')));
+        stream.end(PAYLOAD);
+      });
+    }
+
+    it('rejects invalid, mismatched, credentialed, and empty uris in Upload and checkUploadStatus', async () => {
+      const {authClient, requestStub} = createStubAuthClient();
+      const invalidCases: Array<[string, RegExp]> = [
+        [UNTRUSTED_URI, ORIGIN_MISMATCH_REGEX],
+        [
+          'http://storage.googleapis.com/session',
+          /origin "http:\/\/storage\.googleapis\.com" does not match/,
+        ],
+        [
+          'https://storage.googleapis.com.evil.example/session',
+          /origin "https:\/\/storage\.googleapis\.com\.evil\.example" does not match/,
+        ],
+        [
+          'https://storage.googleapis.com:8443/session',
+          /origin "https:\/\/storage\.googleapis\.com:8443" does not match/,
+        ],
+        [
+          'https://user:pass@storage.googleapis.com/session',
+          /embedded credentials are not allowed/,
+        ],
+        ['file:///tmp/session', /protocol must be http: or https:/],
+        ['not-a-valid-uri', /must be a valid http\(s\) URL/],
+        ['', /must be a non-empty http\(s\) URL/],
+      ];
+
+      for (const [uri, expectedError] of invalidCases) {
+        const cfg = makeConfig({uri, authClient});
+        assert.throws(() => new Upload(cfg), expectedError);
+        await assert.rejects(
+          checkUploadStatus(cfg as UploadConfig & {uri: string}),
+          expectedError,
+        );
+      }
+
+      await assert.rejects(
+        checkUploadStatus(
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          makeConfig({uri: undefined as any, authClient}) as any,
+        ),
+        /must be a non-empty http\(s\) URL/,
+      );
+      assert.throws(
+        () =>
+          new Upload(
+            makeConfig({
+              apiEndpoint: 'http://localhost:9023',
+              useAuthWithCustomEndpoint: true,
+              uri: 'http://localhost:9024/session',
+              authClient,
+            }),
+          ),
+        /origin "http:\/\/localhost:9024" does not match configured API endpoint origin "http:\/\/localhost:9023"/,
+      );
+      assert.strictEqual(requestStub.called, false);
+    });
+
+    it('rejects untrusted session uri in file.createWriteStream, file.save, and bucket.upload', async () => {
+      const storage = new Storage({
+        projectId: 'test-project',
+        retryOptions: {autoRetry: false, maxRetries: 0},
+      });
+      const {requestStub} = createStubAuthClient();
+      uriSandbox
+        .stub(storage.storageTransport.authClient, 'getClient')
+        .resolves({universeDomain: 'googleapis.com'} as unknown as AuthClient);
+      uriSandbox
+        .stub(storage.storageTransport.authClient, 'request')
+        .callsFake(requestStub);
+
+      const bucket = storage.bucket(BUCKET);
+      const file = bucket.file(FILE, {encryptionKey: CSEK_KEY});
+      const opts = {
+        uri: UNTRUSTED_URI,
+        userProject: USER_PROJECT,
+        validation: false as const,
+      };
+
+      const streamErr = await writeAndExpectError(file.createWriteStream(opts));
+      assert.match(streamErr.message, ORIGIN_MISMATCH_REGEX);
+      await assert.rejects(file.save(PAYLOAD, opts), ORIGIN_MISMATCH_REGEX);
+      await assert.rejects(
+        bucket.upload(keyFile, {
+          ...opts,
+          destination: FILE,
+          encryptionKey: CSEK_KEY,
+        }),
+        ORIGIN_MISMATCH_REGEX,
+      );
+      assert.strictEqual(requestStub.called, false);
+    });
+
+    it('rejects post-construction upload.uri mutation before status check and aborts continueUploading', async () => {
+      const {authClient, requestStub} = createStubAuthClient();
+      const uploadStream = new Upload(
+        makeConfig({uri: VALID_DEFAULT_URI, authClient}),
+      );
+      const startUploadingSpy = uriSandbox.spy(uploadStream, 'startUploading');
+
+      uploadStream.uri = UNTRUSTED_URI;
+      const err = await writeAndExpectError(uploadStream);
+
+      assert.match(err.message, ORIGIN_MISMATCH_REGEX);
+      assert.strictEqual(requestStub.called, false);
+      assert.strictEqual(startUploadingSpy.called, false);
+    });
+
+    it('rejects post-construction upload.uri mutation before streaming PUT when offset is set', async () => {
+      const {authClient, requestStub} = createStubAuthClient();
+      const uploadStream = new Upload(
+        makeConfig({uri: VALID_DEFAULT_URI, offset: 4, authClient}),
+      );
+
+      uploadStream.uri = 'https://user:pass@storage.googleapis.com/session';
+      const err = await writeAndExpectError(uploadStream);
+
+      assert.match(err.message, /embedded credentials are not allowed/);
+      assert.strictEqual(requestStub.called, false);
+      assert.strictEqual(uploadStream.listenerCount('error'), 0);
+    });
+
+    it('rejects an untrusted Location returned by createURIAsync before sending PUT payload', async () => {
+      const requestStub = uriSandbox.stub().resolves({
+        status: 200,
+        headers: {location: UNTRUSTED_URI},
+        data: {},
+      });
+      const authClient = {
+        request: requestStub,
+        getClient: uriSandbox
+          .stub()
+          .resolves({universeDomain: 'googleapis.com'}),
+      };
+      const uploadStream = new Upload(makeConfig({authClient}));
+
+      const err = await writeAndExpectError(uploadStream);
+
+      assert.match(err.message, ORIGIN_MISMATCH_REGEX);
+      assert.strictEqual(requestStub.callCount, 1);
+      assert.strictEqual(requestStub.firstCall.args[0].method, 'POST');
+    });
+
+    it('allows a valid matching origin with default apiEndpoint and preserves query parameters', async () => {
+      const {authClient, captured, requestStub} = createStubAuthClient();
+      const uploadStream = new Upload(
+        makeConfig({uri: VALID_DEFAULT_URI, authClient}),
+      );
+
+      await writeAndFinish(uploadStream);
+
+      assert.strictEqual(requestStub.callCount, 2);
+      assert.strictEqual(captured[0].reqOpts.url, VALID_DEFAULT_URI);
+      assert.strictEqual(
+        getHeader(captured[0].reqOpts.headers, 'x-goog-encryption-algorithm'),
+        'AES256',
+      );
+      assert.strictEqual(captured[1].reqOpts.url, VALID_DEFAULT_URI);
+      assert.deepStrictEqual(captured[1].body, PAYLOAD);
+    });
+
+    it('allows a valid matching origin with custom apiEndpoint and useAuthWithCustomEndpoint: true', async () => {
+      const customUri =
+        'http://localhost:9023/upload/storage/v1/b/bucket-name/o?upload_id=local';
+      const {authClient, captured, requestStub} = createStubAuthClient();
+      const uploadStream = new Upload(
+        makeConfig({
+          apiEndpoint: 'http://localhost:9023',
+          useAuthWithCustomEndpoint: true,
+          uri: customUri,
+          authClient,
+        }),
+      );
+
+      assert.strictEqual(uploadStream.authClient, authClient);
+      await writeAndFinish(uploadStream);
+
+      assert.strictEqual(requestStub.callCount, 2);
+      assert.strictEqual(captured[0].reqOpts.url, customUri);
+      assert.deepStrictEqual(captured[1].body, PAYLOAD);
+    });
+
+    it('allows a valid matching origin with custom emulator apiEndpoint without useAuthWithCustomEndpoint', async () => {
+      const customUri =
+        'http://localhost:9023/upload/storage/v1/b/bucket-name/o?upload_id=emulator';
+      const {authClient, requestStub: unusedAuthStub} = createStubAuthClient();
+      const {captured, requestStub: emulatorStub} = createStubAuthClient();
+      const uploadStream = new Upload(
+        makeConfig({
+          apiEndpoint: 'http://localhost:9023',
+          uri: customUri,
+          authClient,
+        }),
+      );
+
+      assert.strictEqual(uploadStream.authClient, gaxios);
+      uploadStream.authClient = {request: emulatorStub};
+      await writeAndFinish(uploadStream);
+
+      assert.strictEqual(unusedAuthStub.called, false);
+      assert.strictEqual(emulatorStub.callCount, 2);
+      assert.strictEqual(captured[0].reqOpts.url, customUri);
+      assert.deepStrictEqual(captured[1].body, PAYLOAD);
     });
   });
 });
