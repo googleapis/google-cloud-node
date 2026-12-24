@@ -6582,7 +6582,7 @@ describe('File', () => {
       file.storageTransport.makeRequest = makeRequestStub;
 
       file.startSimpleUpload_(dup, options);
-      assert.strictEqual(makeRequestStub.calledOnce, true);    
+      assert.strictEqual(makeRequestStub.calledOnce, true);
     });
 
     it('should set reqOpts.maxRetries to 0 when unguarded under RetryConditional or under RetryNever', async () => {
