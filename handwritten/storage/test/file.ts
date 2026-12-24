@@ -899,6 +899,7 @@ describe('File', () => {
         .stub()
         .callsFake(reqOpts => {
           assert.strictEqual(reqOpts.queryParameters.sourceGeneration, 1);
+          assert.strictEqual(reqOpts.maxRetries, 0);
           done();
         });
 
@@ -4892,6 +4893,27 @@ describe('File', () => {
       });
 
       file.moveFileAtomic(newFile, options, assert.ifError);
+    });
+
+    it('should not treat File generation as a retry precondition', async () => {
+      for (const generation of [0, 1]) {
+        const versionedFile = new File(BUCKET, `name-${generation}`, {
+          generation,
+        });
+        const newFile = new File(BUCKET, 'new-file');
+        let capturedReqOpts: StorageRequestOptions | undefined;
+
+        versionedFile.storageTransport.makeRequest = sandbox
+          .stub()
+          .callsFake((reqOpts, callback) => {
+            capturedReqOpts = reqOpts;
+            callback(null, {}, {});
+            return Promise.resolve();
+          });
+
+        await versionedFile.moveFileAtomic(newFile);
+        assert.strictEqual(capturedReqOpts?.maxRetries, 0);
+      }
     });
 
     describe('destination types', () => {
