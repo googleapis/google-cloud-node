@@ -1395,6 +1395,74 @@ describe('Storage Transport', () => {
       });
     });
 
+    it('should abort cleanly and surface the error when a Blob-only multipart upload fails in Blob.stream()', async () => {
+      // 1. Mid-upload ReadableStream failure on a metadata + Blob upload (no other stream parts).
+      const cap = createCaptureHandler({trigger: 'blob-err-1'});
+      await withServer(cap.handler, async endpoint => {
+        const blobErr = new Error('blob stream boom');
+        const failingBlob = new Blob(['blob-err-1']);
+        let pullCount = 0;
+        Object.defineProperty(failingBlob, 'stream', {
+          value: () =>
+            new ReadableStream<Uint8Array>({
+              async pull(controller) {
+                if (++pullCount === 1) {
+                  controller.enqueue(new Uint8Array(Buffer.from('blob-err-1')));
+                  return;
+                }
+                await cap.triggered;
+                throw blobErr;
+              },
+            }),
+        });
+
+        await assert.rejects(
+          createLiveTransport(endpoint).makeRequest({
+            url: '/upload',
+            method: 'POST',
+            responseType: 'json',
+            multipart: multipartParts(failingBlob, '{}', 'text/plain'),
+          }),
+          (err: GaxiosError) => {
+            assert.ok(err instanceof GaxiosError);
+            assert.strictEqual(err.config?.signal?.aborted, true);
+            assert.strictEqual(err.config?.signal?.reason, blobErr);
+            return true;
+          },
+        );
+        assert.strictEqual(cap.state.sawEnd, false);
+      });
+
+      // 2. Synchronous throw from Blob.stream() aborts the multipart signal and rejects with the error.
+      const syncBlobErr = new Error('sync blob.stream() boom');
+      const syncFailingBlob = new Blob(['x']);
+      Object.defineProperty(syncFailingBlob, 'stream', {
+        value: () => {
+          throw syncBlobErr;
+        },
+      });
+      let capturedSignal: AbortSignal | null | undefined;
+      (authClientStub.request as sinon.SinonStub).callsFake(
+        async (opts: GaxiosOptions) => {
+          capturedSignal = opts.signal;
+          for await (const chunk of opts.body as unknown as Readable) {
+            assert.ok(chunk);
+          }
+          return {status: 200, data: {}, headers: new Headers()};
+        },
+      );
+      await assert.rejects(
+        transport.makeRequest({
+          url: '/upload',
+          method: 'POST',
+          multipart: multipartParts(syncFailingBlob, '{}', 'text/plain'),
+        }),
+        err => err === syncBlobErr,
+      );
+      assert.strictEqual(capturedSignal?.aborted, true);
+      assert.strictEqual(capturedSignal?.reason, syncBlobErr);
+    });
+
     it('should reject multipart part Content-Type with CR/LF and unsupported {pipe}-only parts', async () => {
       for (const badContentType of [
         'text/plain\r\nX-Injected: true',
@@ -1889,43 +1957,62 @@ describe('Storage Transport', () => {
         assertListenersRemoved(legacy, addedListeners);
       });
 
-      // 2. Mid-stream onError and premature onClose.
+      // 2. Mid-stream onError and premature onClose inside readLegacyStreamPart.
+      // Drain opts.body directly without aborting on opts.signal so only
+      // readLegacyStreamPart's own onError/onClose can wake and reject it.
       for (const mode of ['error', 'close'] as const) {
-        const midCap = createCaptureHandler({trigger: `legacy-${mode}-1`});
-        await withServer(midCap.handler, async endpoint => {
-          const legacy = new LegacyStream();
-          const resumed = legacy.waitForResume();
-          const {reqPromise, addedListeners} = trackedMultipartRequest(
-            createLiveTransport(endpoint),
-            legacy,
-          );
-          await resumed;
-          legacy.emit('data', Buffer.from(`legacy-${mode}-1`));
-          await midCap.triggered;
-
-          const legacyErr = new Error('legacy mid-stream boom');
-          if (mode === 'error') {
-            legacy.emit('error', legacyErr);
-          } else {
-            legacy.emit('close');
-          }
-
-          await assert.rejects(reqPromise, (err: GaxiosError) => {
-            assert.ok(err instanceof GaxiosError);
-            assert.strictEqual(err.config?.signal?.aborted, true);
-            if (mode === 'error') {
-              assert.strictEqual(err.config?.signal?.reason, legacyErr);
-            } else {
-              const reason = err.config?.signal?.reason as
-                NodeJS.ErrnoException | undefined;
-              assert.ok(reason instanceof Error);
-              assert.strictEqual(reason.code, 'ERR_STREAM_PREMATURE_CLOSE');
-            }
-            return true;
-          });
-          assert.strictEqual(midCap.state.sawEnd, false);
-          assertListenersRemoved(legacy, addedListeners);
+        const legacy = new LegacyStream();
+        const firstResume = legacy.waitForResume();
+        let capturedSignal: AbortSignal | null | undefined;
+        let sawFirstChunk = '';
+        let resolveChunkObserved!: () => void;
+        const chunkObserved = new Promise<void>(resolve => {
+          resolveChunkObserved = resolve;
         });
+        (authClientStub.request as sinon.SinonStub).callsFake(
+          async (opts: GaxiosOptions) => {
+            capturedSignal = opts.signal;
+            for await (const chunk of opts.body as unknown as Readable) {
+              sawFirstChunk += (chunk as Buffer).toString('utf8');
+              if (sawFirstChunk.includes(`legacy-${mode}-1`)) {
+                resolveChunkObserved();
+              }
+            }
+            return {status: 200, data: {}, headers: new Headers()};
+          },
+        );
+
+        const {reqPromise, addedListeners} = trackedMultipartRequest(
+          transport,
+          legacy,
+        );
+        await firstResume;
+        const secondResume = legacy.waitForResume();
+        legacy.emit('data', Buffer.from(`legacy-${mode}-1`));
+        await Promise.all([secondResume, chunkObserved]);
+
+        const legacyErr = new Error('legacy mid-stream boom');
+        if (mode === 'error') {
+          legacy.emit('error', legacyErr);
+        } else {
+          legacy.emit('close');
+        }
+
+        await assert.rejects(reqPromise, (err: unknown) => {
+          if (mode === 'error') {
+            assert.strictEqual(err, legacyErr);
+          } else {
+            assert.ok(err instanceof Error);
+            assert.strictEqual(
+              (err as NodeJS.ErrnoException).code,
+              'ERR_STREAM_PREMATURE_CLOSE',
+            );
+          }
+          return true;
+        });
+        assert.ok(sawFirstChunk.includes(`legacy-${mode}-1`));
+        assert.strictEqual(capturedSignal?.aborted, true);
+        assertListenersRemoved(legacy, addedListeners);
       }
 
       // 3. Error mid-queue-drain stops before yielding remaining buffered chunks.
@@ -2110,6 +2197,23 @@ describe('Storage Transport', () => {
       await assert.rejects(closeReq.reqPromise, err => err === closeErr);
       assert.strictEqual(closeStub.called, false);
       assertListenersRemoved(erroredCloseLegacy, closeReq.addedListeners);
+
+      // 4. Pre-request 'close' without 'end' and with stream.errored unset falls back to ERR_STREAM_PREMATURE_CLOSE.
+      const {requestStub: premStub, delayedTransport: premTransport} =
+        createDelayedTransport();
+      const prematureCloseLegacy = new LegacyStream();
+      const premReq = trackedMultipartRequest(
+        premTransport,
+        prematureCloseLegacy,
+      );
+      prematureCloseLegacy.emit('close');
+      await assert.rejects(
+        premReq.reqPromise,
+        (err: NodeJS.ErrnoException) =>
+          err.code === 'ERR_STREAM_PREMATURE_CLOSE',
+      );
+      assert.strictEqual(premStub.called, false);
+      assertListenersRemoved(prematureCloseLegacy, premReq.addedListeners);
     });
 
     it('should disable gaxios retries on stream bodies while preserving hasPrecondition and setting byte-mode Readable', async () => {

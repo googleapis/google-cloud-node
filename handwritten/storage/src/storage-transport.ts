@@ -120,10 +120,7 @@ function isStreamLike(value: unknown): boolean {
 function isSupportedMultipartContent(content: unknown): boolean {
   return (
     typeof content === 'string' ||
-    Buffer.isBuffer(content) ||
-    ArrayBuffer.isView(content) ||
-    content instanceof ArrayBuffer ||
-    (typeof Blob !== 'undefined' && content instanceof Blob) ||
+    isBinaryValue(content) ||
     isStreamLike(content)
   );
 }
@@ -596,7 +593,9 @@ function attachEarlyMultipartListeners(multipart: unknown): {
 
   if (Array.isArray(multipart)) {
     for (const part of multipart as MultipartPartLike[]) {
-      if (!isStreamLike(part.content)) {
+      const isBlob =
+        typeof Blob !== 'undefined' && part.content instanceof Blob;
+      if (!isStreamLike(part.content) && !isBlob) {
         continue;
       }
       abortController ??= new AbortController();
