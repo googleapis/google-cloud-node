@@ -942,6 +942,70 @@ describe('Storage Transport', () => {
         },
       );
     });
+
+    it('should clone and enrich message on a frozen error when code matches response.status and apiError has no errors', async () => {
+      const requestStub = authClientStub.request as sinon.SinonStub;
+      const frozenError = Object.freeze(
+        Object.assign(new Error('Request failed with status code 401'), {
+          code: 401,
+          response: {
+            status: 401,
+            data: {
+              error: {
+                code: 401,
+                message: 'Invalid Credentials',
+              },
+            },
+          } as unknown as GaxiosResponse,
+        }),
+      );
+      const originalStack = frozenError.stack;
+      requestStub.rejects(frozenError);
+
+      await assert.rejects(
+        transport.makeRequest({url: '/test'}),
+        (err: Error & {code?: number; errors?: unknown[]}) => {
+          assert.notStrictEqual(err, frozenError);
+          assert.ok(err instanceof Error);
+          assert.strictEqual(err.code, 401);
+          assert.strictEqual(err.errors, undefined);
+          assert.strictEqual(
+            err.message,
+            `Invalid Credentials${tokenExpirationHint}`,
+          );
+          assert.strictEqual(err.stack, originalStack);
+          return true;
+        },
+      );
+    });
+
+    it('should return the original frozen error if a response.data getter throws after cloning on code', async () => {
+      const requestStub = authClientStub.request as sinon.SinonStub;
+      const throwingResponse = {status: 500};
+      Object.defineProperty(throwingResponse, 'data', {
+        get() {
+          throw new Error('response.data getter failed');
+        },
+        enumerable: true,
+        configurable: true,
+      });
+      const frozenError = Object.freeze(
+        Object.assign(new Error('Original frozen error'), {
+          response: throwingResponse as unknown as GaxiosResponse,
+        }),
+      );
+      requestStub.rejects(frozenError);
+
+      await assert.rejects(
+        transport.makeRequest({url: '/test'}),
+        (err: Error & {code?: number}) => {
+          assert.strictEqual(err, frozenError);
+          assert.strictEqual('code' in err, false);
+          assert.strictEqual(err.message, 'Original frozen error');
+          return true;
+        },
+      );
+    });
   });
 
   describe('universe domain', () => {

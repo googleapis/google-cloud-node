@@ -584,7 +584,7 @@ export function setErrorProperty<T extends object>(
       continue;
     }
     const inheritedDesc = getInheritedPropertyDescriptor(err, prop);
-    if (inheritedDesc) {
+    if (inheritedDesc?.get) {
       try {
         descriptors[prop] = {
           value: (err as Record<string, unknown>)[prop],

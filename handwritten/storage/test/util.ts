@@ -1846,6 +1846,16 @@ describe('setErrorProperty', () => {
       (withStatus as DOMException & {status?: number}).status,
       401,
     );
+    for (const prop of ['name', 'message', 'code'] as const) {
+      const protoDesc = Object.getOwnPropertyDescriptor(
+        DOMException.prototype,
+        prop,
+      );
+      assert.strictEqual(
+        Object.getOwnPropertyDescriptor(withStatus, prop)?.enumerable,
+        protoDesc?.enumerable ?? false,
+      );
+    }
 
     const withCode = setErrorProperty(domErr, 'code', 499);
     assert.notStrictEqual(withCode, domErr);
@@ -1854,118 +1864,148 @@ describe('setErrorProperty', () => {
     assert.strictEqual(withCode.message, 'The operation was aborted');
     assert.strictEqual(withCode.code, 499);
     assert.strictEqual(withCode.stack, originalStack);
+    for (const prop of ['name', 'message'] as const) {
+      const protoDesc = Object.getOwnPropertyDescriptor(
+        DOMException.prototype,
+        prop,
+      );
+      assert.strictEqual(
+        Object.getOwnPropertyDescriptor(withCode, prop)?.enumerable,
+        protoDesc?.enumerable ?? false,
+      );
+    }
   });
 
-  it('should preserve existing enumerable values opposite to defaults on mutable errors', () => {
-    const writableNonEnumCode = new Error('Original');
-    Object.defineProperty(writableNonEnumCode, 'code', {
-      value: 500,
+  it('should ignore throwing inherited getters and skip plain prototype data properties when cloning a frozen error', () => {
+    const proto = Object.create(Error.prototype);
+    Object.defineProperty(proto, 'code', {
+      get() {
+        throw new Error('inherited code getter failed');
+      },
+      enumerable: true,
+      configurable: true,
+    });
+    const err = Object.create(proto) as Error & {status?: number};
+    Object.defineProperty(err, 'message', {
+      value: 'Original',
       writable: true,
       enumerable: false,
       configurable: true,
     });
-    const res1 = setErrorProperty(writableNonEnumCode, 'code', 401, true);
-    assert.strictEqual(res1, writableNonEnumCode);
+    Object.freeze(err);
+
+    const result = setErrorProperty(err, 'status', 401);
+
+    assert.notStrictEqual(result, err);
+    assert.strictEqual(result.status, 401);
+    assert.strictEqual(result.message, 'Original');
+    assert.strictEqual(result.name, 'Error');
     assert.strictEqual(
-      Object.getOwnPropertyDescriptor(res1, 'code')?.enumerable,
+      Object.prototype.hasOwnProperty.call(result, 'code'),
       false,
     );
+    assert.strictEqual(
+      Object.prototype.hasOwnProperty.call(result, 'name'),
+      false,
+    );
+  });
 
-    const readOnlyNonEnumCode = new Error('Original');
-    Object.defineProperty(readOnlyNonEnumCode, 'code', {
-      value: 500,
+  for (const testCase of [
+    {
+      label: 'writable non-enumerable code',
+      key: 'code',
+      initialValue: 500,
+      nextValue: 401,
+      writable: true,
+      enumerable: false,
+      defaultEnumerable: true,
+      frozen: false,
+    },
+    {
+      label: 'read-only non-enumerable code',
+      key: 'code',
+      initialValue: 500,
+      nextValue: 401,
       writable: false,
       enumerable: false,
-      configurable: true,
-    });
-    const res2 = setErrorProperty(readOnlyNonEnumCode, 'code', 401, true);
-    assert.strictEqual(res2, readOnlyNonEnumCode);
-    assert.strictEqual((res2 as Error & {code?: number}).code, 401);
-    assert.strictEqual(
-      Object.getOwnPropertyDescriptor(res2, 'code')?.enumerable,
-      false,
-    );
-
-    const writableEnumMessage = new Error('Original');
-    Object.defineProperty(writableEnumMessage, 'message', {
-      value: 'Original',
-      writable: true,
-      enumerable: true,
-      configurable: true,
-    });
-    const res3 = setErrorProperty(
-      writableEnumMessage,
-      'message',
-      'Updated',
-      false,
-    );
-    assert.strictEqual(res3, writableEnumMessage);
-    assert.strictEqual(
-      Object.getOwnPropertyDescriptor(res3, 'message')?.enumerable,
-      true,
-    );
-
-    const readOnlyEnumMessage = new Error('Original');
-    Object.defineProperty(readOnlyEnumMessage, 'message', {
-      value: 'Original',
-      writable: false,
-      enumerable: true,
-      configurable: true,
-    });
-    const res4 = setErrorProperty(
-      readOnlyEnumMessage,
-      'message',
-      'Updated',
-      false,
-    );
-    assert.strictEqual(res4, readOnlyEnumMessage);
-    assert.strictEqual(res4.message, 'Updated');
-    assert.strictEqual(
-      Object.getOwnPropertyDescriptor(res4, 'message')?.enumerable,
-      true,
-    );
-  });
-
-  it('should preserve existing enumerable values opposite to defaults on frozen errors', () => {
-    const frozenNonEnumCode = new Error('Original');
-    Object.defineProperty(frozenNonEnumCode, 'code', {
-      value: 500,
+      defaultEnumerable: true,
+      frozen: false,
+    },
+    {
+      label: 'frozen non-enumerable code',
+      key: 'code',
+      initialValue: 500,
+      nextValue: 401,
       writable: true,
       enumerable: false,
-      configurable: true,
-    });
-    Object.freeze(frozenNonEnumCode);
-
-    const res1 = setErrorProperty(frozenNonEnumCode, 'code', 401, true);
-    assert.notStrictEqual(res1, frozenNonEnumCode);
-    assert.strictEqual((res1 as Error & {code?: number}).code, 401);
-    assert.strictEqual(
-      Object.getOwnPropertyDescriptor(res1, 'code')?.enumerable,
-      false,
-    );
-
-    const frozenEnumMessage = new Error('Original');
-    Object.defineProperty(frozenEnumMessage, 'message', {
-      value: 'Original',
+      defaultEnumerable: true,
+      frozen: true,
+    },
+    {
+      label: 'writable enumerable message',
+      key: 'message',
+      initialValue: 'Original',
+      nextValue: 'Updated',
       writable: true,
       enumerable: true,
-      configurable: true,
-    });
-    Object.freeze(frozenEnumMessage);
+      defaultEnumerable: false,
+      frozen: false,
+    },
+    {
+      label: 'read-only enumerable message',
+      key: 'message',
+      initialValue: 'Original',
+      nextValue: 'Updated',
+      writable: false,
+      enumerable: true,
+      defaultEnumerable: false,
+      frozen: false,
+    },
+    {
+      label: 'frozen enumerable message',
+      key: 'message',
+      initialValue: 'Original',
+      nextValue: 'Updated',
+      writable: true,
+      enumerable: true,
+      defaultEnumerable: false,
+      frozen: true,
+    },
+  ]) {
+    it(`should preserve existing enumerable value opposite to default for ${testCase.label}`, () => {
+      const err = new Error('Original');
+      Object.defineProperty(err, testCase.key, {
+        value: testCase.initialValue,
+        writable: testCase.writable,
+        enumerable: testCase.enumerable,
+        configurable: true,
+      });
+      if (testCase.frozen) {
+        Object.freeze(err);
+      }
 
-    const res2 = setErrorProperty(
-      frozenEnumMessage,
-      'message',
-      'Updated',
-      false,
-    );
-    assert.notStrictEqual(res2, frozenEnumMessage);
-    assert.strictEqual(res2.message, 'Updated');
-    assert.strictEqual(
-      Object.getOwnPropertyDescriptor(res2, 'message')?.enumerable,
-      true,
-    );
-  });
+      const result = setErrorProperty(
+        err,
+        testCase.key,
+        testCase.nextValue,
+        testCase.defaultEnumerable,
+      );
+
+      if (testCase.frozen) {
+        assert.notStrictEqual(result, err);
+      } else {
+        assert.strictEqual(result, err);
+      }
+      assert.strictEqual(
+        (result as unknown as Record<string, unknown>)[testCase.key],
+        testCase.nextValue,
+      );
+      assert.strictEqual(
+        Object.getOwnPropertyDescriptor(result, testCase.key)?.enumerable,
+        testCase.enumerable,
+      );
+    });
+  }
 });
 
 describe('augmentError', () => {

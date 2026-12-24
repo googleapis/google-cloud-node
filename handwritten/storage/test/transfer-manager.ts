@@ -2110,7 +2110,8 @@ describe('Transfer Manager', () => {
         transferManager.bucket.storage.retryOptions = {
           ...transferManager.bucket.storage.retryOptions,
           autoRetry: true,
-          maxRetries: 0,
+          maxRetries: 1,
+          maxRetryDelay: 0,
           retryableErrorFn,
         };
         const authClient = new GoogleAuth({
@@ -2134,8 +2135,8 @@ describe('Transfer Manager', () => {
             return true;
           },
         );
-        assert.strictEqual(retryableErrorFn.calledOnce, true);
-        assert.strictEqual(requestStub.calledOnce, true);
+        assert.strictEqual(retryableErrorFn.callCount, 2);
+        assert.strictEqual(requestStub.callCount, 2);
       });
     });
   });
