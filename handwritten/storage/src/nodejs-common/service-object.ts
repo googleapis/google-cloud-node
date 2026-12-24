@@ -338,14 +338,19 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
       url = `${this.parent.baseUrl}/${(this.parent as any).id}${url}`;
     }
 
+    const {maxRetries, ...queryOptions} = options as DeleteOptions & {
+      maxRetries?: number;
+    };
+
     const req: StorageRequestOptions = {
       method: 'DELETE',
       responseType: 'json',
       url,
       ...methodConfig.reqOpts,
+      ...(maxRetries !== undefined ? {maxRetries} : {}),
       queryParameters: {
         ...methodConfig.reqOpts?.queryParameters,
-        ...options,
+        ...queryOptions,
       },
     };
 
@@ -586,15 +591,20 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
 
     const body = Object.assign({}, methodConfig.reqOpts?.body, metadata);
 
+    const {maxRetries, ...queryOptions} = options as SetMetadataOptions & {
+      maxRetries?: number;
+    };
+
     const req: StorageRequestOptions = {
       method: 'PATCH',
       responseType: 'json',
       url,
       ...methodConfig.reqOpts,
+      ...(maxRetries !== undefined ? {maxRetries} : {}),
       body: JSON.stringify(body),
       queryParameters: {
         ...methodConfig.reqOpts?.queryParameters,
-        ...options,
+        ...queryOptions,
       },
       headers: {
         'Content-Type': 'application/json',
