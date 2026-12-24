@@ -4979,7 +4979,20 @@ class File extends ServiceObject<File, FileMetadata> {
       reqOpts as StorageRequestOptions,
       (err, body, resp) => {
         if (err) {
-          dup.destroy(err);
+          if (!dup.destroyed) {
+            if (dup.listenerCount('error') > 0) {
+              // Emit the request error immediately after marking `dup`
+              // destroyed so `pipeline()` receives the real error before any
+              // queued upstream write hits `ERR_STREAM_DESTROYED`.
+              dup.destroy();
+              dup.emit('error', err);
+            } else {
+              dup.destroy(err);
+            }
+          }
+          return;
+        }
+        if (dup.destroyed) {
           return;
         }
 
