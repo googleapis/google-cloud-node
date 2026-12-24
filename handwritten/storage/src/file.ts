@@ -1291,9 +1291,12 @@ class File extends ServiceObject<File, FileMetadata> {
       ? isExplicitRetryConditional(this.storage.retryOptions)
       : this.storage.retryOptions.idempotencyStrategy ===
         IdempotencyStrategy.RetryConditional;
+    const hasGenerationPin =
+      defaultRetryAlways && this.generation !== undefined;
     return !(
       (options?.ifGenerationMatch === undefined &&
         this.instancePreconditionOpts?.ifGenerationMatch === undefined &&
+        !hasGenerationPin &&
         isConditional) ||
       this.storage.retryOptions.idempotencyStrategy ===
         IdempotencyStrategy.RetryNever

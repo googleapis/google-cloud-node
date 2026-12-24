@@ -41,6 +41,7 @@ import {
   GetSignedUrlConfig,
   MoveOptions,
   RequestError,
+  SaveOptions,
   SetFileMetadataOptions,
   STORAGE_POST_POLICY_BASE_URL,
   CreateWriteStreamOptionsInternal,
@@ -5991,6 +5992,149 @@ describe('File', () => {
       assert.strictEqual(createWriteStreamCalls, 1);
     });
 
+    it('should pass maxRetries: 0 on resumable: true when retries are disallowed', async () => {
+      const scenarios: Array<{
+        retryOptions: Partial<RetryOptions>;
+        saveOptions: SaveOptions;
+      }> = [
+        {
+          retryOptions: {autoRetry: false, maxRetries: 2},
+          saveOptions: {resumable: true},
+        },
+        {
+          retryOptions: {
+            autoRetry: true,
+            maxRetries: 2,
+            idempotencyStrategy: IdempotencyStrategy.RetryConditional,
+          },
+          saveOptions: {resumable: true},
+        },
+        {
+          retryOptions: {
+            autoRetry: true,
+            maxRetries: 2,
+            idempotencyStrategy: IdempotencyStrategy.RetryNever,
+          },
+          saveOptions: {
+            resumable: true,
+            preconditionOpts: {ifGenerationMatch: 0},
+          },
+        },
+      ];
+
+      for (const {retryOptions, saveOptions} of scenarios) {
+        const storage = new Storage({
+          projectId: PROJECT_ID,
+          retryOptions: {
+            ...retryOptions,
+            retryableErrorFn: () => true,
+          },
+        });
+        const targetFile = new File(
+          new Bucket(storage, 'bucket-name'),
+          FILE_NAME,
+        );
+        let calls = 0;
+        let capturedMaxRetries: number | undefined;
+
+        sandbox.stub(targetFile, 'createWriteStream').callsFake(opts => {
+          calls++;
+          capturedMaxRetries = (opts as CreateWriteStreamOptionsInternal)
+            ?.maxRetries;
+          return new DelayedStream500Error(1);
+        });
+
+        await assert.rejects(
+          () => targetFile.save(DATA, saveOptions),
+          /first error/,
+        );
+        assert.strictEqual(calls, 1);
+        assert.strictEqual(capturedMaxRetries, 0);
+        assert.strictEqual(
+          storage.retryOptions.autoRetry,
+          retryOptions.autoRetry ?? true,
+        );
+      }
+    });
+
+    it('should count this.generation on file.save under explicit RetryConditional', async () => {
+      const storage = new Storage({
+        projectId: PROJECT_ID,
+        retryOptions: {
+          autoRetry: true,
+          maxRetries: 2,
+          idempotencyStrategy: IdempotencyStrategy.RetryConditional,
+          retryableErrorFn: () => true,
+        },
+      });
+      const sharedBucket = new Bucket(storage, 'bucket-name');
+
+      for (const generation of [0, 123]) {
+        const genFile = new File(sharedBucket, `gen-${generation}`, {
+          generation,
+        });
+
+        // Replayable simple upload retries via outer AsyncRetry (inner maxRetries: 0)
+        let simpleAttempts = 0;
+        const simpleStub = sandbox
+          .stub(genFile, 'createWriteStream')
+          .callsFake(opts => {
+            simpleAttempts++;
+            assert.strictEqual(
+              (opts as CreateWriteStreamOptionsInternal)?.maxRetries,
+              0,
+            );
+            return new DelayedStream500Error(simpleAttempts);
+          });
+        await genFile.save(DATA, {resumable: false});
+        assert.strictEqual(simpleAttempts, 2);
+        simpleStub.restore();
+
+        // Non-replayable Readable simple upload preserves inner retries (maxRetries: undefined)
+        let streamMaxRetries: number | undefined = -1;
+        const streamStub = sandbox
+          .stub(genFile, 'createWriteStream')
+          .callsFake(opts => {
+            streamMaxRetries = (opts as CreateWriteStreamOptionsInternal)
+              ?.maxRetries;
+            return new DelayedStreamNoError();
+          });
+        await genFile.save(Readable.from([DATA]), {resumable: false});
+        assert.strictEqual(streamMaxRetries, undefined);
+        streamStub.restore();
+
+        // Resumable upload keeps inner Upload retries enabled (maxRetries: undefined)
+        let resumableCalls = 0;
+        let resumableMaxRetries: number | undefined = -1;
+        const resumableStub = sandbox
+          .stub(genFile, 'createWriteStream')
+          .callsFake(opts => {
+            resumableCalls++;
+            resumableMaxRetries = (opts as CreateWriteStreamOptionsInternal)
+              ?.maxRetries;
+            return new DelayedStream500Error(1);
+          });
+        await assert.rejects(
+          () => genFile.save(DATA, {resumable: true}),
+          /first error/,
+        );
+        assert.strictEqual(resumableCalls, 1);
+        assert.strictEqual(resumableMaxRetries, undefined);
+        resumableStub.restore();
+      }
+
+      // Unpinned File without preconditions still disables retries under explicit RetryConditional
+      const unpinnedFile = new File(sharedBucket, 'unpinned-file');
+      let unpinnedStreamMaxRetries: number | undefined;
+      sandbox.stub(unpinnedFile, 'createWriteStream').callsFake(opts => {
+        unpinnedStreamMaxRetries = (opts as CreateWriteStreamOptionsInternal)
+          ?.maxRetries;
+        return new DelayedStreamNoError();
+      });
+      await unpinnedFile.save(Readable.from([DATA]), {resumable: false});
+      assert.strictEqual(unpinnedStreamMaxRetries, 0);
+    });
+
     it('should preserve inner transport retries for non-replayable Readable and AsyncIterable simple uploads', async () => {
       const makeAsyncIterable = async function* () {
         yield Buffer.from(DATA);
@@ -6841,6 +6985,48 @@ describe('File', () => {
           capturedCreateUriCfgs[2].retryOptions?.autoRetry,
           true,
         );
+
+        // Generation-pinned Files (including generation: 0) keep retries enabled under explicit RetryConditional
+        for (const generation of [0, 123]) {
+          const genFile = new ResumableProxiedFile(
+            new Bucket(storage, 'bucket-name'),
+            `gen-${generation}`,
+            {generation},
+          );
+          const uploadIndex = capturedUploadCfgs.length;
+          const createUriIndex = capturedCreateUriCfgs.length;
+          genFile.startResumableUpload_(duplexify());
+          await genFile.createResumableUpload();
+          assert.strictEqual(
+            capturedUploadCfgs[uploadIndex].retryOptions?.autoRetry,
+            true,
+          );
+          assert.strictEqual(
+            capturedCreateUriCfgs[createUriIndex].retryOptions?.autoRetry,
+            true,
+          );
+        }
+
+        // RetryNever still disables retries even on a generation-pinned File
+        storage.retryOptions.idempotencyStrategy =
+          IdempotencyStrategy.RetryNever;
+        const retryNeverGenFile = new ResumableProxiedFile(
+          new Bucket(storage, 'bucket-name'),
+          'gen-never',
+          {generation: 0},
+        );
+        const neverUploadIndex = capturedUploadCfgs.length;
+        const neverCreateUriIndex = capturedCreateUriCfgs.length;
+        retryNeverGenFile.startResumableUpload_(duplexify());
+        await retryNeverGenFile.createResumableUpload();
+        assert.strictEqual(
+          capturedUploadCfgs[neverUploadIndex].retryOptions?.autoRetry,
+          false,
+        );
+        assert.strictEqual(
+          capturedCreateUriCfgs[neverCreateUriIndex].retryOptions?.autoRetry,
+          false,
+        );
       });
     });
   });
@@ -6875,11 +7061,19 @@ describe('File', () => {
       });
       assert.strictEqual(captured[3].maxRetries, undefined);
 
-      // Generation-pinned File retains retries under explicit RetryConditional
-      const genFile = new File(BUCKET, 'gen-file', {generation: 123});
-      await genFile.startSimpleUpload_(duplexify(), {});
-      assert.strictEqual(captured[4].queryParameters?.ifGenerationMatch, 123);
-      assert.strictEqual(captured[4].maxRetries, undefined);
+      // Generation-pinned Files (including generation: 0) retain retries under explicit RetryConditional
+      for (const generation of [0, 123]) {
+        const genFile = new File(BUCKET, `gen-file-${generation}`, {
+          generation,
+        });
+        const idx = captured.length;
+        await genFile.startSimpleUpload_(duplexify(), {});
+        assert.strictEqual(
+          captured[idx].queryParameters?.ifGenerationMatch,
+          generation,
+        );
+        assert.strictEqual(captured[idx].maxRetries, undefined);
+      }
     });
 
     it('should get a writable stream', async done => {

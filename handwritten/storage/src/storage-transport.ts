@@ -319,22 +319,6 @@ export class StorageTransport {
   }
 
   /**
-   * @private
-   * @internal
-   */
-  getRetryOptions_(): RetryOptions {
-    return this.retryOptions;
-  }
-
-  /**
-   * @private
-   * @internal
-   */
-  updateRetryOptions_(retryOptions: Partial<RetryOptionsInternal>): void {
-    Object.assign(this.retryOptions, retryOptions);
-  }
-
-  /**
    * Executes an authenticated HTTP request to the Cloud Storage API.
    *
    * Error contract:

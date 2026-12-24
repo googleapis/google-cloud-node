@@ -4750,6 +4750,7 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
     if (
       (options?.preconditionOpts?.ifGenerationMatch === undefined &&
         newFile.instancePreconditionOpts?.ifGenerationMatch === undefined &&
+        newFile.generation === undefined &&
         isExplicitRetryConditional(this.storage.retryOptions)) ||
       this.storage.retryOptions.idempotencyStrategy ===
         IdempotencyStrategy.RetryNever

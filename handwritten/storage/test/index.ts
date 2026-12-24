@@ -41,12 +41,14 @@ import * as sinon from 'sinon';
 import {HmacKeyOptions} from '../src/hmacKey.js';
 import {
   CreateHmacKeyOptions,
+  EXPLICIT_IDEMPOTENCY_STRATEGY,
   GetBucketsRequest,
   GetHmacKeysOptions,
   IdempotencyStrategy,
   isExplicitIdempotencyStrategy,
   isRequestIdempotent,
   RETRYABLE_ERR_FN_DEFAULT,
+  RetryOptionsInternal,
   Storage,
   StorageExceptionMessages,
 } from '../src/storage.js';
@@ -201,7 +203,53 @@ describe('Storage', () => {
       );
     });
 
-    it('should track explicit idempotencyStrategy, sync to storageTransport, resolve undefined to default, and preserve on shallow copies', () => {
+    it('should track explicit idempotencyStrategy, sync to storageTransport, resolve undefined to default, preserve on shallow copies, and avoid recursion on reassignment', async () => {
+      const inspectTransport = async (targetStorage: Storage) => {
+        let capturedOpts:
+          | (GaxiosOptionsPrepared & {explicitRetryConditional?: boolean})
+          | undefined;
+        const getClientStub = sandbox
+          .stub(targetStorage.storageTransport.authClient, 'getClient')
+          .resolves();
+        const requestStub = sandbox
+          .stub(targetStorage.storageTransport.authClient, 'request')
+          .callsFake(async opts => {
+            capturedOpts = opts as GaxiosOptionsPrepared & {
+              explicitRetryConditional?: boolean;
+            };
+            return {
+              status: 204,
+              statusText: 'No Content',
+              headers: new Headers(),
+              data: '',
+              config: opts as GaxiosOptionsPrepared,
+            } as unknown as GaxiosResponse;
+          });
+        try {
+          await targetStorage.storageTransport.makeRequest({
+            method: 'DELETE',
+            url: '/b/bucket/o/object',
+          });
+        } finally {
+          requestStub.restore();
+          getClientStub.restore();
+        }
+        assert.ok(capturedOpts);
+        const err = new GaxiosError('Service Unavailable', capturedOpts, {
+          status: 503,
+          statusText: 'Service Unavailable',
+          headers: new Headers(),
+          data: {},
+          config: capturedOpts,
+        } as unknown as GaxiosResponse);
+        err.status = 503;
+        return {
+          explicitRetryConditional: capturedOpts.explicitRetryConditional,
+          retry: capturedOpts.retryConfig?.retry,
+          shouldRetry: capturedOpts.retryConfig?.shouldRetry?.(err),
+        };
+      };
+
       const storageExplicit = new Storage({
         projectId: PROJECT_ID,
         retryOptions: {
@@ -216,12 +264,9 @@ describe('Storage', () => {
         isExplicitIdempotencyStrategy({...storageExplicit.retryOptions}),
         true,
       );
-      assert.strictEqual(
-        isExplicitIdempotencyStrategy(
-          storageExplicit.storageTransport.getRetryOptions_(),
-        ),
-        true,
-      );
+      const explicitState = await inspectTransport(storageExplicit);
+      assert.strictEqual(explicitState.explicitRetryConditional, true);
+      assert.strictEqual(explicitState.shouldRetry, false);
 
       const storageAssigned = new Storage({projectId: PROJECT_ID});
       const savedRetryOptions = Object.assign({}, storageAssigned.retryOptions);
@@ -236,20 +281,17 @@ describe('Storage', () => {
       ]) {
         assert.strictEqual(isExplicitIdempotencyStrategy(copy), false);
       }
+      const defaultState = await inspectTransport(storageAssigned);
+      assert.strictEqual(defaultState.explicitRetryConditional, false);
+      assert.strictEqual(defaultState.shouldRetry, true);
 
       // Assign RetryNever first to confirm non-default strategy syncs to storageTransport
       storageAssigned.retryOptions.idempotencyStrategy =
         IdempotencyStrategy.RetryNever;
-      assert.strictEqual(
-        storageAssigned.storageTransport.getRetryOptions_().idempotencyStrategy,
-        IdempotencyStrategy.RetryNever,
-      );
-      assert.strictEqual(
-        isExplicitIdempotencyStrategy(
-          storageAssigned.storageTransport.getRetryOptions_(),
-        ),
-        true,
-      );
+      const retryNeverState = await inspectTransport(storageAssigned);
+      assert.strictEqual(retryNeverState.retry, 0);
+      assert.strictEqual(retryNeverState.shouldRetry, false);
+      assert.strictEqual(retryNeverState.explicitRetryConditional, false);
 
       storageAssigned.retryOptions.idempotencyStrategy =
         IdempotencyStrategy.RetryConditional;
@@ -257,29 +299,20 @@ describe('Storage', () => {
         isExplicitIdempotencyStrategy(storageAssigned.retryOptions),
         true,
       );
-      assert.strictEqual(
-        storageAssigned.storageTransport.getRetryOptions_().idempotencyStrategy,
-        IdempotencyStrategy.RetryConditional,
-      );
-      assert.strictEqual(
-        isExplicitIdempotencyStrategy(
-          storageAssigned.storageTransport.getRetryOptions_(),
-        ),
-        true,
-      );
+      const explicitAssignedState = await inspectTransport(storageAssigned);
+      assert.strictEqual(explicitAssignedState.explicitRetryConditional, true);
+      assert.ok((explicitAssignedState.retry ?? 0) > 0);
+      assert.strictEqual(explicitAssignedState.shouldRetry, false);
 
-      // Restoring a saved copy via Object.assign must also sync EXPLICIT_IDEMPOTENCY_STRATEGY to storageTransport
+      // Restoring a saved copy via Object.assign must also keep EXPLICIT_IDEMPOTENCY_STRATEGY in sync
       Object.assign(storageAssigned.retryOptions, savedRetryOptions);
       assert.strictEqual(
         isExplicitIdempotencyStrategy(storageAssigned.retryOptions),
         false,
       );
-      assert.strictEqual(
-        isExplicitIdempotencyStrategy(
-          storageAssigned.storageTransport.getRetryOptions_(),
-        ),
-        false,
-      );
+      const restoredState = await inspectTransport(storageAssigned);
+      assert.strictEqual(restoredState.explicitRetryConditional, false);
+      assert.strictEqual(restoredState.shouldRetry, true);
 
       storageAssigned.retryOptions.idempotencyStrategy =
         IdempotencyStrategy.RetryNever;
@@ -292,14 +325,29 @@ describe('Storage', () => {
         isExplicitIdempotencyStrategy(storageAssigned.retryOptions),
         false,
       );
+      const resetState = await inspectTransport(storageAssigned);
+      assert.strictEqual(resetState.explicitRetryConditional, false);
+      assert.strictEqual(resetState.shouldRetry, true);
+
+      // Reassigning retryOptions and mutating the detached object must not recurse
+      const detachedRetryOptions =
+        storageAssigned.retryOptions as RetryOptionsInternal;
+      storageAssigned.retryOptions = {...detachedRetryOptions};
+      assert.doesNotThrow(() => {
+        detachedRetryOptions.idempotencyStrategy =
+          IdempotencyStrategy.RetryNever;
+        detachedRetryOptions[EXPLICIT_IDEMPOTENCY_STRATEGY] = false;
+      });
       assert.strictEqual(
-        storageAssigned.storageTransport.getRetryOptions_().idempotencyStrategy,
-        IdempotencyStrategy.RetryConditional,
+        detachedRetryOptions.idempotencyStrategy,
+        IdempotencyStrategy.RetryNever,
       );
       assert.strictEqual(
-        isExplicitIdempotencyStrategy(
-          storageAssigned.storageTransport.getRetryOptions_(),
-        ),
+        isExplicitIdempotencyStrategy(detachedRetryOptions),
+        false,
+      );
+      assert.strictEqual(
+        isExplicitIdempotencyStrategy(storageAssigned.retryOptions),
         false,
       );
     });
