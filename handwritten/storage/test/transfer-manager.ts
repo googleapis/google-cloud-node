@@ -34,9 +34,20 @@ import * as storageIndex from '../src/index.js';
 import assert from 'assert';
 import {describe, it, beforeEach, before, afterEach, after} from 'mocha';
 import * as path from 'path';
-import {GaxiosError, GaxiosResponse} from 'gaxios';
+import {
+  Gaxios,
+  GaxiosError,
+  GaxiosOptions,
+  GaxiosOptionsPrepared,
+  GaxiosResponse,
+} from 'gaxios';
 import {GCCL_GCS_CMD_KEY} from '../src/nodejs-common/util.js';
-import {AuthClient, GoogleAuth} from 'google-auth-library';
+import {
+  AuthClient,
+  GoogleAuth,
+  OAuth2Client,
+  PassThroughClient,
+} from 'google-auth-library';
 import {tmpdir} from 'os';
 import fs, {promises as fsp, Stats} from 'fs';
 import * as sinon from 'sinon';
@@ -1190,6 +1201,419 @@ describe('Transfer Manager', () => {
       assert.strictEqual(assertionMade, true);
     });
 
+    describe('custom endpoint authentication', () => {
+      const CUSTOM_ENDPOINT = 'http://localhost:4443';
+      const OTHER_UNIVERSE = 'example-universe.test';
+      const OTHER_UNIVERSE_CREDENTIALS = {
+        type: 'service_account',
+        client_email: 'test@example.iam.gserviceaccount.com',
+        private_key: 'not-a-real-key',
+        universe_domain: OTHER_UNIVERSE,
+      };
+      let savedEmulatorHost: string | undefined;
+
+      beforeEach(() => {
+        savedEmulatorHost = process.env.STORAGE_EMULATOR_HOST;
+        delete process.env.STORAGE_EMULATOR_HOST;
+      });
+
+      afterEach(() => {
+        if (savedEmulatorHost === undefined) {
+          delete process.env.STORAGE_EMULATOR_HOST;
+        } else {
+          process.env.STORAGE_EMULATOR_HOST = savedEmulatorHost;
+        }
+      });
+
+      function createXmlFetch(
+        opts: {
+          uploadId?: string;
+          failPhase?: 'initiate' | 'part' | 'complete' | 'part-and-abort';
+          onRequest?: (url: string, init?: RequestInit) => void;
+        } = {},
+      ): NonNullable<GaxiosOptions['fetchImplementation']> {
+        const uploadId = opts.uploadId ?? 'upload-1';
+        return async (url, init) => {
+          const urlStr = String(url);
+          opts.onRequest?.(urlStr, init);
+          if (init?.method === 'POST' && urlStr.includes('?uploads')) {
+            return opts.failPhase === 'initiate'
+              ? new Response(
+                  JSON.stringify({error: {message: 'Initiate forbidden'}}),
+                  {status: 403, headers: {'content-type': 'application/json'}},
+                )
+              : new Response(
+                  `<InitiateMultipartUploadResult><UploadId>${uploadId}</UploadId></InitiateMultipartUploadResult>`,
+                  {status: 200},
+                );
+          }
+          if (init?.method === 'PUT') {
+            return opts.failPhase === 'part' ||
+              opts.failPhase === 'part-and-abort'
+              ? new Response('Part failed', {status: 500})
+              : new Response('', {status: 200, headers: {etag: '"etag-1"'}});
+          }
+          if (init?.method === 'DELETE') {
+            return opts.failPhase === 'part-and-abort'
+              ? new Response('Abort unavailable', {status: 503})
+              : new Response(null, {status: 204});
+          }
+          return opts.failPhase === 'complete'
+            ? new Response('Complete bad request', {status: 400})
+            : new Response('<CompleteMultipartUploadResult/>', {status: 200});
+        };
+      }
+
+      for (const tc of [
+        {label: 'apiEndpoint (omitted)', opts: {apiEndpoint: CUSTOM_ENDPOINT}},
+        {
+          label: 'apiEndpoint (false)',
+          opts: {
+            apiEndpoint: CUSTOM_ENDPOINT,
+            useAuthWithCustomEndpoint: false,
+          },
+        },
+        {
+          label: 'STORAGE_EMULATOR_HOST with credentials',
+          opts: {},
+          emulator: true,
+        },
+      ]) {
+        it(`should use plain Gaxios and skip GoogleAuth for ${tc.label}`, async () => {
+          const err = new Error('Could not load the default credentials');
+          const authReqStub = sandbox
+            .stub(GoogleAuth.prototype, 'request')
+            .rejects(err);
+          const getClientStub = sandbox
+            .stub(GoogleAuth.prototype, 'getClient')
+            .rejects(err);
+          const getProjectStub = sandbox
+            .stub(GoogleAuth.prototype, 'getProjectId')
+            .rejects(err);
+
+          let getReqHeadersSpy: sinon.SinonSpy | undefined;
+          const opts: Record<string, unknown> = {...tc.opts};
+          if (tc.emulator) {
+            process.env.STORAGE_EMULATOR_HOST = CUSTOM_ENDPOINT;
+            const oauth = new OAuth2Client();
+            oauth.setCredentials({
+              access_token: 'leaked-token',
+              expiry_date: Date.now() + 3_600_000,
+            });
+            getReqHeadersSpy = sandbox.spy(oauth, 'getRequestHeaders');
+            opts.authClient = oauth;
+          }
+
+          const methods: Array<string | undefined> = [];
+          const storage = new Storage(opts);
+          storage.storageTransport.gaxiosInstance.defaults.fetchImplementation =
+            createXmlFetch({
+              onRequest: (_u, init) => {
+                assert.strictEqual(
+                  new Headers(init?.headers).get('authorization'),
+                  null,
+                );
+                methods.push(init?.method);
+              },
+            });
+
+          await new TransferManager(
+            storage.bucket(BUCKET_NAME),
+          ).uploadFileInChunks(filePath);
+
+          assert.deepStrictEqual(methods, ['POST', 'PUT', 'POST']);
+          assert.strictEqual(authReqStub.called, false);
+          assert.strictEqual(getClientStub.called, false);
+          assert.strictEqual(getProjectStub.called, false);
+          if (getReqHeadersSpy) {
+            assert.strictEqual(getReqHeadersSpy.called, false);
+          }
+        });
+      }
+
+      it('should authenticate with OAuth2Client and support PassThroughClient when useAuthWithCustomEndpoint is true', async () => {
+        const oauth = new OAuth2Client();
+        oauth.setCredentials({
+          access_token: 'xml-token',
+          expiry_date: Date.now() + 3_600_000,
+        });
+        const capturedAuth: Array<string | null> = [];
+        oauth.transporter.defaults.fetchImplementation = createXmlFetch({
+          onRequest: (_u, init) =>
+            capturedAuth.push(new Headers(init?.headers).get('authorization')),
+        });
+        const authStorage = new Storage({
+          apiEndpoint: CUSTOM_ENDPOINT,
+          useAuthWithCustomEndpoint: true,
+          authClient: oauth,
+        });
+        const authReqSpy = sandbox.spy(
+          authStorage.storageTransport.authClient,
+          'request',
+        );
+        await new TransferManager(
+          authStorage.bucket(BUCKET_NAME),
+        ).uploadFileInChunks(filePath);
+        assert.strictEqual(authReqSpy.callCount, 3);
+        assert.deepStrictEqual(capturedAuth, [
+          'Bearer xml-token',
+          'Bearer xml-token',
+          'Bearer xml-token',
+        ]);
+
+        const passThrough = new PassThroughClient();
+        const ptAuth: Array<string | null> = [];
+        passThrough.transporter.defaults.fetchImplementation = createXmlFetch({
+          onRequest: (_u, init) =>
+            ptAuth.push(new Headers(init?.headers).get('authorization')),
+        });
+        await new TransferManager(
+          new Storage({
+            apiEndpoint: CUSTOM_ENDPOINT,
+            useAuthWithCustomEndpoint: true,
+            authClient: passThrough,
+            universeDomain: OTHER_UNIVERSE,
+          }).bucket(BUCKET_NAME),
+        ).uploadFileInChunks(filePath);
+        assert.deepStrictEqual(ptAuth, [null, null, null]);
+      });
+
+      it('should gate universe domain checks and handle undefined storageTransport/gaxiosInstance', async () => {
+        const gaxiosStub = sandbox
+          .stub(Gaxios.prototype, 'request')
+          .callsFake(async (opts?: GaxiosOptions) => {
+            const urlStr = String(opts?.url ?? '');
+            const data =
+              opts?.method === 'POST' && urlStr.includes('?uploads')
+                ? Buffer.from(
+                    '<InitiateMultipartUploadResult><UploadId>upload-1</UploadId></InitiateMultipartUploadResult>',
+                  )
+                : opts?.method === 'PUT'
+                  ? ''
+                  : '<CompleteMultipartUploadResult/>';
+            return {
+              data,
+              headers: new Headers(
+                opts?.method === 'PUT' ? {etag: '"e1"'} : {},
+              ),
+              status: 200,
+            } as unknown as GaxiosResponse;
+          });
+
+        const defaultUniverseCredentials = {
+          type: 'service_account',
+          client_email: 'test@example.iam.gserviceaccount.com',
+          private_key: 'not-a-real-key',
+        };
+
+        for (const makeStorage of [
+          () =>
+            new Storage({
+              apiEndpoint: CUSTOM_ENDPOINT,
+              useAuthWithCustomEndpoint: false,
+              credentials: OTHER_UNIVERSE_CREDENTIALS,
+            }),
+          () =>
+            new Storage({
+              apiEndpoint: CUSTOM_ENDPOINT,
+              useAuthWithCustomEndpoint: false,
+              universeDomain: '',
+              credentials: defaultUniverseCredentials,
+            }),
+          () => {
+            const s = new Storage({apiEndpoint: CUSTOM_ENDPOINT});
+            (s as unknown as {storageTransport?: unknown}).storageTransport =
+              undefined;
+            return s;
+          },
+          () => {
+            const s = new Storage({apiEndpoint: CUSTOM_ENDPOINT});
+            (
+              s.storageTransport as unknown as {gaxiosInstance?: unknown}
+            ).gaxiosInstance = undefined;
+            return s;
+          },
+        ]) {
+          await new TransferManager(
+            makeStorage().bucket(BUCKET_NAME),
+          ).uploadFileInChunks(filePath);
+        }
+        assert.strictEqual(gaxiosStub.callCount, 12);
+
+        const authStorage = new Storage({
+          apiEndpoint: CUSTOM_ENDPOINT,
+          useAuthWithCustomEndpoint: true,
+          credentials: OTHER_UNIVERSE_CREDENTIALS,
+        });
+        const authReqStub = sandbox.stub(
+          authStorage.storageTransport.authClient,
+          'request',
+        );
+        await assert.rejects(
+          new TransferManager(
+            authStorage.bucket(BUCKET_NAME),
+          ).uploadFileInChunks(filePath),
+          /does not match the universe domain found in the credentials/,
+        );
+        assert.strictEqual(authReqStub.called, false);
+
+        const emptyUniverseStorage = new Storage({
+          apiEndpoint: CUSTOM_ENDPOINT,
+          useAuthWithCustomEndpoint: true,
+          universeDomain: '',
+          credentials: defaultUniverseCredentials,
+        });
+        const emptyUniverseReqStub = sandbox.stub(
+          emptyUniverseStorage.storageTransport.authClient,
+          'request',
+        );
+        await assert.rejects(
+          new TransferManager(
+            emptyUniverseStorage.bucket(BUCKET_NAME),
+          ).uploadFileInChunks(filePath),
+          {
+            message:
+              'The configured universe domain () does not match the universe domain found in the credentials (googleapis.com). ' +
+              "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
+          },
+        );
+        assert.strictEqual(emptyUniverseReqStub.called, false);
+      });
+
+      it('should inherit defaults, preserve errors across initiate/part/complete/abort, and abort via plain Gaxios', async () => {
+        const authReqStub = sandbox
+          .stub(GoogleAuth.prototype, 'request')
+          .rejects(new Error('Could not load the default credentials'));
+        const seenDefaultHdrs: Array<string | null> = [];
+        const seenMethods: Array<string | undefined> = [];
+        let failPhase: 'initiate' | 'part' | 'complete' | 'part-and-abort' =
+          'initiate';
+
+        const customStorage = new Storage({
+          apiEndpoint: CUSTOM_ENDPOINT,
+          retryOptions: {autoRetry: false},
+        });
+        customStorage.storageTransport.gaxiosInstance.defaults = {
+          fetchImplementation: (url, init) =>
+            createXmlFetch({
+              uploadId: 'upload-err-1',
+              failPhase,
+              onRequest: (_u, reqInit) => {
+                const headers = new Headers(reqInit?.headers);
+                assert.strictEqual(headers.get('authorization'), null);
+                seenDefaultHdrs.push(headers.get('x-custom-default'));
+                seenMethods.push(reqInit?.method);
+              },
+            })(url, init),
+          headers: {'x-custom-default': 'inherited-header'},
+        };
+        const customTm = new TransferManager(customStorage.bucket(BUCKET_NAME));
+
+        for (const tc of [
+          {phase: 'initiate' as const, matches: [/Initiate forbidden/], id: ''},
+          {
+            phase: 'part' as const,
+            matches: [/Part failed/],
+            id: 'upload-err-1',
+          },
+          {
+            phase: 'complete' as const,
+            matches: [/Complete bad request/],
+            id: 'upload-err-1',
+          },
+          {
+            phase: 'part-and-abort' as const,
+            matches: [/Part failed/, /Abort unavailable/],
+            id: 'upload-err-1',
+          },
+        ]) {
+          failPhase = tc.phase;
+          await assert.rejects(
+            customTm.uploadFileInChunks(filePath),
+            (err: MultiPartUploadError) => {
+              assert(err instanceof MultiPartUploadError);
+              for (const pattern of tc.matches) {
+                assert.match(err.message, pattern);
+              }
+              assert.strictEqual(
+                (err as unknown as {uploadId: string}).uploadId,
+                tc.id,
+              );
+              return true;
+            },
+          );
+        }
+
+        assert.ok(seenMethods.includes('DELETE'));
+        assert.ok(seenDefaultHdrs.every(h => h === 'inherited-header'));
+        assert.strictEqual(authReqStub.called, false);
+      });
+
+      it('should copy transport and storage interceptors without duplication and strip defaults.adapter', async () => {
+        const seenGaxiosHdr: Array<string | null> = [];
+        const seenStorageHdr: Array<string | null> = [];
+        const gaxiosReqSpy = sandbox.spy(async (cfg: GaxiosOptionsPrepared) => {
+          cfg.headers.set('x-tm-gaxios', 'applied');
+          return cfg;
+        });
+        const storageReqSpy = sandbox.spy(
+          async (cfg: GaxiosOptionsPrepared) => {
+            cfg.headers.set('x-tm-storage', 'applied');
+            return cfg;
+          },
+        );
+        const resSpy = sandbox.spy(async (res: GaxiosResponse) => res);
+        const adapterSpy = sandbox.spy(async () => {
+          throw new Error('defaults.adapter should not be copied');
+        });
+
+        const storageInterceptor = {resolved: storageReqSpy};
+        const customStorage = new Storage({
+          apiEndpoint: CUSTOM_ENDPOINT,
+          retryOptions: {autoRetry: false},
+          interceptors_: [storageInterceptor],
+        });
+        customStorage.storageTransport.gaxiosInstance.defaults = {
+          fetchImplementation: createXmlFetch({
+            uploadId: 'upload-inter-1',
+            onRequest: (_u, init) => {
+              const headers = new Headers(init?.headers);
+              assert.strictEqual(headers.get('authorization'), null);
+              seenGaxiosHdr.push(headers.get('x-tm-gaxios'));
+              seenStorageHdr.push(headers.get('x-tm-storage'));
+            },
+          }),
+          adapter: adapterSpy,
+        };
+        customStorage.storageTransport.gaxiosInstance.interceptors.request.add({
+          resolved: gaxiosReqSpy,
+        });
+        customStorage.storageTransport.gaxiosInstance.interceptors.response.add(
+          {resolved: resSpy},
+        );
+
+        const customTm = new TransferManager(customStorage.bucket(BUCKET_NAME));
+        // Before any makeRequest() (storage.interceptors not yet on gaxiosInstance)
+        await customTm.uploadFileInChunks(filePath);
+        // After storageInterceptor is also on gaxiosInstance (must not double-invoke)
+        customStorage.storageTransport.gaxiosInstance.interceptors.request.add(
+          storageInterceptor,
+        );
+        await customTm.uploadFileInChunks(filePath);
+
+        assert.strictEqual(gaxiosReqSpy.callCount, 6);
+        assert.strictEqual(storageReqSpy.callCount, 6);
+        assert.strictEqual(resSpy.callCount, 6);
+        assert.ok(seenGaxiosHdr.every(h => h === 'applied'));
+        assert.ok(seenStorageHdr.every(h => h === 'applied'));
+        assert.strictEqual(adapterSpy.called, false);
+        assert.strictEqual(
+          customStorage.storageTransport.gaxiosInstance.defaults.adapter,
+          adapterSpy,
+        );
+      });
+    });
+
     it('should support maxRetryDelay: 0 and treat totalTimeout: 0 as 0 retries in XMLMultiPartUploadHelper', async () => {
       let calls = 0;
       class FlakyAuthClient extends AuthClient {
@@ -1432,6 +1856,7 @@ describe('Transfer Manager', () => {
       it('should accept emulator-style bucket names in path-style mode', async () => {
         const customStorage = new Storage({
           apiEndpoint: 'http://localhost:4443',
+          useAuthWithCustomEndpoint: true,
           retryOptions: {autoRetry: false},
         });
         customStorage.storageTransport.authClient = authClient;
@@ -1488,6 +1913,7 @@ describe('Transfer Manager', () => {
       it('should safely encode URL metacharacters in path-style bucket names without altering origin or query params', async () => {
         const customStorage = new Storage({
           apiEndpoint: 'http://localhost:4443',
+          useAuthWithCustomEndpoint: true,
           retryOptions: {autoRetry: false},
         });
         customStorage.storageTransport.authClient = authClient;
@@ -1641,6 +2067,7 @@ describe('Transfer Manager', () => {
       it('should encode %, %2e%2e/foo, and backslashes in object names', async () => {
         const customStorage = new Storage({
           apiEndpoint: 'http://localhost:4443',
+          useAuthWithCustomEndpoint: true,
           retryOptions: {autoRetry: false},
         });
         customStorage.storageTransport.authClient = authClient;
@@ -1716,6 +2143,7 @@ describe('Transfer Manager', () => {
       it('should preserve leading and repeated slash segments safely in path-style mode', async () => {
         const customStorage = new Storage({
           apiEndpoint: 'http://127.0.0.1:9000',
+          useAuthWithCustomEndpoint: true,
           retryOptions: {autoRetry: false},
         });
         customStorage.storageTransport.authClient = authClient;
@@ -1782,6 +2210,7 @@ describe('Transfer Manager', () => {
         it(`should use path-style URLs preserving scheme, port, and base path for ${label}`, async () => {
           const customStorage = new Storage({
             apiEndpoint,
+            useAuthWithCustomEndpoint: true,
             retryOptions: {autoRetry: false},
           });
           customStorage.storageTransport.authClient = authClient;
@@ -1814,6 +2243,7 @@ describe('Transfer Manager', () => {
         ]) {
           const storage = new Storage({
             apiEndpoint: nonCanonicalDefault,
+            useAuthWithCustomEndpoint: true,
             retryOptions: {autoRetry: false},
           });
           storage.storageTransport.authClient = authClient;
@@ -1843,6 +2273,7 @@ describe('Transfer Manager', () => {
         try {
           process.env.STORAGE_EMULATOR_HOST = 'http://localhost:9023';
           const emulatorStorage = new Storage({
+            useAuthWithCustomEndpoint: true,
             retryOptions: {autoRetry: false},
           });
           emulatorStorage.storageTransport.authClient = authClient;

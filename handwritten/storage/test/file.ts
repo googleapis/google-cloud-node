@@ -4562,11 +4562,12 @@ describe('File', () => {
       assert.strictEqual(gaxiosStub.called, false);
     });
 
-    it('should emit the standard mismatch error when only apiEndpoint is set', async () => {
+    it('should emit the standard mismatch error when only apiEndpoint is set with useAuthWithCustomEndpoint', async () => {
       gaxiosStub.resolves({data: {}});
       const storage = new Storage({
         projectId: PROJECT_ID,
         apiEndpoint: `https://storage.${OTHER_UNIVERSE_CREDENTIALS.universe_domain}`,
+        useAuthWithCustomEndpoint: true,
         credentials: OTHER_UNIVERSE_CREDENTIALS,
       });
       const otherFile = new File(new Bucket(storage, 'bucket-name'), FILE_NAME);
@@ -4580,6 +4581,26 @@ describe('File', () => {
         return true;
       });
       assert.strictEqual(gaxiosStub.called, false);
+    });
+
+    it('should skip universe domain validation on an unauthenticated custom endpoint', async () => {
+      gaxiosStub.resolves({data: {}});
+      const storage = new Storage({
+        projectId: PROJECT_ID,
+        apiEndpoint: 'http://localhost:4443',
+        credentials: OTHER_UNIVERSE_CREDENTIALS,
+      });
+      const getClientSpy = sandbox.spy(
+        storage.storageTransport.authClient,
+        'getClient',
+      );
+      const otherFile = new File(new Bucket(storage, 'bucket-name'), FILE_NAME);
+
+      const [isPublic] = await otherFile.isPublic();
+
+      assert.strictEqual(isPublic, true);
+      assert.strictEqual(getClientSpy.called, false);
+      assert.strictEqual(gaxiosStub.calledOnce, true);
     });
 
     it('should send the request when no credentials are found', async () => {
