@@ -27,6 +27,7 @@ import {
   AUTO_RETRY_DEFAULT,
   MAX_RETRY_DEFAULT,
   RETRYABLE_ERR_FN_DEFAULT,
+  IdempotencyStrategy,
 } from '../src/storage.js';
 
 import {
@@ -2470,6 +2471,96 @@ describe('resumable-upload', () => {
       assert.ok(token1);
       assert.strictEqual(token1, token2);
     });
+
+    it('should enforce maxRetries when maxRetryDelay is 0 in checkUploadStatus', async () => {
+      up.timeOfFirstRequest = Date.now();
+      up.numRetries = 0;
+      up.retryOptions = {
+        ...RETRY_OPTIONS,
+        maxRetries: 2,
+        maxRetryDelay: 0,
+        totalTimeout: 600,
+        retryableErrorFn: () => true,
+      };
+      let calls = 0;
+      up.makeRequest = async () => {
+        calls++;
+        throw new Error('transient');
+      };
+
+      await assert.rejects(up.checkUploadStatus(), /transient/);
+      assert.strictEqual(calls, 3);
+      assert.strictEqual(up.numRetries, 2);
+
+      // maxRetries: 0 must not retry at all even with maxRetryDelay: 0
+      up.numRetries = 0;
+      up.retryOptions.maxRetries = 0;
+      calls = 0;
+      await assert.rejects(up.checkUploadStatus(), /transient/);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(up.numRetries, 0);
+    });
+
+    it('should not retry in checkUploadStatus when autoRetry is false or idempotencyStrategy is RetryNever', async () => {
+      up.timeOfFirstRequest = Date.now();
+      let calls = 0;
+      up.makeRequest = async () => {
+        calls++;
+        throw new Error('transient');
+      };
+
+      // autoRetry: false must disable retries even when maxRetries > 0
+      up.numRetries = 0;
+      up.retryOptions = {
+        ...RETRY_OPTIONS,
+        autoRetry: false,
+        maxRetries: 2,
+        maxRetryDelay: 0,
+        totalTimeout: 600,
+        retryableErrorFn: () => true,
+      };
+      await assert.rejects(up.checkUploadStatus(), /transient/);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(up.numRetries, 0);
+
+      // IdempotencyStrategy.RetryNever must disable retries even when autoRetry is true
+      up.numRetries = 0;
+      calls = 0;
+      up.retryOptions = {
+        ...RETRY_OPTIONS,
+        autoRetry: true,
+        idempotencyStrategy: IdempotencyStrategy.RetryNever,
+        maxRetries: 2,
+        maxRetryDelay: 0,
+        totalTimeout: 600,
+        retryableErrorFn: () => true,
+      };
+      await assert.rejects(up.checkUploadStatus(), /transient/);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(up.numRetries, 0);
+    });
+
+    it('should fall back to MAX_RETRY_DEFAULT in checkUploadStatus when maxRetries is undefined', async () => {
+      up.timeOfFirstRequest = Date.now();
+      up.numRetries = 0;
+      up.retryOptions = {
+        ...RETRY_OPTIONS,
+        autoRetry: true,
+        maxRetries: undefined,
+        maxRetryDelay: 0,
+        totalTimeout: 600,
+        retryableErrorFn: () => true,
+      };
+      let calls = 0;
+      up.makeRequest = async () => {
+        calls++;
+        throw new Error('transient');
+      };
+
+      await assert.rejects(up.checkUploadStatus(), /transient/);
+      assert.strictEqual(calls, MAX_RETRY_DEFAULT + 1);
+      assert.strictEqual(up.numRetries, MAX_RETRY_DEFAULT);
+    });
   });
 
   describe('#getAndSetOffset', () => {
@@ -3938,12 +4029,11 @@ describe('resumable-upload', () => {
       up.attemptDelayedRetry({});
     });
 
-    it('should destroy if retry total time limit exceeded (0)', done => {
+    it('should retry immediately when getRetryDelay returns 0 (maxRetryDelay: 0)', done => {
       up.getRetryDelay = () => 0;
-      up.on('error', (error: Error) => {
-        assert(error.message.match(/Retry total time limit exceeded/));
+      up.continueUploading = () => {
         done();
-      });
+      };
 
       up.attemptDelayedRetry({});
     });
@@ -4229,6 +4319,64 @@ describe('resumable-upload', () => {
 
       // This is a timing-based test, there could be a few milliseconds of lag
       assert(delayValue <= 1000 && delayValue >= 995);
+    });
+
+    it('returns 0 when maxRetryDelay is 0 and totalTimeout has not elapsed', () => {
+      up.retryOptions.maxRetryDelay = 0;
+      up.retryOptions.totalTimeout = 600;
+      assert.strictEqual(up.getRetryDelay(), 0);
+    });
+
+    it('returns a negative delay when totalTimeout is 0 or elapsed', () => {
+      up.retryOptions.maxRetryDelay = 0;
+      up.retryOptions.totalTimeout = 0;
+      assert.ok(up.getRetryDelay() < 0);
+
+      up.retryOptions.totalTimeout = 1;
+      up.timeOfFirstRequest = Date.now() - 2000;
+      assert.ok(up.getRetryDelay() < 0);
+    });
+  });
+
+  describe('#createURIAsync retry bounds', () => {
+    it('should retry immediately when maxRetryDelay is 0 without throwing minTimeout error', async () => {
+      up.retryOptions = {
+        ...RETRY_OPTIONS,
+        maxRetries: 2,
+        maxRetryDelay: 0,
+        totalTimeout: 600,
+        retryableErrorFn: () => true,
+      };
+      let calls = 0;
+      up.makeRequest = async () => {
+        calls++;
+        if (calls < 3) {
+          throw new Error('transient');
+        }
+        return {headers: new Headers({location: 'https://example.com/uri'})};
+      };
+
+      const uri = await up.createURIAsync();
+      assert.strictEqual(uri, 'https://example.com/uri');
+      assert.strictEqual(calls, 3);
+    });
+
+    it('should perform 0 retries when totalTimeout is 0', async () => {
+      up.retryOptions = {
+        ...RETRY_OPTIONS,
+        maxRetries: 3,
+        maxRetryDelay: 0,
+        totalTimeout: 0,
+        retryableErrorFn: () => true,
+      };
+      let calls = 0;
+      up.makeRequest = async () => {
+        calls++;
+        throw new Error('transient');
+      };
+
+      await assert.rejects(up.createURIAsync(), /transient/);
+      assert.strictEqual(calls, 1);
     });
   });
 

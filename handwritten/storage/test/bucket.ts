@@ -1106,6 +1106,28 @@ describe('Bucket', () => {
         },
       );
     });
+
+    it('should not mutate or overwrite storage.retryOptions.autoRetry during combine', async () => {
+      const sources = [bucket.file('1.foo'), bucket.file('2.foo')];
+      const destination = bucket.file('destination.foo');
+
+      bucket.storage.retryOptions.autoRetry = true;
+      storageTransport.makeRequest = sandbox
+        .stub()
+        .callsFake((reqOpts, callback) => {
+          // Unguarded combine must pass maxRetries: 0 without mutating shared autoRetry
+          assert.strictEqual(reqOpts.maxRetries, 0);
+          assert.strictEqual(bucket.storage.retryOptions.autoRetry, true);
+          // Simulate a concurrent caller toggling autoRetry while combine is in flight
+          bucket.storage.retryOptions.autoRetry = false;
+          callback!(null, {success: true});
+          return Promise.resolve();
+        });
+
+      await bucket.combine(sources, destination);
+      // Callback must not clobber concurrent autoRetry back to true
+      assert.strictEqual(bucket.storage.retryOptions.autoRetry, false);
+    });
   });
 
   describe('createChannel', () => {
@@ -1594,17 +1616,19 @@ describe('Bucket', () => {
       void bucket.disableRequesterPays();
     });
 
-    it('should set autoRetry to false when ifMetagenerationMatch is undefined', done => {
+    it('should disable retries via maxRetries: 0 without mutating shared autoRetry when ifMetagenerationMatch is undefined', done => {
       const setMetadataStub = sandbox
         .stub(Object.getPrototypeOf(Bucket.prototype), 'setMetadata')
-        .callsFake(() => {
-          assert.strictEqual(bucket.storage.retryOptions.autoRetry, false);
+        .callsFake((_metadata, opts) => {
+          assert.strictEqual((opts as {maxRetries?: number})?.maxRetries, 0);
+          assert.strictEqual(bucket.storage.retryOptions.autoRetry, true);
           return Promise.resolve([]);
         });
 
       bucket.disableRequesterPays(err => {
         assert.ifError(err);
         assert.strictEqual(setMetadataStub.calledOnce, true);
+        assert.strictEqual(bucket.storage.retryOptions.autoRetry, true);
         done();
       });
     });
@@ -3257,6 +3281,30 @@ describe('Bucket', () => {
           done();
         });
       });
+
+      it('should not mutate storage.retryOptions.autoRetry when numberOfRetries is 0', done => {
+        const fakeFile = new File(bucket, 'file-name');
+        const options = {destination: fakeFile, resumable: false};
+
+        bucket.storage.retryOptions.autoRetry = true;
+        bucket.storage.retryOptions.idempotencyStrategy =
+          IdempotencyStrategy.RetryConditional;
+
+        let seenAutoRetryDuringUpload: boolean | undefined;
+        fakeFile.createWriteStream = () => {
+          seenAutoRetryDuringUpload = bucket.storage.retryOptions.autoRetry;
+          const ws = new stream.PassThrough();
+          ws.resume();
+          return ws;
+        };
+
+        bucket.upload(filepath, options, err => {
+          assert.ifError(err);
+          assert.strictEqual(seenAutoRetryDuringUpload, true);
+          assert.strictEqual(bucket.storage.retryOptions.autoRetry, true);
+          done();
+        });
+      });
     });
 
     it('should destroy the local read stream if write stream fails', done => {
@@ -3537,6 +3585,52 @@ describe('Bucket', () => {
       );
       assert.strictEqual(bucket.storage.retryOptions.autoRetry, true);
       done();
+    });
+
+    it('should disable autoRetry when ifMetagenerationMatch is absent on object coreOpts', () => {
+      bucket.disableAutoRetryConditionallyIdempotent_(
+        {},
+        AvailableServiceObjectMethods.setMetadata,
+      );
+      assert.strictEqual(bucket.storage.retryOptions.autoRetry, false);
+
+      bucket.storage.retryOptions.autoRetry = true;
+      bucket.disableAutoRetryConditionallyIdempotent_(
+        {},
+        AvailableServiceObjectMethods.delete,
+      );
+      assert.strictEqual(bucket.storage.retryOptions.autoRetry, false);
+    });
+
+    it('should preserve autoRetry when coreOpts.reqOpts.queryParameters.ifMetagenerationMatch is set', () => {
+      bucket.disableAutoRetryConditionallyIdempotent_(
+        {reqOpts: {queryParameters: {ifMetagenerationMatch: 0}}},
+        AvailableServiceObjectMethods.setMetadata,
+      );
+      assert.strictEqual(bucket.storage.retryOptions.autoRetry, true);
+
+      bucket.disableAutoRetryConditionallyIdempotent_(
+        {reqOpts: {queryParameters: {ifMetagenerationMatch: 0}}},
+        AvailableServiceObjectMethods.delete,
+      );
+      assert.strictEqual(bucket.storage.retryOptions.autoRetry, true);
+    });
+
+    it('should preserve autoRetry when instancePreconditionOpts.ifMetagenerationMatch is set on object coreOpts', () => {
+      const guardedBucket = new Bucket(STORAGE, BUCKET_NAME, {
+        preconditionOpts: {ifMetagenerationMatch: 0},
+      });
+      guardedBucket.disableAutoRetryConditionallyIdempotent_(
+        {},
+        AvailableServiceObjectMethods.setMetadata,
+      );
+      assert.strictEqual(guardedBucket.storage.retryOptions.autoRetry, true);
+
+      guardedBucket.disableAutoRetryConditionallyIdempotent_(
+        {},
+        AvailableServiceObjectMethods.delete,
+      );
+      assert.strictEqual(guardedBucket.storage.retryOptions.autoRetry, true);
     });
   });
 
