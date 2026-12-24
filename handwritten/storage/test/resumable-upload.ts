@@ -27,6 +27,7 @@ import {
   AUTO_RETRY_DEFAULT,
   MAX_RETRY_DEFAULT,
   RETRYABLE_ERR_FN_DEFAULT,
+  IdempotencyStrategy,
 } from '../src/storage.js';
 
 import {
@@ -2470,6 +2471,96 @@ describe('resumable-upload', () => {
       assert.ok(token1);
       assert.strictEqual(token1, token2);
     });
+
+    it('should enforce maxRetries when maxRetryDelay is 0 in checkUploadStatus', async () => {
+      up.timeOfFirstRequest = Date.now();
+      up.numRetries = 0;
+      up.retryOptions = {
+        ...RETRY_OPTIONS,
+        maxRetries: 2,
+        maxRetryDelay: 0,
+        totalTimeout: 600,
+        retryableErrorFn: () => true,
+      };
+      let calls = 0;
+      up.makeRequest = async () => {
+        calls++;
+        throw new Error('transient');
+      };
+
+      await assert.rejects(up.checkUploadStatus(), /transient/);
+      assert.strictEqual(calls, 3);
+      assert.strictEqual(up.numRetries, 2);
+
+      // maxRetries: 0 must not retry at all even with maxRetryDelay: 0
+      up.numRetries = 0;
+      up.retryOptions.maxRetries = 0;
+      calls = 0;
+      await assert.rejects(up.checkUploadStatus(), /transient/);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(up.numRetries, 0);
+    });
+
+    it('should not retry in checkUploadStatus when autoRetry is false or idempotencyStrategy is RetryNever', async () => {
+      up.timeOfFirstRequest = Date.now();
+      let calls = 0;
+      up.makeRequest = async () => {
+        calls++;
+        throw new Error('transient');
+      };
+
+      // autoRetry: false must disable retries even when maxRetries > 0
+      up.numRetries = 0;
+      up.retryOptions = {
+        ...RETRY_OPTIONS,
+        autoRetry: false,
+        maxRetries: 2,
+        maxRetryDelay: 0,
+        totalTimeout: 600,
+        retryableErrorFn: () => true,
+      };
+      await assert.rejects(up.checkUploadStatus(), /transient/);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(up.numRetries, 0);
+
+      // IdempotencyStrategy.RetryNever must disable retries even when autoRetry is true
+      up.numRetries = 0;
+      calls = 0;
+      up.retryOptions = {
+        ...RETRY_OPTIONS,
+        autoRetry: true,
+        idempotencyStrategy: IdempotencyStrategy.RetryNever,
+        maxRetries: 2,
+        maxRetryDelay: 0,
+        totalTimeout: 600,
+        retryableErrorFn: () => true,
+      };
+      await assert.rejects(up.checkUploadStatus(), /transient/);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(up.numRetries, 0);
+    });
+
+    it('should fall back to MAX_RETRY_DEFAULT in checkUploadStatus when maxRetries is undefined', async () => {
+      up.timeOfFirstRequest = Date.now();
+      up.numRetries = 0;
+      up.retryOptions = {
+        ...RETRY_OPTIONS,
+        autoRetry: true,
+        maxRetries: undefined,
+        maxRetryDelay: 0,
+        totalTimeout: 600,
+        retryableErrorFn: () => true,
+      };
+      let calls = 0;
+      up.makeRequest = async () => {
+        calls++;
+        throw new Error('transient');
+      };
+
+      await assert.rejects(up.checkUploadStatus(), /transient/);
+      assert.strictEqual(calls, MAX_RETRY_DEFAULT + 1);
+      assert.strictEqual(up.numRetries, MAX_RETRY_DEFAULT);
+    });
   });
 
   describe('#getAndSetOffset', () => {
@@ -2865,10 +2956,58 @@ describe('resumable-upload', () => {
     });
 
     describe('universe domain', () => {
-      const MISMATCH =
-        /does not match the universe domain found in the credentials/;
-      const CUSTOM_ENDPOINT_HINT =
-        /Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint\./;
+      function mismatchMessage(configured: string, found: string): string {
+        return (
+          `The configured universe domain (${configured}) does not match the universe domain found in the credentials (${found}). ` +
+          "If you haven't configured the universe domain explicitly, googleapis.com is the default."
+        );
+      }
+      let universeSandbox: sinon.SinonSandbox;
+
+      beforeEach(() => {
+        universeSandbox = sinon.createSandbox();
+      });
+
+      afterEach(() => {
+        universeSandbox.restore();
+      });
+
+      function expectUniverseMismatch(expectedUniverse: string) {
+        return {
+          message: mismatchMessage(expectedUniverse, 'googleapis.com'),
+        };
+      }
+
+      function createUpload(overrides: Partial<UploadConfig> = {}) {
+        return upload({
+          bucket: BUCKET,
+          file: FILE,
+          retryOptions: RETRY_OPTIONS,
+          ...overrides,
+        });
+      }
+
+      async function assertUploadUniverseRejected(
+        expectedUniverse: string,
+        overrides: Partial<UploadConfig> = {},
+        expectHasAuthClient = false,
+      ) {
+        const upInstance = createUpload({
+          authConfig: {keyFile},
+          ...overrides,
+        });
+        assert.strictEqual(
+          upInstance.apiEndpoint,
+          `https://storage.${expectedUniverse}`,
+        );
+        if (expectHasAuthClient) {
+          assert.strictEqual('getClient' in upInstance.authClient, true);
+        }
+        await assert.rejects(
+          upInstance.makeRequest(REQ_OPTS),
+          expectUniverseMismatch(expectedUniverse),
+        );
+      }
 
       it('should not make a request with credentials of another universe domain', async () => {
         up = upload({
@@ -2879,10 +3018,16 @@ describe('resumable-upload', () => {
           universeDomain: 'example-universe.test',
           retryOptions: RETRY_OPTIONS,
         });
+        const expected = mismatchMessage(
+          'example-universe.test',
+          'googleapis.com',
+        );
 
-        await assert.rejects(up.makeRequest(REQ_OPTS), MISMATCH);
-        await assert.rejects(up.makeRequestStream(REQ_OPTS), MISMATCH);
-        await assert.rejects(up.createURI(), MISMATCH);
+        await assert.rejects(up.makeRequest(REQ_OPTS), {message: expected});
+        await assert.rejects(up.makeRequestStream(REQ_OPTS), {
+          message: expected,
+        });
+        await assert.rejects(up.createURI(), {message: expected});
       });
 
       it('should resolve GOOGLE_CLOUD_UNIVERSE_DOMAIN when no option is provided', async () => {
@@ -2897,11 +3042,13 @@ describe('resumable-upload', () => {
           envUp.apiEndpoint,
           'https://storage.env-universe.test',
         );
-        await assert.rejects(envUp.makeRequest(REQ_OPTS), MISMATCH);
+        await assert.rejects(envUp.makeRequest(REQ_OPTS), {
+          message: mismatchMessage('env-universe.test', 'googleapis.com'),
+        });
       });
 
-      it('should fall through when GOOGLE_CLOUD_UNIVERSE_DOMAIN is empty or whitespace', () => {
-        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '   ';
+      it('should fall through when GOOGLE_CLOUD_UNIVERSE_DOMAIN is empty', () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '';
         const defaultUp = upload({
           bucket: BUCKET,
           file: FILE,
@@ -2910,6 +3057,143 @@ describe('resumable-upload', () => {
         assert.strictEqual(
           defaultUp.apiEndpoint,
           'https://storage.googleapis.com',
+        );
+      });
+
+      it('should preserve whitespace-only GOOGLE_CLOUD_UNIVERSE_DOMAIN and reject credentials', async () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '   ';
+        await assertUploadUniverseRejected('   ');
+
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '\t';
+        await assertUploadUniverseRejected('\t');
+      });
+
+      it('should preserve authClient and reject credentials when default whitespace apiEndpoint is passed explicitly', async () => {
+        await assertUploadUniverseRejected(
+          '   ',
+          {apiEndpoint: 'https://storage.   ', universeDomain: '   '},
+          true,
+        );
+        await assertUploadUniverseRejected(
+          '\t',
+          {apiEndpoint: 'https://storage.\t', universeDomain: '\t'},
+          true,
+        );
+        await assertUploadUniverseRejected(
+          'my\tuniverse.test',
+          {
+            apiEndpoint: 'https://storage.my\tuniverse.test',
+            universeDomain: 'my\tuniverse.test',
+          },
+          true,
+        );
+      });
+
+      it('should preserve explicit empty or whitespace-only cfg.universeDomain instead of falling back', async () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-universe.test';
+        const authConfig = {
+          universeDomain: 'auth-config-universe.test',
+          keyFile,
+        };
+        await assertUploadUniverseRejected('', {
+          universeDomain: '',
+          authConfig,
+        });
+        await assertUploadUniverseRejected('   ', {
+          universeDomain: '   ',
+          authConfig,
+        });
+      });
+
+      it('should preserve explicit empty or whitespace-only cfg.authConfig.universeDomain when cfg.universeDomain is undefined', async () => {
+        process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-universe.test';
+        await assertUploadUniverseRejected('', {
+          universeDomain: undefined,
+          authConfig: {universeDomain: '', keyFile},
+        });
+        await assertUploadUniverseRejected('   ', {
+          universeDomain: undefined,
+          authConfig: {universeDomain: '   ', keyFile},
+        });
+      });
+
+      it('should reject default credentials when explicit empty universeDomain is paired with custom apiEndpoint and useAuthWithCustomEndpoint', async () => {
+        const customUp = createUpload({
+          universeDomain: '',
+          apiEndpoint: 'https://storage.other-universe.test',
+          useAuthWithCustomEndpoint: true,
+          authConfig: {keyFile},
+        });
+        await assert.rejects(
+          customUp.makeRequest(REQ_OPTS),
+          expectUniverseMismatch(''),
+        );
+      });
+
+      it('should preserve authClient and fail closed for blank universeDomain with storage.googleapis.com or custom endpoints', async () => {
+        const defaultEndpointUp = createUpload({
+          universeDomain: '',
+          apiEndpoint: 'https://storage.googleapis.com',
+          authConfig: {keyFile},
+        });
+        assert.strictEqual(
+          defaultEndpointUp.apiEndpoint,
+          'https://storage.googleapis.com',
+        );
+        assert.strictEqual('getClient' in defaultEndpointUp.authClient, true);
+        await assert.rejects(
+          defaultEndpointUp.makeRequest(REQ_OPTS),
+          expectUniverseMismatch(''),
+        );
+
+        const oauthClient = new OAuth2Client();
+        const requestStub = sinon.stub(oauthClient, 'request');
+        const spacesEndpointUp = createUpload({
+          universeDomain: '   ',
+          apiEndpoint: 'https://storage.googleapis.com',
+          authClient: oauthClient,
+        });
+        assert.strictEqual(spacesEndpointUp.authClient, oauthClient);
+        await assert.rejects(
+          spacesEndpointUp.makeRequest(REQ_OPTS),
+          expectUniverseMismatch('   '),
+        );
+        assert.strictEqual(requestStub.called, false);
+
+        const customAuthUp = createUpload({
+          universeDomain: '\t',
+          apiEndpoint: 'https://example.com.',
+          authConfig: {keyFile},
+        });
+        assert.strictEqual(customAuthUp.apiEndpoint, 'https://example.com.');
+        assert.strictEqual('getClient' in customAuthUp.authClient, true);
+        await assert.rejects(
+          customAuthUp.makeRequest(REQ_OPTS),
+          expectUniverseMismatch('\t'),
+        );
+
+        const emptyHostUp = createUpload({
+          universeDomain: '',
+          apiEndpoint: 'file:///tmp/object',
+          authClient: oauthClient,
+        });
+        assert.strictEqual(emptyHostUp.apiEndpoint, 'file:///tmp/object');
+        assert.strictEqual(emptyHostUp.authClient, oauthClient);
+        await assert.rejects(
+          emptyHostUp.makeRequest(REQ_OPTS),
+          expectUniverseMismatch(''),
+        );
+
+        const invalidUrlUp = createUpload({
+          universeDomain: '',
+          apiEndpoint: 'https://[invalid-url',
+          authClient: oauthClient,
+        });
+        assert.strictEqual(invalidUrlUp.apiEndpoint, 'https://[invalid-url');
+        assert.strictEqual(invalidUrlUp.authClient, oauthClient);
+        await assert.rejects(
+          invalidUrlUp.makeRequest(REQ_OPTS),
+          expectUniverseMismatch(''),
         );
       });
 
@@ -2928,7 +3212,12 @@ describe('resumable-upload', () => {
           authConfigUp.apiEndpoint,
           'https://storage.auth-config-universe.test',
         );
-        await assert.rejects(authConfigUp.makeRequest(REQ_OPTS), MISMATCH);
+        await assert.rejects(authConfigUp.makeRequest(REQ_OPTS), {
+          message: mismatchMessage(
+            'auth-config-universe.test',
+            'googleapis.com',
+          ),
+        });
       });
 
       it('should prioritize cfg.universeDomain over cfg.authConfig.universeDomain and GOOGLE_CLOUD_UNIVERSE_DOMAIN', () => {
@@ -2970,55 +3259,100 @@ describe('resumable-upload', () => {
         );
       });
 
-      it('should reject conflicting authConfig.clientOptions.universeDomain', () => {
-        assert.throws(
-          () =>
-            upload({
-              bucket: BUCKET,
-              file: FILE,
-              universeDomain: 'googleapis.com',
-              authConfig: {
-                clientOptions: {universeDomain: 'other-universe.test'},
-                keyFile,
-              },
-              retryOptions: RETRY_OPTIONS,
-            }),
-          /The configured universe domain \(googleapis\.com\) does not match the universe domain in clientOptions \(other-universe\.test\)\./,
+      it('should not throw in constructor and fail closed on request when authConfig.clientOptions.universeDomain conflicts', async () => {
+        const conflictingUp = upload({
+          bucket: BUCKET,
+          file: FILE,
+          universeDomain: 'googleapis.com',
+          authConfig: {
+            clientOptions: {universeDomain: 'other-universe.test'},
+            keyFile,
+          },
+          retryOptions: RETRY_OPTIONS,
+        });
+        const requestStub = universeSandbox.stub(
+          conflictingUp.authClient,
+          'request',
         );
+
+        await assert.rejects(conflictingUp.makeRequest(REQ_OPTS), {
+          message: mismatchMessage('googleapis.com', 'other-universe.test'),
+        });
+        assert.strictEqual(requestStub.called, false);
       });
 
-      it('should reject conflicting authConfig.clientOptions.universe_domain', () => {
-        assert.throws(
-          () =>
-            upload({
-              bucket: BUCKET,
-              file: FILE,
-              universeDomain: 'googleapis.com',
-              authConfig: {
-                clientOptions: {universe_domain: 'other-universe.test'},
-                keyFile,
-              },
-              retryOptions: RETRY_OPTIONS,
-            }),
-          /The configured universe domain \(googleapis\.com\) does not match the universe domain in clientOptions \(other-universe\.test\)\./,
+      it('should not throw in constructor and fail closed on request when authConfig.clientOptions.universe_domain conflicts', async () => {
+        const conflictingUp = upload({
+          bucket: BUCKET,
+          file: FILE,
+          universeDomain: 'googleapis.com',
+          authConfig: {
+            clientOptions: {universe_domain: 'other-universe.test'},
+            keyFile,
+          },
+          retryOptions: RETRY_OPTIONS,
+        });
+        const requestStub = universeSandbox.stub(
+          conflictingUp.authClient,
+          'request',
         );
+
+        await assert.rejects(conflictingUp.makeRequest(REQ_OPTS), {
+          message: mismatchMessage('googleapis.com', 'other-universe.test'),
+        });
+        assert.strictEqual(requestStub.called, false);
       });
 
-      it('should reject conflicting authConfig.clientOptions.universeDomain when GOOGLE_CLOUD_UNIVERSE_DOMAIN differs', () => {
+      it('should not throw in constructor and fail closed on request when authConfig.clientOptions.universeDomain conflicts with GOOGLE_CLOUD_UNIVERSE_DOMAIN', async () => {
         process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = 'env-universe.test';
-        assert.throws(
-          () =>
-            upload({
-              bucket: BUCKET,
-              file: FILE,
-              authConfig: {
-                clientOptions: {universeDomain: 'other-universe.test'},
-                keyFile,
-              },
-              retryOptions: RETRY_OPTIONS,
-            }),
-          /The configured universe domain \(env-universe\.test\) does not match the universe domain in clientOptions \(other-universe\.test\)\./,
+        const conflictingUp = upload({
+          bucket: BUCKET,
+          file: FILE,
+          authConfig: {
+            clientOptions: {universeDomain: 'other-universe.test'},
+            credentials: {
+              type: 'service_account',
+              client_email: 'test@example.iam.gserviceaccount.com',
+              private_key: 'not-a-real-key',
+              universe_domain: 'env-universe.test',
+            },
+          },
+          retryOptions: RETRY_OPTIONS,
+        });
+        const requestStub = universeSandbox.stub(
+          conflictingUp.authClient,
+          'request',
         );
+
+        await assert.rejects(conflictingUp.makeRequest(REQ_OPTS), {
+          message: mismatchMessage('env-universe.test', 'other-universe.test'),
+        });
+        assert.strictEqual(requestStub.called, false);
+      });
+
+      it('should not throw in constructor and fail closed on request when authConfig.clientOptions.universeDomain and universe_domain conflict', async () => {
+        const conflictingUp = upload({
+          bucket: BUCKET,
+          file: FILE,
+          universeDomain: 'googleapis.com',
+          authConfig: {
+            clientOptions: {
+              universeDomain: 'other-universe.test',
+              universe_domain: 'googleapis.com',
+            },
+            keyFile,
+          },
+          retryOptions: RETRY_OPTIONS,
+        });
+        const requestStub = universeSandbox.stub(
+          conflictingUp.authClient,
+          'request',
+        );
+
+        await assert.rejects(conflictingUp.makeRequest(REQ_OPTS), {
+          message: mismatchMessage('googleapis.com', 'other-universe.test'),
+        });
+        assert.strictEqual(requestStub.called, false);
       });
 
       it('should not reject conflicting authConfig.clientOptions when using an unauthenticated custom apiEndpoint', () => {
@@ -3072,8 +3406,10 @@ describe('resumable-upload', () => {
         await assert.rejects(
           noEndpointUp.makeRequest(REQ_OPTS),
           (err: Error) => {
-            assert.match(err.message, MISMATCH);
-            assert.strictEqual(err.message.includes('apiEndpoint'), false);
+            assert.strictEqual(
+              err.message,
+              mismatchMessage('googleapis.com', 'custom-universe.test'),
+            );
             return true;
           },
         );
@@ -3101,8 +3437,10 @@ describe('resumable-upload', () => {
         await assert.rejects(
           customEndpointUp.makeRequest(REQ_OPTS),
           (err: Error) => {
-            assert.match(err.message, MISMATCH);
-            assert.match(err.message, CUSTOM_ENDPOINT_HINT);
+            assert.strictEqual(
+              err.message,
+              mismatchMessage('googleapis.com', 'custom-universe.test'),
+            );
             return true;
           },
         );
@@ -3126,8 +3464,10 @@ describe('resumable-upload', () => {
         await assert.rejects(
           customEndpointUp.makeRequestStream(REQ_OPTS),
           (err: Error) => {
-            assert.match(err.message, MISMATCH);
-            assert.match(err.message, CUSTOM_ENDPOINT_HINT);
+            assert.strictEqual(
+              err.message,
+              mismatchMessage('googleapis.com', 'custom-universe.test'),
+            );
             return true;
           },
         );
@@ -3149,14 +3489,16 @@ describe('resumable-upload', () => {
         });
 
         await assert.rejects(customEndpointUp.createURI(), (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(err.message, CUSTOM_ENDPOINT_HINT);
+          assert.strictEqual(
+            err.message,
+            mismatchMessage('googleapis.com', 'custom-universe.test'),
+          );
           return true;
         });
         assert.strictEqual(requestStub.called, false);
       });
 
-      it('should omit custom-endpoint guidance hint when universeDomain is configured alongside custom apiEndpoint', async () => {
+      it('should emit the standard mismatch error when universeDomain is configured alongside custom apiEndpoint', async () => {
         const customMismatchUp = upload({
           bucket: BUCKET,
           file: FILE,
@@ -3169,8 +3511,10 @@ describe('resumable-upload', () => {
         await assert.rejects(
           customMismatchUp.makeRequest(REQ_OPTS),
           (err: Error) => {
-            assert.match(err.message, MISMATCH);
-            assert.strictEqual(err.message.includes('apiEndpoint'), false);
+            assert.strictEqual(
+              err.message,
+              mismatchMessage('other-universe.test', 'googleapis.com'),
+            );
             return true;
           },
         );
@@ -3180,25 +3524,33 @@ describe('resumable-upload', () => {
         const authClient = new OAuth2Client({
           universeDomain: 'other-universe.test',
         });
-        const defaultSanitizedUp = upload({
-          bucket: BUCKET,
-          file: FILE,
-          apiEndpoint: 'storage.googleapis.com/',
-          authClient,
-          retryOptions: RETRY_OPTIONS,
-        });
-        assert.strictEqual(
-          defaultSanitizedUp.apiEndpoint,
-          'https://storage.googleapis.com',
-        );
-        await assert.rejects(
-          defaultSanitizedUp.makeRequest(REQ_OPTS),
-          (err: Error) => {
-            assert.match(err.message, MISMATCH);
-            assert.strictEqual(err.message.includes('apiEndpoint'), false);
-            return true;
-          },
-        );
+        for (const apiEndpoint of [
+          'storage.googleapis.com/',
+          'HTTPS://STORAGE.GOOGLEAPIS.COM:443/',
+        ]) {
+          const defaultSanitizedUp = upload({
+            bucket: BUCKET,
+            file: FILE,
+            apiEndpoint,
+            authClient,
+            retryOptions: RETRY_OPTIONS,
+          });
+          assert.strictEqual(
+            defaultSanitizedUp.apiEndpoint,
+            'https://storage.googleapis.com',
+          );
+          assert.strictEqual(defaultSanitizedUp.authClient, authClient);
+          await assert.rejects(
+            defaultSanitizedUp.makeRequest(REQ_OPTS),
+            (err: Error) => {
+              assert.strictEqual(
+                err.message,
+                mismatchMessage('googleapis.com', 'other-universe.test'),
+              );
+              return true;
+            },
+          );
+        }
       });
     });
 
@@ -3411,6 +3763,76 @@ describe('resumable-upload', () => {
       const stream = await up.makeRequestStream(REQ_OPTS);
       assert.strictEqual(stream, null);
     });
+
+    it('should reject a uri containing /o/../x before sending any HTTP request and restore error listeners', async () => {
+      const requestStub = sinon.stub().resolves({status: 200});
+      up.authClient = {
+        request: requestStub,
+        getClient: sinon.stub().resolves(),
+      };
+      const baselineListeners = up.listenerCount('error');
+
+      await assert.rejects(
+        up.makeRequestStream({
+          url: `${BASE_URI}/${BUCKET}/o/../x`,
+        }),
+        {
+          message:
+            "Invalid request URL: path cannot contain '.' or '..' segments.",
+        },
+      );
+      assert.strictEqual(requestStub.called, false);
+      assert.strictEqual(up.listenerCount('error'), baselineListeners);
+    });
+
+    it('should allow a uri with dot segments only in query parameters and restore error listeners', async () => {
+      const response = {status: 200};
+      const requestStub = sinon.stub().resolves(response);
+      up.authClient = {
+        request: requestStub,
+        getClient: sinon.stub().resolves(),
+      };
+      up.onResponse = () => true;
+      const baselineListeners = up.listenerCount('error');
+
+      const result = await up.makeRequestStream({
+        url: `${BASE_URI}/${BUCKET}/o?upload_id=..`,
+      });
+      assert.strictEqual(result, response);
+      assert.strictEqual(requestStub.calledOnce, true);
+      assert.strictEqual(up.listenerCount('error'), baselineListeners);
+    });
+
+    it('should not retry when maxRetries > 0 and makeRequestStream validation fails', async () => {
+      const requestStub = sinon.stub().resolves({status: 200});
+      const retryingUpload = upload({
+        bucket: BUCKET,
+        file: FILE,
+        uri: `${BASE_URI}/${BUCKET}/o/../x`,
+        authClient: {
+          request: requestStub,
+          getClient: sinon.stub().resolves(),
+        },
+        retryOptions: {...RETRY_OPTIONS, maxRetries: 3},
+      });
+      const attemptRetrySpy = sinon.spy(retryingUpload, 'attemptDelayedRetry');
+      retryingUpload.writeBuffers = [Buffer.alloc(16)];
+      retryingUpload.offset = 0;
+
+      const emittedError = await new Promise<Error>((resolve, reject) => {
+        retryingUpload.once('error', (err: Error) => resolve(err));
+        retryingUpload.startUploading().catch(reject);
+      });
+
+      assert.strictEqual(
+        emittedError.message,
+        "Invalid request URL: path cannot contain '.' or '..' segments.",
+      );
+      assert.strictEqual(requestStub.called, false);
+      assert.strictEqual(attemptRetrySpy.called, false);
+      assert.strictEqual(retryingUpload.numRetries, 0);
+      assert.strictEqual(retryingUpload.listenerCount('error'), 0);
+    });
   });
 
   describe('#onResponse', () => {
@@ -3607,12 +4029,11 @@ describe('resumable-upload', () => {
       up.attemptDelayedRetry({});
     });
 
-    it('should destroy if retry total time limit exceeded (0)', done => {
+    it('should retry immediately when getRetryDelay returns 0 (maxRetryDelay: 0)', done => {
       up.getRetryDelay = () => 0;
-      up.on('error', (error: Error) => {
-        assert(error.message.match(/Retry total time limit exceeded/));
+      up.continueUploading = () => {
         done();
-      });
+      };
 
       up.attemptDelayedRetry({});
     });
@@ -3898,6 +4319,64 @@ describe('resumable-upload', () => {
 
       // This is a timing-based test, there could be a few milliseconds of lag
       assert(delayValue <= 1000 && delayValue >= 995);
+    });
+
+    it('returns 0 when maxRetryDelay is 0 and totalTimeout has not elapsed', () => {
+      up.retryOptions.maxRetryDelay = 0;
+      up.retryOptions.totalTimeout = 600;
+      assert.strictEqual(up.getRetryDelay(), 0);
+    });
+
+    it('returns a negative delay when totalTimeout is 0 or elapsed', () => {
+      up.retryOptions.maxRetryDelay = 0;
+      up.retryOptions.totalTimeout = 0;
+      assert.ok(up.getRetryDelay() < 0);
+
+      up.retryOptions.totalTimeout = 1;
+      up.timeOfFirstRequest = Date.now() - 2000;
+      assert.ok(up.getRetryDelay() < 0);
+    });
+  });
+
+  describe('#createURIAsync retry bounds', () => {
+    it('should retry immediately when maxRetryDelay is 0 without throwing minTimeout error', async () => {
+      up.retryOptions = {
+        ...RETRY_OPTIONS,
+        maxRetries: 2,
+        maxRetryDelay: 0,
+        totalTimeout: 600,
+        retryableErrorFn: () => true,
+      };
+      let calls = 0;
+      up.makeRequest = async () => {
+        calls++;
+        if (calls < 3) {
+          throw new Error('transient');
+        }
+        return {headers: new Headers({location: 'https://example.com/uri'})};
+      };
+
+      const uri = await up.createURIAsync();
+      assert.strictEqual(uri, 'https://example.com/uri');
+      assert.strictEqual(calls, 3);
+    });
+
+    it('should perform 0 retries when totalTimeout is 0', async () => {
+      up.retryOptions = {
+        ...RETRY_OPTIONS,
+        maxRetries: 3,
+        maxRetryDelay: 0,
+        totalTimeout: 0,
+        retryableErrorFn: () => true,
+      };
+      let calls = 0;
+      up.makeRequest = async () => {
+        calls++;
+        throw new Error('transient');
+      };
+
+      await assert.rejects(up.createURIAsync(), /transient/);
+      assert.strictEqual(calls, 1);
     });
   });
 
@@ -4497,6 +4976,27 @@ describe('resumable-upload', () => {
         });
         upstreamBuffer.pipe(up);
       });
+    });
+
+    it('should reject dot-only bucket path traversal before sending an upload request', async () => {
+      const requestStub = sinon.stub().resolves({data: {}, headers: new Map()});
+      const authClient = {
+        request: requestStub,
+        getClient: sinon.stub().resolves(),
+      };
+      const up = upload({
+        bucket: '..',
+        file: 'safe-file',
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        authClient: authClient as any,
+        retryOptions: {...RETRY_OPTIONS, maxRetries: 0},
+      });
+
+      await assert.rejects(up.createURI(), {
+        message:
+          "Invalid request URL: path cannot contain '.' or '..' segments.",
+      });
+      assert.strictEqual(requestStub.called, false);
     });
   });
 });

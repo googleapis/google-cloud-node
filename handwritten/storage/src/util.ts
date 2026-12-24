@@ -88,6 +88,110 @@ export function encodeURI(uri: string, encodeSlash: boolean): string {
     .join(encodeSlash ? '%2F' : '/');
 }
 
+const DOT_PATH_SEGMENTS = new Set(['.', '..', '%2e', '%2e%2e', '.%2e', '%2e.']);
+
+/**
+ * Validates and percent-encodes a single URI path segment, rejecting `.` and
+ * `..` so WHATWG URL resolution cannot collapse the segment into a parent path.
+ *
+ * @param segment The raw path segment to encode.
+ * @param segmentName Human-readable name used in the error message.
+ * @private
+ * @internal
+ */
+export function encodePathSegment(
+  segment: string,
+  segmentName = 'path segment',
+): string {
+  const normalized = typeof segment === 'string' ? segment : String(segment);
+  if (normalized === '.' || normalized === '..') {
+    throw new Error(`Invalid ${segmentName}: value cannot be '.' or '..'.`);
+  }
+  return encodeURIComponent(normalized);
+}
+
+/**
+ * Validates and normalizes a Cloud Storage object name into a primitive string.
+ * Rejects empty names as well as `.` and `..`, which are prohibited by Cloud
+ * Storage and collapsed by WHATWG URL resolution.
+ *
+ * Keep error messages synchronized with `BucketExceptionMessages.SPECIFY_FILE_NAME`
+ * and `FileExceptionMessages.INVALID_FILE_NAME` (avoids circular runtime imports).
+ *
+ * @param name The Cloud Storage object name to validate.
+ * @private
+ * @internal
+ */
+export function normalizeObjectName(name: string): string {
+  if (name === null || name === undefined) {
+    throw new Error('A file name must be specified.');
+  }
+  const normalized = typeof name === 'string' ? name : String(name);
+  if (!normalized) {
+    throw new Error('A file name must be specified.');
+  }
+  if (normalized === '.' || normalized === '..') {
+    throw new Error("Invalid file name: object names cannot be '.' or '..'.");
+  }
+  return normalized;
+}
+
+/**
+ * Validates and percent-encodes a Cloud Storage object name for use as a single
+ * `/o/<object>` URI path segment. Rejects empty names as well as `.` and `..`,
+ * which are prohibited by Cloud Storage and collapsed by WHATWG URL resolution.
+ *
+ * @param name The Cloud Storage object name to validate and encode.
+ * @private
+ * @internal
+ */
+export function encodeObjectName(name: string): string {
+  return encodeURIComponent(normalizeObjectName(name));
+}
+
+/**
+ * Rejects request URLs whose raw path contains single- or double-dot path
+ * segments (`.`, `..`, or their WHATWG percent-encoded equivalents such as
+ * `%2e` and `%2e%2e`) before WHATWG `new URL(...)` can collapse them.
+ *
+ * @param rawUrl The raw relative or absolute request URL string.
+ * @param allowSchemeAndAuthority Whether to strip a leading `scheme://host` or
+ *     `//host` prefix before inspecting path segments. Pass `false` for
+ *     relative request paths so leading slashes/backslashes cannot disguise a
+ *     dot segment as an authority.
+ * @private
+ * @internal
+ */
+export function assertNoDotPathSegments(
+  rawUrl: string,
+  allowSchemeAndAuthority = true,
+): void {
+  // Mirror WHATWG URL preprocessing: strip ASCII tab/newline and trim C0/space.
+  const withoutTabsOrNewlines = rawUrl.replace(/[\t\n\r]/g, '');
+  let start = 0;
+  let end = withoutTabsOrNewlines.length;
+  while (start < end && withoutTabsOrNewlines.charCodeAt(start) <= 0x20) {
+    start++;
+  }
+  while (end > start && withoutTabsOrNewlines.charCodeAt(end - 1) <= 0x20) {
+    end--;
+  }
+  const cleaned = withoutTabsOrNewlines.slice(start, end);
+  const withoutQueryOrHash = cleaned.split(/[?#]/, 1)[0];
+  const rawPath = allowSchemeAndAuthority
+    ? withoutQueryOrHash.replace(
+        /^(?:[a-zA-Z][a-zA-Z0-9+.-]*:(?:[/\\]{2}[^/\\]*)?|[/\\]{2}[^/\\]*)/,
+        '',
+      )
+    : withoutQueryOrHash;
+  const segments = rawPath.split(/[/\\]/);
+  if (segments.some(segment => DOT_PATH_SEGMENTS.has(segment.toLowerCase()))) {
+    throw new Error(
+      "Invalid request URL: path cannot contain '.' or '..' segments.",
+    );
+  }
+}
+
 /**
  * Serialize an object to a URL query string using util.encodeURI(uri, true).
  * @param {string} url The object to serialize.
@@ -430,9 +534,16 @@ export function isCustomEndpoint(
     return false;
   }
   const normalizedUniverse = (
-    normalizeUniverseDomain(universeDomain) || DEFAULT_UNIVERSE
+    normalizeUniverseDomain(universeDomain) ?? DEFAULT_UNIVERSE
   ).toLowerCase();
   const sanitized = sanitizeEndpoint(apiEndpoint);
+  const defaultEndpoint = `https://storage.${normalizedUniverse}`;
+  if (sanitized.toLowerCase() === defaultEndpoint) {
+    return false;
+  }
+  if (normalizedUniverse.trim().length === 0) {
+    return true;
+  }
   try {
     const parsed = new URL(sanitized);
     return !(
@@ -446,28 +557,27 @@ export function isCustomEndpoint(
       parsed.hash === ''
     );
   } catch {
-    return sanitized !== `https://storage.${normalizedUniverse}`;
+    return true;
   }
 }
 
 /**
- * Trims user-provided universe domain input, returning `undefined` for
- * non-string or empty/whitespace-only values.
+ * Trims leading and trailing whitespace from non-whitespace-only universe
+ * domain strings, while preserving empty or whitespace-only strings as-is and
+ * returning `undefined` for non-string values.
  *
  * @param value The candidate universe domain value.
  * @private
  * @internal
  */
+export function normalizeUniverseDomain(value: string): string;
+export function normalizeUniverseDomain(value: unknown): string | undefined;
 export function normalizeUniverseDomain(value: unknown): string | undefined {
   if (typeof value !== 'string') {
     return undefined;
   }
   const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed : undefined;
-}
-
-function trimUniverseDomain(universeDomain: string): string {
-  return normalizeUniverseDomain(universeDomain) || universeDomain;
+  return trimmed.length > 0 ? trimmed : value;
 }
 
 /**
@@ -475,7 +585,13 @@ function trimUniverseDomain(universeDomain: string): string {
  * `DEFAULT_UNIVERSE`.
  *
  * Precedence:
- * `universeDomain` -> `process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN`.
+ * `universeDomain` -> non-empty `process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN`.
+ *
+ * An empty `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable is treated as
+ * unset (`undefined`), while an explicit `universeDomain` option (including
+ * `""`) and whitespace-only values from either source are preserved so
+ * validation catches them instead of silently falling back to
+ * `DEFAULT_UNIVERSE`.
  *
  * @param universeDomain Explicit `universeDomain` option, if provided.
  * @private
@@ -485,12 +601,14 @@ export function resolveConfiguredUniverseDomain(
   universeDomain?: string,
 ): string | undefined {
   const explicitUniverse = normalizeUniverseDomain(universeDomain);
-  if (explicitUniverse) {
+  if (explicitUniverse !== undefined) {
     return explicitUniverse;
   }
-  return typeof process === 'object' && typeof process.env === 'object'
-    ? normalizeUniverseDomain(process.env['GOOGLE_CLOUD_UNIVERSE_DOMAIN'])
-    : undefined;
+  const envUniverse =
+    typeof process === 'object' && typeof process.env === 'object'
+      ? normalizeUniverseDomain(process.env['GOOGLE_CLOUD_UNIVERSE_DOMAIN'])
+      : undefined;
+  return envUniverse || undefined;
 }
 
 /**
@@ -503,16 +621,18 @@ export function resolveConfiguredUniverseDomain(
  * via `clientOptions.apiKey`) is the sole auth option (with none of
  * `authClient`, `credentials`, `clientOptions.credentials`, `keyFilename`,
  * `keyFile`, `auth`, `clientOptions.universeDomain`, or
- * `clientOptions.universe_domain` set). In that API-key-only case, the
+ * `clientOptions.universe_domain` set). In that API-key-only case, a non-blank
  * resolved `universeDomain` is preserved because API keys have no embedded
  * universe domain.
  *
- * When `options.authClient` is not provided, throws if
- * `clientOptions.universeDomain` or `clientOptions.universe_domain` conflicts
- * with the resolved universe domain. When `options.authClient` is provided,
- * universe keys are stripped from the cloned `clientOptions` so they cannot
- * override the provided client. Empty or whitespace-only universe keys are
- * also removed from the cloned `clientOptions`.
+ * When `options.authClient` is provided, universe keys are stripped from the
+ * cloned `clientOptions` so they cannot override the provided client.
+ * Otherwise, string `clientOptions.universeDomain` and
+ * `clientOptions.universe_domain` values (including empty or whitespace-only
+ * strings, with surrounding whitespace trimmed on non-empty values) are
+ * forwarded to `GoogleAuth` so any conflict or blank value fails closed at
+ * request time in `assertUniverseDomain`. Non-string universe keys are removed
+ * from the cloned `clientOptions`.
  *
  * @param options Base `GoogleAuthOptions`.
  * @param configuredUniverse Explicitly configured universe domain, if any.
@@ -526,8 +646,8 @@ export function buildGoogleAuthOptions(
   const clientOptions = options.clientOptions
     ? {...options.clientOptions}
     : undefined;
-  const normalizedConfigured = normalizeUniverseDomain(configuredUniverse);
-  const resolvedUniverse = normalizedConfigured || DEFAULT_UNIVERSE;
+  const resolvedUniverse =
+    normalizeUniverseDomain(configuredUniverse) ?? DEFAULT_UNIVERSE;
   const clientOptionsRecord = clientOptions as
     | {
         apiKey?: unknown;
@@ -548,26 +668,13 @@ export function buildGoogleAuthOptions(
       const clientUniverseDomainSnake = normalizeUniverseDomain(
         clientOptionsRecord.universe_domain,
       );
-      const conflictingClientUniverse = [
-        clientUniverseDomain,
-        clientUniverseDomainSnake,
-      ].find(domain => domain && domain !== resolvedUniverse);
-      if (conflictingClientUniverse) {
-        const defaultUniverseNote = normalizedConfigured
-          ? ''
-          : " If you haven't configured the universe domain explicitly, googleapis.com is the default.";
-        throw new Error(
-          `The configured universe domain (${resolvedUniverse}) does not match the universe domain in clientOptions (${conflictingClientUniverse}).` +
-            `${defaultUniverseNote} Set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN instead of clientOptions.`,
-        );
-      }
-      if (clientUniverseDomain) {
+      if (clientUniverseDomain !== undefined) {
         clientOptionsRecord.universeDomain = clientUniverseDomain;
         hasClientOptionsUniverse = true;
       } else {
         delete clientOptionsRecord.universeDomain;
       }
-      if (clientUniverseDomainSnake) {
+      if (clientUniverseDomainSnake !== undefined) {
         clientOptionsRecord.universe_domain = clientUniverseDomainSnake;
         hasClientOptionsUniverse = true;
       } else {
@@ -594,7 +701,7 @@ export function buildGoogleAuthOptions(
     clientOptions,
   };
   delete authOptions.universe_domain;
-  if (isApiKeyOnly) {
+  if (isApiKeyOnly && resolvedUniverse.trim().length > 0) {
     authOptions.universeDomain = resolvedUniverse;
   } else {
     delete authOptions.universeDomain;
@@ -621,8 +728,8 @@ function universeDomainOfFile(
 }
 
 // `GoogleAuth` declares `clientOptions` as TypeScript-`private`; reading it
-// directly lets `assertUniverseDomain` distinguish explicit `DEFAULT_UNIVERSE`
-// overrides from default `Compute` credentials.
+// directly lets `assertUniverseDomain` inspect explicit `Compute` overrides
+// and detect conflicting `universeDomain`/`universe_domain` configurations.
 interface GoogleAuthWithClientOptions extends Omit<
   Partial<GoogleAuth>,
   'clientOptions'
@@ -634,18 +741,14 @@ interface GoogleAuthWithClientOptions extends Omit<
 }
 
 /**
- * Returns any explicit universe domain overrides configured for a `Compute`
- * client via `googleAuth.clientOptions` or a non-default `client.universeDomain`.
- * Default `Compute` credentials report `DEFAULT_UNIVERSE` without querying the
- * metadata server, so `DEFAULT_UNIVERSE` on `client.universeDomain` is skipped.
+ * Extracts string `universeDomain` and `universe_domain` values configured on
+ * `googleAuth.clientOptions`.
  *
  * @param googleAuth The auth object holding optional `clientOptions`.
- * @param client The `Compute` auth client.
  */
-function universeDomainsOfCompute(
+function clientOptionUniverseDomains(
   googleAuth: GoogleAuthWithClientOptions | undefined,
-  client: {universeDomain?: unknown} | undefined,
-): Array<string | undefined> {
+): [string | undefined, string | undefined] {
   const clientOptions = googleAuth?.clientOptions;
   return [
     typeof clientOptions?.universeDomain === 'string'
@@ -654,16 +757,28 @@ function universeDomainsOfCompute(
     typeof clientOptions?.universe_domain === 'string'
       ? clientOptions.universe_domain
       : undefined,
-    typeof client?.universeDomain === 'string' &&
-    client.universeDomain !== DEFAULT_UNIVERSE
-      ? client.universeDomain
-      : undefined,
   ];
 }
 
 /**
+ * Returns a non-default `client.universeDomain` configured on a `Compute`
+ * client. Default `Compute` credentials report `DEFAULT_UNIVERSE` without
+ * querying the metadata server, so `DEFAULT_UNIVERSE` is skipped.
+ *
+ * @param client The `Compute` auth client.
+ */
+function universeDomainOfCompute(
+  client: {universeDomain?: unknown} | undefined,
+): string | undefined {
+  return typeof client?.universeDomain === 'string' &&
+    client.universeDomain !== DEFAULT_UNIVERSE
+    ? client.universeDomain
+    : undefined;
+}
+
+/**
  * Whether `client` is an instance of `type`. An instance created by another
- * copy of the auth library is recognised by the name of its class.
+ * copy of the auth library is recognized by the name of its class.
  *
  * @param client The client to look at.
  * @param type The class of the auth library.
@@ -679,20 +794,11 @@ function isA(
 class UniverseDomainMismatchError extends Error {}
 
 /**
- * @private
- * @internal
- */
-export interface AssertUniverseDomainOptions {
-  showCustomEndpointHint?: boolean;
-}
-
-/**
  * Verifies that the credentials of `auth` belong to `universeDomain`. An
  * absent auth object has no credentials to verify.
  *
  * @param auth The auth object used for the request.
  * @param universeDomain The universe domain the client is configured for.
- * @param options Additional context for error reporting.
  * @returns The normalized target universe domain.
  * @private
  * @internal
@@ -700,9 +806,8 @@ export interface AssertUniverseDomainOptions {
 export async function assertUniverseDomain(
   auth: object | undefined,
   universeDomain: string,
-  options?: AssertUniverseDomainOptions,
 ): Promise<string> {
-  const normalizedTarget = trimUniverseDomain(universeDomain);
+  const normalizedTarget = normalizeUniverseDomain(universeDomain);
   let googleAuth = auth as GoogleAuthWithClientOptions | undefined;
   // An object that does not create a client is the client itself.
   let client: {universeDomain?: string} | undefined =
@@ -718,20 +823,26 @@ export async function assertUniverseDomain(
   // A pass-through client sends no credentials.
   if (isA(client, PassThroughClient)) return normalizedTarget;
   const isVm = isA(client, Compute);
-  const found = [
+  const reported = [
     universeDomainOfFile(googleAuth?.jsonContent as CredentialFile | null),
-    ...(isVm
-      ? universeDomainsOfCompute(googleAuth, client)
-      : [client?.universeDomain]),
-  ].find(domain => domain !== undefined && domain !== normalizedTarget);
+    ...clientOptionUniverseDomains(googleAuth),
+    isVm ? universeDomainOfCompute(client) : client?.universeDomain,
+  ];
+  const found = reported.find(
+    domain => domain !== undefined && domain !== normalizedTarget,
+  );
   if (found !== undefined) {
-    const customEndpointHint = options?.showCustomEndpointHint
-      ? ' Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint.'
-      : '';
     throw new UniverseDomainMismatchError(
       `The configured universe domain (${normalizedTarget}) does not match the universe domain found in the credentials (${found}). ` +
-        "If you haven't configured the universe domain explicitly, googleapis.com is the default." +
-        customEndpointHint,
+        "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
+    );
+  }
+  if (
+    normalizedTarget.trim().length === 0 &&
+    (isVm || reported.some(domain => domain !== undefined))
+  ) {
+    throw new UniverseDomainMismatchError(
+      'The configured universe domain cannot be empty or whitespace-only.',
     );
   }
   return normalizedTarget;
@@ -745,17 +856,15 @@ export async function assertUniverseDomain(
  *
  * @param auth The auth object of the client.
  * @param universeDomain The universe domain the client is configured for.
- * @param options Additional context for error reporting.
  * @private
  * @internal
  */
 export async function assertUniverseDomainIfKnown(
   auth: object | undefined,
   universeDomain: string,
-  options?: AssertUniverseDomainOptions,
-) {
+): Promise<void> {
   try {
-    await assertUniverseDomain(auth, universeDomain, options);
+    await assertUniverseDomain(auth, universeDomain);
   } catch (e) {
     if (e instanceof UniverseDomainMismatchError) throw e;
     // Intentionally ignored: any other error means the universe domain of the
@@ -771,7 +880,7 @@ export async function assertUniverseDomainIfKnown(
  * @param universeDomain The universe domain the client is configured for.
  * @param data The data to sign.
  * @param endpoint A custom signing endpoint.
- * @param options Additional context for universe domain error reporting.
+ * @returns The signature returned by `auth.sign`.
  * @private
  * @internal
  */
@@ -780,13 +889,13 @@ export async function signBlob(
   universeDomain: string,
   data: string,
   endpoint?: string,
-  options?: AssertUniverseDomainOptions,
-) {
-  const normalizedUniverse = await assertUniverseDomain(
-    auth,
-    universeDomain,
-    options,
-  );
+): Promise<string> {
+  const normalizedUniverse = await assertUniverseDomain(auth, universeDomain);
+  if (!endpoint && normalizedUniverse.trim().length === 0) {
+    throw new Error(
+      'The configured universe domain cannot be empty or whitespace-only.',
+    );
+  }
   return auth.sign(
     data,
     endpoint ||

@@ -1,7 +1,7 @@
 {
   "name": "@google-cloud/translate",
   "description": "Cloud Translation API Client Library for Node.js",
-  "version": "10.4.0",
+  "version": "10.4.2",
   "license": "Apache-2.0",
   "author": "Google Inc.",
   "engines": {
@@ -51,7 +51,7 @@
     "@google-cloud/promisify": "^6.2.0",
     "arrify": "^2.0.0",
     "extend": "^3.0.2",
-    "google-gax": "^6.0.0",
+    "google-gax": "^6.18.1",
     "is-html": "^2.0.0"
   },
   "devDependencies": {

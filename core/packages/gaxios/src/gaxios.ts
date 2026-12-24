@@ -539,6 +539,7 @@ export class Gaxios implements FetchCompliance {
 
     opts.validateStatus = opts.validateStatus || this.validateStatus;
     opts.responseType = opts.responseType || 'unknown';
+    opts.redirect ??= 'manual';
     if (!preparedHeaders.has('accept') && opts.responseType === 'json') {
       preparedHeaders.set('accept', 'application/json');
     }

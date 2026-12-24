@@ -3174,6 +3174,9 @@ export namespace google {
                     /** Place iconBackgroundColor */
                     iconBackgroundColor?: (string|null);
 
+                    /** Place darkIconBackgroundColor */
+                    darkIconBackgroundColor?: (string|null);
+
                     /** Place takeout */
                     takeout?: (boolean|null);
 
@@ -3417,6 +3420,9 @@ export namespace google {
 
                     /** Place iconBackgroundColor. */
                     public iconBackgroundColor: string;
+
+                    /** Place darkIconBackgroundColor. */
+                    public darkIconBackgroundColor: string;
 
                     /** Place takeout. */
                     public takeout?: (boolean|null);

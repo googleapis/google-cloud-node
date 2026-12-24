@@ -17,6 +17,7 @@ import * as http from 'http';
 import * as url from 'url';
 import {ExceptionMessages, Storage} from './storage.js';
 import {
+  normalizeObjectName,
   encodeURI,
   qsStringify,
   objectEntries,
@@ -211,13 +212,19 @@ export class URLSigner {
       customHost = `https://${this.bucket.name}.storage.${this.storage.universeDomain}`;
     }
 
+    const normalizedFileName = this.file
+      ? normalizeObjectName(this.file.name)
+      : undefined;
+
     const secondsToMilliseconds = 1000;
     const config: GetSignedUrlConfigInternal = Object.assign({}, cfg, {
       method,
       expiration: expiresInSeconds,
       accessibleAt: new Date(secondsToMilliseconds * accessibleAtInSeconds),
       bucket: this.bucket.name,
-      file: this.file ? encodeURI(this.file.name, false) : undefined,
+      file: normalizedFileName
+        ? encodeURI(normalizedFileName, false)
+        : undefined,
     });
 
     if (customHost) {
@@ -283,7 +290,6 @@ export class URLSigner {
           this.storage.universeDomain,
           blobToSign,
           config.signingEndpoint?.toString(),
-          {showCustomEndpointHint: this.storage.showCustomEndpointHint},
         );
         const credentials = await auth.getCredentials();
 
@@ -398,7 +404,6 @@ export class URLSigner {
           this.storage.universeDomain,
           blobToSign,
           config.signingEndpoint?.toString(),
-          {showCustomEndpointHint: this.storage.showCustomEndpointHint},
         );
         const signatureHex = Buffer.from(signature, 'base64').toString('hex');
         const signedQuery: Query = Object.assign({}, queryParams, {

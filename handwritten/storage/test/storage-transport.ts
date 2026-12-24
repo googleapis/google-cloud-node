@@ -13,15 +13,28 @@
 // limitations under the License.
 
 import {describe} from 'mocha';
+import * as fs from 'fs';
+import * as http from 'http';
+import * as os from 'os';
+import * as path from 'path';
+import {AddressInfo} from 'net';
+import {Readable} from 'stream';
+import nock from 'nock';
 import {
   StorageRequestOptions,
   StorageTransport,
+  buildAsyncRetryOptions,
+  buildGaxiosRetryConfig,
 } from '../src/storage-transport.js';
-import {AuthClient, GoogleAuth, OAuth2Client} from 'google-auth-library';
+import {AuthClient, GoogleAuth, JWT, OAuth2Client} from 'google-auth-library';
 import sinon, {createSandbox} from 'sinon';
 import assert from 'assert';
 import {GCCL_GCS_CMD_KEY} from '../src/nodejs-common/util.js';
-import {RETRYABLE_ERR_FN_DEFAULT} from '../src/storage.js';
+import {
+  IdempotencyStrategy,
+  RETRYABLE_ERR_FN_DEFAULT,
+  Storage,
+} from '../src/storage.js';
 import {
   Gaxios,
   GaxiosError,
@@ -105,9 +118,10 @@ describe('Storage Transport', () => {
     const calledWith = requestStub.getCall(0).args[0];
 
     assert.strictEqual(calledWith.retryConfig.retry, 3);
+    assert.strictEqual(calledWith.retryConfig.noResponseRetries, 3);
     assert.strictEqual(calledWith.retryConfig.retryDelayMultiplier, 2);
-    assert.strictEqual(calledWith.retryConfig.maxRetryDelay, 100);
-    assert.strictEqual(calledWith.retryConfig.totalTimeout, 1000);
+    assert.strictEqual(calledWith.retryConfig.maxRetryDelay, 100_000);
+    assert.strictEqual(calledWith.retryConfig.totalTimeout, 1_000_000);
   });
 
   it('should append GCCL_GCS_CMD_KEY to x-goog-api-client header if present', async () => {
@@ -579,10 +593,12 @@ describe('Storage Transport', () => {
 
   describe('universe domain', () => {
     const OTHER_UNIVERSE = 'example-universe.test';
-    const MISMATCH =
-      /does not match the universe domain found in the credentials/;
-    const CUSTOM_ENDPOINT_HINT =
-      /Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint\./;
+    function mismatchMessage(configured: string, found: string): string {
+      return (
+        `The configured universe domain (${configured}) does not match the universe domain found in the credentials (${found}). ` +
+        "If you haven't configured the universe domain explicitly, googleapis.com is the default."
+      );
+    }
     const credentials = {
       type: 'service_account',
       client_email: 'test@example.iam.gserviceaccount.com',
@@ -615,7 +631,6 @@ describe('Storage Transport', () => {
       extraOptions: {
         apiEndpoint?: string;
         baseUrl?: string;
-        showCustomEndpointHint?: boolean;
         clientOptions?: Record<string, unknown>;
         credentials?: Record<string, unknown>;
       } = {},
@@ -656,10 +671,8 @@ describe('Storage Transport', () => {
         (err: Error) => {
           assert.strictEqual(
             err.message,
-            'The configured universe domain (googleapis.com) does not match the universe domain found in the credentials (example-universe.test). ' +
-              "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
+            mismatchMessage('googleapis.com', OTHER_UNIVERSE),
           );
-          assert.strictEqual(err.message.includes('apiEndpoint'), false);
           return true;
         },
       );
@@ -667,7 +680,7 @@ describe('Storage Transport', () => {
       assert.strictEqual(requestStub.called, false);
     });
 
-    it('should include custom-endpoint guidance hint when a custom apiEndpoint is configured and no universeDomain is set', async () => {
+    it('should emit the standard mismatch error when a custom apiEndpoint is configured and no universeDomain is set', async () => {
       const {auth, requestStub} = createAuth();
       const customTransport = createTransport(auth, undefined, {
         apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
@@ -677,15 +690,17 @@ describe('Storage Transport', () => {
       await assert.rejects(
         customTransport.makeRequest({url: '/bucket/object'}),
         (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(err.message, CUSTOM_ENDPOINT_HINT);
+          assert.strictEqual(
+            err.message,
+            mismatchMessage('googleapis.com', OTHER_UNIVERSE),
+          );
           return true;
         },
       );
       assert.strictEqual(requestStub.called, false);
     });
 
-    it('should omit custom-endpoint guidance hint when universeDomain is configured alongside custom apiEndpoint', async () => {
+    it('should emit the standard mismatch error when universeDomain is configured alongside custom apiEndpoint', async () => {
       const {auth} = createAuth();
       const customTransport = createTransport(auth, 'another-universe.test', {
         apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
@@ -695,26 +710,10 @@ describe('Storage Transport', () => {
       await assert.rejects(
         customTransport.makeRequest({url: '/bucket/object'}),
         (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.strictEqual(err.message.includes('apiEndpoint'), false);
-          return true;
-        },
-      );
-    });
-
-    it('should omit custom-endpoint guidance hint when showCustomEndpointHint is false', async () => {
-      const {auth} = createAuth();
-      const transportNoHint = createTransport(auth, undefined, {
-        apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
-        baseUrl: `https://storage.${OTHER_UNIVERSE}/storage/v1`,
-        showCustomEndpointHint: false,
-      });
-
-      await assert.rejects(
-        transportNoHint.makeRequest({url: '/bucket/object'}),
-        (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.strictEqual(err.message.includes('apiEndpoint'), false);
+          assert.strictEqual(
+            err.message,
+            mismatchMessage('another-universe.test', OTHER_UNIVERSE),
+          );
           return true;
         },
       );
@@ -731,8 +730,10 @@ describe('Storage Transport', () => {
       await assert.rejects(
         customTransport.makeRequest({url: '/bucket/object'}),
         (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(err.message, CUSTOM_ENDPOINT_HINT);
+          assert.strictEqual(
+            err.message,
+            mismatchMessage('googleapis.com', OTHER_UNIVERSE),
+          );
           return true;
         },
       );
@@ -770,10 +771,9 @@ describe('Storage Transport', () => {
       await assert.rejects(
         createTransport(auth).makeRequest({url: '/bucket/object'}),
         (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(
+          assert.strictEqual(
             err.message,
-            /The configured universe domain \(googleapis\.com\)/,
+            mismatchMessage('googleapis.com', OTHER_UNIVERSE),
           );
           return true;
         },
@@ -781,26 +781,79 @@ describe('Storage Transport', () => {
       assert.strictEqual(requestStub.called, false);
     });
 
-    it('should reject conflicting clientOptions.universeDomain', () => {
-      assert.throws(
-        () =>
-          createTransport(undefined, 'googleapis.com', {
-            clientOptions: {universeDomain: OTHER_UNIVERSE},
-            credentials: defaultCredentials,
-          }),
-        /The configured universe domain \(googleapis\.com\) does not match the universe domain in clientOptions \(example-universe\.test\)\./,
+    it('should not throw in constructor and fail closed on request when clientOptions.universeDomain conflicts with universeDomain', async () => {
+      const transport = createTransport(undefined, 'googleapis.com', {
+        clientOptions: {universeDomain: OTHER_UNIVERSE},
+        credentials: defaultCredentials,
+      });
+      const projectIdStub = sandbox
+        .stub(transport.authClient, 'getProjectId')
+        .rejects(new Error('unexpected getProjectId call'));
+      const requestStub = sandbox.stub(transport.authClient, 'request');
+
+      await assert.rejects(
+        transport.makeRequest({url: '/bucket/object'}),
+        (err: Error) => {
+          assert.strictEqual(
+            err.message,
+            mismatchMessage('googleapis.com', OTHER_UNIVERSE),
+          );
+          return true;
+        },
       );
+      assert.strictEqual(projectIdStub.called, false);
+      assert.strictEqual(requestStub.called, false);
     });
 
-    it('should reject conflicting clientOptions.universe_domain', () => {
-      assert.throws(
-        () =>
-          createTransport(undefined, 'googleapis.com', {
-            clientOptions: {universe_domain: OTHER_UNIVERSE},
-            credentials: defaultCredentials,
-          }),
-        /The configured universe domain \(googleapis\.com\) does not match the universe domain in clientOptions \(example-universe\.test\)\./,
+    it('should not throw in constructor and fail closed on request when clientOptions.universe_domain conflicts with universeDomain', async () => {
+      const transport = createTransport(undefined, 'googleapis.com', {
+        clientOptions: {universe_domain: OTHER_UNIVERSE},
+        credentials: defaultCredentials,
+      });
+      const projectIdStub = sandbox
+        .stub(transport.authClient, 'getProjectId')
+        .rejects(new Error('unexpected getProjectId call'));
+      const requestStub = sandbox.stub(transport.authClient, 'request');
+
+      await assert.rejects(
+        transport.makeRequest({url: '/bucket/object'}),
+        (err: Error) => {
+          assert.strictEqual(
+            err.message,
+            mismatchMessage('googleapis.com', OTHER_UNIVERSE),
+          );
+          return true;
+        },
       );
+      assert.strictEqual(projectIdStub.called, false);
+      assert.strictEqual(requestStub.called, false);
+    });
+
+    it('should not throw in constructor and fail closed on request when clientOptions.universeDomain and clientOptions.universe_domain conflict', async () => {
+      const transport = createTransport(undefined, OTHER_UNIVERSE, {
+        clientOptions: {
+          universeDomain: 'a.test',
+          universe_domain: OTHER_UNIVERSE,
+        },
+        credentials,
+      });
+      const projectIdStub = sandbox
+        .stub(transport.authClient, 'getProjectId')
+        .rejects(new Error('unexpected getProjectId call'));
+      const requestStub = sandbox.stub(transport.authClient, 'request');
+
+      await assert.rejects(
+        transport.makeRequest({url: '/bucket/object'}),
+        (err: Error) => {
+          assert.strictEqual(
+            err.message,
+            mismatchMessage(OTHER_UNIVERSE, 'a.test'),
+          );
+          return true;
+        },
+      );
+      assert.strictEqual(projectIdStub.called, false);
+      assert.strictEqual(requestStub.called, false);
     });
 
     it('should ignore conflicting clientOptions universe domain when authClient is provided', () => {
@@ -819,6 +872,48 @@ describe('Storage Transport', () => {
       );
     });
 
+    it('should preserve explicit empty or whitespace-only universeDomain and reject default credentials', async () => {
+      const customOpts = {
+        apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
+        baseUrl: `https://storage.${OTHER_UNIVERSE}/storage/v1`,
+      };
+
+      const emptyAuth = new GoogleAuth({credentials: defaultCredentials});
+      const emptyReqStub = sandbox.stub(emptyAuth, 'request');
+      await assert.rejects(
+        createTransport(emptyAuth, '', customOpts).makeRequest({
+          url: '/bucket/object',
+        }),
+        {message: mismatchMessage('', 'googleapis.com')},
+      );
+      assert.strictEqual(emptyReqStub.called, false);
+
+      const spacesTransport = createTransport(undefined, '   ', {
+        credentials: defaultCredentials,
+        ...customOpts,
+      });
+      const spacesReqStub = sandbox.stub(spacesTransport.authClient, 'request');
+      await assert.rejects(
+        spacesTransport.makeRequest({url: '/bucket/object'}),
+        {message: mismatchMessage('   ', 'googleapis.com')},
+      );
+      assert.strictEqual(spacesReqStub.called, false);
+
+      const assertConflict = async (explicit: string) => {
+        const transport = createTransport(undefined, explicit, {
+          clientOptions: {universeDomain: 'googleapis.com'},
+          credentials: defaultCredentials,
+        });
+        const reqStub = sandbox.stub(transport.authClient, 'request');
+        await assert.rejects(transport.makeRequest({url: '/bucket/object'}), {
+          message: mismatchMessage(explicit, 'googleapis.com'),
+        });
+        assert.strictEqual(reqStub.called, false);
+      };
+      await assertConflict('');
+      await assertConflict('   ');
+    });
+
     it('should verify the credentials on every request', async () => {
       const {auth, requestStub} = createAuth();
       const transport = createTransport(auth, OTHER_UNIVERSE);
@@ -830,9 +925,1631 @@ describe('Storage Transport', () => {
 
       await assert.rejects(
         transport.makeRequest({url: '/bucket/object'}),
-        MISMATCH,
+        (err: Error) => {
+          assert.strictEqual(
+            err.message,
+            mismatchMessage(OTHER_UNIVERSE, 'googleapis.com'),
+          );
+          return true;
+        },
       );
       assert.strictEqual(requestStub.calledOnce, true);
+    });
+  });
+
+  describe('buildGaxiosRetryConfig', () => {
+    it('should enforce maxRetries and noResponseRetries caps in shouldRetry', () => {
+      const before = Date.now();
+      const retryConfig = buildGaxiosRetryConfig({
+        maxRetries: 2,
+        maxRetryDelay: 64,
+        totalTimeout: 600,
+        retryableErrorFn: RETRYABLE_ERR_FN_DEFAULT,
+      });
+      const after = Date.now();
+
+      assert.strictEqual(retryConfig.retry, 2);
+      assert.strictEqual(retryConfig.noResponseRetries, 2);
+      assert.strictEqual(retryConfig.maxRetryDelay, 64_000);
+      assert.strictEqual(retryConfig.totalTimeout, 600_000);
+      assert.strictEqual(typeof retryConfig.timeOfFirstRequest, 'number');
+      assert.ok(
+        retryConfig.timeOfFirstRequest! >= before &&
+          retryConfig.timeOfFirstRequest! <= after,
+      );
+
+      const mkHttpErr = (attempt: number) =>
+        ({
+          response: {status: 503},
+          config: {
+            method: 'GET',
+            url: 'https://storage.googleapis.com/test',
+            retryConfig: {
+              retry: 2,
+              noResponseRetries: 1,
+              currentRetryAttempt: attempt,
+              timeOfFirstRequest: Date.now(),
+            },
+          },
+        }) as unknown as GaxiosError;
+
+      assert.strictEqual(retryConfig.shouldRetry!(mkHttpErr(0)), true);
+      assert.strictEqual(retryConfig.shouldRetry!(mkHttpErr(1)), true);
+      assert.strictEqual(retryConfig.shouldRetry!(mkHttpErr(2)), false);
+
+      const mkNetErr = (attempt: number) =>
+        ({
+          code: 'ECONNREFUSED',
+          config: {
+            method: 'GET',
+            url: 'https://storage.googleapis.com/test',
+            retryConfig: {
+              retry: 5,
+              noResponseRetries: 1,
+              currentRetryAttempt: attempt,
+              timeOfFirstRequest: Date.now(),
+            },
+          },
+        }) as unknown as GaxiosError;
+
+      assert.strictEqual(retryConfig.shouldRetry!(mkNetErr(0)), true);
+      assert.strictEqual(retryConfig.shouldRetry!(mkNetErr(1)), false);
+    });
+
+    it('should stop retrying once totalTimeout has elapsed or is zero', () => {
+      const retryConfig = buildGaxiosRetryConfig({
+        maxRetries: 5,
+        totalTimeout: 10,
+        retryableErrorFn: RETRYABLE_ERR_FN_DEFAULT,
+      });
+
+      const expiredErr = {
+        response: {status: 503},
+        config: {
+          method: 'GET',
+          url: 'https://storage.googleapis.com/test',
+          retryConfig: {
+            retry: 5,
+            currentRetryAttempt: 0,
+            timeOfFirstRequest: Date.now() - 10_001,
+          },
+        },
+      } as unknown as GaxiosError;
+
+      assert.strictEqual(retryConfig.shouldRetry!(expiredErr), false);
+
+      const zeroTimeoutConfig = buildGaxiosRetryConfig({
+        maxRetries: 5,
+        totalTimeout: 0,
+        retryableErrorFn: RETRYABLE_ERR_FN_DEFAULT,
+      });
+      assert.strictEqual(
+        zeroTimeoutConfig.shouldRetry!({
+          response: {status: 503},
+          config: {
+            method: 'GET',
+            url: 'https://storage.googleapis.com/test',
+            retryConfig: {
+              retry: 5,
+              currentRetryAttempt: 0,
+              timeOfFirstRequest: Date.now(),
+            },
+          },
+        } as unknown as GaxiosError),
+        false,
+      );
+    });
+
+    it('should not retry user-initiated aborts, autoRetry: false, RetryNever, or maxRetries: 0', () => {
+      const retryConfig = buildGaxiosRetryConfig({
+        maxRetries: 3,
+        retryableErrorFn: RETRYABLE_ERR_FN_DEFAULT,
+      });
+
+      // User abort via config.signal.aborted only (no code: 'AbortError')
+      const controller = new AbortController();
+      controller.abort();
+      const signalAbortOnlyErr = {
+        message: 'The operation was aborted',
+        config: {
+          method: 'GET',
+          url: 'https://storage.googleapis.com/test',
+          signal: controller.signal,
+          retryConfig: {retry: 3, currentRetryAttempt: 0},
+        },
+      } as unknown as GaxiosError;
+      assert.strictEqual(retryConfig.shouldRetry!(signalAbortOnlyErr), false);
+
+      // User abort via code: 'AbortError' only (no config.signal)
+      const codeAbortOnlyErr = {
+        code: 'AbortError',
+        message: 'The operation was aborted',
+        config: {
+          method: 'GET',
+          url: 'https://storage.googleapis.com/test',
+          retryConfig: {retry: 3, currentRetryAttempt: 0},
+        },
+      } as unknown as GaxiosError;
+      assert.strictEqual(retryConfig.shouldRetry!(codeAbortOnlyErr), false);
+
+      // Timeout via code: 'TimeoutError' only (signal.aborted true, no TimeoutError reason)
+      const codeTimeoutOnlyErr = {
+        code: 'TimeoutError',
+        message: 'The operation was aborted due to timeout',
+        config: {
+          method: 'GET',
+          url: 'https://storage.googleapis.com/test',
+          signal: {aborted: true},
+          retryConfig: {retry: 3, currentRetryAttempt: 0},
+        },
+      } as unknown as GaxiosError;
+      assert.strictEqual(retryConfig.shouldRetry!(codeTimeoutOnlyErr), true);
+
+      // Timeout via signal.reason.name === 'TimeoutError' only (code is 'AbortError')
+      const signalReasonTimeoutOnlyErr = {
+        code: 'AbortError',
+        message: 'The operation was aborted due to timeout',
+        config: {
+          method: 'GET',
+          url: 'https://storage.googleapis.com/test',
+          signal: {aborted: true, reason: {name: 'TimeoutError'}},
+          retryConfig: {retry: 3, currentRetryAttempt: 0},
+        },
+      } as unknown as GaxiosError;
+      assert.strictEqual(
+        retryConfig.shouldRetry!(signalReasonTimeoutOnlyErr),
+        true,
+      );
+
+      const err503 = {
+        response: {status: 503},
+        config: {method: 'GET', url: 'https://storage.googleapis.com/test'},
+      } as unknown as GaxiosError;
+
+      assert.strictEqual(
+        buildGaxiosRetryConfig({autoRetry: false}).shouldRetry!(err503),
+        false,
+      );
+      assert.strictEqual(
+        buildGaxiosRetryConfig({
+          idempotencyStrategy: IdempotencyStrategy.RetryNever,
+        }).shouldRetry!(err503),
+        false,
+      );
+      assert.strictEqual(
+        buildGaxiosRetryConfig({maxRetries: 0}).shouldRetry!(err503),
+        false,
+      );
+    });
+
+    it('should still cap retries and enforce totalTimeout via closure fallback when errors lack config.retryConfig', () => {
+      const retryConfig = buildGaxiosRetryConfig({
+        maxRetries: 2,
+        retryableErrorFn: () => true,
+      });
+
+      const bareErr = {
+        response: {status: 503},
+      } as unknown as GaxiosError;
+
+      assert.strictEqual(retryConfig.shouldRetry!(bareErr), true);
+      assert.strictEqual(retryConfig.shouldRetry!(bareErr), true);
+      assert.strictEqual(retryConfig.shouldRetry!(bareErr), false);
+
+      const clock = sandbox.useFakeTimers({now: 1_000_000});
+      const timedConfig = buildGaxiosRetryConfig({
+        maxRetries: 5,
+        totalTimeout: 10,
+        retryableErrorFn: () => true,
+      });
+      assert.strictEqual(timedConfig.timeOfFirstRequest, 1_000_000);
+      assert.strictEqual(timedConfig.shouldRetry!(bareErr), true);
+      clock.tick(5_000);
+      assert.strictEqual(timedConfig.shouldRetry!(bareErr), true);
+      clock.tick(5_001);
+      assert.strictEqual(timedConfig.shouldRetry!(bareErr), false);
+
+      // Bare error on attempt 0 after totalTimeout has already elapsed must not retry
+      const preExpiredConfig = buildGaxiosRetryConfig({
+        maxRetries: 5,
+        totalTimeout: 10,
+        retryableErrorFn: () => true,
+      });
+      clock.tick(10_001);
+      assert.strictEqual(preExpiredConfig.shouldRetry!(bareErr), false);
+    });
+
+    it('should configure immediate retryBackoff when maxRetryDelay is 0', async () => {
+      const zeroDelayConfig = buildGaxiosRetryConfig({
+        maxRetries: 3,
+        maxRetryDelay: 0,
+      });
+      assert.strictEqual(zeroDelayConfig.maxRetryDelay, 0);
+      assert.strictEqual(typeof zeroDelayConfig.retryBackoff, 'function');
+      await zeroDelayConfig.retryBackoff!({} as GaxiosError, 1000);
+
+      const nonZeroDelayConfig = buildGaxiosRetryConfig({
+        maxRetries: 3,
+        maxRetryDelay: 5,
+      });
+      assert.strictEqual(nonZeroDelayConfig.maxRetryDelay, 5_000);
+      assert.strictEqual(nonZeroDelayConfig.retryBackoff, undefined);
+    });
+  });
+
+  describe('buildAsyncRetryOptions', () => {
+    it('should clamp minTimeout when maxRetryDelay is 0 and disable retries when totalTimeout <= 0', () => {
+      assert.deepStrictEqual(
+        buildAsyncRetryOptions({
+          autoRetry: true,
+          maxRetries: 3,
+          retryDelayMultiplier: 2,
+          maxRetryDelay: 0,
+          totalTimeout: 600,
+        }),
+        {
+          retries: 3,
+          factor: 2,
+          minTimeout: 0,
+          maxTimeout: 0,
+          maxRetryTime: 600_000,
+        },
+      );
+
+      assert.deepStrictEqual(
+        buildAsyncRetryOptions({
+          autoRetry: true,
+          maxRetries: 3,
+          retryDelayMultiplier: 2,
+          maxRetryDelay: 64,
+          totalTimeout: 0,
+        }),
+        {
+          retries: 0,
+          factor: 2,
+          minTimeout: 1000,
+          maxTimeout: 64_000,
+        },
+      );
+
+      assert.deepStrictEqual(
+        buildAsyncRetryOptions({
+          autoRetry: false,
+          maxRetries: 3,
+        }),
+        {retries: 0},
+      );
+
+      assert.deepStrictEqual(
+        buildAsyncRetryOptions({
+          autoRetry: true,
+          maxRetries: 3,
+          idempotencyStrategy: IdempotencyStrategy.RetryNever,
+        }),
+        {retries: 0},
+      );
+
+      assert.deepStrictEqual(buildAsyncRetryOptions({}), {retries: 3});
+
+      assert.deepStrictEqual(
+        buildAsyncRetryOptions(
+          {
+            autoRetry: true,
+            maxRetries: 3,
+            totalTimeout: 600,
+          },
+          0,
+        ),
+        {
+          retries: 0,
+          maxRetryTime: 600_000,
+        },
+      );
+    });
+  });
+
+  describe('end-to-end bounded retry behavior (loopback HTTP)', () => {
+    let server: http.Server;
+    let endpoint: string;
+    let hits: number;
+    let statusCode: number;
+    let allowPostSuccess: boolean;
+    let responseDelayMs: number;
+
+    function createAuthClient() {
+      const auth = new JWT({email: 'test@example.com', key: 'fake'});
+      auth.credentials = {
+        access_token: 'fake-token',
+        expiry_date: Date.now() + 3600_000,
+      };
+      return auth;
+    }
+
+    beforeEach(async () => {
+      nock.enableNetConnect('127.0.0.1');
+      hits = 0;
+      statusCode = 503;
+      allowPostSuccess = false;
+      responseDelayMs = 0;
+      server = http.createServer((req, res) => {
+        hits++;
+        const sendResponse = () => {
+          if (allowPostSuccess && req.method === 'POST') {
+            req.resume();
+            req.on('end', () => {
+              res.writeHead(200, {'content-type': 'application/json'});
+              res.end(
+                JSON.stringify({name: 'o', bucket: 'b', generation: '1'}),
+              );
+            });
+            return;
+          }
+          res.writeHead(statusCode, {'content-type': 'application/json'});
+          res.end(
+            JSON.stringify({
+              error: {code: statusCode, message: 'service down'},
+            }),
+          );
+        };
+        if (responseDelayMs > 0) {
+          setTimeout(sendResponse, responseDelayMs);
+        } else {
+          sendResponse();
+        }
+      });
+      await new Promise<void>(resolve =>
+        server.listen(0, '127.0.0.1', resolve),
+      );
+      const addr = server.address() as AddressInfo;
+      endpoint = `http://127.0.0.1:${addr.port}`;
+    });
+
+    afterEach(async () => {
+      await new Promise<void>(resolve => server.close(() => resolve()));
+      nock.disableNetConnect();
+    });
+
+    it('should stop after maxRetries+1 attempts with no TimeoutNegativeWarning and single-layer retry checks', async () => {
+      const warnings: string[] = [];
+      const onWarning = (w: Error) => warnings.push(`${w.name}: ${w.message}`);
+      process.on('warning', onWarning);
+
+      const seenAttempts: number[] = [];
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {
+          maxRetries: 2,
+          retryableErrorFn: err => {
+            seenAttempts.push(
+              err?.config?.retryConfig?.currentRetryAttempt ?? -1,
+            );
+            return RETRYABLE_ERR_FN_DEFAULT(err);
+          },
+        },
+      });
+
+      try {
+        await assert.rejects(
+          storage.bucket('b').file('o').getMetadata(),
+          (err: {code?: number}) => {
+            assert.strictEqual(err.code, 503);
+            return true;
+          },
+        );
+        // 1 initial attempt + 2 retries = 3 requests
+        assert.strictEqual(hits, 3);
+        // Inner adapter must not re-run retries; retryableErrorFn only runs while attempt < maxRetries
+        assert.deepStrictEqual(seenAttempts, [0, 1]);
+        assert.deepStrictEqual(
+          warnings.filter(w => w.includes('TimeoutNegativeWarning')),
+          [],
+        );
+      } finally {
+        process.removeListener('warning', onWarning);
+      }
+    });
+
+    it('should stop retrying when totalTimeout (in seconds) expires before maxRetries', async () => {
+      const warnings: string[] = [];
+      const onWarning = (w: Error) => warnings.push(`${w.name}: ${w.message}`);
+      process.on('warning', onWarning);
+
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {
+          maxRetries: 10,
+          totalTimeout: 0.25,
+          maxRetryDelay: 64,
+        },
+      });
+
+      try {
+        const t0 = Date.now();
+        await assert.rejects(
+          storage.bucket('b').file('o').getMetadata(),
+          (err: {code?: number}) => {
+            assert.strictEqual(err.code, 503);
+            return true;
+          },
+        );
+        const elapsed = Date.now() - t0;
+        assert.ok(hits >= 2 && hits < 10, `Expected bounded hits, got ${hits}`);
+        assert.ok(
+          elapsed < 2000,
+          `Expected quick timeout stop, took ${elapsed}ms`,
+        );
+        assert.deepStrictEqual(
+          warnings.filter(w => w.includes('TimeoutNegativeWarning')),
+          [],
+        );
+      } finally {
+        process.removeListener('warning', onWarning);
+      }
+    });
+
+    it('should bound retries on 429 for idempotent simple uploads and honor maxRetries: 0', async () => {
+      statusCode = 429;
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {maxRetries: 0},
+      });
+
+      await assert.rejects(
+        storage
+          .bucket('b')
+          .file('o')
+          .save(Buffer.from('hello'), {
+            resumable: false,
+            validation: false,
+            preconditionOpts: {ifGenerationMatch: 0},
+          }),
+        (err: {code?: number}) => {
+          assert.strictEqual(err.code, 429);
+          return true;
+        },
+      );
+      assert.strictEqual(hits, 1);
+    });
+
+    it('should bound retries on File#isPublic and respect autoRetry: false', async () => {
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {maxRetries: 1},
+      });
+
+      await assert.rejects(storage.bucket('b').file('o').isPublic());
+      assert.strictEqual(hits, 2);
+
+      hits = 0;
+      storage.retryOptions.autoRetry = false;
+      await assert.rejects(storage.bucket('b').file('o').isPublic());
+      assert.strictEqual(hits, 1);
+    });
+
+    it('should restore autoRetry after save({resumable: false}) and bound subsequent exists() retries', async () => {
+      allowPostSuccess = true;
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {maxRetries: 1},
+      });
+
+      await storage
+        .bucket('b')
+        .file('o')
+        .save('hello', {resumable: false, validation: false});
+      assert.strictEqual(storage.retryOptions.autoRetry, true);
+
+      hits = 0;
+      await assert.rejects(
+        storage.bucket('b').file('o').exists(),
+        (err: {code?: number}) => {
+          assert.strictEqual(err.code, 503);
+          return true;
+        },
+      );
+      assert.strictEqual(hits, 2);
+    });
+
+    it('should honor maxRetryDelay: 0 without falling back to uncapped Gaxios backoff', async () => {
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {
+          maxRetries: 3,
+          maxRetryDelay: 0,
+          retryDelayMultiplier: 2,
+        },
+      });
+
+      const t0 = Date.now();
+      await assert.rejects(
+        storage.bucket('b').file('o').getMetadata(),
+        (err: {code?: number}) => {
+          assert.strictEqual(err.code, 503);
+          return true;
+        },
+      );
+      const elapsed = Date.now() - t0;
+      // 1 initial attempt + 3 retries = 4 requests
+      assert.strictEqual(hits, 4);
+      // Without immediate retryBackoff, Gaxios treats maxRetryDelay: 0 as
+      // falsy -> Number.MAX_SAFE_INTEGER and sleeps 100 + 500 + 1500 = 2100ms.
+      assert.ok(
+        elapsed < 500,
+        `Expected 0ms retry cap to complete quickly, took ${elapsed}ms`,
+      );
+    });
+
+    it('should not double-retry File#save({resumable: false}) with preconditions on 503', async () => {
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {
+          maxRetries: 2,
+          maxRetryDelay: 0,
+          retryDelayMultiplier: 1,
+        },
+      });
+
+      await assert.rejects(
+        storage
+          .bucket('b')
+          .file('o')
+          .save(Buffer.from('hello'), {
+            resumable: false,
+            validation: false,
+            preconditionOpts: {ifGenerationMatch: 0},
+          }),
+        (err: {code?: number}) => {
+          assert.strictEqual(err.code, 503);
+          return true;
+        },
+      );
+      // Exactly maxRetries + 1 = 3 requests (not (maxRetries + 1)^2 = 9)
+      assert.strictEqual(hits, 3);
+    });
+
+    it('should not double-retry Bucket#upload({resumable: false}) with preconditions on 503', async () => {
+      const tmpFile = path.join(
+        os.tmpdir(),
+        `gcs-retry-test-${process.pid}-${Date.now()}.txt`,
+      );
+      fs.writeFileSync(tmpFile, 'hello');
+
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {
+          maxRetries: 2,
+          maxRetryDelay: 0,
+          retryDelayMultiplier: 1,
+        },
+      });
+
+      try {
+        await assert.rejects(
+          storage.bucket('b').upload(tmpFile, {
+            destination: 'o',
+            resumable: false,
+            validation: false,
+            preconditionOpts: {ifGenerationMatch: 0},
+          }),
+          (err: {code?: number}) => {
+            assert.strictEqual(err.code, 503);
+            return true;
+          },
+        );
+        // Exactly maxRetries + 1 = 3 requests (not (maxRetries + 1)^2 = 9)
+        assert.strictEqual(hits, 3);
+      } finally {
+        fs.rmSync(tmpFile, {force: true});
+      }
+    });
+
+    it('should send only 1 HTTP request for unguarded simple uploads and RetryNever on 503', async () => {
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {maxRetries: 2, maxRetryDelay: 0},
+      });
+
+      // Unguarded File#save({resumable: false}) under RetryConditional
+      await assert.rejects(
+        storage
+          .bucket('b')
+          .file('o')
+          .save(Buffer.from('hello'), {resumable: false, validation: false}),
+        (err: {code?: number}) => {
+          assert.strictEqual(err.code, 503);
+          return true;
+        },
+      );
+      assert.strictEqual(hits, 1);
+
+      // Direct unguarded File#createWriteStream({resumable: false}) under RetryConditional
+      hits = 0;
+      await assert.rejects(
+        new Promise<void>((resolve, reject) => {
+          const ws = storage
+            .bucket('b')
+            .file('o')
+            .createWriteStream({resumable: false, validation: false});
+          ws.on('error', reject);
+          ws.on('finish', resolve);
+          ws.end(Buffer.from('hello'));
+        }),
+        (err: {code?: number}) => {
+          assert.strictEqual(err.code, 503);
+          return true;
+        },
+      );
+      assert.strictEqual(hits, 1);
+
+      // Guarded simple upload under IdempotencyStrategy.RetryNever
+      const neverStorage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {
+          maxRetries: 2,
+          maxRetryDelay: 0,
+          idempotencyStrategy: IdempotencyStrategy.RetryNever,
+        },
+      });
+
+      hits = 0;
+      await assert.rejects(
+        neverStorage
+          .bucket('b')
+          .file('o')
+          .save(Buffer.from('hello'), {
+            resumable: false,
+            validation: false,
+            preconditionOpts: {ifGenerationMatch: 0},
+          }),
+        (err: {code?: number}) => {
+          assert.strictEqual(err.code, 503);
+          return true;
+        },
+      );
+      assert.strictEqual(hits, 1);
+
+      hits = 0;
+      await assert.rejects(
+        new Promise<void>((resolve, reject) => {
+          const ws = neverStorage
+            .bucket('b')
+            .file('o')
+            .createWriteStream({
+              resumable: false,
+              validation: false,
+              preconditionOpts: {ifGenerationMatch: 0},
+            });
+          ws.on('error', reject);
+          ws.on('finish', resolve);
+          ws.end(Buffer.from('hello'));
+        }),
+        (err: {code?: number}) => {
+          assert.strictEqual(err.code, 503);
+          return true;
+        },
+      );
+      assert.strictEqual(hits, 1);
+    });
+
+    it('should bound retries on refused connections (no response)', async () => {
+      // Grab an unused ephemeral port and immediately close it so connections are refused
+      const closedServer = http.createServer();
+      await new Promise<void>(resolve =>
+        closedServer.listen(0, '127.0.0.1', resolve),
+      );
+      const {port} = closedServer.address() as AddressInfo;
+      await new Promise<void>(resolve => closedServer.close(() => resolve()));
+
+      let retryableErrorFnCalls = 0;
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: `http://127.0.0.1:${port}`,
+        retryOptions: {
+          maxRetries: 1,
+          retryableErrorFn: err => {
+            retryableErrorFnCalls++;
+            return RETRYABLE_ERR_FN_DEFAULT(err);
+          },
+        },
+      });
+
+      const requestSpy = sandbox.spy(
+        storage.storageTransport.gaxiosInstance,
+        'request',
+      );
+
+      await assert.rejects(storage.bucket('b').file('o').getMetadata());
+      // 1 initial attempt + 1 retry = 2 transport attempts; retryableErrorFn
+      // is invoked once on the initial failure and short-circuited at the cap.
+      assert.strictEqual(requestSpy.callCount, 2);
+      assert.strictEqual(retryableErrorFnCalls, 1);
+    });
+
+    it('should perform bounded retries via inner Gaxios when custom authClient invokes adapter directly without defaultAdapter', async () => {
+      const customAuth = createAuthClient();
+      customAuth.request = (async (opts: unknown) => {
+        const options = opts as {adapter?: (o: unknown) => Promise<unknown>};
+        return options.adapter!(opts);
+      }) as typeof customAuth.request;
+
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: customAuth,
+        apiEndpoint: endpoint,
+        retryOptions: {maxRetries: 2},
+      });
+
+      await assert.rejects(
+        storage.bucket('b').file('o').getMetadata(),
+        (err: {code?: number}) => {
+          assert.strictEqual(err.code, 503);
+          return true;
+        },
+      );
+      assert.strictEqual(hits, 3);
+    });
+
+    it('should restore err.config.params in retryableErrorFn when query params were serialized onto url', async () => {
+      const seenParams: Array<Record<string, unknown> | undefined> = [];
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {
+          maxRetries: 1,
+          maxRetryDelay: 0,
+          retryableErrorFn: err => {
+            seenParams.push(
+              err?.config?.params as Record<string, unknown> | undefined,
+            );
+            return RETRYABLE_ERR_FN_DEFAULT(err);
+          },
+        },
+      });
+
+      await assert.rejects(
+        storage.bucket('b').file('o').getMetadata({userProject: 'my-proj'}),
+        (err: {code?: number}) => {
+          assert.strictEqual(err.code, 503);
+          return true;
+        },
+      );
+      assert.strictEqual(hits, 2);
+      assert.deepStrictEqual(seenParams, [{userProject: 'my-proj'}]);
+    });
+
+    it('should preserve transport retries for Readable File#save({resumable: false}) with preconditions', async () => {
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {
+          maxRetries: 2,
+          maxRetryDelay: 0,
+        },
+      });
+
+      await assert.rejects(
+        storage
+          .bucket('b')
+          .file('o')
+          .save(Readable.from([Buffer.from('hello')]), {
+            resumable: false,
+            validation: false,
+            preconditionOpts: {ifGenerationMatch: 0},
+          }),
+        (err: {code?: number}) => {
+          assert.strictEqual(err.code, 503);
+          return true;
+        },
+      );
+      assert.strictEqual(hits, 3);
+    });
+
+    it('should perform 0 retries for File#save and Bucket#upload when totalTimeout is 0', async () => {
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {
+          maxRetries: 3,
+          maxRetryDelay: 0,
+          totalTimeout: 0,
+        },
+      });
+
+      await assert.rejects(
+        storage
+          .bucket('b')
+          .file('o')
+          .save(Buffer.from('hello'), {
+            resumable: false,
+            validation: false,
+            preconditionOpts: {ifGenerationMatch: 0},
+          }),
+        (err: {code?: number}) => {
+          assert.strictEqual(err.code, 503);
+          return true;
+        },
+      );
+      assert.strictEqual(hits, 1);
+
+      const tmpFile = path.join(
+        os.tmpdir(),
+        `gcs-zero-timeout-test-${process.pid}-${Date.now()}.txt`,
+      );
+      fs.writeFileSync(tmpFile, 'hello');
+      hits = 0;
+      try {
+        await assert.rejects(
+          storage.bucket('b').upload(tmpFile, {
+            destination: 'o',
+            resumable: false,
+            validation: false,
+            preconditionOpts: {ifGenerationMatch: 0},
+          }),
+          (err: {code?: number}) => {
+            assert.strictEqual(err.code, 503);
+            return true;
+          },
+        );
+        assert.strictEqual(hits, 1);
+      } finally {
+        fs.rmSync(tmpFile, {force: true});
+      }
+    });
+
+    it('should observe shared retryOptions updates without racing across concurrent unguarded mutations', async () => {
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {
+          maxRetries: 2,
+          maxRetryDelay: 0,
+        },
+      });
+
+      // Start unguarded delete, setMetadata, copy, and moveFileAtomic BEFORE
+      // getMetadata() so any shared autoRetry mutation would disable retries on
+      // the trailing getMetadata() call.
+      const results = await Promise.allSettled([
+        storage.bucket('b').file('o').delete(),
+        storage.bucket('b').file('o').setMetadata({contentType: 'text/plain'}),
+        storage.bucket('b').file('o').copy('dest'),
+        storage.bucket('b').file('o').moveFileAtomic('dest'),
+        storage.bucket('b').setMetadata({labels: {a: 'b'}}),
+        storage.bucket('b').file('o').getMetadata(),
+      ]);
+      assert.strictEqual(
+        results.every(r => r.status === 'rejected'),
+        true,
+      );
+      assert.strictEqual(storage.retryOptions.autoRetry, true);
+      // 1 each for the 5 unguarded ops + 3 attempts for getMetadata = 8
+      assert.strictEqual(hits, 8);
+
+      // Verify retryConfig is snapshotted synchronously before await assertUniverseDomain:
+      // flip autoRetry to false inside getClient() before assertUniverseDomain resolves.
+      hits = 0;
+      const authClient = storage.storageTransport.authClient;
+      const origGetClient = authClient.getClient.bind(authClient);
+      let flippedDuringAwait = false;
+      sandbox.stub(authClient, 'getClient').callsFake(async () => {
+        if (!flippedDuringAwait) {
+          flippedDuringAwait = true;
+          storage.retryOptions.autoRetry = false;
+        }
+        return origGetClient();
+      });
+      await assert.rejects(storage.bucket('b').file('o').getMetadata());
+      assert.strictEqual(flippedDuringAwait, true);
+      assert.strictEqual(storage.retryOptions.autoRetry, false);
+      assert.strictEqual(hits, 3);
+
+      // Subsequent request observes the updated storage.retryOptions.autoRetry = false
+      hits = 0;
+      await assert.rejects(storage.bucket('b').file('o').getMetadata());
+      assert.strictEqual(hits, 1);
+    });
+
+    it('should retry precondition-guarded copy, moveFileAtomic, delete, File#setMetadata, and Bucket#setMetadata', async () => {
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {
+          maxRetries: 1,
+          maxRetryDelay: 0,
+        },
+      });
+
+      const ops = [
+        () =>
+          storage
+            .bucket('b')
+            .file('o')
+            .copy('dest', {preconditionOpts: {ifGenerationMatch: 0}}),
+        () =>
+          storage
+            .bucket('b')
+            .file('o')
+            .moveFileAtomic('dest', {preconditionOpts: {ifGenerationMatch: 0}}),
+        () => storage.bucket('b').file('o').delete({ifGenerationMatch: 0}),
+        () =>
+          storage
+            .bucket('b')
+            .file('o')
+            .setMetadata(
+              {contentType: 'text/plain'},
+              {ifMetagenerationMatch: 0},
+            ),
+        () =>
+          storage
+            .bucket('b')
+            .setMetadata({labels: {a: 'b'}}, {ifMetagenerationMatch: 0}),
+      ];
+
+      for (const op of ops) {
+        hits = 0;
+        await assert.rejects(op(), (err: {code?: number}) => {
+          assert.strictEqual(err.code, 503);
+          return true;
+        });
+        assert.strictEqual(hits, 2);
+      }
+    });
+
+    it('should not double-retry function-sourced File#save({resumable: false}) or default resumable File#save and Bucket#upload on 503', async () => {
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {
+          maxRetries: 2,
+          maxRetryDelay: 0,
+          retryDelayMultiplier: 1,
+        },
+      });
+
+      // PipelineSourceFunction with resumable: false -> exactly maxRetries + 1 = 3
+      await assert.rejects(
+        storage
+          .bucket('b')
+          .file('o')
+          .save(() => Readable.from([Buffer.from('hello')]), {
+            resumable: false,
+            validation: false,
+            preconditionOpts: {ifGenerationMatch: 0},
+          }),
+        (err: {code?: number}) => {
+          assert.strictEqual(err.code, 503);
+          return true;
+        },
+      );
+      assert.strictEqual(hits, 3);
+
+      // Default resumable File#save -> Upload owns retries, exactly maxRetries + 1 = 3
+      hits = 0;
+      await assert.rejects(
+        storage
+          .bucket('b')
+          .file('o')
+          .save(Buffer.from('hello'), {
+            validation: false,
+            preconditionOpts: {ifGenerationMatch: 0},
+          }),
+      );
+      assert.strictEqual(hits, 3);
+
+      // Default resumable Bucket#upload -> Upload owns retries, exactly maxRetries + 1 = 3
+      const tmpFile = path.join(
+        os.tmpdir(),
+        `gcs-resumable-retry-test-${process.pid}-${Date.now()}.txt`,
+      );
+      fs.writeFileSync(tmpFile, 'hello');
+      hits = 0;
+      try {
+        await assert.rejects(
+          storage.bucket('b').upload(tmpFile, {
+            destination: 'o',
+            validation: false,
+            preconditionOpts: {ifGenerationMatch: 0},
+          }),
+        );
+        assert.strictEqual(hits, 3);
+      } finally {
+        fs.rmSync(tmpFile, {force: true});
+      }
+    });
+
+    it('should not retry when the initial request already exceeds totalTimeout', async () => {
+      responseDelayMs = 150;
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {
+          maxRetries: 3,
+          maxRetryDelay: 0,
+          totalTimeout: 0.1,
+        },
+      });
+
+      await assert.rejects(
+        storage.bucket('b').file('o').getMetadata(),
+        (err: {code?: number}) => {
+          assert.strictEqual(err.code, 503);
+          return true;
+        },
+      );
+      assert.strictEqual(hits, 1);
+    });
+
+    it('should refresh timeOfFirstRequest after pre-dispatch awaits before dispatching the request', async () => {
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {
+          maxRetries: 2,
+          maxRetryDelay: 0,
+          totalTimeout: 0.2,
+        },
+      });
+
+      const authClient = storage.storageTransport.authClient;
+      const origGetClient = authClient.getClient.bind(authClient);
+      let delayedPreDispatch = false;
+      sandbox.stub(authClient, 'getClient').callsFake(async () => {
+        if (!delayedPreDispatch) {
+          delayedPreDispatch = true;
+          await new Promise(resolve => setTimeout(resolve, 250));
+        }
+        return origGetClient();
+      });
+
+      await assert.rejects(
+        storage.bucket('b').file('o').getMetadata(),
+        (err: {code?: number}) => {
+          assert.strictEqual(err.code, 503);
+          return true;
+        },
+      );
+      assert.strictEqual(delayedPreDispatch, true);
+      // Pre-dispatch delay past totalTimeout must not prevent retries once dispatched
+      assert.strictEqual(hits, 3);
+    });
+
+    it('should bound retries on File#createReadStream and emit error once after retry limit is reached', async () => {
+      const warnings: string[] = [];
+      const onWarning = (w: Error) => warnings.push(`${w.name}: ${w.message}`);
+      process.on('warning', onWarning);
+
+      const readUntilError = (storage: Storage) =>
+        new Promise<{errors: Array<{code?: number}>}>((resolve, reject) => {
+          const errors: Array<{code?: number}> = [];
+          const stream = storage.bucket('b').file('o').createReadStream();
+          stream.on('error', (err: {code?: number}) => {
+            errors.push(err);
+            // Allow any microtask (.catch -> destroy) to settle so duplicate
+            // error emissions would be caught.
+            setImmediate(() => resolve({errors}));
+          });
+          stream.on('end', () =>
+            reject(new Error('Expected createReadStream to emit error')),
+          );
+          stream.resume();
+        });
+
+      const storage = new Storage({
+        projectId: 'p',
+        authClient: createAuthClient(),
+        apiEndpoint: endpoint,
+        retryOptions: {maxRetries: 2},
+      });
+
+      try {
+        const {errors} = await readUntilError(storage);
+        assert.strictEqual(errors.length, 1);
+        assert.strictEqual(errors[0].code, 503);
+        assert.strictEqual(hits, 3);
+        assert.deepStrictEqual(
+          warnings.filter(w => w.includes('TimeoutNegativeWarning')),
+          [],
+        );
+
+        hits = 0;
+        storage.retryOptions.autoRetry = false;
+        const {errors: noRetryErrors} = await readUntilError(storage);
+        assert.strictEqual(noRetryErrors.length, 1);
+        assert.strictEqual(noRetryErrors[0].code, 503);
+        assert.strictEqual(hits, 1);
+      } finally {
+        process.removeListener('warning', onWarning);
+      }
+    });
+  });
+
+  describe('dot-segment path validation', () => {
+    for (const badUrl of [
+      '/storage/v1/b/my-bucket/o/../acl',
+      '/storage/v1/b/my-bucket/o/./acl',
+      '/storage/v1/b/my-bucket/o/../restore',
+      '/storage/v1/b/my-bucket/o/%2E%2E/acl',
+      '/storage/v1/b/my-bucket/o/%2E/acl',
+      '/storage/v1/b/my-bucket/o/.%2e/restore',
+      '/storage/v1/b/my-bucket/o/..',
+      'storage/v1/b/my-bucket/o/../acl',
+      '..',
+      '\\..\\acl',
+      '\t/../acl',
+      '//../acl',
+      '//storage.googleapis.com/storage/v1/b/my-bucket/o/../acl',
+      'https://storage.googleapis.com/storage/v1/b/my-bucket/o/../acl',
+      'https://storage.googleapis.com/storage/v1/b/my-bucket/o/%2E%2E/restore',
+    ]) {
+      it(`should reject request URL containing dot path segment before authClient.request: ${JSON.stringify(badUrl)}`, async () => {
+        const requestStub = authClientStub.request as sinon.SinonStub;
+        const getClientStub = authClientStub.getClient as sinon.SinonStub;
+        requestStub.resolves({data: {}, headers: new Map()});
+
+        await assert.rejects(transport.makeRequest({url: badUrl}), {
+          message:
+            "Invalid request URL: path cannot contain '.' or '..' segments.",
+        });
+        assert.strictEqual(requestStub.called, false);
+        assert.strictEqual(getClientStub.called, false);
+      });
+    }
+
+    for (const validName of ['.gitignore', 'folder/../file']) {
+      it(`should allow encoded dot-containing object name "${validName}" and resolve under /o/`, async () => {
+        const requestStub = authClientStub.request as sinon.SinonStub;
+        requestStub.resolves({data: {}, headers: new Map()});
+        const encoded = encodeURIComponent(validName);
+
+        await transport.makeRequest({
+          url: `/storage/v1/b/my-bucket/o/${encoded}/acl`,
+        });
+
+        assert.strictEqual(requestStub.calledOnce, true);
+        assert.strictEqual(
+          requestStub.firstCall.args[0].url,
+          `${baseUrl}/storage/v1/b/my-bucket/o/${encoded}/acl`,
+        );
+      });
+    }
+  });
+
+  describe('callback mode error handling', () => {
+    let unhandledRejections: unknown[];
+    const onUnhandledRejection = (reason: unknown) => {
+      unhandledRejections.push(reason);
+    };
+
+    beforeEach(() => {
+      unhandledRejections = [];
+      process.on('unhandledRejection', onUnhandledRejection);
+    });
+
+    afterEach(() => {
+      process.off('unhandledRejection', onUnhandledRejection);
+    });
+
+    const flushMacroTask = () =>
+      new Promise<void>(resolve => setImmediate(resolve));
+
+    it('should invoke callback once with decorated data and resolve undefined on success', async () => {
+      const headers = new Headers({'content-type': 'application/json'});
+      const body = {id: 'my-bucket'};
+      const response = {
+        data: body,
+        headers,
+        status: 200,
+        statusText: 'OK',
+      } as unknown as GaxiosResponse<{id: string}>;
+
+      (authClientStub.request as sinon.SinonStub).resolves(response);
+
+      let calls = 0;
+      let capturedErr: GaxiosError | null | undefined;
+      let capturedData: {id: string} | null | undefined;
+      let capturedResp: GaxiosResponse | undefined;
+
+      const result = await transport.makeRequest<{id: string}>(
+        {url: '/b/my-bucket'},
+        (err, data, resp) => {
+          calls++;
+          capturedErr = err;
+          capturedData = data;
+          capturedResp = resp;
+        },
+      );
+      await flushMacroTask();
+
+      assert.strictEqual(result, undefined);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(capturedErr, null);
+      assert.strictEqual(capturedData, body);
+      assert.strictEqual(
+        (capturedData as unknown as {headers?: Headers}).headers,
+        headers,
+      );
+      assert.strictEqual(
+        (capturedData as unknown as {status?: number}).status,
+        200,
+      );
+      assert.strictEqual(capturedResp, response);
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should invoke callback once and resolve undefined when metadata decoration throws', async () => {
+      const frozenData = Object.freeze({id: 'my-bucket'});
+      (authClientStub.request as sinon.SinonStub).resolves({
+        data: frozenData,
+        headers: new Headers(),
+        status: 200,
+        statusText: 'OK',
+      });
+
+      let calls = 0;
+      let capturedErr: GaxiosError | null = null as GaxiosError | null;
+      let capturedData: unknown;
+      let capturedResp: GaxiosResponse | undefined;
+
+      const result = await transport.makeRequest(
+        {url: '/b/my-bucket'},
+        (err, data, resp) => {
+          calls++;
+          capturedErr = err;
+          capturedData = data;
+          capturedResp = resp;
+        },
+      );
+      await flushMacroTask();
+
+      assert.strictEqual(result, undefined);
+      assert.strictEqual(calls, 1);
+      assert.ok(capturedErr instanceof TypeError);
+      assert.strictEqual(capturedData, null);
+      assert.strictEqual(capturedResp, undefined);
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should invoke callback once and not reject on HTTP error', async () => {
+      const config = {
+        url: new URL('https://storage.googleapis.com/b/my-bucket'),
+        headers: new Headers(),
+        responseType: 'json',
+      } as GaxiosOptionsPrepared;
+      const response = {
+        status: 404,
+        data: {error: {code: 404, message: 'Not Found'}},
+        headers: new Headers({'content-type': 'application/json'}),
+        config,
+      } as unknown as GaxiosResponse;
+      const gaxiosError = new GaxiosError(
+        'Request failed with status code 404',
+        config,
+        response,
+      );
+      gaxiosError.status = 404;
+
+      (authClientStub.request as sinon.SinonStub).rejects(gaxiosError);
+
+      let calls = 0;
+      let capturedErr: GaxiosError | null = null as GaxiosError | null;
+      let capturedData: unknown;
+      let capturedResp: GaxiosResponse | undefined;
+
+      const result = await transport.makeRequest(
+        {url: '/b/my-bucket'},
+        (err, data, resp) => {
+          calls++;
+          capturedErr = err;
+          capturedData = data;
+          capturedResp = resp;
+        },
+      );
+      await flushMacroTask();
+
+      assert.strictEqual(result, undefined);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(capturedErr, gaxiosError);
+      assert.strictEqual(capturedErr!.code, 404);
+      assert.strictEqual(capturedErr!.message, 'Not Found');
+      assert.strictEqual(capturedData, null);
+      assert.strictEqual(capturedResp, response);
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should invoke callback once and not reject on pre-request failure', async () => {
+      const projectIdErr = new Error('Unable to detect project ID');
+      const noProjectAuth = new GoogleAuth();
+      const requestStub = sandbox.stub(noProjectAuth, 'request');
+      sandbox.stub(noProjectAuth, 'getClient').resolves();
+      sandbox.stub(noProjectAuth, 'getProjectId').rejects(projectIdErr);
+
+      const noProjectTransport = new StorageTransport({
+        apiEndpoint: baseUrl,
+        baseUrl,
+        authClient: noProjectAuth,
+        retryOptions: {autoRetry: false},
+        scopes: ['https://www.googleapis.com/auth/cloud-platform'],
+        packageJson: {name: 'test-package', version: '1.0.0'},
+      });
+
+      let calls = 0;
+      let capturedErr: GaxiosError | null = null as GaxiosError | null;
+      let capturedData: unknown;
+      let capturedResp: GaxiosResponse | undefined;
+
+      const result = await noProjectTransport.makeRequest(
+        {url: '/b/my-bucket'},
+        (err, data, resp) => {
+          calls++;
+          capturedErr = err;
+          capturedData = data;
+          capturedResp = resp;
+        },
+      );
+      await flushMacroTask();
+
+      assert.strictEqual(result, undefined);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(capturedErr, projectIdErr);
+      assert.strictEqual(capturedData, null);
+      assert.strictEqual(capturedResp, undefined);
+      assert.strictEqual('code' in capturedErr!, false);
+      assert.strictEqual(requestStub.called, false);
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should invoke callback once without throwing when decorating DOMException, frozen, or circular errors', async () => {
+      const domErr = new DOMException(
+        'The operation was aborted',
+        'AbortError',
+      );
+      Object.defineProperty(domErr, 'status', {value: 499});
+
+      const frozenResponse = {
+        status: 500,
+        data: {
+          error: {
+            message: 'Frozen Server Error',
+            errors: [{reason: 'backendError'}],
+          },
+        },
+      } as unknown as GaxiosResponse;
+      const frozenErr = Object.freeze(
+        Object.assign(new Error('Frozen failure'), {
+          status: 500,
+          response: frozenResponse,
+        }),
+      );
+
+      const circularMessage: Record<string, unknown> = {};
+      circularMessage.self = circularMessage;
+      const circularApiError = {
+        code: 500,
+        message: circularMessage,
+        errors: [{reason: 'backendError'}],
+      };
+      const circularResponse = {
+        status: 502,
+        data: {error: circularApiError},
+      } as unknown as GaxiosResponse;
+      const circularErr = Object.assign(new Error('Circular failure'), {
+        response: circularResponse,
+      });
+
+      for (const [thrownErr, expectedResp] of [
+        [domErr, undefined],
+        [frozenErr, frozenResponse],
+        [circularErr, circularResponse],
+      ] as const) {
+        (authClientStub.request as sinon.SinonStub).rejects(thrownErr);
+
+        let calls = 0;
+        let capturedErr: unknown;
+        let capturedData: unknown;
+        let capturedResp: GaxiosResponse | undefined;
+
+        const result = await transport.makeRequest(
+          {url: '/b/my-bucket'},
+          (err, data, resp) => {
+            calls++;
+            capturedErr = err;
+            capturedData = data;
+            capturedResp = resp;
+          },
+        );
+        await flushMacroTask();
+
+        assert.strictEqual(result, undefined);
+        assert.strictEqual(calls, 1);
+        assert.strictEqual(capturedErr, thrownErr);
+        assert.strictEqual(capturedData, null);
+        assert.strictEqual(capturedResp, expectedResp);
+      }
+
+      const decoratedCircularErr = circularErr as unknown as Error & {
+        code?: unknown;
+        errors?: unknown;
+      };
+      assert.strictEqual(decoratedCircularErr.code, circularResponse.status);
+      assert.deepStrictEqual(
+        decoratedCircularErr.errors,
+        circularApiError.errors,
+      );
+      assert.strictEqual(decoratedCircularErr.message, 'Circular failure');
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should still enrich writable fields when error code is read-only', async () => {
+      const apiErrors = [{reason: 'conflict'}];
+      const partialResponse = {
+        status: 409,
+        data: {
+          error: {
+            code: 409,
+            message: 'Conflict details',
+            errors: apiErrors,
+          },
+        },
+      } as unknown as GaxiosResponse;
+      const partialErr: Error & {
+        response: GaxiosResponse;
+        code?: unknown;
+        errors?: unknown;
+      } = Object.assign(new Error('Original conflict'), {
+        response: partialResponse,
+      });
+      Object.defineProperty(partialErr, 'code', {
+        value: 'READ_ONLY',
+        writable: false,
+        enumerable: true,
+        configurable: true,
+      });
+
+      (authClientStub.request as sinon.SinonStub).rejects(partialErr);
+
+      let calls = 0;
+      let capturedErr: typeof partialErr | null | undefined;
+      let capturedData: unknown;
+      let capturedResp: GaxiosResponse | undefined;
+
+      const result = await transport.makeRequest(
+        {url: '/b/my-bucket'},
+        (err, data, resp) => {
+          calls++;
+          capturedErr = err as unknown as typeof partialErr;
+          capturedData = data;
+          capturedResp = resp;
+        },
+      );
+      await flushMacroTask();
+
+      assert.strictEqual(result, undefined);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(capturedErr, partialErr);
+      assert.strictEqual(capturedData, null);
+      assert.strictEqual(capturedResp, partialResponse);
+      assert.strictEqual(capturedErr!.code, 'READ_ONLY');
+      assert.deepStrictEqual(capturedErr!.errors, apiErrors);
+      assert.strictEqual(capturedErr!.message, 'Conflict details');
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should still enrich writable fields when error errors is read-only', async () => {
+      const originalErrors = [{reason: 'existing'}];
+      const apiErrors = [{reason: 'conflict'}];
+      const partialResponse = {
+        status: 409,
+        data: {
+          error: {
+            code: 409,
+            message: 'Conflict details',
+            errors: apiErrors,
+          },
+        },
+      } as unknown as GaxiosResponse;
+      const partialErr: Error & {
+        response: GaxiosResponse;
+        code?: unknown;
+        errors?: unknown;
+      } = Object.assign(new Error('Original conflict'), {
+        response: partialResponse,
+      });
+      Object.defineProperty(partialErr, 'errors', {
+        value: originalErrors,
+        writable: false,
+        enumerable: true,
+        configurable: true,
+      });
+
+      (authClientStub.request as sinon.SinonStub).rejects(partialErr);
+
+      let calls = 0;
+      let capturedErr: typeof partialErr | null | undefined;
+      let capturedData: unknown;
+      let capturedResp: GaxiosResponse | undefined;
+
+      const result = await transport.makeRequest(
+        {url: '/b/my-bucket'},
+        (err, data, resp) => {
+          calls++;
+          capturedErr = err as unknown as typeof partialErr;
+          capturedData = data;
+          capturedResp = resp;
+        },
+      );
+      await flushMacroTask();
+
+      assert.strictEqual(result, undefined);
+      assert.strictEqual(calls, 1);
+      assert.strictEqual(capturedErr, partialErr);
+      assert.strictEqual(capturedData, null);
+      assert.strictEqual(capturedResp, partialResponse);
+      assert.strictEqual(capturedErr!.code, partialResponse.status);
+      assert.strictEqual(capturedErr!.errors, originalErrors);
+      assert.strictEqual(capturedErr!.message, 'Conflict details');
+      assert.strictEqual(unhandledRejections.length, 0);
+    });
+
+    it('should not invoke error callback path when success callback throws synchronously', async () => {
+      (authClientStub.request as sinon.SinonStub).resolves({
+        data: {id: 'my-bucket'},
+        headers: new Headers(),
+        status: 200,
+        statusText: 'OK',
+      });
+
+      const callbackErr = new Error('User callback threw');
+      let calls = 0;
+
+      await assert.rejects(
+        transport.makeRequest({url: '/b/my-bucket'}, err => {
+          calls++;
+          assert.strictEqual(err, null);
+          throw callbackErr;
+        }),
+        callbackErr,
+      );
+
+      assert.strictEqual(calls, 1);
+    });
+
+    it('should still reject returned promise when no callback is provided', async () => {
+      const syncErr = new Error('Sync failure without callback');
+      (authClientStub.request as sinon.SinonStub).throws(syncErr);
+
+      await assert.rejects(
+        transport.makeRequest({url: '/b/my-bucket'}),
+        syncErr,
+      );
     });
   });
 });

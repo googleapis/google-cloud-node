@@ -38,6 +38,30 @@ function isBucket(parent: unknown): parent is Bucket {
   );
 }
 
+interface ErrorWithStatus {
+  response?: GaxiosResponse;
+  status?: number;
+  code?: number | string;
+}
+
+function getErrorStatus(err: unknown): number | undefined {
+  if (!err || typeof err !== 'object') {
+    return undefined;
+  }
+  const errorWithStatus = err as ErrorWithStatus;
+  const status =
+    errorWithStatus.response?.status ??
+    errorWithStatus.status ??
+    errorWithStatus.code;
+  if (typeof status === 'number') {
+    return Number.isFinite(status) ? status : undefined;
+  }
+  if (typeof status === 'string' && /^\d+$/.test(status)) {
+    return Number(status);
+  }
+  return undefined;
+}
+
 export type GetMetadataOptions = object;
 
 export type MetadataResponse<K> = [K, GaxiosResponse];
@@ -286,7 +310,8 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
    *
    * @param {function=} callback - The callback function.
    * @param {?error} callback.err - An error returned while making this request.
-   * @param {object} callback.apiResponse - The full API response.
+   * @param {object} callback.apiResponse - The full HTTP API response, with
+   *     payload properties nested under `apiResponse.data`.
    */
   delete(options?: DeleteOptions): Promise<[GaxiosResponse]>;
   delete(options: DeleteOptions, callback: DeleteCallback): void;
@@ -313,37 +338,40 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
       url = `${this.parent.baseUrl}/${(this.parent as any).id}${url}`;
     }
 
+    const {maxRetries, ...queryOptions} = options as DeleteOptions & {
+      maxRetries?: number;
+    };
+
     const req: StorageRequestOptions = {
       method: 'DELETE',
       responseType: 'json',
       url,
       ...methodConfig.reqOpts,
+      ...(maxRetries !== undefined ? {maxRetries} : {}),
       queryParameters: {
         ...methodConfig.reqOpts?.queryParameters,
-        ...options,
+        ...queryOptions,
       },
     };
 
     if (callback) {
-      this.storageTransport
-        .makeRequest(req, (err, data, resp) => {
-          if (err) {
-            if (err.status === 404 && ignoreNotFound) {
-              err = null;
-            }
+      void this.storageTransport.makeRequest(req, (err, data, resp) => {
+        if (err) {
+          if (getErrorStatus(err) === 404 && ignoreNotFound) {
+            err = null;
           }
-          callback(err, resp);
-        })
-        .catch(err => callback!(err));
+        }
+        callback(err, resp);
+      });
       return;
     }
 
     return this.storageTransport
       .makeRequest(req)
       .then(resp => [resp] as [GaxiosResponse])
-      .catch(err => {
-        if (err.status === 404 && ignoreNotFound) {
-          return [err.response] as [GaxiosResponse];
+      .catch((err: unknown) => {
+        if (ignoreNotFound && getErrorStatus(err) === 404) {
+          return [(err as ErrorWithStatus).response] as [GaxiosResponse];
         }
         throw err;
       });
@@ -370,7 +398,7 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
 
     this.get(options, err => {
       if (err) {
-        if (err.status === 404) {
+        if (getErrorStatus(err) === 404) {
           callback!(null, false);
         } else {
           callback!(err);
@@ -414,7 +442,7 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
 
     function onCreate(err: GaxiosError | null, instance: T) {
       if (err) {
-        if (err.status === 409) {
+        if (getErrorStatus(err) === 409) {
           self.get(options, callback!);
           return;
         }
@@ -426,7 +454,7 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
 
     this.getMetadata(options, async err => {
       if (err) {
-        if (err.status === 404 && autoCreate) {
+        if (getErrorStatus(err) === 404 && autoCreate) {
           const args: Array<Function | GetOrCreateOptions> = [];
           if (Object.keys(options).length > 0) {
             args.push(options);
@@ -448,7 +476,8 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
    * @param {function} callback - The callback function.
    * @param {?error} callback.err - An error returned while making this request.
    * @param {object} callback.metadata - The metadata for this object.
-   * @param {object} callback.apiResponse - The full API response.
+   * @param {object} callback.apiResponse - The full HTTP API response, with
+   *     payload properties nested under `apiResponse.data`.
    */
   getMetadata(options?: GetMetadataOptions): Promise<MetadataResponse<K>>;
   getMetadata(options: GetMetadataOptions, callback: MetadataCallback<K>): void;
@@ -503,14 +532,12 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
     };
 
     if (callback) {
-      this.storageTransport
-        .makeRequest<K>(req, (err, data, resp) => {
-          if (!err && data) {
-            this.metadata = data;
-          }
-          callback(err, data!, resp);
-        })
-        .catch(err => callback!(err));
+      void this.storageTransport.makeRequest<K>(req, (err, data, resp) => {
+        if (!err && data) {
+          this.metadata = data;
+        }
+        callback(err, data!, resp);
+      });
       return;
     }
 
@@ -527,7 +554,9 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
    * @param {object=} options - Configuration options.
    * @param {function=} callback - The callback function.
    * @param {?error} callback.err - An error returned while making this request.
-   * @param {object} callback.apiResponse - The full API response.
+   * @param {object} callback.metadata - The metadata for this object.
+   * @param {object} callback.apiResponse - The full HTTP API response, with
+   *     payload properties nested under `apiResponse.data`.
    */
   setMetadata(
     metadata: K,
@@ -562,15 +591,20 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
 
     const body = Object.assign({}, methodConfig.reqOpts?.body, metadata);
 
+    const {maxRetries, ...queryOptions} = options as SetMetadataOptions & {
+      maxRetries?: number;
+    };
+
     const req: StorageRequestOptions = {
       method: 'PATCH',
       responseType: 'json',
       url,
       ...methodConfig.reqOpts,
+      ...(maxRetries !== undefined ? {maxRetries} : {}),
       body: JSON.stringify(body),
       queryParameters: {
         ...methodConfig.reqOpts?.queryParameters,
-        ...options,
+        ...queryOptions,
       },
       headers: {
         'Content-Type': 'application/json',
@@ -578,17 +612,14 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
     };
 
     if (callback) {
-      this.storageTransport
-        .makeRequest<K>(req, (err, data, resp) => {
-          if (err) {
-            callback(err, undefined, resp);
-            return;
-          }
-          this.metadata = data!;
-          callback(null, this.metadata, resp);
-        })
-        // eslint-disable-next-line promise/no-callback-in-promise
-        .catch(err => callback(err));
+      void this.storageTransport.makeRequest<K>(req, (err, data, resp) => {
+        if (err) {
+          callback(err, undefined, resp);
+          return;
+        }
+        this.metadata = data!;
+        callback(null, this.metadata, resp);
+      });
       return;
     }
 

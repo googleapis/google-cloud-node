@@ -163,16 +163,20 @@ describe('storage/iam', () => {
       iam.testPermissions(permissions, assert.ifError);
     });
 
-    it('should send an error back if the request fails', () => {
+    it('should send an error back if the request fails', done => {
       const permissions = ['storage.bucket.list'];
       const error = new GaxiosError('Error.', {} as GaxiosOptionsPrepared);
 
       BUCKET_INSTANCE.storageTransport.makeRequest = sandbox
         .stub()
-        .rejects(error);
+        .callsFake((_reqOpts, callback) => {
+          callback(error);
+          return Promise.resolve();
+        });
 
       iam.testPermissions(permissions, err => {
         assert.strictEqual(err, error);
+        done();
       });
     });
 

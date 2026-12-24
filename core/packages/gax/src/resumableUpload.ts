@@ -43,6 +43,7 @@ import {CallSettings, createDefaultBackoffSettings, RetryOptions} from './gax';
 import {GoogleError} from './googleError';
 import {Status, rpcCodeFromHttpStatusCode} from './status';
 import {transcode} from './transcoding';
+import {resolveUniverseDomain, shouldSkipUniverseValidation} from './util';
 
 export const DEFAULT_CHUNK_SIZE = 8 * 1024 * 1024;
 export const DEFAULT_GLOBAL_DEADLINE_MS = 10 * 60 * 1000;
@@ -217,6 +218,8 @@ export interface ResumableUploadContext {
   defaultRetry?: Partial<RetryOptions> | null;
   /** Default headers from CallSettings.otherArgs.headers for the start request. */
   defaultStartHeaders?: {[name: string]: string};
+  /** Configured universe domain (defaults to `googleapis.com`). */
+  universeDomain?: string;
 }
 
 interface ResumableUploadResponse {
@@ -451,6 +454,8 @@ export class ResumableUploadSession {
   private deadlineTimer: ReturnType<typeof setTimeout> | null = null;
   private stallTimer: ReturnType<typeof setTimeout> | null = null;
   private canceled_ = false;
+  private deadlineExceeded_ = false;
+  private setupComplete_ = false;
   private started_ = false;
   private done_ = false;
   private finishedPromise_: Promise<{}>;
@@ -525,6 +530,9 @@ export class ResumableUploadSession {
       Status.CANCELLED,
     );
     this.rejectFinished_(err);
+    if (!this.setupComplete_) {
+      this.finishedPromise_.catch(() => {});
+    }
   }
 
   /**
@@ -557,17 +565,24 @@ export class ResumableUploadSession {
     let finalResponse: {} | undefined;
 
     try {
-      if (params.resumeUrl) {
+      const resumeUrl =
+        params.resumeUrl !== undefined
+          ? this.validateUrl(params.resumeUrl)
+          : undefined;
+      await this.validateUniverseDomain();
+      this.assertActive();
+      this.assertDeadline();
+      if (resumeUrl !== undefined) {
         this.state_ = ResumableUploadState.RECOVERY;
-        const queried = await this.queryOffset(params.resumeUrl);
-        this.uploadUrl_ = params.resumeUrl;
+        const queried = await this.queryOffset(resumeUrl);
+        this.uploadUrl_ = resumeUrl;
         this.committedBytes_ = queried.offset;
         this.effectiveChunkSize_ = this.computeEffectiveChunkSize(
           params.chunkSize,
           queried.granularity,
         );
         this.reportProgress();
-        sessionUrl = params.resumeUrl;
+        sessionUrl = resumeUrl;
         finalResponse = queried.finalResponse;
       } else {
         this.state_ = ResumableUploadState.STARTING;
@@ -590,9 +605,11 @@ export class ResumableUploadSession {
       this.done_ = true;
       this.clearDeadlineTimer();
       this.rejectFinished_(err as Error);
+      this.finishedPromise_.catch(() => {});
       throw err;
     }
 
+    this.setupComplete_ = true;
     if (finalResponse !== undefined) {
       this.state_ = ResumableUploadState.FINALIZING;
       this.done_ = true;
@@ -722,13 +739,14 @@ export class ResumableUploadSession {
       -1,
       startHeaders,
     );
-    const uploadUrl = response.headers.get(UPLOAD_URL_HEADER);
-    if (!uploadUrl) {
+    const rawUploadUrl = response.headers.get(UPLOAD_URL_HEADER);
+    if (!rawUploadUrl) {
       throw new Category3Error(
         'The resumable upload start response did not include a ' +
           `${UPLOAD_URL_HEADER} header.`,
       );
     }
+    const uploadUrl = this.validateUrl(rawUploadUrl);
     const granularity = parsePositiveHeaderInt(
       response.headers.get(UPLOAD_CHUNK_GRANULARITY_HEADER),
     );
@@ -754,6 +772,7 @@ export class ResumableUploadSession {
    * transport behavior).
    */
   private getEndpointBase(): string {
+    const protocol = (this.context.protocol || 'https').replace(/:$/, '');
     let servicePath = this.context.servicePath;
     let servicePort = this.context.servicePort;
     const match = servicePath.match(/^(\[[^\]]+\]|[^:]+):(\d+)$/);
@@ -761,7 +780,64 @@ export class ResumableUploadSession {
       servicePath = match[1];
       servicePort = parseInt(match[2], 10);
     }
-    return `${this.context.protocol}://${servicePath}:${servicePort}`;
+    const url = this.parseUrl(`${protocol}://${servicePath}:${servicePort}`);
+    if (
+      (url.protocol !== 'https:' && url.protocol !== 'http:') ||
+      url.href !== `${url.origin}/`
+    ) {
+      throw createGoogleError(
+        'Invalid resumable upload endpoint.',
+        Status.INVALID_ARGUMENT,
+      );
+    }
+    return `${url.protocol}//${url.hostname}:${url.port || (url.protocol === 'http:' ? 80 : 443)}`;
+  }
+
+  private parseUrl(raw: string): URL {
+    try {
+      return new URL(raw);
+    } catch {
+      throw createGoogleError(
+        'Invalid resumable upload URL.',
+        Status.INVALID_ARGUMENT,
+      );
+    }
+  }
+
+  private validateUrl(rawUrl: string): string {
+    const endpoint = new URL(this.getEndpointBase());
+    const parsed = this.parseUrl(rawUrl);
+    if (
+      /[\s\\]/.test(rawUrl) ||
+      parsed.username ||
+      parsed.password ||
+      parsed.protocol !== endpoint.protocol ||
+      parsed.origin !== endpoint.origin
+    ) {
+      throw createGoogleError(
+        `Resumable upload URL does not match configured endpoint "${endpoint.origin}".`,
+        Status.INVALID_ARGUMENT,
+      );
+    }
+    return parsed.href;
+  }
+
+  private async validateUniverseDomain(): Promise<void> {
+    const {auth, universeDomain} = this.context;
+    const configured = resolveUniverseDomain(universeDomain);
+    const client = 'getClient' in auth ? await auth.getClient() : auth;
+    if (shouldSkipUniverseValidation(client)) return;
+    const fromAuth =
+      'getUniverseDomain' in auth
+        ? await auth.getUniverseDomain()
+        : client.universeDomain;
+    if (fromAuth && configured !== fromAuth) {
+      throw createGoogleError(
+        `The configured universe domain (${configured}) does not match the universe domain found in the credentials (${fromAuth}). ` +
+          "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
+        Status.UNAUTHENTICATED,
+      );
+    }
   }
 
   private async queryOffset(sessionUrl: string): Promise<QueryOffsetResult> {
@@ -910,8 +986,12 @@ export class ResumableUploadSession {
       this.activeAbortController?.abort();
       this.clearStallTimer();
       this.releaseActiveStream();
+      this.deadlineExceeded_ = true;
       this.done_ = true;
       this.rejectFinished_(this.deadlineError());
+      if (!this.setupComplete_) {
+        this.finishedPromise_.catch(() => {});
+      }
     }, this.globalDeadlineMs);
   }
 
@@ -1658,7 +1738,10 @@ export class ResumableUploadSession {
   }
 
   private assertDeadline(): void {
-    if (Date.now() - this.startTimeMs >= this.globalDeadlineMs) {
+    if (
+      this.deadlineExceeded_ ||
+      Date.now() - this.startTimeMs >= this.globalDeadlineMs
+    ) {
       throw this.deadlineError();
     }
   }

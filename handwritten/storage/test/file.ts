@@ -23,6 +23,10 @@ import {
   Storage,
 } from '../src/index.js';
 import {
+  AvailableServiceObjectMethods,
+  BucketExceptionMessages,
+} from '../src/bucket.js';
+import {
   StorageRequestOptions,
   StorageTransport,
 } from '../src/storage-transport.js';
@@ -209,63 +213,220 @@ describe('File', () => {
       assert.strictEqual(file.crc32cGenerator, BUCKET.crc32cGenerator);
     });
 
+    it('should throw if no name is provided', () => {
+      assert.throws(() => new File(BUCKET, ''), {
+        message: BucketExceptionMessages.SPECIFY_FILE_NAME,
+      });
+    });
+
+    for (const invalidName of ['.', '..']) {
+      it(`should throw for dot-only object name "${invalidName}"`, () => {
+        assert.throws(() => new File(BUCKET, invalidName), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+      });
+    }
+
+    for (const validName of ['.env', '.gitignore', 'folder/../file']) {
+      it(`should accept valid dot-containing object name "${validName}"`, () => {
+        const dotFile = new File(BUCKET, validName);
+        assert.strictEqual(dotFile.name, validName);
+        assert.strictEqual(dotFile.id, encodeURIComponent(validName));
+      });
+    }
+
     describe('delete', () => {
-      it('should set the correct query string with options', async done => {
+      let localStorage: Storage;
+      let localBucket: Bucket;
+      let localFile: File;
+
+      beforeEach(() => {
+        localStorage = new Storage({projectId: PROJECT_ID});
+        localBucket = new Bucket(localStorage, 'bucket-name');
+        localFile = new File(localBucket, FILE_NAME);
+      });
+
+      it('should set the correct query string with options and omit transport options', async () => {
         const options = {
           generation: 2,
           userProject: 'user-project',
-          preconditionOpts: {
-            ifGenerationMatch: 100,
-            ifGenerationNotMatch: 100,
-            ifMetagenerationMatch: 100,
-            ifMetagenerationNotMatch: 100,
-          },
+          ifGenerationMatch: 100,
+          ifGenerationNotMatch: 101,
+          ifMetagenerationMatch: 102,
+          ifMetagenerationNotMatch: 103,
         };
+        const apiResponse = {status: 204, data: ''} as GaxiosResponse;
 
-        STORAGE.storageTransport.makeRequest = sandbox
-          .stub()
-          .callsFake(reqOpts => {
-            assert.strictEqual(reqOpts.method, 'DELETE');
-            assert.strictEqual(
-              reqOpts.url,
-              '/storage/v1/b/bucket-name/o/file-name.png',
-            );
-            assert.deepStrictEqual(
-              reqOpts.queryParameters.generation,
-              options.generation,
-            );
-            assert.deepStrictEqual(
-              reqOpts.queryParameters.userProject,
-              options.userProject,
-            );
-            assert.deepStrictEqual(
-              reqOpts.queryParameters.preconditionOpts.ifGenerationMatch,
-              options.preconditionOpts.ifGenerationMatch,
-            );
-            assert.deepStrictEqual(
-              reqOpts.queryParameters.preconditionOpts.ifGenerationNotMatch,
-              options.preconditionOpts.ifGenerationNotMatch,
-            );
-            assert.deepStrictEqual(
-              reqOpts.queryParameters.preconditionOpts.ifMetagenerationMatch,
-              options.preconditionOpts.ifMetagenerationMatch,
-            );
-            assert.deepStrictEqual(
-              reqOpts.queryParameters.preconditionOpts.ifMetagenerationNotMatch,
-              options.preconditionOpts.ifMetagenerationNotMatch,
-            );
-            done();
-            return Promise.resolve({data: {}});
+        const makeRequestStub = sandbox
+          .stub(localStorage.storageTransport, 'makeRequest')
+          .callsFake((reqOpts, cb) => {
+            cb?.(null, null, apiResponse);
+            return Promise.resolve(apiResponse);
           });
-        await file.delete(options);
+
+        const [resp] = await localFile.delete(options);
+        assert.strictEqual(resp, apiResponse);
+        assert.strictEqual(makeRequestStub.calledOnce, true);
+
+        const reqOpts = makeRequestStub.firstCall.args[0];
+        assert.strictEqual(reqOpts.method, 'DELETE');
+        assert.strictEqual(
+          reqOpts.url,
+          '/storage/v1/b/bucket-name/o/file-name.png',
+        );
+        assert.deepStrictEqual(reqOpts.queryParameters, options);
+        assert.strictEqual('responseType' in reqOpts.queryParameters!, false);
+        assert.strictEqual('validateStatus' in reqOpts.queryParameters!, false);
       });
 
-      it('should return an error if the request fails', async () => {
+      it('should not include responseType or validateStatus in the outgoing request URL', async () => {
+        const apiResponse = {status: 204, data: ''} as GaxiosResponse;
+        const options = {
+          ifGenerationMatch: 100,
+          userProject: 'user-project',
+          ignoreNotFound: true,
+        };
+        sandbox
+          .stub(localStorage.storageTransport.authClient, 'getClient')
+          .resolves();
+        const requestStub = sandbox
+          .stub(localStorage.storageTransport.authClient, 'request')
+          .resolves(apiResponse);
+
+        await localFile.delete(options);
+
+        assert.strictEqual(options.ignoreNotFound, true);
+        assert.strictEqual(requestStub.calledOnce, true);
+        const gaxiosOpts = requestStub.firstCall.args[0];
+        const params = gaxiosOpts.params as Record<string, unknown>;
+        assert.strictEqual(
+          gaxiosOpts.url,
+          'https://storage.googleapis.com/storage/v1/b/bucket-name/o/file-name.png',
+        );
+        assert.strictEqual(params.ifGenerationMatch, 100);
+        assert.strictEqual(params.userProject, 'user-project');
+        assert.strictEqual('responseType' in params, false);
+        assert.strictEqual('validateStatus' in params, false);
+        assert.strictEqual('ignoreNotFound' in params, false);
+      });
+
+      it('should resolve without error on 404 when ignoreNotFound is true', async () => {
+        const notFoundResponse = {status: 404, data: {}} as GaxiosResponse;
+        const error = new GaxiosError(
+          'Not Found',
+          {} as GaxiosOptionsPrepared,
+          notFoundResponse,
+        );
+        sandbox
+          .stub(localStorage.storageTransport.authClient, 'getClient')
+          .resolves();
+        sandbox
+          .stub(localStorage.storageTransport.authClient, 'request')
+          .rejects(error);
+
+        const [resp] = await localFile.delete({ignoreNotFound: true});
+        assert.strictEqual(resp, notFoundResponse);
+        assert.strictEqual(localStorage.retryOptions.autoRetry, true);
+      });
+
+      it('should resolve without error on 404 without response when ignoreNotFound is true', async () => {
+        const error = new GaxiosError('Not Found', {} as GaxiosOptionsPrepared);
+        error.status = 404;
+        sandbox
+          .stub(localStorage.storageTransport.authClient, 'getClient')
+          .resolves();
+        sandbox
+          .stub(localStorage.storageTransport.authClient, 'request')
+          .rejects(error);
+
+        const [resp] = await localFile.delete({ignoreNotFound: true});
+        assert.strictEqual(resp, undefined);
+        assert.strictEqual(localStorage.retryOptions.autoRetry, true);
+      });
+
+      it('should resolve without error on 404 when ignoreNotFound is true with callback', done => {
+        const notFoundResponse = {status: 404, data: {}} as GaxiosResponse;
+        const error = new GaxiosError(
+          'Not Found',
+          {} as GaxiosOptionsPrepared,
+          notFoundResponse,
+        );
+        sandbox
+          .stub(localStorage.storageTransport.authClient, 'getClient')
+          .resolves();
+        sandbox
+          .stub(localStorage.storageTransport.authClient, 'request')
+          .rejects(error);
+
+        localFile.delete({ignoreNotFound: true}, (err, resp) => {
+          assert.ifError(err);
+          assert.strictEqual(resp, notFoundResponse);
+          assert.strictEqual(localStorage.retryOptions.autoRetry, true);
+          done();
+        });
+      });
+
+      it('should reject on 404 when ignoreNotFound is not set', async () => {
+        const notFoundResponse = {status: 404, data: {}} as GaxiosResponse;
+        const error = new GaxiosError(
+          'Not Found',
+          {} as GaxiosOptionsPrepared,
+          notFoundResponse,
+        );
+        sandbox
+          .stub(localStorage.storageTransport.authClient, 'getClient')
+          .resolves();
+        sandbox
+          .stub(localStorage.storageTransport.authClient, 'request')
+          .rejects(error);
+
+        await assert.rejects(
+          localFile.delete(),
+          (err: Error & {code?: number}) => {
+            assert.strictEqual(err.code, 404);
+            return true;
+          },
+        );
+        assert.strictEqual(localStorage.retryOptions.autoRetry, true);
+      });
+
+      it('should reject on 403 even when ignoreNotFound is true', async () => {
+        const forbiddenResponse = {status: 403, data: {}} as GaxiosResponse;
+        const error = new GaxiosError(
+          'Forbidden',
+          {} as GaxiosOptionsPrepared,
+          forbiddenResponse,
+        );
+        sandbox
+          .stub(localStorage.storageTransport.authClient, 'getClient')
+          .resolves();
+        sandbox
+          .stub(localStorage.storageTransport.authClient, 'request')
+          .rejects(error);
+
+        await assert.rejects(
+          localFile.delete({ignoreNotFound: true}),
+          (err: Error & {code?: number}) => {
+            assert.strictEqual(err.code, 403);
+            return true;
+          },
+        );
+        assert.strictEqual(localStorage.retryOptions.autoRetry, true);
+      });
+
+      it('should return an error if the request fails', done => {
         const error = new GaxiosError('err', {} as GaxiosOptionsPrepared);
 
-        STORAGE.storageTransport.makeRequest = sandbox.stub().rejects(error);
-        await file.delete((err: GaxiosError | null) => {
+        sandbox
+          .stub(localStorage.storageTransport, 'makeRequest')
+          .callsFake((_reqOpts, cb) => {
+            cb?.(error);
+            return Promise.resolve({} as GaxiosResponse);
+          });
+        localFile.delete((err: Error | null) => {
           assert.strictEqual(err, error);
+          assert.strictEqual(localStorage.retryOptions.autoRetry, true);
+          done();
         });
       });
     });
@@ -321,12 +482,18 @@ describe('File', () => {
         await file.exists(options);
       });
 
-      it('should return an error if the request fails', async () => {
+      it('should return an error if the request fails', done => {
         const error = new GaxiosError('err', {} as GaxiosOptionsPrepared);
 
-        STORAGE.storageTransport.makeRequest = sandbox.stub().rejects(error);
-        await file.exists((err: GaxiosError | null) => {
+        STORAGE.storageTransport.makeRequest = sandbox
+          .stub()
+          .callsFake((_reqOpts, callback) => {
+            callback(error);
+            return Promise.resolve();
+          });
+        void file.exists((err: GaxiosError | null) => {
           assert.strictEqual(err, error);
+          done();
         });
       });
     });
@@ -382,12 +549,18 @@ describe('File', () => {
         await file.get(options);
       });
 
-      it('should return an error if the request fails', async () => {
+      it('should return an error if the request fails', done => {
         const error = new GaxiosError('err', {} as GaxiosOptionsPrepared);
 
-        STORAGE.storageTransport.makeRequest = sandbox.stub().rejects(error);
-        await file.get((err: GaxiosError | null) => {
+        STORAGE.storageTransport.makeRequest = sandbox
+          .stub()
+          .callsFake((_reqOpts, callback) => {
+            callback(error);
+            return Promise.resolve();
+          });
+        file.get((err: GaxiosError | null) => {
           assert.strictEqual(err, error);
+          done();
         });
       });
     });
@@ -443,12 +616,18 @@ describe('File', () => {
         await file.getMetadata(options);
       });
 
-      it('should return an error if the request fails', async () => {
+      it('should return an error if the request fails', done => {
         const error = new GaxiosError('err', {} as GaxiosOptionsPrepared);
 
-        STORAGE.storageTransport.makeRequest = sandbox.stub().rejects(error);
-        await file.getMetadata((err: GaxiosError | null) => {
+        STORAGE.storageTransport.makeRequest = sandbox
+          .stub()
+          .callsFake((_reqOpts, callback) => {
+            callback(error);
+            return Promise.resolve();
+          });
+        void file.getMetadata((err: GaxiosError | null) => {
           assert.strictEqual(err, error);
+          done();
         });
       });
     });
@@ -475,13 +654,19 @@ describe('File', () => {
         await file.setMetadata(options);
       });
 
-      it('should return an error if the request fails', async () => {
+      it('should return an error if the request fails', done => {
         const error = new GaxiosError('err', {} as GaxiosOptionsPrepared);
 
-        STORAGE.storageTransport.makeRequest = sandbox.stub().rejects(error);
+        STORAGE.storageTransport.makeRequest = sandbox
+          .stub()
+          .callsFake((_reqOpts, callback) => {
+            callback(error);
+            return Promise.resolve();
+          });
 
-        await file.setMetadata({}, (err: GaxiosError | null) => {
+        void file.setMetadata({}, (err: GaxiosError | null) => {
           assert.strictEqual(err, error);
+          done();
         });
       });
     });
@@ -665,27 +850,26 @@ describe('File', () => {
         encryptionKeyHash: 'hash-dest',
       });
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      storageTransport.makeRequest = async (reqOpts: any, callback: any) => {
-        const actualHeaders = Object.fromEntries(reqOpts.headers.entries());
-
-        try {
-          assert.deepStrictEqual(actualHeaders, {
-            'content-type': 'application/json',
-            'x-goog-copy-source-encryption-algorithm': 'AES256',
-            'x-goog-copy-source-encryption-key': 'base64',
-            'x-goog-copy-source-encryption-key-sha256': 'hash',
-            'x-goog-encryption-algorithm': 'AES256',
-            'x-goog-encryption-key': 'base64-dest',
-            'x-goog-encryption-key-sha256': 'hash-dest',
-          });
-          callback?.(null, {done: true}, {});
-          return {data: {done: true}} as unknown as GaxiosResponse;
-        } catch (e) {
-          done(e);
-          throw e;
-        }
-      };
+      storageTransport.makeRequest = sandbox
+        .stub()
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        .callsFake(async (reqOpts: any, callback?: any) => {
+          try {
+            const actualHeaders = Object.fromEntries(reqOpts.headers.entries());
+            assert.deepStrictEqual(actualHeaders, {
+              'content-type': 'application/json',
+              'x-goog-copy-source-encryption-algorithm': 'AES256',
+              'x-goog-copy-source-encryption-key': 'base64',
+              'x-goog-copy-source-encryption-key-sha256': 'hash',
+              'x-goog-encryption-algorithm': 'AES256',
+              'x-goog-encryption-key': 'base64-dest',
+              'x-goog-encryption-key-sha256': 'hash-dest',
+            });
+            callback?.(null, {done: true}, {});
+          } catch (e) {
+            done(e);
+          }
+        });
 
       file.copy(newFile, (err: Error | null) => {
         assert.ifError(err);
@@ -1330,13 +1514,19 @@ describe('File', () => {
 
       describe('errors', () => {
         const ERROR = new GaxiosError('Error.', {} as GaxiosOptionsPrepared);
-        it('should emit the error', () => {
-          file.storageTransport.makeRequest = sandbox.stub().rejects(ERROR);
+        it('should emit the error', done => {
+          file.storageTransport.makeRequest = sandbox
+            .stub()
+            .callsFake((_reqOpts, callback) => {
+              setImmediate(() => callback(ERROR));
+              return Promise.resolve();
+            });
 
           file
             .createReadStream()
             .once('error', err => {
               assert.deepStrictEqual(err, ERROR);
+              done();
             })
             .resume();
         });
@@ -2230,24 +2420,54 @@ describe('File', () => {
       );
     });
 
-    it('should correctly apply precondition options', () => {
-      const options = {preconditionOpts: {ifGenerationMatch: undefined}};
+    it('should clone retryOptions without mutating storage.retryOptions when ifGenerationMatch is undefined', async () => {
+      const storage = new Storage({
+        projectId: PROJECT_ID,
+        retryOptions: {
+          autoRetry: true,
+          maxRetries: 3,
+          maxRetryDelay: 0,
+          idempotencyStrategy: IdempotencyStrategy.RetryConditional,
+          retryableErrorFn: () => true,
+        },
+      });
+      const authClient = storage.storageTransport.authClient;
+      sandbox.stub(authClient, 'getClient').resolves({
+        universeDomain: 'googleapis.com',
+      } as unknown as Awaited<ReturnType<typeof authClient.getClient>>);
+      const requestStub = sandbox
+        .stub(authClient, 'request')
+        .callsFake(async () => {
+          assert.strictEqual(storage.retryOptions.autoRetry, true);
+          assert.strictEqual(storage.retryOptions.maxRetries, 3);
+          return {
+            headers: {location: 'https://example.com/resumable-upload-uri'},
+            data: {},
+          } as unknown as GaxiosResponse;
+        });
 
-      resumableUploadStub.callsFake((opts, callback) => {
-        assert.strictEqual(opts.retryOptions.autoRetry, false);
-        assert.deepEqual(opts.params, options.preconditionOpts);
-        callback(null, 'https://example.com/resumable-upload-uri');
+      const realFile = new File(new Bucket(storage, 'bucket-name'), FILE_NAME);
+      const [uri] = await realFile.createResumableUpload({
+        preconditionOpts: {ifGenerationMatch: undefined},
       });
 
-      file.createResumableUpload(
-        options,
-        (err: Error | null, uri: string | undefined) => {
-          assert.strictEqual(err, null);
-          assert.strictEqual(file.storage.retryOptions.autoRetry, false);
-          assert.strictEqual(uri, 'https://example.com/resumable-upload-uri');
-          assert.strictEqual(resumableUploadStub.calledOnce, true);
-        },
+      assert.strictEqual(uri, 'https://example.com/resumable-upload-uri');
+      assert.strictEqual(requestStub.calledOnce, true);
+      assert.strictEqual(storage.retryOptions.autoRetry, true);
+      assert.strictEqual(storage.retryOptions.maxRetries, 3);
+
+      // Verify the cloned retryOptions actually disabled retries for the unguarded upload
+      requestStub.resetHistory();
+      requestStub.rejects(new Error('transient'));
+      await assert.rejects(
+        realFile.createResumableUpload({
+          preconditionOpts: {ifGenerationMatch: undefined},
+        }),
+        /transient/,
       );
+      assert.strictEqual(requestStub.calledOnce, true);
+      assert.strictEqual(storage.retryOptions.autoRetry, true);
+      assert.strictEqual(storage.retryOptions.maxRetries, 3);
     });
   });
 
@@ -4331,11 +4551,18 @@ describe('File', () => {
       });
       const otherFile = new File(new Bucket(storage, 'bucket-name'), FILE_NAME);
 
-      await assert.rejects(otherFile.isPublic(), MISMATCH);
+      await assert.rejects(otherFile.isPublic(), (err: Error) => {
+        assert.strictEqual(
+          err.message,
+          `The configured universe domain (googleapis.com) does not match the universe domain found in the credentials (${OTHER_UNIVERSE_CREDENTIALS.universe_domain}). ` +
+            "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
+        );
+        return true;
+      });
       assert.strictEqual(gaxiosStub.called, false);
     });
 
-    it('should include custom-endpoint guidance hint when only apiEndpoint is set', async () => {
+    it('should emit the standard mismatch error when only apiEndpoint is set', async () => {
       gaxiosStub.resolves({data: {}});
       const storage = new Storage({
         projectId: PROJECT_ID,
@@ -4345,10 +4572,10 @@ describe('File', () => {
       const otherFile = new File(new Bucket(storage, 'bucket-name'), FILE_NAME);
 
       await assert.rejects(otherFile.isPublic(), (err: Error) => {
-        assert.match(err.message, MISMATCH);
-        assert.match(
+        assert.strictEqual(
           err.message,
-          /Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint\./,
+          `The configured universe domain (googleapis.com) does not match the universe domain found in the credentials (${OTHER_UNIVERSE_CREDENTIALS.universe_domain}). ` +
+            "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
         );
         return true;
       });
@@ -4367,6 +4594,52 @@ describe('File', () => {
 
       assert.strictEqual(isPublic, true);
       assert.strictEqual(gaxiosStub.calledOnce, true);
+    });
+
+    it('should configure bounded ms-scaled retryConfig and respect autoRetry', async () => {
+      gaxiosStub.resolves({data: {}});
+      const originalRetryOptions = {...file.storage.retryOptions};
+      file.storage.retryOptions.maxRetries = 2;
+      file.storage.retryOptions.maxRetryDelay = 64;
+      file.storage.retryOptions.totalTimeout = 600;
+      file.storage.retryOptions.autoRetry = true;
+
+      try {
+        await file.isPublic();
+        const {retryConfig} = gaxiosStub.getCall(0).args[0];
+        assert.strictEqual(retryConfig.retry, 2);
+        assert.strictEqual(retryConfig.noResponseRetries, 2);
+        assert.strictEqual(retryConfig.maxRetryDelay, 64_000);
+        assert.strictEqual(retryConfig.totalTimeout, 600_000);
+
+        const err503AtLimit = {
+          response: {status: 503},
+          config: {
+            method: 'GET',
+            url: 'https://storage.googleapis.com/storage/v1/b/b/o/o',
+            retryConfig: {
+              retry: 2,
+              currentRetryAttempt: 2,
+              timeOfFirstRequest: Date.now(),
+            },
+          },
+        } as unknown as GaxiosError;
+        assert.strictEqual(retryConfig.shouldRetry(err503AtLimit), false);
+
+        file.storage.retryOptions.autoRetry = false;
+        await file.isPublic();
+        const {retryConfig: disabledConfig} = gaxiosStub.getCall(1).args[0];
+        assert.strictEqual(disabledConfig.retry, 0);
+        assert.strictEqual(
+          disabledConfig.shouldRetry({
+            response: {status: 503},
+            config: {method: 'GET', url: '/test'},
+          }),
+          false,
+        );
+      } finally {
+        Object.assign(file.storage.retryOptions, originalRetryOptions);
+      }
     });
   });
 
@@ -5248,11 +5521,12 @@ describe('File', () => {
       const options = {resumable: false};
 
       sandbox.stub(file, 'createWriteStream').callsFake(options_ => {
-        const {invocationId, ...rest} = (options_ || {}) as Record<
+        const {invocationId, maxRetries, ...rest} = (options_ || {}) as Record<
           string,
           unknown
         >;
         assert.ok(invocationId);
+        assert.strictEqual(maxRetries, 0);
         assert.deepStrictEqual(rest, {resumable: false});
         const ws = new PassThrough();
         setImmediate(() => ws.emit('finish'));
@@ -6222,12 +6496,57 @@ describe('File', () => {
       await file.startSimpleUpload_(duplexify(), options);
     });
 
+    it('should set reqOpts.maxRetries to 0 when unguarded under RetryConditional or under RetryNever', async () => {
+      const originalStrategy = file.storage.retryOptions.idempotencyStrategy;
+      try {
+        file.storage.retryOptions.idempotencyStrategy =
+          IdempotencyStrategy.RetryConditional;
+        const makeRequestStub = sandbox.stub().resolves({});
+        file.storageTransport.makeRequest = makeRequestStub;
+
+        // Unguarded under RetryConditional -> maxRetries = 0
+        await file.startSimpleUpload_(duplexify(), {});
+        assert.strictEqual(makeRequestStub.getCall(0).args[0].maxRetries, 0);
+
+        // Guarded with ifGenerationMatch under RetryConditional -> maxRetries left undefined
+        await file.startSimpleUpload_(duplexify(), {
+          preconditionOpts: {ifGenerationMatch: 0},
+        });
+        assert.strictEqual(
+          makeRequestStub.getCall(1).args[0].maxRetries,
+          undefined,
+        );
+
+        // Explicit options.maxRetries = 0 (used by File#save / Bucket#upload) -> maxRetries = 0
+        await file.startSimpleUpload_(duplexify(), {
+          preconditionOpts: {ifGenerationMatch: 0},
+          maxRetries: 0,
+        });
+        assert.strictEqual(makeRequestStub.getCall(2).args[0].maxRetries, 0);
+
+        // Guarded under RetryNever -> maxRetries = 0
+        file.storage.retryOptions.idempotencyStrategy =
+          IdempotencyStrategy.RetryNever;
+        await file.startSimpleUpload_(duplexify(), {
+          preconditionOpts: {ifGenerationMatch: 0},
+        });
+        assert.strictEqual(makeRequestStub.getCall(3).args[0].maxRetries, 0);
+      } finally {
+        file.storage.retryOptions.idempotencyStrategy = originalStrategy;
+      }
+    });
+
     describe('request', () => {
       describe('error', () => {
         const error = new Error('Error.');
 
         beforeEach(() => {
-          file.storageTransport.makeRequest = sandbox.stub().rejects(error);
+          file.storageTransport.makeRequest = sandbox
+            .stub()
+            .callsFake((_reqOpts, callback) => {
+              setImmediate(() => callback(error));
+              return Promise.resolve();
+            });
         });
 
         it('should destroy the stream', done => {
@@ -6280,6 +6599,96 @@ describe('File', () => {
           stream.end();
         });
       });
+    });
+  });
+
+  describe('disableAutoRetryConditionallyIdempotent_', () => {
+    let originalAutoRetry: boolean | undefined;
+    let originalStrategy: IdempotencyStrategy | undefined;
+
+    beforeEach(() => {
+      originalAutoRetry = file.storage.retryOptions.autoRetry;
+      originalStrategy = file.storage.retryOptions.idempotencyStrategy;
+      file.storage.retryOptions.autoRetry = true;
+      file.storage.retryOptions.idempotencyStrategy =
+        IdempotencyStrategy.RetryConditional;
+    });
+
+    afterEach(() => {
+      file.storage.retryOptions.autoRetry = originalAutoRetry;
+      file.storage.retryOptions.idempotencyStrategy = originalStrategy;
+    });
+
+    it('should disable autoRetry for delete when ifGenerationMatch is absent', () => {
+      file.disableAutoRetryConditionallyIdempotent_(
+        {},
+        AvailableServiceObjectMethods.delete,
+      );
+      assert.strictEqual(file.storage.retryOptions.autoRetry, false);
+    });
+
+    it('should preserve autoRetry for delete when reqOpts.queryParameters.ifGenerationMatch is set', () => {
+      file.disableAutoRetryConditionallyIdempotent_(
+        {reqOpts: {queryParameters: {ifGenerationMatch: 0}}},
+        AvailableServiceObjectMethods.delete,
+      );
+      assert.strictEqual(file.storage.retryOptions.autoRetry, true);
+    });
+
+    it('should preserve autoRetry for delete when instancePreconditionOpts.ifGenerationMatch is set', () => {
+      const guardedFile = new File(BUCKET, FILE_NAME, {
+        preconditionOpts: {ifGenerationMatch: 0},
+      });
+      guardedFile.disableAutoRetryConditionallyIdempotent_(
+        {},
+        AvailableServiceObjectMethods.delete,
+      );
+      assert.strictEqual(guardedFile.storage.retryOptions.autoRetry, true);
+    });
+
+    it('should disable autoRetry for setMetadata when ifMetagenerationMatch is absent', () => {
+      file.disableAutoRetryConditionallyIdempotent_(
+        {},
+        AvailableServiceObjectMethods.setMetadata,
+      );
+      assert.strictEqual(file.storage.retryOptions.autoRetry, false);
+    });
+
+    it('should preserve autoRetry for setMetadata when reqOpts.queryParameters.ifMetagenerationMatch is set', () => {
+      file.disableAutoRetryConditionallyIdempotent_(
+        {reqOpts: {queryParameters: {ifMetagenerationMatch: 0}}},
+        AvailableServiceObjectMethods.setMetadata,
+      );
+      assert.strictEqual(file.storage.retryOptions.autoRetry, true);
+    });
+
+    it('should preserve autoRetry for setMetadata when instancePreconditionOpts.ifMetagenerationMatch is set', () => {
+      const guardedFile = new File(BUCKET, FILE_NAME, {
+        preconditionOpts: {ifMetagenerationMatch: 0},
+      });
+      guardedFile.disableAutoRetryConditionallyIdempotent_(
+        {},
+        AvailableServiceObjectMethods.setMetadata,
+      );
+      assert.strictEqual(guardedFile.storage.retryOptions.autoRetry, true);
+    });
+
+    it('should disable autoRetry when IdempotencyStrategy is RetryNever even with preconditions', () => {
+      file.storage.retryOptions.idempotencyStrategy =
+        IdempotencyStrategy.RetryNever;
+
+      file.disableAutoRetryConditionallyIdempotent_(
+        {reqOpts: {queryParameters: {ifGenerationMatch: 0}}},
+        AvailableServiceObjectMethods.delete,
+      );
+      assert.strictEqual(file.storage.retryOptions.autoRetry, false);
+
+      file.storage.retryOptions.autoRetry = true;
+      file.disableAutoRetryConditionallyIdempotent_(
+        {reqOpts: {queryParameters: {ifMetagenerationMatch: 0}}},
+        AvailableServiceObjectMethods.setMetadata,
+      );
+      assert.strictEqual(file.storage.retryOptions.autoRetry, false);
     });
   });
 
@@ -6341,6 +6750,30 @@ describe('File', () => {
       assert.throws(() => File.from(invalidUrl, STORAGE));
     });
 
+    for (const invalidName of ['.', '..']) {
+      it(`should throw when gs:// URL has dot-only object name "${invalidName}"`, () => {
+        assert.throws(
+          () => File.from(`gs://mybucket/${invalidName}`, STORAGE),
+          {
+            message: FileExceptionMessages.INVALID_FILE_NAME,
+          },
+        );
+      });
+
+      it(`should throw when https:// URL has dot-only object name "${invalidName}"`, () => {
+        assert.throws(
+          () =>
+            File.from(
+              `https://storage.googleapis.com/mybucket/${invalidName}`,
+              STORAGE,
+            ),
+          {
+            message: FileExceptionMessages.INVALID_FILE_NAME,
+          },
+        );
+      });
+    }
+
     it('should parse an https url whose object name contains a gs scheme', () => {
       const httpsUrl =
         'https://storage.googleapis.com/mybucket/dir/gs://otherbucket/otherfile';
@@ -6375,6 +6808,253 @@ describe('File', () => {
     for (const {description, url} of invalidUrlCases) {
       it(`should reject a url with ${description}`, () => {
         assert.throws(() => File.from(url, STORAGE), expectedInvalidUrlError);
+      });
+    }
+  });
+
+  describe('dot-only object name protection', () => {
+    let realStorage: Storage;
+    let realBucket: Bucket;
+    let authRequestStub: sinon.SinonStub;
+    let authSignStub: sinon.SinonStub;
+    let authCredentialsStub: sinon.SinonStub;
+    let gaxiosRequestStub: sinon.SinonStub;
+
+    beforeEach(() => {
+      const authClient = new GoogleAuth();
+      authRequestStub = sandbox
+        .stub(authClient, 'request')
+        .resolves({data: {}, headers: new Map()} as unknown as GaxiosResponse);
+      sandbox.stub(authClient, 'getClient').resolves();
+      sandbox.stub(authClient, 'getProjectId').resolves(PROJECT_ID);
+      authSignStub = sandbox.stub(authClient, 'sign').resolves('signed');
+      authCredentialsStub = sandbox
+        .stub(authClient, 'getCredentials')
+        .resolves({client_email: 'test@example.com'});
+      gaxiosRequestStub = sandbox
+        .stub(Gaxios.prototype, 'request')
+        .resolves({data: {}, headers: new Map()} as unknown as GaxiosResponse);
+
+      realStorage = new Storage({projectId: PROJECT_ID, authClient});
+      realBucket = realStorage.bucket('my-bucket');
+    });
+
+    for (const invalidName of ['.', '..']) {
+      it(`should reject bucket.file("${invalidName}") upfront before any ACL or restore request`, () => {
+        assert.throws(() => realBucket.file(invalidName), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        assert.throws(
+          () => realBucket.file([invalidName] as unknown as string),
+          {
+            message: FileExceptionMessages.INVALID_FILE_NAME,
+          },
+        );
+        assert.strictEqual(authRequestStub.called, false);
+        assert.strictEqual(gaxiosRequestStub.called, false);
+      });
+
+      it(`should block makePublic, acl methods, restore, and URL builders when file.name is mutated to "${invalidName}"`, async () => {
+        const mutatedFile = realBucket.file('safe-name');
+        mutatedFile.name = invalidName;
+
+        await assert.rejects(mutatedFile.makePublic(), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        await assert.rejects(mutatedFile.acl.get(), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        await assert.rejects(
+          mutatedFile.acl.add({entity: 'allUsers', role: 'READER'}),
+          {
+            message: FileExceptionMessages.INVALID_FILE_NAME,
+          },
+        );
+        await assert.rejects(
+          mutatedFile.acl.update({entity: 'allUsers', role: 'READER'}),
+          {
+            message: FileExceptionMessages.INVALID_FILE_NAME,
+          },
+        );
+        await assert.rejects(mutatedFile.acl.delete({entity: 'allUsers'}), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        await assert.rejects(mutatedFile.restore({generation: 1}), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        assert.throws(() => mutatedFile.publicUrl(), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        assert.throws(() => mutatedFile.cloudStorageURI, {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        await assert.rejects(
+          mutatedFile.getSignedUrl({
+            action: 'read',
+            expires: Date.now() + 60_000,
+          }),
+          {
+            message: FileExceptionMessages.INVALID_FILE_NAME,
+          },
+        );
+        await assert.rejects(mutatedFile.isPublic(), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        await assert.rejects(mutatedFile.copy('dest-name'), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        await assert.rejects(mutatedFile.moveFileAtomic('dest-name'), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+
+        await new Promise<void>((resolve, reject) => {
+          const readStream = mutatedFile.createReadStream();
+          readStream.on('error', err => {
+            try {
+              assert.strictEqual(
+                err.message,
+                FileExceptionMessages.INVALID_FILE_NAME,
+              );
+              resolve();
+            } catch (assertionErr) {
+              reject(assertionErr);
+            }
+          });
+          readStream.on('end', () => {
+            reject(new Error('Expected createReadStream to emit an error.'));
+          });
+          readStream.resume();
+        });
+
+        assert.strictEqual(authRequestStub.called, false);
+        assert.strictEqual(authSignStub.called, false);
+        assert.strictEqual(authCredentialsStub.called, false);
+        assert.strictEqual(gaxiosRequestStub.called, false);
+      });
+
+      it(`should deliver "${invalidName}" validation errors to callbacks in makePublic, isPublic, getSignedUrl, copy, and moveFileAtomic`, async () => {
+        const sourceFile = realBucket.file('safe-source');
+        const mutatedDest = realBucket.file('safe-dest');
+        mutatedDest.name = invalidName;
+        const mutatedSource = realBucket.file('mutated-source');
+        mutatedSource.name = invalidName;
+
+        const expectInvalidCallback = (
+          invoke: (cb: (err?: Error | null) => void) => void,
+        ) =>
+          new Promise<void>((resolve, reject) => {
+            invoke(err => {
+              try {
+                assert.ok(err instanceof Error);
+                assert.strictEqual(
+                  err.message,
+                  FileExceptionMessages.INVALID_FILE_NAME,
+                );
+                resolve();
+              } catch (assertionErr) {
+                reject(assertionErr);
+              }
+            });
+          });
+
+        await expectInvalidCallback(cb => mutatedSource.makePublic(cb));
+        await expectInvalidCallback(cb => mutatedSource.isPublic(cb));
+        await expectInvalidCallback(cb =>
+          mutatedSource.getSignedUrl(
+            {action: 'read', expires: Date.now() + 60_000},
+            cb,
+          ),
+        );
+        await expectInvalidCallback(cb => sourceFile.copy(invalidName, cb));
+        await expectInvalidCallback(cb =>
+          sourceFile.copy(`gs://my-bucket/${invalidName}`, cb),
+        );
+        await expectInvalidCallback(cb => sourceFile.copy(mutatedDest, cb));
+        await expectInvalidCallback(cb => mutatedSource.copy('valid-dest', cb));
+        await expectInvalidCallback(cb =>
+          sourceFile.moveFileAtomic(invalidName, cb),
+        );
+        await expectInvalidCallback(cb =>
+          sourceFile.moveFileAtomic(mutatedDest, cb),
+        );
+        await expectInvalidCallback(cb =>
+          mutatedSource.moveFileAtomic('valid-dest', cb),
+        );
+
+        assert.strictEqual(authRequestStub.called, false);
+        assert.strictEqual(authSignStub.called, false);
+        assert.strictEqual(authCredentialsStub.called, false);
+        assert.strictEqual(gaxiosRequestStub.called, false);
+      });
+    }
+
+    it('should reject empty mutated file.name and bucket dot traversal in isPublic and copy without leaking autoRetry', async () => {
+      realStorage.retryOptions.autoRetry = true;
+      const freshBucket = realStorage.bucket('my-bucket');
+      const mutatedEmpty = freshBucket.file('safe-name');
+      mutatedEmpty.name = '';
+
+      await assert.rejects(mutatedEmpty.makePublic(), {
+        message: BucketExceptionMessages.SPECIFY_FILE_NAME,
+      });
+
+      const dotBucketFile = realStorage.bucket('..').file('foo');
+      await assert.rejects(dotBucketFile.isPublic(), {
+        message:
+          "Invalid request URL: path cannot contain '.' or '..' segments.",
+      });
+
+      const validFile = freshBucket.file('valid-source');
+      await assert.rejects(validFile.copy('gs://../dest'), {
+        message:
+          "Invalid request URL: path cannot contain '.' or '..' segments.",
+      });
+      assert.strictEqual(realStorage.retryOptions.autoRetry, true);
+
+      await assert.rejects(dotBucketFile.moveFileAtomic('dest'), {
+        message:
+          "Invalid request URL: path cannot contain '.' or '..' segments.",
+      });
+      assert.strictEqual(realStorage.retryOptions.autoRetry, true);
+
+      assert.strictEqual(authRequestStub.called, false);
+      assert.strictEqual(gaxiosRequestStub.called, false);
+    });
+
+    for (const validName of ['.gitignore', 'folder/../file']) {
+      it(`should resolve object-level ACL and restore URLs for valid dot-containing name "${validName}"`, async () => {
+        const dotFile = realBucket.file(validName);
+        const encoded = encodeURIComponent(validName);
+
+        await dotFile.makePublic();
+        await dotFile.acl.get();
+        await dotFile.acl.add({entity: 'allUsers', role: 'READER'});
+        await dotFile.acl.update({entity: 'allUsers', role: 'READER'});
+        await dotFile.acl.delete({entity: 'allUsers'});
+        await dotFile.restore({generation: 1});
+
+        const calledUrls = authRequestStub
+          .getCalls()
+          .map(call => call.args[0].url as string);
+
+        assert.deepStrictEqual(calledUrls, [
+          `https://storage.googleapis.com/storage/v1/b/my-bucket/o/${encoded}/acl`,
+          `https://storage.googleapis.com/storage/v1/b/my-bucket/o/${encoded}/acl`,
+          `https://storage.googleapis.com/storage/v1/b/my-bucket/o/${encoded}/acl`,
+          `https://storage.googleapis.com/storage/v1/b/my-bucket/o/${encoded}/acl/allUsers`,
+          `https://storage.googleapis.com/storage/v1/b/my-bucket/o/${encoded}/acl/allUsers`,
+          `https://storage.googleapis.com/storage/v1/b/my-bucket/o/${encoded}/restore`,
+        ]);
+        for (const calledUrl of calledUrls) {
+          assert.notStrictEqual(
+            calledUrl,
+            'https://storage.googleapis.com/storage/v1/b/my-bucket/acl',
+          );
+          assert.notStrictEqual(
+            calledUrl,
+            'https://storage.googleapis.com/storage/v1/b/my-bucket/restore',
+          );
+        }
       });
     }
   });

@@ -43,7 +43,10 @@ import {
   IpFilter,
 } from '../src/bucket.js';
 import mime from 'mime';
-import {CreateWriteStreamOptionsInternal} from '../src/file.js';
+import {
+  CreateWriteStreamOptionsInternal,
+  FileExceptionMessages,
+} from '../src/file.js';
 import {convertObjKeysToSnakeCase, getDirName} from '../src/util.js';
 import {DeleteOptions, util} from '../src/nodejs-common/index.js';
 import {RetryOptions} from '../src/nodejs-common/util.js';
@@ -129,12 +132,18 @@ describe('Bucket', () => {
         await bucket.create(options);
       });
 
-      it('should return an error if the request fails', async () => {
+      it('should return an error if the request fails', done => {
         const error = new GaxiosError('err', {} as GaxiosOptionsPrepared);
 
-        STORAGE.storageTransport.makeRequest = sandbox.stub().rejects(error);
-        await bucket.create((err: GaxiosError | null) => {
+        STORAGE.storageTransport.makeRequest = sandbox
+          .stub()
+          .callsFake((_reqOpts, callback) => {
+            callback(error);
+            return Promise.resolve();
+          });
+        void bucket.create((err: GaxiosError | null) => {
           assert.strictEqual(err, error);
+          done();
         });
       });
     });
@@ -158,12 +167,18 @@ describe('Bucket', () => {
         });
       });
 
-      it('should return an error if the request fails', async () => {
+      it('should return an error if the request fails', done => {
         const error = new GaxiosError('err', {} as GaxiosOptionsPrepared);
 
-        STORAGE.storageTransport.makeRequest = sandbox.stub().rejects(error);
-        await bucket.delete((err: GaxiosError | null) => {
+        STORAGE.storageTransport.makeRequest = sandbox
+          .stub()
+          .callsFake((_reqOpts, callback) => {
+            callback(error);
+            return Promise.resolve();
+          });
+        void bucket.delete((err: GaxiosError | null) => {
           assert.strictEqual(err, error);
+          done();
         });
       });
     });
@@ -187,12 +202,18 @@ describe('Bucket', () => {
         });
       });
 
-      it('should return an error if the request fails', async () => {
+      it('should return an error if the request fails', done => {
         const error = new GaxiosError('err', {} as GaxiosOptionsPrepared);
 
-        STORAGE.storageTransport.makeRequest = sandbox.stub().rejects(error);
-        await bucket.exists((err: GaxiosError | null) => {
+        STORAGE.storageTransport.makeRequest = sandbox
+          .stub()
+          .callsFake((_reqOpts, callback) => {
+            callback(error);
+            return Promise.resolve();
+          });
+        void bucket.exists((err: GaxiosError | null) => {
           assert.strictEqual(err, error);
+          done();
         });
       });
     });
@@ -216,12 +237,18 @@ describe('Bucket', () => {
         });
       });
 
-      it('should return an error if the request fails', () => {
+      it('should return an error if the request fails', done => {
         const error = new GaxiosError('err', {} as GaxiosOptionsPrepared);
 
-        STORAGE.storageTransport.makeRequest = sandbox.stub().rejects(error);
+        STORAGE.storageTransport.makeRequest = sandbox
+          .stub()
+          .callsFake((_reqOpts, callback) => {
+            callback(error);
+            return Promise.resolve();
+          });
         bucket.get((err: GaxiosError | null) => {
           assert.strictEqual(err, error);
+          done();
         });
       });
     });
@@ -245,12 +272,18 @@ describe('Bucket', () => {
         });
       });
 
-      it('should return an error if the request fails', async () => {
+      it('should return an error if the request fails', done => {
         const error = new GaxiosError('err', {} as GaxiosOptionsPrepared);
 
-        STORAGE.storageTransport.makeRequest = sandbox.stub().rejects(error);
-        await bucket.getMetadata((err: GaxiosError | null) => {
+        STORAGE.storageTransport.makeRequest = sandbox
+          .stub()
+          .callsFake((_reqOpts, callback) => {
+            callback(error);
+            return Promise.resolve();
+          });
+        void bucket.getMetadata((err: GaxiosError | null) => {
           assert.strictEqual(err, error);
+          done();
         });
       });
     });
@@ -688,6 +721,99 @@ describe('Bucket', () => {
       bucket.combine(sources, destination, done);
     });
 
+    for (const invalidName of ['.', '..']) {
+      it(`should reject a mutated dot-only destination file name "${invalidName}" without sending a request`, async () => {
+        const sources = [bucket.file('1.txt'), bucket.file('2.txt')];
+        const destination = bucket.file('destination.txt');
+        destination.name = invalidName;
+        const makeRequestStub = sandbox.stub().resolves({});
+        storageTransport.makeRequest = makeRequestStub;
+        const initialAutoRetry = bucket.storage.retryOptions.autoRetry;
+
+        await assert.rejects(bucket.combine(sources, destination), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        assert.strictEqual(makeRequestStub.called, false);
+        assert.strictEqual(
+          bucket.storage.retryOptions.autoRetry,
+          initialAutoRetry,
+        );
+      });
+
+      it(`should deliver mutated dot-only destination error "${invalidName}" to callback`, async () => {
+        const sources = [bucket.file('1.txt'), bucket.file('2.txt')];
+        const destination = bucket.file('destination.txt');
+        destination.name = invalidName;
+        const makeRequestStub = sandbox.stub().resolves({});
+        storageTransport.makeRequest = makeRequestStub;
+        const initialAutoRetry = bucket.storage.retryOptions.autoRetry;
+
+        await new Promise<void>((resolve, reject) => {
+          bucket.combine(sources, destination, err => {
+            try {
+              assert.ok(err instanceof Error);
+              assert.strictEqual(
+                err.message,
+                FileExceptionMessages.INVALID_FILE_NAME,
+              );
+              assert.strictEqual(makeRequestStub.called, false);
+              assert.strictEqual(
+                bucket.storage.retryOptions.autoRetry,
+                initialAutoRetry,
+              );
+              resolve();
+            } catch (assertionErr) {
+              reject(assertionErr);
+            }
+          });
+        });
+      });
+
+      it(`should reject string dot-only source/destination "${invalidName}" in Promise and callback modes without leaking autoRetry`, async () => {
+        const makeRequestStub = sandbox.stub().resolves({});
+        storageTransport.makeRequest = makeRequestStub;
+        bucket.storage.retryOptions.autoRetry = true;
+        const freshBucket = new Bucket(bucket.storage, BUCKET_NAME);
+
+        await assert.rejects(freshBucket.combine(['1.txt'], invalidName), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        assert.strictEqual(freshBucket.storage.retryOptions.autoRetry, true);
+
+        await assert.rejects(freshBucket.combine([invalidName], 'dest.txt'), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+        assert.strictEqual(freshBucket.storage.retryOptions.autoRetry, true);
+
+        const expectInvalidCallback = (
+          sources: string[],
+          destination: string,
+        ) =>
+          new Promise<void>((resolve, reject) => {
+            freshBucket.combine(sources, destination, err => {
+              try {
+                assert.ok(err instanceof Error);
+                assert.strictEqual(
+                  err.message,
+                  FileExceptionMessages.INVALID_FILE_NAME,
+                );
+                assert.strictEqual(
+                  freshBucket.storage.retryOptions.autoRetry,
+                  true,
+                );
+                resolve();
+              } catch (assertionErr) {
+                reject(assertionErr);
+              }
+            });
+          });
+
+        await expectInvalidCallback(['1.txt'], invalidName);
+        await expectInvalidCallback([invalidName], 'dest.txt');
+        assert.strictEqual(makeRequestStub.called, false);
+      });
+    }
+
     it('should send a source generation value if available', done => {
       const sources = [bucket.file('1.txt'), bucket.file('2.txt')];
       sources[0].metadata = {generation: 1};
@@ -980,6 +1106,28 @@ describe('Bucket', () => {
         },
       );
     });
+
+    it('should not mutate or overwrite storage.retryOptions.autoRetry during combine', async () => {
+      const sources = [bucket.file('1.foo'), bucket.file('2.foo')];
+      const destination = bucket.file('destination.foo');
+
+      bucket.storage.retryOptions.autoRetry = true;
+      storageTransport.makeRequest = sandbox
+        .stub()
+        .callsFake((reqOpts, callback) => {
+          // Unguarded combine must pass maxRetries: 0 without mutating shared autoRetry
+          assert.strictEqual(reqOpts.maxRetries, 0);
+          assert.strictEqual(bucket.storage.retryOptions.autoRetry, true);
+          // Simulate a concurrent caller toggling autoRetry while combine is in flight
+          bucket.storage.retryOptions.autoRetry = false;
+          callback!(null, {success: true});
+          return Promise.resolve();
+        });
+
+      await bucket.combine(sources, destination);
+      // Callback must not clobber concurrent autoRetry back to true
+      assert.strictEqual(bucket.storage.retryOptions.autoRetry, false);
+    });
   });
 
   describe('createChannel', () => {
@@ -1052,14 +1200,18 @@ describe('Bucket', () => {
       beforeEach(() => {
         bucket.storageTransport.makeRequest = sandbox
           .stub()
-          .rejects({error, apiResponse});
+          .callsFake((_reqOpts, callback) => {
+            callback(error, null, apiResponse);
+            return Promise.resolve();
+          });
       });
 
-      it('should execute callback with error & API response', () => {
+      it('should execute callback with error & API response', done => {
         bucket.createChannel(ID, CONFIG, {}, (err, channel, apiResponse_) => {
           assert.strictEqual(err, error);
           assert.strictEqual(channel, null);
           assert.strictEqual(apiResponse_, apiResponse);
+          done();
         });
       });
     });
@@ -1211,18 +1363,22 @@ describe('Bucket', () => {
       bucket.createNotification(TOPIC, options, assert.ifError);
     });
 
-    it('should return errors to the callback', () => {
+    it('should return errors to the callback', done => {
       const error = new GaxiosError('err', {} as GaxiosOptionsPrepared);
       const response = {};
 
       bucket.storageTransport.makeRequest = sandbox
         .stub()
-        .rejects({error, response});
+        .callsFake((_reqOpts, callback) => {
+          callback(error, null, response);
+          return Promise.resolve();
+        });
 
       bucket.createNotification(TOPIC, {}, (err, notification, resp) => {
         assert.strictEqual(err, error);
         assert.strictEqual(notification, null);
         assert.strictEqual(resp, response);
+        done();
       });
     });
 
@@ -1460,17 +1616,19 @@ describe('Bucket', () => {
       void bucket.disableRequesterPays();
     });
 
-    it('should set autoRetry to false when ifMetagenerationMatch is undefined', done => {
+    it('should disable retries via maxRetries: 0 without mutating shared autoRetry when ifMetagenerationMatch is undefined', done => {
       const setMetadataStub = sandbox
         .stub(Object.getPrototypeOf(Bucket.prototype), 'setMetadata')
-        .callsFake(() => {
-          assert.strictEqual(bucket.storage.retryOptions.autoRetry, false);
+        .callsFake((_metadata, opts) => {
+          assert.strictEqual((opts as {maxRetries?: number})?.maxRetries, 0);
+          assert.strictEqual(bucket.storage.retryOptions.autoRetry, true);
           return Promise.resolve([]);
         });
 
       bucket.disableRequesterPays(err => {
         assert.ifError(err);
         assert.strictEqual(setMetadataStub.calledOnce, true);
+        assert.strictEqual(bucket.storage.retryOptions.autoRetry, true);
         done();
       });
     });
@@ -1707,6 +1865,30 @@ describe('Bucket', () => {
       );
     });
 
+    for (const invalidName of ['.', '..']) {
+      it(`should throw if name is "${invalidName}"`, () => {
+        assert.throws(
+          () => {
+            bucket.file(invalidName);
+          },
+          (err: Error) => {
+            assert.strictEqual(
+              err.message,
+              FileExceptionMessages.INVALID_FILE_NAME,
+            );
+            return true;
+          },
+        );
+      });
+    }
+
+    for (const validName of ['.env', '.gitignore', 'folder/../file']) {
+      it(`should allow valid dot-containing name "${validName}"`, () => {
+        const dotFile = bucket.file(validName);
+        assert.strictEqual(dotFile.name, validName);
+      });
+    }
+
     it('should return a File object', () => {
       assert(file instanceof File);
     });
@@ -1888,20 +2070,27 @@ describe('Bucket', () => {
       });
     });
 
-    it('should execute callback with error & API response', () => {
+    it('should execute callback with error & API response', done => {
       const error = new GaxiosError('Error.', {} as GaxiosOptionsPrepared);
       const apiResponse = {};
 
       bucket.storageTransport.makeRequest = sandbox
         .stub()
-        .rejects({error, apiResponse});
+        .callsFake((_reqOpts, callback) => {
+          callback(error, null, apiResponse);
+          return Promise.resolve();
+        });
 
-      bucket.getFiles((err, files, nextQuery, apiResponse_) => {
-        assert.strictEqual(err, error);
-        assert.strictEqual(files, null);
-        assert.strictEqual(nextQuery, null);
-        assert.strictEqual(apiResponse_, apiResponse);
-      });
+      bucket.getFiles(
+        {autoPaginate: false},
+        (err, files, nextQuery, apiResponse_) => {
+          assert.strictEqual(err, error);
+          assert.strictEqual(files, null);
+          assert.strictEqual(nextQuery, null);
+          assert.strictEqual(apiResponse_, apiResponse);
+          done();
+        },
+      );
     });
 
     it('should populate returned File object with metadata', () => {
@@ -2001,6 +2190,45 @@ describe('Bucket', () => {
           fileMetadata.contexts,
         );
         done();
+      });
+    });
+
+    it('should pass invalid object name error from listing item to callback', async () => {
+      const apiResponse = {status: 200, data: {items: [{name: '..'}]}};
+      bucket.storageTransport.makeRequest = sandbox
+        .stub()
+        .callsFake((_reqOpts, callback) => {
+          if (typeof callback === 'function') {
+            process.nextTick(() =>
+              callback(null, apiResponse.data, apiResponse),
+            );
+          }
+          return Promise.resolve(apiResponse);
+        });
+
+      await new Promise<void>((resolve, reject) => {
+        bucket.getFiles(
+          {autoPaginate: false},
+          (err, files, nextQuery, resp) => {
+            try {
+              assert.ok(err instanceof Error);
+              assert.strictEqual(
+                err.message,
+                FileExceptionMessages.INVALID_FILE_NAME,
+              );
+              assert.strictEqual(files, null);
+              assert.strictEqual(nextQuery, null);
+              assert.strictEqual(resp, apiResponse);
+              resolve();
+            } catch (assertionErr) {
+              reject(assertionErr);
+            }
+          },
+        );
+      });
+
+      await assert.rejects(bucket.getFiles(), {
+        message: FileExceptionMessages.INVALID_FILE_NAME,
       });
     });
   });
@@ -2106,18 +2334,22 @@ describe('Bucket', () => {
       bucket.getNotifications(assert.ifError);
     });
 
-    it('should return any errors to the callback', () => {
+    it('should return any errors to the callback', done => {
       const error = new GaxiosError('err', {} as GaxiosOptionsPrepared);
       const response = {};
 
       bucket.storageTransport.makeRequest = sandbox
         .stub()
-        .rejects({error, response});
+        .callsFake((_reqOpts, callback) => {
+          callback(error, null, response);
+          return Promise.resolve();
+        });
 
       bucket.getNotifications((err, notifications, resp) => {
         assert.strictEqual(err, error);
         assert.strictEqual(notifications, null);
         assert.strictEqual(resp, response);
+        done();
       });
     });
 
@@ -3049,6 +3281,30 @@ describe('Bucket', () => {
           done();
         });
       });
+
+      it('should not mutate storage.retryOptions.autoRetry when numberOfRetries is 0', done => {
+        const fakeFile = new File(bucket, 'file-name');
+        const options = {destination: fakeFile, resumable: false};
+
+        bucket.storage.retryOptions.autoRetry = true;
+        bucket.storage.retryOptions.idempotencyStrategy =
+          IdempotencyStrategy.RetryConditional;
+
+        let seenAutoRetryDuringUpload: boolean | undefined;
+        fakeFile.createWriteStream = () => {
+          seenAutoRetryDuringUpload = bucket.storage.retryOptions.autoRetry;
+          const ws = new stream.PassThrough();
+          ws.resume();
+          return ws;
+        };
+
+        bucket.upload(filepath, options, err => {
+          assert.ifError(err);
+          assert.strictEqual(seenAutoRetryDuringUpload, true);
+          assert.strictEqual(bucket.storage.retryOptions.autoRetry, true);
+          done();
+        });
+      });
     });
 
     it('should destroy the local read stream if write stream fails', done => {
@@ -3329,6 +3585,52 @@ describe('Bucket', () => {
       );
       assert.strictEqual(bucket.storage.retryOptions.autoRetry, true);
       done();
+    });
+
+    it('should disable autoRetry when ifMetagenerationMatch is absent on object coreOpts', () => {
+      bucket.disableAutoRetryConditionallyIdempotent_(
+        {},
+        AvailableServiceObjectMethods.setMetadata,
+      );
+      assert.strictEqual(bucket.storage.retryOptions.autoRetry, false);
+
+      bucket.storage.retryOptions.autoRetry = true;
+      bucket.disableAutoRetryConditionallyIdempotent_(
+        {},
+        AvailableServiceObjectMethods.delete,
+      );
+      assert.strictEqual(bucket.storage.retryOptions.autoRetry, false);
+    });
+
+    it('should preserve autoRetry when coreOpts.reqOpts.queryParameters.ifMetagenerationMatch is set', () => {
+      bucket.disableAutoRetryConditionallyIdempotent_(
+        {reqOpts: {queryParameters: {ifMetagenerationMatch: 0}}},
+        AvailableServiceObjectMethods.setMetadata,
+      );
+      assert.strictEqual(bucket.storage.retryOptions.autoRetry, true);
+
+      bucket.disableAutoRetryConditionallyIdempotent_(
+        {reqOpts: {queryParameters: {ifMetagenerationMatch: 0}}},
+        AvailableServiceObjectMethods.delete,
+      );
+      assert.strictEqual(bucket.storage.retryOptions.autoRetry, true);
+    });
+
+    it('should preserve autoRetry when instancePreconditionOpts.ifMetagenerationMatch is set on object coreOpts', () => {
+      const guardedBucket = new Bucket(STORAGE, BUCKET_NAME, {
+        preconditionOpts: {ifMetagenerationMatch: 0},
+      });
+      guardedBucket.disableAutoRetryConditionallyIdempotent_(
+        {},
+        AvailableServiceObjectMethods.setMetadata,
+      );
+      assert.strictEqual(guardedBucket.storage.retryOptions.autoRetry, true);
+
+      guardedBucket.disableAutoRetryConditionallyIdempotent_(
+        {},
+        AvailableServiceObjectMethods.delete,
+      );
+      assert.strictEqual(guardedBucket.storage.retryOptions.autoRetry, true);
     });
   });
 
