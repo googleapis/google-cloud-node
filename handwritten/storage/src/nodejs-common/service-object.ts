@@ -325,8 +325,8 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
       DeleteCallback
     >(optionsOrCallback, cb);
 
-    const {ignoreNotFound, maxRetries, ...queryOptions} =
-      options as DeleteOptions & {maxRetries?: number};
+    const ignoreNotFound = options.ignoreNotFound!;
+    delete options.ignoreNotFound;
 
     const methodConfig =
       (typeof this.methods.delete === 'object' && this.methods.delete) || {};
@@ -337,6 +337,10 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       url = `${this.parent.baseUrl}/${(this.parent as any).id}${url}`;
     }
+
+    const {maxRetries, ...queryOptions} = options as DeleteOptions & {
+      maxRetries?: number;
+    };
 
     const req: StorageRequestOptions = {
       method: 'DELETE',

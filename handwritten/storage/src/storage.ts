@@ -1001,21 +1001,15 @@ export class Storage {
         options.retryOptions?.autoRetry !== undefined
           ? options.retryOptions?.autoRetry
           : AUTO_RETRY_DEFAULT,
-      maxRetries: options.retryOptions?.maxRetries
-        ? options.retryOptions?.maxRetries
-        : MAX_RETRY_DEFAULT,
-      retryDelayMultiplier: options.retryOptions?.retryDelayMultiplier
-        ? options.retryOptions?.retryDelayMultiplier
-        : RETRY_DELAY_MULTIPLIER_DEFAULT,
-      totalTimeout: options.retryOptions?.totalTimeout
-        ? options.retryOptions?.totalTimeout
-        : TOTAL_TIMEOUT_DEFAULT,
-      maxRetryDelay: options.retryOptions?.maxRetryDelay
-        ? options.retryOptions?.maxRetryDelay
-        : MAX_RETRY_DELAY_DEFAULT,
-      retryableErrorFn: options.retryOptions?.retryableErrorFn
-        ? options.retryOptions?.retryableErrorFn
-        : RETRYABLE_ERR_FN_DEFAULT,
+      maxRetries: options.retryOptions?.maxRetries ?? MAX_RETRY_DEFAULT,
+      retryDelayMultiplier:
+        options.retryOptions?.retryDelayMultiplier ??
+        RETRY_DELAY_MULTIPLIER_DEFAULT,
+      totalTimeout: options.retryOptions?.totalTimeout ?? TOTAL_TIMEOUT_DEFAULT,
+      maxRetryDelay:
+        options.retryOptions?.maxRetryDelay ?? MAX_RETRY_DELAY_DEFAULT,
+      retryableErrorFn:
+        options.retryOptions?.retryableErrorFn ?? RETRYABLE_ERR_FN_DEFAULT,
       idempotencyStrategy,
     };
 
@@ -1025,9 +1019,14 @@ export class Storage {
       },
       set: (val: boolean) => {
         explicitIdempotencyStrategy = Boolean(val);
-        this.storageTransport?.updateRetryOptions_({
-          [EXPLICIT_IDEMPOTENCY_STRATEGY]: explicitIdempotencyStrategy,
-        });
+        if (
+          this.storageTransport &&
+          this.storageTransport.getRetryOptions_() !== this.retryOptions
+        ) {
+          this.storageTransport.updateRetryOptions_({
+            [EXPLICIT_IDEMPOTENCY_STRATEGY]: explicitIdempotencyStrategy,
+          });
+        }
       },
       enumerable: true,
       configurable: true,
@@ -1040,10 +1039,15 @@ export class Storage {
       set: (val: IdempotencyStrategy | undefined) => {
         idempotencyStrategy = val ?? IDEMPOTENCY_STRATEGY_DEFAULT;
         explicitIdempotencyStrategy = val !== undefined;
-        this.storageTransport?.updateRetryOptions_({
-          idempotencyStrategy,
-          [EXPLICIT_IDEMPOTENCY_STRATEGY]: explicitIdempotencyStrategy,
-        });
+        if (
+          this.storageTransport &&
+          this.storageTransport.getRetryOptions_() !== this.retryOptions
+        ) {
+          this.storageTransport.updateRetryOptions_({
+            idempotencyStrategy,
+            [EXPLICIT_IDEMPOTENCY_STRATEGY]: explicitIdempotencyStrategy,
+          });
+        }
       },
       enumerable: true,
       configurable: true,

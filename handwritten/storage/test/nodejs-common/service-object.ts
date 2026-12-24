@@ -463,21 +463,6 @@ describe('ServiceObject', () => {
       serviceObject.delete(options, assert.ifError);
     });
 
-    it('should forward maxRetries on request options and omit it from queryParameters', done => {
-      const options = {userProject: 'proj-1', maxRetries: 0};
-      serviceObject.storageTransport.makeRequest = sandbox
-        .stub()
-        .callsFake(reqOpts => {
-          assert.strictEqual(reqOpts.maxRetries, 0);
-          assert.deepStrictEqual(reqOpts.queryParameters, {
-            userProject: 'proj-1',
-          });
-          done();
-          return Promise.resolve();
-        });
-      serviceObject.delete(options, assert.ifError);
-    });
-
     it('should not require a callback', () => {
       serviceObject.storageTransport.makeRequest = sandbox
         .stub()
@@ -945,22 +930,6 @@ describe('ServiceObject', () => {
       serviceObject.setMetadata(metadata, options, () => {});
     });
 
-    it('should forward maxRetries on request options and omit it from queryParameters', done => {
-      const metadata = {foo: 'bar'};
-      const options = {userProject: 'proj-1', maxRetries: 0};
-      serviceObject.storageTransport.makeRequest = sandbox
-        .stub()
-        .callsFake(reqOpts => {
-          assert.strictEqual(reqOpts.maxRetries, 0);
-          assert.deepStrictEqual(reqOpts.queryParameters, {
-            userProject: 'proj-1',
-          });
-          done();
-          return Promise.resolve();
-        });
-      serviceObject.setMetadata(metadata, options, () => {});
-    });
-
     it('should execute callback with error & apiResponse', async () => {
       const error = new Error('Error.');
       serviceObject.storageTransport.makeRequest = sandbox
@@ -1056,5 +1025,41 @@ describe('ServiceObject', () => {
     } finally {
       process.off('unhandledRejection', onUnhandledRejection);
     }
+  });
+
+  it('should forward maxRetries on req without leaking it into queryParameters in delete and setMetadata', async () => {
+    const makeRequestStub = sandbox
+      .stub()
+      .callsFake((_reqOpts, callback?: Function) => {
+        if (callback) {
+          callback(null, {}, {status: 200});
+          return Promise.resolve();
+        }
+        return Promise.resolve({data: {}, status: 200} as GaxiosResponse);
+      });
+    serviceObject.storageTransport.makeRequest = makeRequestStub;
+
+    await serviceObject.delete({
+      maxRetries: 0,
+      userProject: 'test-project',
+    } as SO.DeleteOptions);
+
+    const deleteReq = makeRequestStub.getCall(0).args[0];
+    assert.strictEqual(deleteReq.maxRetries, 0);
+    assert.strictEqual('maxRetries' in deleteReq.queryParameters, false);
+    assert.strictEqual(deleteReq.queryParameters.userProject, 'test-project');
+
+    await serviceObject.setMetadata({a: 'b'}, {
+      maxRetries: 0,
+      userProject: 'test-project',
+    } as SO.SetMetadataOptions);
+
+    const setMetadataReq = makeRequestStub.getCall(1).args[0];
+    assert.strictEqual(setMetadataReq.maxRetries, 0);
+    assert.strictEqual('maxRetries' in setMetadataReq.queryParameters, false);
+    assert.strictEqual(
+      setMetadataReq.queryParameters.userProject,
+      'test-project',
+    );
   });
 });

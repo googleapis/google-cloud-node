@@ -91,6 +91,8 @@ import {
 import {
   StorageQueryParameters,
   StorageRequestOptions,
+  buildAsyncRetryOptions,
+  buildGaxiosRetryConfig,
 } from './storage-transport.js';
 
 export type GetExpirationDateResponse = [Date];
@@ -725,7 +727,6 @@ class File extends ServiceObject<File, FileMetadata> {
   private encryptionKeyBase64?: string;
   private encryptionKeyHash?: string;
   private encryptionKeyInterceptor?: GaxiosInterceptor<GaxiosOptionsPrepared>;
-  private instanceRetryValue?: boolean;
   instancePreconditionOpts?: PreconditionOptions;
 
   /**
@@ -1246,7 +1247,6 @@ class File extends ServiceObject<File, FileMetadata> {
     this.crc32cGenerator =
       options.crc32cGenerator || this.bucket.crc32cGenerator;
 
-    this.instanceRetryValue = this.storage?.retryOptions?.autoRetry;
     this.instancePreconditionOpts = options?.preconditionOpts;
   }
 
@@ -1586,13 +1586,11 @@ class File extends ServiceObject<File, FileMetadata> {
       }
     }
 
-    if (
-      !this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(
-        options?.preconditionOpts,
-      )
-    ) {
-      this.storage.retryOptions.autoRetry = false;
-    }
+    const maxRetries = !this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(
+      options?.preconditionOpts,
+    )
+      ? 0
+      : undefined;
 
     if (options.preconditionOpts?.ifGenerationMatch !== undefined) {
       query.ifGenerationMatch = options.preconditionOpts?.ifGenerationMatch;
@@ -1605,12 +1603,12 @@ class File extends ServiceObject<File, FileMetadata> {
         url: `/storage/v1/b/${this.bucket.name}/o/${encodedSourceName}/rewriteTo/b/${
           destBucket.name
         }/o/${encodedDestName}`,
+        ...(maxRetries !== undefined ? {maxRetries} : {}),
         queryParameters: query as unknown as StorageQueryParameters,
         body: JSON.stringify(options),
         headers,
       },
       (err, data, resp) => {
-        this.storage.retryOptions.autoRetry = this.instanceRetryValue;
         if (err) {
           callback!(err, null, resp);
           return;
@@ -2533,14 +2531,16 @@ class File extends ServiceObject<File, FileMetadata> {
       typeof optionsOrCallback === 'object' ? {...optionsOrCallback} : {};
     cb = typeof optionsOrCallback === 'function' ? optionsOrCallback : cb;
 
-    const disableRetry = this.#shouldDisableRetryForMethod(
+    const disableRetry = this.shouldDisableAutoRetryConditionallyIdempotent_(
       this.methods.delete,
       AvailableServiceObjectMethods.delete,
       options,
     );
+    const reqOpts: DeleteOptions & {maxRetries?: number} = disableRetry
+      ? {...options, maxRetries: 0}
+      : options;
 
-    const deleteOptions = disableRetry ? {...options, maxRetries: 0} : options;
-    const promise = super.delete(deleteOptions);
+    const promise = super.delete(reqOpts);
 
     if (cb) {
       promise
@@ -3673,15 +3673,7 @@ class File extends ServiceObject<File, FileMetadata> {
         await gaxios.request({
           method: 'GET',
           url,
-          retryConfig: {
-            retry: this.storage.retryOptions.maxRetries,
-            noResponseRetries: this.storage.retryOptions.maxRetries,
-            maxRetryDelay: this.storage.retryOptions.maxRetryDelay,
-            retryDelayMultiplier:
-              this.storage.retryOptions.retryDelayMultiplier,
-            shouldRetry: this.storage.retryOptions.retryableErrorFn,
-            totalTimeout: this.storage.retryOptions.totalTimeout,
-          },
+          retryConfig: buildGaxiosRetryConfig(this.storage?.retryOptions),
         });
         cb(null, true);
       } catch (err: unknown) {
@@ -4036,13 +4028,11 @@ class File extends ServiceObject<File, FileMetadata> {
       throw err;
     }
 
-    if (
-      !this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(
-        options?.preconditionOpts,
-      )
-    ) {
-      this.storage.retryOptions.autoRetry = false;
-    }
+    const maxRetries = !this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(
+      options?.preconditionOpts,
+    )
+      ? 0
+      : undefined;
     const query = {} as MoveFileAtomicQuery;
     if (options.userProject !== undefined) {
       query.userProject = options.userProject;
@@ -4057,11 +4047,11 @@ class File extends ServiceObject<File, FileMetadata> {
       {
         method: 'POST',
         url: `/storage/v1/b/${this.bucket.name}/o/${encodedSourceName}/moveTo/o/${encodedDestName}`,
+        ...(maxRetries !== undefined ? {maxRetries} : {}),
         queryParameters: query as StorageQueryParameters,
         body: JSON.stringify(options),
       },
       (err, data, resp) => {
-        this.storage.retryOptions.autoRetry = this.instanceRetryValue;
         if (err) {
           callback!(err, null, resp);
           return;
@@ -4566,72 +4556,71 @@ class File extends ServiceObject<File, FileMetadata> {
       Buffer.isBuffer(data) ||
       data instanceof Uint8Array ||
       typeof data === 'function';
+    // For resumable uploads (`resumable !== false`), Upload handles its own
+    // session/chunk retries; only let outer AsyncRetry retry replayable simple uploads.
     const outerRetries =
       allowRetry && isSimpleUpload && isReplayableData
         ? this.storage.retryOptions.maxRetries
         : 0;
     const innerMaxRetries =
       !allowRetry || (isSimpleUpload && isReplayableData) ? 0 : undefined;
-    const persistentInvocationId = randomUUID();
-    const returnValue = AsyncRetry(
-      async (bail: (err: Error) => void) => {
-        return new Promise<void>((resolve, reject) => {
-          const writable = this.createWriteStream({
-            ...options,
-            invocationId: persistentInvocationId,
-            ...(innerMaxRetries !== undefined
-              ? {maxRetries: innerMaxRetries}
-              : {}),
-          } as CreateWriteStreamOptionsInternal);
-
-          if (options.onUploadProgress) {
-            writable.on('progress', options.onUploadProgress);
-          }
-
-          const handleError = (err: GaxiosError | Error) => {
-            if (
-              Boolean(outerRetries) &&
-              this.storage.retryOptions.retryableErrorFn!(err as GaxiosError)
-            ) {
-              return reject(err);
-            }
-
-            return bail(err);
-          };
-
-          if (
-            typeof data === 'string' ||
-            Buffer.isBuffer(data) ||
-            data instanceof Uint8Array
-          ) {
-            writable
-              .on('error', handleError)
-              .on('finish', () => resolve())
-              .end(data);
-          } else {
-            pipeline(data, writable, err => {
-              if (err) {
-                if (typeof data !== 'function') {
-                  // Only PipelineSourceFunction can be retried. Async-iterables
-                  // and Readable streams can only be consumed once.
-                  return bail(err);
-                }
-
-                handleError(err);
-              } else {
-                resolve();
-              }
-            });
-          }
-        });
-      },
-      {
-        retries: outerRetries,
-        factor: this.storage.retryOptions.retryDelayMultiplier,
-        maxTimeout: this.storage.retryOptions.maxRetryDelay! * 1000, //convert to milliseconds
-        maxRetryTime: this.storage.retryOptions.totalTimeout! * 1000, //convert to milliseconds
-      },
+    const asyncRetryOptions = buildAsyncRetryOptions(
+      this.storage.retryOptions,
+      outerRetries,
     );
+    const persistentInvocationId = randomUUID();
+    const returnValue = AsyncRetry(async (bail: (err: Error) => void) => {
+      return new Promise<void>((resolve, reject) => {
+        const writable = this.createWriteStream({
+          ...options,
+          invocationId: persistentInvocationId,
+          ...(innerMaxRetries !== undefined
+            ? {maxRetries: innerMaxRetries}
+            : {}),
+        } as CreateWriteStreamOptionsInternal);
+
+        if (options.onUploadProgress) {
+          writable.on('progress', options.onUploadProgress);
+        }
+
+        const handleError = (err: GaxiosError | Error) => {
+          if (
+            Boolean(asyncRetryOptions.retries) &&
+            this.storage.retryOptions.autoRetry &&
+            this.storage.retryOptions.retryableErrorFn!(err as GaxiosError)
+          ) {
+            return reject(err);
+          }
+
+          return bail(err);
+        };
+
+        if (
+          typeof data === 'string' ||
+          Buffer.isBuffer(data) ||
+          data instanceof Uint8Array
+        ) {
+          writable
+            .on('error', handleError)
+            .on('finish', () => resolve())
+            .end(data);
+        } else {
+          pipeline(data, writable, err => {
+            if (err) {
+              if (typeof data !== 'function') {
+                // Only PipelineSourceFunction can be retried. Async-iterables
+                // and Readable streams can only be consumed once.
+                return bail(err);
+              }
+
+              handleError(err);
+            } else {
+              resolve();
+            }
+          });
+        }
+      });
+    }, asyncRetryOptions);
     if (!callback) {
       return returnValue;
     }
@@ -4675,7 +4664,7 @@ class File extends ServiceObject<File, FileMetadata> {
     const validationError = handleContextValidation(metadata.contexts, cb);
     if (validationError) return validationError;
 
-    const disableRetry = this.#shouldDisableRetryForMethod(
+    const disableRetry = this.shouldDisableAutoRetryConditionallyIdempotent_(
       this.methods.setMetadata,
       AvailableServiceObjectMethods.setMetadata,
       options,
@@ -4953,7 +4942,7 @@ class File extends ServiceObject<File, FileMetadata> {
       options.preconditionOpts,
     );
 
-    if (options.maxRetries !== undefined) {
+    if (typeof options.maxRetries === 'number') {
       reqOpts.maxRetries = options.maxRetries;
     }
 
@@ -5011,24 +5000,7 @@ class File extends ServiceObject<File, FileMetadata> {
     );
   }
 
-  disableAutoRetryConditionallyIdempotent_(
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    coreOpts: any,
-    methodType: AvailableServiceObjectMethods,
-    localPreconditionOptions?: PreconditionOptions,
-  ): void {
-    if (
-      this.#shouldDisableRetryForMethod(
-        coreOpts,
-        methodType,
-        localPreconditionOptions,
-      )
-    ) {
-      this.storage.retryOptions.autoRetry = false;
-    }
-  }
-
-  #shouldDisableRetryForMethod(
+  private shouldDisableAutoRetryConditionallyIdempotent_(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     coreOpts: any,
     methodType: AvailableServiceObjectMethods,
@@ -5064,6 +5036,23 @@ class File extends ServiceObject<File, FileMetadata> {
       this.instancePreconditionOpts?.[preconditionKey] === undefined &&
       localPreconditionOptions?.[preconditionKey] === undefined
     );
+  }
+
+  disableAutoRetryConditionallyIdempotent_(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    coreOpts: any,
+    methodType: AvailableServiceObjectMethods,
+    localPreconditionOptions?: PreconditionOptions,
+  ): void {
+    if (
+      this.shouldDisableAutoRetryConditionallyIdempotent_(
+        coreOpts,
+        methodType,
+        localPreconditionOptions,
+      )
+    ) {
+      this.storage.retryOptions.autoRetry = false;
+    }
   }
 
   private async getBufferFromReadable(readable: Readable): Promise<Buffer> {
