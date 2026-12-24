@@ -1026,4 +1026,40 @@ describe('ServiceObject', () => {
       process.off('unhandledRejection', onUnhandledRejection);
     }
   });
+
+  it('should forward maxRetries on req without leaking it into queryParameters in delete and setMetadata', async () => {
+    const makeRequestStub = sandbox
+      .stub()
+      .callsFake((_reqOpts, callback?: Function) => {
+        if (callback) {
+          callback(null, {}, {status: 200});
+          return Promise.resolve();
+        }
+        return Promise.resolve({data: {}, status: 200} as GaxiosResponse);
+      });
+    serviceObject.storageTransport.makeRequest = makeRequestStub;
+
+    await serviceObject.delete({
+      maxRetries: 0,
+      userProject: 'test-project',
+    } as SO.DeleteOptions);
+
+    const deleteReq = makeRequestStub.getCall(0).args[0];
+    assert.strictEqual(deleteReq.maxRetries, 0);
+    assert.strictEqual('maxRetries' in deleteReq.queryParameters, false);
+    assert.strictEqual(deleteReq.queryParameters.userProject, 'test-project');
+
+    await serviceObject.setMetadata({a: 'b'}, {
+      maxRetries: 0,
+      userProject: 'test-project',
+    } as SO.SetMetadataOptions);
+
+    const setMetadataReq = makeRequestStub.getCall(1).args[0];
+    assert.strictEqual(setMetadataReq.maxRetries, 0);
+    assert.strictEqual('maxRetries' in setMetadataReq.queryParameters, false);
+    assert.strictEqual(
+      setMetadataReq.queryParameters.userProject,
+      'test-project',
+    );
+  });
 });

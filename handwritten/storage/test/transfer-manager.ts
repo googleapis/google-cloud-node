@@ -1190,6 +1190,68 @@ describe('Transfer Manager', () => {
       assert.strictEqual(assertionMade, true);
     });
 
+    it('should support maxRetryDelay: 0 and treat totalTimeout: 0 as 0 retries in XMLMultiPartUploadHelper', async () => {
+      let calls = 0;
+      class FlakyAuthClient extends AuthClient {
+        async getAccessToken() {
+          return {token: '', res: undefined};
+        }
+
+        async getRequestHeaders(): Promise<Headers> {
+          return new Headers({});
+        }
+
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        async request(): Promise<any> {
+          calls++;
+          const err = new Error('transient 500') as GaxiosError;
+          err.status = 500;
+          throw err;
+        }
+      }
+
+      // maxRetryDelay: 0 must not throw "minTimeout is greater than maxTimeout"
+      const zeroDelayStorage = new Storage({
+        authClient: new FlakyAuthClient(),
+        retryOptions: {
+          autoRetry: true,
+          maxRetries: 2,
+          maxRetryDelay: 0,
+          totalTimeout: 600,
+          retryableErrorFn: (err: GaxiosError) => err.status === 500,
+        },
+      });
+      const zeroDelayTm = new TransferManager(
+        new Bucket(zeroDelayStorage, BUCKET_NAME),
+      );
+      await assert.rejects(
+        zeroDelayTm.uploadFileInChunks(filePath, {autoAbortFailure: false}),
+        /transient 500/,
+      );
+      assert.strictEqual(calls, 3);
+
+      // totalTimeout: 0 must perform 0 retries (not turn maxRetryTime: 0 into Infinity)
+      calls = 0;
+      const zeroTimeoutStorage = new Storage({
+        authClient: new FlakyAuthClient(),
+        retryOptions: {
+          autoRetry: true,
+          maxRetries: 3,
+          maxRetryDelay: 0,
+          totalTimeout: 0,
+          retryableErrorFn: (err: GaxiosError) => err.status === 500,
+        },
+      });
+      const zeroTimeoutTm = new TransferManager(
+        new Bucket(zeroTimeoutStorage, BUCKET_NAME),
+      );
+      await assert.rejects(
+        zeroTimeoutTm.uploadFileInChunks(filePath, {autoAbortFailure: false}),
+        /transient 500/,
+      );
+      assert.strictEqual(calls, 1);
+    });
+
     describe('URL construction and bucket name validation', () => {
       let authClient: GoogleAuth;
       let requestStub: sinon.SinonStub;
