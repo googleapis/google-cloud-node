@@ -13,7 +13,7 @@
 // limitations under the License.
 
 /**
- * Discovery Revision: 20260922
+ * Discovery Revision: 20261210
  */
 
 /**
@@ -326,7 +326,7 @@ declare namespace bigquery {
   };
 
   /**
-   * Arrow RecordBatch. This feature is not yet available.
+   * Arrow RecordBatch. [Preview](https://cloud.google.com/products/#product-launch-stages)
    */
   type IArrowRecordBatch = {
     /**
@@ -336,7 +336,7 @@ declare namespace bigquery {
   };
 
   /**
-   * Arrow schema as specified in https://arrow.apache.org/docs/python/api/datatypes.html and serialized to bytes using IPC: https://arrow.apache.org/docs/format/Columnar.html#serialization-and-interprocess-communication-ipc See code samples on how this message can be deserialized. This feature is not yet available.
+   * Arrow schema as specified in https://arrow.apache.org/docs/python/api/datatypes.html and serialized to bytes using IPC: https://arrow.apache.org/docs/format/Columnar.html#serialization-and-interprocess-communication-ipc See code samples on how this message can be deserialized. [Preview](https://cloud.google.com/products/#product-launch-stages)
    */
   type IArrowSchema = {
     /**
@@ -346,7 +346,7 @@ declare namespace bigquery {
   };
 
   /**
-   * Contains options specific to Arrow Serialization. This feature is not yet available.
+   * Contains options specific to Arrow Serialization. [Preview](https://cloud.google.com/products/#product-launch-stages)
    */
   type IArrowSerializationOptions = {
     /**
@@ -474,6 +474,11 @@ declare namespace bigquery {
      */
     fileFormat?: 'FILE_FORMAT_UNSPECIFIED' | 'PARQUET';
     /**
+     * Optional. The type of Metadata Export for BigLake Managed Tables.
+     */
+    metadataExportMode?:
+      'METADATA_EXPORT_MODE_UNSPECIFIED' | 'ASYNC' | 'MANUAL';
+    /**
      * Optional. The fully qualified location prefix of the external folder where table data is stored. The '*' wildcard character is not allowed. The URI should be in the format `gs://bucket/path_to_table/`
      */
     storageUri?: string;
@@ -481,6 +486,10 @@ declare namespace bigquery {
      * Optional. The table format the metadata only snapshots are stored in.
      */
     tableFormat?: 'TABLE_FORMAT_UNSPECIFIED' | 'ICEBERG';
+    /**
+     * Optional. The format version of the table. ICEBERG supported format versions: "2" (Default), "3".
+     */
+    tableFormatVersion?: string;
   };
 
   type IBigQueryModelTraining = {
@@ -1071,6 +1080,10 @@ declare namespace bigquery {
      */
     externalDatasetReference?: IExternalDatasetReference;
     /**
+     * Optional. The failover reservation associated with the dataset, in regionless format. For example, `{admin_project}.{failover_reservation}`. To learn about failover reservations, see [Managed disaster recovery overview](https://cloud.google.com/bigquery/docs/managed-disaster-recovery#overview).
+     */
+    failoverReservationId?: string;
+    /**
      * Optional. A descriptive name for the dataset.
      */
     friendlyName?: string;
@@ -1110,6 +1123,10 @@ declare namespace bigquery {
      * Optional. Defines the time travel window in hours. The value can be from 48 to 168 hours (2 to 7 days). The default value is 168 hours if this is not set.
      */
     maxTimeTravelHours?: string;
+    /**
+     * Optional. The list of replicas in a cross region replicated or disaster recovery dataset.
+     */
+    replicas?: Array<IReplica>;
     /**
      * Optional. The [tags](https://cloud.google.com/bigquery/docs/tags) attached to this dataset. Tag keys are globally unique. Tag key is expected to be in the namespaced format, for example "123456789012/environment" where 123456789012 is the ID of the parent organization or project resource for this tag key. Tag value is expected to be the short name, for example "Production". See [Tag definitions](https://cloud.google.com/iam/docs/tags-access-control#definitions) for more details.
      */
@@ -1392,6 +1409,37 @@ declare namespace bigquery {
      * Optional. Describes the Cloud KMS encryption key that will be used to protect destination BigQuery table. The BigQuery Service Account associated with your project requires access to this encryption key.
      */
     kmsKeyName?: string;
+  };
+
+  /**
+   * GenAi stats for a single model endpoint and traffic type.
+   */
+  type IEndpointGenAiStats = {
+    /**
+     * List of modalities that were cached in the request input. There will be one ModalityTokenCount per modality and hence cache_tokens_details will be at most size N where N is the number of supported modalities.
+     */
+    cacheTokensDetails?: Array<IModalityTokenCount>;
+    /**
+     * List of modalities that were returned in the response. There will be one ModalityTokenCount per modality and hence candidates_tokens_details will be at most size N where N is the number of supported modalities.
+     */
+    candidatesTokensDetails?: Array<IModalityTokenCount>;
+    /**
+     * Name of model endpoint that returns token information. e.g. gemini-2.0-flash, text-embedding-004, etc
+     */
+    endpoint?: string;
+    /**
+     * List of modalities that were processed in the request input. There will be one ModalityTokenCount per modality and hence prompt_tokens_details will be at most size N where N is the number of supported modalities.
+     */
+    promptTokensDetails?: Array<IModalityTokenCount>;
+    /**
+     * Total number of tokens present in thoughts output.
+     */
+    thoughtsTokenCount?: string;
+    /**
+     * Traffic type. This shows whether a request consumes Pay-As-You-Go or Provisioned Throughput quota.
+     */
+    trafficType?:
+      'TRAFFIC_TYPE_UNSPECIFIED' | 'ON_DEMAND' | 'PROVISIONED_THROUGHPUT';
   };
 
   /**
@@ -2023,6 +2071,10 @@ declare namespace bigquery {
    */
   type IGenAiStats = {
     /**
+     * List of GenAiStats for the query job. Each item in the list represents the token consumption for each model endpoint and traffic type that the query was inferencing against. We only reports up to 50 items.
+     */
+    endpointStats?: Array<IEndpointGenAiStats>;
+    /**
      * Job level error stats across all GenAi functions
      */
     errorStats?: IGenAiErrorStats;
@@ -2486,6 +2538,24 @@ declare namespace bigquery {
   };
 
   /**
+   *  Information about a package installed in the routine execution environment.
+   */
+  type IInstalledPackage = {
+    /**
+     * Output only. The name of the installed package.
+     */
+    name?: string;
+    /**
+     * Output only. The source repository from which this package was installed. Populated only when the package was installed from an additional package repository. E.g. 'https://my-region-python.pkg.dev/my-project/my-repo/simple'
+     */
+    sourceRepository?: string;
+    /**
+     * Output only. The version of the installed package.
+     */
+    version?: string;
+  };
+
+  /**
    * An array of int.
    */
   type IIntArray = {
@@ -2721,6 +2791,10 @@ declare namespace bigquery {
      * Optional. Whether to print out a header row in the results. Default is true. Not applicable when extracting models.
      */
     printHeader?: boolean;
+    /**
+     * Optional. Input only. Request-scoped, key-value parameters supplied by a trusted backend and evaluated by the [`SECURE_CONTEXT` SQL function](https://cloud.google.com/bigquery/docs/reference/standard-sql/security_functions#secure_context) during extract jobs on tables with row-level access policies. Only trusted backends should populate this field after authenticating the caller on the server. Don't let untrusted clients or AI agents directly supply or modify these parameter values. This field is omitted from `Job` responses (`jobs.get`, `jobs.list`, and `jobs.insert`) and `INFORMATION_SCHEMA.JOBS*` views. Parameter keys and values are recorded in Cloud Audit Logs Data Access logs in the `secureContextValues` field. Values might be truncated if the log entry exceeds audit log size limits.
+     */
+    secureContext?: ISecureContext;
     /**
      * A reference to the model being exported.
      */
@@ -3011,7 +3085,7 @@ declare namespace bigquery {
      */
     scriptOptions?: IScriptOptions;
     /**
-     * Optional. A set of key-value pairs representing the secure context. This can be used to pass sensitive or context-specific information. They can be retrieved via the SECURE_CONTEXT() function and used to modify the run-time behavior of a query.
+     * Optional. Input only. Request-scoped, key-value parameters supplied by a trusted backend and evaluated by the [`SECURE_CONTEXT` SQL function](https://cloud.google.com/bigquery/docs/reference/standard-sql/security_functions#secure_context). Only trusted backends should populate this field after authenticating the caller on the server. Don't let untrusted clients or AI agents directly supply or modify these parameter values. This field is omitted from `Job` responses (`jobs.get`, `jobs.list`, and `jobs.insert`), `INFORMATION_SCHEMA.JOBS*` views, and query execution plans. Parameter keys and values are recorded in Cloud Audit Logs Data Access logs in the `secureContextValues` field. Values might be truncated if the log entry exceeds audit log size limits. When creating a session (`create_session` is `true`), this field is bound once at session creation and remains immutable for the lifetime of the session. Setting this field on subsequent requests in the same session returns an error.
      */
     secureContext?: ISecureContext;
     /**
@@ -3073,6 +3147,10 @@ declare namespace bigquery {
      */
     operationType?:
       'OPERATION_TYPE_UNSPECIFIED' | 'COPY' | 'SNAPSHOT' | 'RESTORE' | 'CLONE';
+    /**
+     * Optional. Optional. Indicates whether to recover a table from fail-safe storage when copying from a source table with a time-travel decorator (`table@`). Only supported for single-region `COPY` operations (`operation_type` is `COPY` or `OPERATION_TYPE_UNSPECIFIED`).
+     */
+    recoverFromFailsafeStorage?: boolean;
     /**
      * [Pick one] Source table to copy.
      */
@@ -3468,6 +3546,10 @@ declare namespace bigquery {
      */
     schema?: ITableSchema;
     /**
+     * Output only. Search indexing specific statistics.
+     */
+    searchIndexingStats?: ISearchIndexingStats;
+    /**
      * Output only. Search query specific statistics.
      */
     searchStatistics?: ISearchStatistics;
@@ -3515,6 +3597,10 @@ declare namespace bigquery {
      * Output only. GoogleSQL only: list of undeclared query parameters detected during a dry run validation.
      */
     undeclaredQueryParameters?: Array<IQueryParameter>;
+    /**
+     * Output only. Vector Search indexing specific statistics.
+     */
+    vectorSearchIndexingStats?: IVectorSearchIndexingStats;
     /**
      * Output only. Vector Search query specific statistics.
      */
@@ -3903,6 +3989,26 @@ declare namespace bigquery {
      */
     trainingType?:
       'TRAINING_TYPE_UNSPECIFIED' | 'SINGLE_TRAINING' | 'HPARAM_TUNING';
+  };
+
+  /**
+   * Modality token count for a single modality.
+   */
+  type IModalityTokenCount = {
+    /**
+     * The modality associated with this token count.
+     */
+    modality?:
+      | 'MODALITY_UNSPECIFIED'
+      | 'TEXT'
+      | 'IMAGE'
+      | 'VIDEO'
+      | 'AUDIO'
+      | 'DOCUMENT';
+    /**
+     * Number of tokens.
+     */
+    tokenCount?: string;
   };
 
   type IModel = {
@@ -4323,9 +4429,17 @@ declare namespace bigquery {
    */
   type IPythonOptions = {
     /**
+     * Optional. Fully qualified name of the connection whose service account will be used to authenticate to private package repositories during build-time. Format: "projects/{project_id}/locations/{location_id}/connections/{connection_id}"
+     */
+    buildConnection?: string;
+    /**
      * Required. The name of the function defined in Python code as the entry point when the Python UDF is invoked.
      */
     entryPoint?: string;
+    /**
+     * Optional. The list of additional package repositories to search when resolving Python packages. These repositories are searched in addition to the default public PyPI. Only repositories hosted in Artifact Registry (.pkg.dev) are supported. Only pre-compiled Wheel (.whl) packages are supported from these repositories. E.g. ['https://my-region-python.pkg.dev/my-project/my-repo/simple']
+     */
+    extraPackageRepositories?: Array<string>;
     /**
      * Optional. A list of Python package names along with versions to be installed. Example: ["pandas>=2.1", "google-cloud-translate==3.11"]. For more information, see [Use third-party packages](https://cloud.google.com/bigquery/docs/user-defined-functions-python#third-party-packages).
      */
@@ -4509,7 +4623,7 @@ declare namespace bigquery {
      */
     queryParameters?: Array<IQueryParameter>;
     /**
-     * Optional. The query results format. If the value is anything other than `STRUCT_ENCODING` or unspecified: * The schema of the results will be provided in `QueryResponse.results_schema` field. * The results of the first page will be provided in `QueryResponse.results` field. * The `QueryResponse.rows` will not be populated. * The `QueryResponse.schema` for `QueryResponse.rows` will also not be populated since it is the schema of the `QueryResponse.rows`. This feature is not yet available.
+     * Optional. The query results format. If the value is anything other than `STRUCT_ENCODING` or unspecified: * The schema of the results is provided in the `QueryResponse.results_schema` field. * The results of the first page are provided in the `QueryResponse.results` field. * The `QueryResponse.rows` is not populated. * The `QueryResponse.schema` for `QueryResponse.rows` is not populated since it is the schema of the `QueryResponse.rows`. [Preview](https://cloud.google.com/products/#product-launch-stages)
      */
     queryResultsFormat?:
       'QUERY_RESULTS_FORMAT_UNSPECIFIED' | 'STRUCT_ENCODING' | 'ARROW';
@@ -4522,7 +4636,7 @@ declare namespace bigquery {
      */
     reservation?: string;
     /**
-     * Optional. A set of key-value pairs representing the secure context. This can be used to pass sensitive or context-specific information. They can be retrieved via the SECURE_CONTEXT() function and used to modify the run-time behavior of a query.
+     * Optional. Request-scoped, key-value parameters supplied by a trusted backend and evaluated by the [`SECURE_CONTEXT` SQL function](https://cloud.google.com/bigquery/docs/reference/standard-sql/security_functions#secure_context). Only trusted backends should populate this field after authenticating the caller on the server. Don't let untrusted clients or AI agents directly supply or modify these parameter values. This field is input-only and is omitted from subsequent `Job` responses (`jobs.get` and `jobs.list`), `INFORMATION_SCHEMA.JOBS*` views, and query execution plans. Parameter keys and values are recorded in Cloud Audit Logs Data Access logs in the `secureContextValues` field. Values might be truncated if the log entry exceeds audit log size limits. When creating a session (`create_session` is `true`), this field is bound once at session creation and remains immutable for the lifetime of the session. Setting this field on subsequent requests in the same session returns an error.
      */
     secureContext?: ISecureContext;
     /**
@@ -4597,7 +4711,7 @@ declare namespace bigquery {
      */
     numDmlAffectedRows?: string;
     /**
-     * Output only. The number of rows out of `total_rows` returned in this response. This feature is not yet available.
+     * Output only. The number of rows out of `total_rows` returned in this response. [Preview](https://cloud.google.com/products/#product-launch-stages)
      */
     pageRowCount?: string;
     /**
@@ -4823,6 +4937,78 @@ declare namespace bigquery {
     speechRecognizer?: string;
   };
 
+  /**
+   * The replica metadata of the dataset. If the dataset has two or more replicas, it's considered a cross-region replicated (CRR) dataset.
+   */
+  type IReplica = {
+    /**
+     * Output only. The time when the backfill was completed and the replica is ready to use.
+     */
+    backfillCompletionTime?: string;
+    /**
+     * Output only. The timestamp when the replica was created. For any dataset's first replica, this matches the dataset's `creation_time`.
+     */
+    creationTime?: string;
+    /**
+     * Output only. The failover reservation resource name for the replica's region if this replica is used for disaster recovery (DR). Fully-qualified format, for example: "projects/{project}/locations/{location}/reservations/{reservation}". The location portion of the format is uppercase if "US" or "EU", otherwise a lowercase cloud region like "asia-northeast1".
+     */
+    failoverReservationUri?: string;
+    /**
+     * Required. The user-visible string identifier for this dataset replica. For example, `us-east4-replica`.
+     */
+    id?: string;
+    /**
+     * Required. The logical BigQuery region where this replica is located. This is uppercase if "US" or "EU", otherwise a lowercase cloud region like "asia-northeast1". For more information, see [Dataset locations](https://cloud.google.com/bigquery/docs/locations).
+     */
+    location?: string;
+    /**
+     * Output only. After a new primary assignment is made, this is the time that the dataset's data has been fully replicated to the replica, and after which the system uses current reads in the new primary replica.
+     */
+    primaryAssignmentCompletionTime?: string;
+    /**
+     * Output only. The time at which the replica was assigned primary. Only one replica has this field populated at any point.
+     */
+    primaryAssignmentTime?: string;
+    /**
+     * Optional. Contains modification options for the replica, such as setting a Cloud KMS key.
+     */
+    replicaOptions?: IReplicaOptions;
+    /**
+     * Output only. The current replication state of the replica.
+     */
+    replicaState?:
+      | 'REPLICA_STATE_UNSPECIFIED'
+      | 'PRIMARY'
+      | 'SECONDARY'
+      | 'ASSIGNED_PRIMARY'
+      | 'PREVIOUSLY_ASSIGNED_PRIMARY'
+      | 'BACKFILLING';
+  };
+
+  /**
+   * Options set by the user when creating the replica. These include region-specific dataset values, for example default KMS key name. When a resource is replicated, the destination region's replica contains values that should be overwritten in the destination region.
+   */
+  type IReplicaOptions = {
+    /**
+     * Optional. The default Cloud KMS encryption key resource name for the replica.
+     */
+    defaultKmsKeyName?: string;
+  };
+
+  /**
+   * Output-only policy member strings of a Google Cloud resource's built-in identity.
+   */
+  type IResourcePolicyMember = {
+    /**
+     * Output only. IAM policy binding member referring to a Google Cloud resource by user-assigned name (https://google.aip.dev/122). If a resource is deleted and recreated with the same name, the binding will be applicable to the new resource. Example: `principal://parametermanager.googleapis.com/projects/12345/name/locations/us-central1-a/parameters/my-parameter`
+     */
+    iamPolicyNamePrincipal?: string;
+    /**
+     * Output only. IAM policy binding member referring to a Google Cloud resource by system-assigned unique identifier (https://google.aip.dev/148#uid). If a resource is deleted and recreated with the same name, the binding will not be applicable to the new resource Example: `principal://parametermanager.googleapis.com/projects/12345/uid/locations/us-central1-a/parameters/a918fed5`
+     */
+    iamPolicyUidPrincipal?: string;
+  };
+
   type IRestrictionConfig = {
     /**
      * Output only. Specifies the type of dataset/table restriction.
@@ -4957,6 +5143,10 @@ declare namespace bigquery {
      * Output only. The size of the image in bytes. Populated only after the build succeeds.
      */
     imageSizeBytes?: string;
+    /**
+     * Output only. The list of installed packages in the routine's execution environment. Populated only after the build succeeds.
+     */
+    installedPackages?: Array<IInstalledPackage>;
   };
 
   /**
@@ -5117,6 +5307,20 @@ declare namespace bigquery {
   };
 
   /**
+   * Statistics for a search indexing job. Populated as part of JobStatistics2.
+   */
+  type ISearchIndexingStats = {
+    /**
+     * Output only. The base table for which the search index is being created or refreshed.
+     */
+    baseTable?: ITableReference;
+    /**
+     * Output only. The name of the search index.
+     */
+    indexName?: string;
+  };
+
+  /**
    * Statistics for a search query. Populated as part of JobStatistics2.
    */
   type ISearchStatistics = {
@@ -5139,11 +5343,11 @@ declare namespace bigquery {
   };
 
   /**
-   * A set of key-value pairs representing the secure context.
+   * Request-scoped, key-value parameters supplied by a trusted backend such as application middleware or a proxy and evaluated by the `SECURE_CONTEXT` SQL function. Only trusted backends should populate `SecureContext`: authenticate the end user or agent and bind parameter values deterministically on the trusted server before sending the request. Don't let untrusted clients or AI agents directly supply or modify these parameter values. For defense in depth, `SecureContext` is input-only and is omitted from `Job` responses (`jobs.get`, `jobs.list`, and `jobs.insert`), `INFORMATION_SCHEMA.JOBS*` views, and query execution plans. Parameter keys and values are recorded in Cloud Audit Logs Data Access logs in the `secureContextValues` field. Values might be truncated if the log entry exceeds audit log size limits.
    */
   type ISecureContext = {
     /**
-     * Optional. A set of key-value pairs representing the secure parameter values. They can be retrieved via the SECURE_CONTEXT() function and used to modify the run-time behavior of a query.
+     * Optional. Key-value map of secure context parameters. Keys must be 1 to 127 characters long and match `^a-zA-Z_*$`. Values must be JSON strings (`STRING`), up to 1 MiB (1,048,576 UTF-8 bytes) per value. A single instance of `SecureContext` supports up to 10,000 entries and 10 MiB (10,485,760 bytes) of total value size, subject to the API request size limit.
      */
     secureParameterEntries?: {[key: string]: any};
   };
@@ -5691,6 +5895,10 @@ declare namespace bigquery {
      * Optional. The partition information for all table formats, including managed partitioned tables, hive partitioned tables, iceberg partitioned, and metastore partitioned tables. This field is only populated for metastore partitioned tables. For other table formats, this is an output only field.
      */
     partitionDefinition?: IPartitioningDefinition;
+    /**
+     * Output only. Contains the resource identity token of the view that users can use to include in their policy bindings for authorization. This should be set only for views.
+     */
+    policyMember?: IResourcePolicyMember;
     /**
      * If specified, configures range partitioning for this table.
      */
@@ -6933,6 +7141,20 @@ declare namespace bigquery {
   };
 
   /**
+   * Statistics for a vector search indexing job. Populated as part of JobStatistics2.
+   */
+  type IVectorSearchIndexingStats = {
+    /**
+     * Output only. The base table for which the vector index is being created or refreshed.
+     */
+    baseTable?: ITableReference;
+    /**
+     * Output only. The name of the vector index.
+     */
+    indexName?: string;
+  };
+
+  /**
    * Statistics for a vector search query. Populated as part of JobStatistics2.
    */
   type IVectorSearchStatistics = {
@@ -7006,7 +7228,13 @@ declare namespace bigquery {
       /**
        * Optional. Specifies the view that determines which dataset information is returned. By default, metadata and ACL information are returned.
        */
-      datasetView?: 'DATASET_VIEW_UNSPECIFIED' | 'METADATA' | 'ACL' | 'FULL';
+      datasetView?:
+        | 'DATASET_VIEW_UNSPECIFIED'
+        | 'METADATA'
+        | 'ACL'
+        | 'FULL'
+        | 'BASIC'
+        | 'BASIC_REPLICA_METADATA_VIEW';
     };
 
     /**
