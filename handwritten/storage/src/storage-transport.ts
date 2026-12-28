@@ -735,11 +735,22 @@ function attachEarlyMultipartListeners(multipart: unknown): {
       if (stream.errored) {
         recordPartError(stream.errored);
         // A same-tick `stream.destroy(err)` sets `stream.errored` synchronously
-        // and emits `'error'` on `nextTick`; attach a listener (cleaned up in
-        // `finally`) so it cannot surface as an unhandled `'error'` event.
-        stream.on('error', onError);
+        // and emits `'error'` on `nextTick`; attach a one-shot listener and
+        // defer removal via `process.nextTick` if `'error'` has not fired yet
+        // so fast/cached requests never emit an unhandled `'error'` event.
+        let errorFired = false;
+        const onPreErrored = (err: unknown) => {
+          errorFired = true;
+          onError(err);
+        };
+        stream.once('error', onPreErrored);
         cleanupFns.push(() => {
-          stream.removeListener('error', onError);
+          if (errorFired) {
+            return;
+          }
+          process.nextTick(() => {
+            stream.removeListener('error', onPreErrored);
+          });
         });
         continue;
       }

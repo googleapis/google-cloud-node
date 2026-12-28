@@ -2979,27 +2979,74 @@ describe('Storage Transport', () => {
       assert.strictEqual(premStub.called, false);
       assertListenersRemoved(prematureCloseLegacy, premReq.addedListeners);
 
-      // 5. Same-tick stream.destroy(err) before makeRequest does not emit unhandled 'error' during pre-request awaits.
+      // 5. Same-tick stream.destroy(err) before makeRequest does not emit unhandled 'error'
+      // on either cached (fast) or delayed transports, and deferred cleanup removes listeners
+      // even when the stream already emitted 'error' on an earlier tick.
       const {requestStub: sameTickStub, delayedTransport: sameTickTransport} =
         createDelayedTransport();
-      const sameTickErr = new Error('same-tick destroy boom');
-      const preErroredStream = new PassThrough();
-      preErroredStream.destroy(sameTickErr);
-      let sameTickPromise!: Promise<GaxiosResponse<unknown>>;
-      const sameTickListeners = captureAddedListeners(
-        preErroredStream,
+      const cachedNoAuthTransport = new StorageTransport({
+        apiEndpoint: baseUrl,
+        baseUrl,
+        customEndpoint: true,
+        projectId: 'project-id',
+        retryOptions: {
+          maxRetries: 3,
+          retryableErrorFn: RETRYABLE_ERR_FN_DEFAULT,
+        },
+        scopes: ['https://www.googleapis.com/auth/cloud-platform'],
+        packageJson: {name: 'test-package', version: '1.0.0'},
+      });
+      const cachedNoAuthSpy = sandbox.spy(
+        cachedNoAuthTransport.gaxiosInstance,
+        'request',
+      );
+      for (const [target, stub] of [
+        [transport, authClientStub.request as sinon.SinonStub],
+        [cachedNoAuthTransport, cachedNoAuthSpy],
+        [sameTickTransport, sameTickStub],
+      ] as const) {
+        const sameTickErr = new Error('same-tick destroy boom');
+        const preErroredStream = new PassThrough();
+        preErroredStream.destroy(sameTickErr);
+        let sameTickPromise!: Promise<GaxiosResponse<unknown>>;
+        const sameTickListeners = captureAddedListeners(
+          preErroredStream,
+          ['error'],
+          () => {
+            sameTickPromise = target.makeRequest({
+              url: '/upload',
+              method: 'POST',
+              multipart: multipartParts(preErroredStream),
+            });
+          },
+        );
+        await assert.rejects(sameTickPromise, err => err === sameTickErr);
+        await new Promise(resolve => setImmediate(resolve));
+        assert.strictEqual(stub.called, false);
+        assertListenersRemoved(preErroredStream, sameTickListeners);
+      }
+
+      // Stream destroyed on an earlier tick (so 'error' won't fire again) still cleans up via nextTick.
+      const priorTickErr = new Error('prior-tick destroy boom');
+      const priorErroredStream = new PassThrough();
+      priorErroredStream.once('error', () => {});
+      priorErroredStream.destroy(priorTickErr);
+      await new Promise(resolve => setImmediate(resolve));
+      let priorTickPromise!: Promise<GaxiosResponse<unknown>>;
+      const priorTickListeners = captureAddedListeners(
+        priorErroredStream,
         ['error'],
         () => {
-          sameTickPromise = sameTickTransport.makeRequest({
+          priorTickPromise = transport.makeRequest({
             url: '/upload',
             method: 'POST',
-            multipart: multipartParts(preErroredStream),
+            multipart: multipartParts(priorErroredStream),
           });
         },
       );
-      await assert.rejects(sameTickPromise, err => err === sameTickErr);
-      assert.strictEqual(sameTickStub.called, false);
-      assertListenersRemoved(preErroredStream, sameTickListeners);
+      await assert.rejects(priorTickPromise, err => err === priorTickErr);
+      await new Promise(resolve => setImmediate(resolve));
+      assertListenersRemoved(priorErroredStream, priorTickListeners);
     });
 
     it('should disable gaxios retries on stream bodies while preserving hasPrecondition and setting byte-mode Readable', async () => {
