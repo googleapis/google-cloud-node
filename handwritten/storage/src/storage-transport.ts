@@ -79,12 +79,67 @@ export interface StorageRequestOptions extends GaxiosOptions {
   explicitRetryConditional?: boolean;
 }
 
+const DEFAULT_PROJECT_ID_TOKEN = '{{projectId}}';
+const ENCODED_PROJECT_ID_TOKEN = encodeURIComponent(DEFAULT_PROJECT_ID_TOKEN);
+const MISSING_PROJECT_ID_ERROR =
+  'A projectId is required to resolve the {{projectId}} placeholder in this request.';
+
+function hasProjectIdToken(value: unknown): boolean {
+  return typeof value === 'string'
+    ? value.includes(DEFAULT_PROJECT_ID_TOKEN)
+    : Array.isArray(value) && value.some(hasProjectIdToken);
+}
+
+function replaceProjectIdToken(value: unknown, projectId: string): unknown {
+  if (typeof value === 'string') {
+    return value.includes(DEFAULT_PROJECT_ID_TOKEN)
+      ? value.split(DEFAULT_PROJECT_ID_TOKEN).join(projectId)
+      : value;
+  }
+  return Array.isArray(value)
+    ? value.map(item => replaceProjectIdToken(item, projectId))
+    : value;
+}
+
+function stripOrRejectParamToken(value: unknown): {
+  remove: boolean;
+  value?: unknown;
+} {
+  if (value === DEFAULT_PROJECT_ID_TOKEN) {
+    return {remove: true};
+  }
+  if (typeof value === 'string') {
+    if (value.includes(DEFAULT_PROJECT_ID_TOKEN)) {
+      throw new Error(MISSING_PROJECT_ID_ERROR);
+    }
+    return {remove: false, value};
+  }
+  if (Array.isArray(value)) {
+    const filtered = value.filter(item => {
+      if (
+        typeof item === 'string' &&
+        item.includes(DEFAULT_PROJECT_ID_TOKEN) &&
+        item !== DEFAULT_PROJECT_ID_TOKEN
+      ) {
+        throw new Error(MISSING_PROJECT_ID_ERROR);
+      }
+      return item !== DEFAULT_PROJECT_ID_TOKEN;
+    });
+    return filtered.length === 0
+      ? {remove: true}
+      : {remove: false, value: filtered};
+  }
+  return {remove: false, value};
+}
+
 interface TransportParameters extends Omit<GoogleAuthOptions, 'authClient'> {
   apiEndpoint: string;
   authClient?: GoogleAuth | AuthClient;
   baseUrl: string;
+  customEndpoint?: boolean;
   email?: string;
   packageJson: PackageJson;
+  projectIdRequired?: boolean;
   retryOptions: RetryOptions;
   scopes: string | string[];
   timeout?: number;
@@ -260,7 +315,9 @@ export class StorageTransport {
   private baseUrl: string;
   private timeout?: number;
   private projectId?: string;
-  private useAuthWithCustomEndpoint?: boolean;
+  private projectIdRequired: boolean;
+  private customEndpoint: boolean;
+  private useAuthWithCustomEndpoint: boolean;
   gaxiosInstance: Gaxios;
   private sharedInterceptors?: GaxiosInterceptor<GaxiosOptionsPrepared>[];
   private universeDomain: string;
@@ -274,15 +331,17 @@ export class StorageTransport {
     if (options.authClient instanceof GoogleAuth) {
       this.authClient = options.authClient;
     } else {
-      this.authClient = new GoogleAuth(
-        buildGoogleAuthOptions(
-          {
-            ...options,
-            authClient: options.authClient,
-          },
-          configuredUniverse,
-        ),
+      const authOptions = buildGoogleAuthOptions(
+        {
+          ...options,
+          authClient: options.authClient,
+        },
+        configuredUniverse,
       );
+      if (authOptions.projectId === DEFAULT_PROJECT_ID_TOKEN) {
+        delete authOptions.projectId;
+      }
+      this.authClient = new GoogleAuth(authOptions);
     }
     this.providedUserAgent = options.userAgent;
     this.packageJson = getPackageJSON();
@@ -316,8 +375,13 @@ export class StorageTransport {
     }
     this.baseUrl = options.baseUrl;
     this.timeout = options.timeout;
-    this.projectId = options.projectId;
-    this.useAuthWithCustomEndpoint = options.useAuthWithCustomEndpoint;
+    this.projectId =
+      options.projectId === DEFAULT_PROJECT_ID_TOKEN
+        ? undefined
+        : options.projectId;
+    this.projectIdRequired = options.projectIdRequired !== false;
+    this.customEndpoint = Boolean(options.customEndpoint);
+    this.useAuthWithCustomEndpoint = Boolean(options.useAuthWithCustomEndpoint);
   }
 
   /**
@@ -380,7 +444,7 @@ export class StorageTransport {
     let retryCount = 0;
     const retryConfig = buildGaxiosRetryConfig(
       this.retryOptions,
-      reqOpts.maxRetries,
+      reqOpts.retry === false ? 0 : reqOpts.maxRetries,
     );
     const baseShouldRetry = retryConfig.shouldRetry;
     if (baseShouldRetry) {
@@ -398,22 +462,29 @@ export class StorageTransport {
     const isRetryAlways =
       this.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryAlways;
 
-    const urlString = reqOpts.url?.toString() || '';
-    const isAbsolute = this.#isValidUrl(urlString);
-    const normalizedUrl =
-      !isAbsolute && !urlString.startsWith('/') ? `/${urlString}` : urlString;
-    assertNoDotPathSegments(normalizedUrl, isAbsolute);
+    const rawUrl = reqOpts.url?.toString() || '';
+    const isRawAbsolute = this.#isValidUrl(rawUrl);
+    const rawNormalizedUrl =
+      !isRawAbsolute && !rawUrl.startsWith('/') ? `/${rawUrl}` : rawUrl;
+    assertNoDotPathSegments(rawNormalizedUrl, isRawAbsolute);
 
-    await assertUniverseDomain(this.authClient, this.universeDomain);
-
-    // Project ID Resolution
-    if (!this.projectId) {
-      this.projectId =
-        reqOpts.projectId || (await this.authClient.getProjectId());
+    const useAuth = !this.customEndpoint || this.useAuthWithCustomEndpoint;
+    if (useAuth) {
+      await assertUniverseDomain(this.authClient, this.universeDomain);
     }
 
-    if (reqOpts.queryParameters && 'project' in reqOpts.queryParameters) {
-      reqOpts.queryParameters.project = this.projectId;
+    const {urlString, queryParameters} = await this.#resolveProjectId(
+      reqOpts,
+      rawUrl,
+      useAuth,
+    );
+    let isAbsolute = isRawAbsolute;
+    let normalizedUrl = rawNormalizedUrl;
+    if (urlString !== rawUrl) {
+      isAbsolute = this.#isValidUrl(urlString);
+      normalizedUrl =
+        !isAbsolute && !urlString.startsWith('/') ? `/${urlString}` : urlString;
+      assertNoDotPathSegments(normalizedUrl, isAbsolute);
     }
 
     if (reqOpts.multipart && Array.isArray(reqOpts.multipart)) {
@@ -494,8 +565,21 @@ export class StorageTransport {
 
     // Interceptor Management
     const requestGaxiosInstance = reqOpts.interceptors
-      ? new Gaxios()
+      ? new Gaxios({...this.gaxiosInstance.defaults})
       : this.gaxiosInstance;
+
+    if (reqOpts.interceptors) {
+      for (const inter of this.gaxiosInstance.interceptors.request.values()) {
+        if (inter && !requestGaxiosInstance.interceptors.request.has(inter)) {
+          requestGaxiosInstance.interceptors.request.add(inter);
+        }
+      }
+      for (const inter of this.gaxiosInstance.interceptors.response.values()) {
+        if (inter && !requestGaxiosInstance.interceptors.response.has(inter)) {
+          requestGaxiosInstance.interceptors.response.add(inter);
+        }
+      }
+    }
 
     if (this.sharedInterceptors) {
       for (const inter of this.sharedInterceptors) {
@@ -537,9 +621,9 @@ export class StorageTransport {
     const hasPrecondition = !!(
       isRetryAlways ||
       reqOpts.hasPrecondition ||
-      reqOpts.queryParameters?.ifGenerationMatch !== undefined ||
-      reqOpts.queryParameters?.ifMetagenerationMatch !== undefined ||
-      reqOpts.queryParameters?.ifSourceGenerationMatch !== undefined ||
+      queryParameters?.ifGenerationMatch !== undefined ||
+      queryParameters?.ifMetagenerationMatch !== undefined ||
+      queryParameters?.ifSourceGenerationMatch !== undefined ||
       hasEtagInBody
     );
 
@@ -548,25 +632,55 @@ export class StorageTransport {
       /\/b\/[^/?]+\/o\/[^/?]+(?:\?|$)/.test(requestUrl);
     retryConfig.timeOfFirstRequest = Date.now();
 
-    const createNoContentResponse = (
-      resp: GaxiosResponse<T> | undefined,
+    const hasDefinedQueryParams = Boolean(
+      queryParameters &&
+      Object.values(queryParameters).some(
+        value =>
+          value !== undefined && (!Array.isArray(value) || value.length > 0),
+      ),
+    );
+
+    const baseRequestOpts = {
+      retryConfig,
+      ...reqOpts,
+      queryParameters,
+      hasPrecondition, // Pass flag to Gaxios / AuthClient options
+      explicitRetryConditional,
+      params: hasDefinedQueryParams ? queryParameters : undefined,
+      paramsSerializer: this.#paramsSerializer,
+      headers,
+      url: requestUrl,
+      timeout: reqOpts.timeout ?? this.timeout,
+      validateStatus: (status: number): boolean => {
+        const isResumable = !!(
+          queryParameters?.uploadType === 'resumable' ||
+          urlString.includes('uploadType=resumable')
+        );
+        return (
+          (status >= 200 && status < 300) || (isResumable && status === 308)
+        );
+      },
+    } as unknown as GaxiosOptions;
+
+    const createNoContentResponse = <R>(
+      resp: GaxiosResponse<R> | undefined,
       config: GaxiosOptionsPrepared,
-    ): GaxiosResponse<T> => {
+    ): GaxiosResponse<R> => {
       const responseConfig = resp?.config || config;
-      const headers = resp?.headers || new Headers();
+      const respHeaders = resp?.headers || new Headers();
       if (typeof Response === 'function') {
         try {
           const noContent = new Response(null, {
             status: 204,
             statusText: 'No Content',
-            headers: headers as unknown as ConstructorParameters<
+            headers: respHeaders as unknown as ConstructorParameters<
               typeof Headers
             >[0],
           });
           return Object.assign(noContent, {
             config: responseConfig,
-            data: '' as unknown as T,
-          }) as unknown as GaxiosResponse<T>;
+            data: '' as unknown as R,
+          }) as unknown as GaxiosResponse<R>;
         } catch {
           // Fall back if a mocked response provides non-standard headers.
         }
@@ -574,16 +688,70 @@ export class StorageTransport {
       return {
         ...(resp || {}),
         config: responseConfig,
-        headers,
+        headers: respHeaders,
         ok: true,
         status: 204,
         statusText: 'No Content',
-        data: '' as unknown as T,
-      } as GaxiosResponse<T>;
+        data: '' as unknown as R,
+      } as GaxiosResponse<R>;
     };
 
+    const executeWithRetryDelete404 = async <R>(
+      requestOpts: GaxiosOptions,
+      outerOpts?: GaxiosOptions,
+      hasOuterGaxios = false,
+      urlHasParams = false,
+    ): Promise<GaxiosResponse<R>> => {
+      try {
+        const resp = await requestGaxiosInstance.request<R>(requestOpts);
+        const isRetry =
+          retryCount > 0 ||
+          (outerOpts?.retryConfig?.currentRetryAttempt ?? 0) > 0 ||
+          (resp?.config?.retryConfig?.currentRetryAttempt ?? 0) > 0;
+        if (isRetry && isObjectDelete && resp.status === 404) {
+          return createNoContentResponse(
+            resp,
+            resp.config || (requestOpts as GaxiosOptionsPrepared),
+          );
+        }
+        return resp;
+      } catch (err) {
+        const gaxiosErr = err as GaxiosError<R>;
+        const isRetry =
+          retryCount > 0 ||
+          (outerOpts?.retryConfig?.currentRetryAttempt ?? 0) > 0 ||
+          (gaxiosErr?.config?.retryConfig?.currentRetryAttempt ?? 0) > 0;
+        const status = gaxiosErr?.response?.status ?? gaxiosErr?.status;
+        if (isRetry && isObjectDelete && status === 404) {
+          return createNoContentResponse(
+            gaxiosErr.response,
+            gaxiosErr.config || (requestOpts as GaxiosOptionsPrepared),
+          );
+        }
+        if (
+          hasOuterGaxios &&
+          outerOpts &&
+          err &&
+          typeof err === 'object' &&
+          'config' in err &&
+          gaxiosErr.config
+        ) {
+          gaxiosErr.config.retryConfig = outerOpts.retryConfig;
+          gaxiosErr.config.retry = outerOpts.retry;
+          if (urlHasParams && !gaxiosErr.config.params && outerOpts.params) {
+            gaxiosErr.config.params = outerOpts.params;
+          }
+        }
+        throw err;
+      }
+    };
+
+    if (!useAuth) {
+      return executeWithRetryDelete404<T>(baseRequestOpts);
+    }
+
     return this.authClient.request<T>({
-      adapter: async (
+      adapter: async <R>(
         opts: GaxiosOptions,
         defaultAdapter?: (
           config: GaxiosOptionsPrepared,
@@ -603,65 +771,129 @@ export class StorageTransport {
           ...(hasOuterGaxios ? {retry: false, retryConfig: undefined} : {}),
           params: urlHasParams ? undefined : opts.params,
         };
-        try {
-          const resp = await requestGaxiosInstance.request<T>(innerOpts);
-          const isRetry =
-            retryCount > 0 || (opts.retryConfig?.currentRetryAttempt ?? 0) > 0;
-          if (isRetry && isObjectDelete && resp.status === 404) {
-            return createNoContentResponse(
-              resp,
-              innerOpts as GaxiosOptionsPrepared,
-            );
+        return executeWithRetryDelete404<R>(
+          innerOpts,
+          opts,
+          hasOuterGaxios,
+          urlHasParams,
+        );
+      },
+      ...baseRequestOpts,
+    });
+  }
+
+  async #resolveProjectId(
+    reqOpts: StorageRequestOptions,
+    rawUrl: string,
+    useAuth: boolean,
+  ): Promise<{urlString: string; queryParameters?: StorageQueryParameters}> {
+    const queryParameters = reqOpts.queryParameters
+      ? {...reqOpts.queryParameters}
+      : undefined;
+    let urlString = rawUrl;
+
+    const hasProjectParamPlaceholder = Boolean(
+      queryParameters &&
+      'project' in queryParameters &&
+      (queryParameters.project === undefined ||
+        queryParameters.project === null ||
+        queryParameters.project === '' ||
+        queryParameters.project === DEFAULT_PROJECT_ID_TOKEN),
+    );
+    const hasUrlToken =
+      urlString.includes(DEFAULT_PROJECT_ID_TOKEN) ||
+      urlString.includes(ENCODED_PROJECT_ID_TOKEN);
+    const hasParamToken = Boolean(
+      queryParameters && Object.values(queryParameters).some(hasProjectIdToken),
+    );
+
+    const explicitReqProjectId =
+      reqOpts.projectId && reqOpts.projectId !== DEFAULT_PROJECT_ID_TOKEN
+        ? reqOpts.projectId
+        : undefined;
+    let projectId = explicitReqProjectId || this.projectId;
+    const needsProjectId =
+      this.projectIdRequired ||
+      hasProjectParamPlaceholder ||
+      hasUrlToken ||
+      hasParamToken;
+
+    if (!projectId && useAuth && needsProjectId) {
+      const detected = await this.authClient.getProjectId();
+      if (detected) {
+        this.projectId = detected;
+        projectId = detected;
+      }
+    }
+
+    if (projectId) {
+      if (hasProjectParamPlaceholder && queryParameters) {
+        queryParameters.project = projectId;
+      }
+      if (hasUrlToken) {
+        const encoded = projectId.split(':').map(encodeURIComponent).join(':');
+        urlString = urlString
+          .split(DEFAULT_PROJECT_ID_TOKEN)
+          .join(encoded)
+          .split(ENCODED_PROJECT_ID_TOKEN)
+          .join(encoded);
+      }
+      if (hasParamToken && queryParameters) {
+        for (const [key, value] of Object.entries(queryParameters)) {
+          if (hasProjectIdToken(value)) {
+            (queryParameters as Record<string, unknown>)[key] =
+              replaceProjectIdToken(value, projectId);
           }
-          return resp;
-        } catch (err) {
-          const gaxiosErr = err as GaxiosError<T>;
-          const isRetry =
-            retryCount > 0 ||
-            (opts.retryConfig?.currentRetryAttempt ?? 0) > 0 ||
-            (gaxiosErr?.config?.retryConfig?.currentRetryAttempt ?? 0) > 0;
-          const status = gaxiosErr?.response?.status ?? gaxiosErr?.status;
-          if (isRetry && isObjectDelete && status === 404) {
-            return createNoContentResponse(
-              gaxiosErr.response,
-              gaxiosErr.config || (innerOpts as GaxiosOptionsPrepared),
-            );
-          }
-          if (
-            hasOuterGaxios &&
-            err &&
-            typeof err === 'object' &&
-            'config' in err &&
-            gaxiosErr.config
-          ) {
-            gaxiosErr.config.retryConfig = opts.retryConfig;
-            gaxiosErr.config.retry = opts.retry;
-            if (urlHasParams && !gaxiosErr.config.params && opts.params) {
-              gaxiosErr.config.params = opts.params;
-            }
-          }
-          throw err;
         }
-      },
-      retryConfig,
-      ...reqOpts,
-      hasPrecondition, // Pass flag to Gaxios / AuthClient options
-      explicitRetryConditional,
-      params: reqOpts.queryParameters,
-      paramsSerializer: this.#paramsSerializer,
-      headers,
-      url: requestUrl,
-      timeout: this.timeout,
-      validateStatus: (status: number): boolean => {
-        const isResumable = !!(
-          reqOpts.queryParameters?.uploadType === 'resumable' ||
-          reqOpts.url?.toString().includes('uploadType=resumable')
-        );
-        return (
-          (status >= 200 && status < 300) || (isResumable && status === 308)
-        );
-      },
-    } as unknown as GaxiosOptions);
+      }
+      return {urlString, queryParameters};
+    }
+
+    if (hasProjectParamPlaceholder && queryParameters) {
+      delete queryParameters.project;
+    }
+    if (hasParamToken && queryParameters) {
+      for (const [key, value] of Object.entries(queryParameters)) {
+        if (!hasProjectIdToken(value)) {
+          continue;
+        }
+        const stripped = stripOrRejectParamToken(value);
+        if (stripped.remove) {
+          delete queryParameters[key];
+        } else {
+          (queryParameters as Record<string, unknown>)[key] = stripped.value;
+        }
+      }
+    }
+    if (hasUrlToken) {
+      const isAbs = this.#isValidUrl(urlString);
+      const parsed = isAbs
+        ? new URL(urlString)
+        : new URL(
+            urlString.startsWith('/') ? urlString : `/${urlString}`,
+            this.baseUrl,
+          );
+      const entries = [...parsed.searchParams.entries()];
+      const remaining = entries.filter(
+        ([, value]) => value !== DEFAULT_PROJECT_ID_TOKEN,
+      );
+      if (remaining.length !== entries.length) {
+        parsed.search = '';
+        for (const [k, v] of remaining) {
+          parsed.searchParams.append(k, v);
+        }
+        urlString = isAbs
+          ? parsed.toString()
+          : `${parsed.pathname}${parsed.search}${parsed.hash}`;
+      }
+      if (
+        urlString.includes(DEFAULT_PROJECT_ID_TOKEN) ||
+        urlString.includes(ENCODED_PROJECT_ID_TOKEN)
+      ) {
+        throw new Error(MISSING_PROJECT_ID_ERROR);
+      }
+    }
+    return {urlString, queryParameters};
   }
 
   // Helper to enrich GaxiosError objects with legacy ApiError properties and troubleshooting hints

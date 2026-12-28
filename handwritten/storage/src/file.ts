@@ -2360,7 +2360,11 @@ class File extends ServiceObject<File, FileMetadata> {
         // A simple upload reports a failed request as a stream error, so its
         // credentials are verified before the stream is used. A resumable
         // upload verifies its own.
-        if (options.resumable === false) {
+        if (
+          options.resumable === false &&
+          (!this.storage.customEndpoint ||
+            this.storage.useAuthWithCustomEndpoint)
+        ) {
           await assertUniverseDomain(
             this.storageTransport.authClient,
             this.storage.universeDomain,
@@ -3667,12 +3671,17 @@ class File extends ServiceObject<File, FileMetadata> {
       try {
         const url = `${baseUrl}/storage/v1/b/${this.bucket.name}/o/${encodeObjectName(this.name)}`;
         assertNoDotPathSegments(url);
-        // The request is sent without credentials, but credentials of another
-        // universe domain are still reported like for the other requests.
-        await assertUniverseDomainIfKnown(
-          this.storageTransport.authClient,
-          this.storage.universeDomain,
-        );
+        if (
+          !this.storage.customEndpoint ||
+          this.storage.useAuthWithCustomEndpoint
+        ) {
+          // The request is sent without credentials, but credentials of another
+          // universe domain are still reported like for the other requests.
+          await assertUniverseDomainIfKnown(
+            this.storageTransport.authClient,
+            this.storage.universeDomain,
+          );
+        }
         await gaxios.request({
           method: 'GET',
           url,
