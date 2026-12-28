@@ -27,7 +27,12 @@ import {
   GaxiosOptionsPrepared,
   TransferManager,
 } from '../src/index.js';
-import {GaxiosResponse} from 'gaxios';
+import {
+  Gaxios,
+  GaxiosOptions,
+  GaxiosResponse,
+  instance as defaultGaxios,
+} from 'gaxios';
 import {
   Compute,
   DEFAULT_UNIVERSE,
@@ -37,12 +42,19 @@ import {
   OAuth2Client,
   PassThroughClient,
 } from 'google-auth-library';
+import {Readable} from 'stream';
 import * as sinon from 'sinon';
 import {HmacKeyOptions} from '../src/hmacKey.js';
 import {
   CreateHmacKeyOptions,
+  EXPLICIT_IDEMPOTENCY_STRATEGY,
   GetBucketsRequest,
   GetHmacKeysOptions,
+  IdempotencyStrategy,
+  isExplicitIdempotencyStrategy,
+  isRequestIdempotent,
+  RETRYABLE_ERR_FN_DEFAULT,
+  RetryOptionsInternal,
   Storage,
   StorageExceptionMessages,
 } from '../src/storage.js';
@@ -187,6 +199,163 @@ describe('Storage', () => {
         storage.retryOptions.maxRetryDelay,
         maxRetryDelayDefault,
       );
+      assert.strictEqual(
+        storage.retryOptions.idempotencyStrategy,
+        IdempotencyStrategy.RetryConditional,
+      );
+      assert.strictEqual(
+        isExplicitIdempotencyStrategy(storage.retryOptions),
+        false,
+      );
+    });
+
+    it('should track explicit idempotencyStrategy, sync to storageTransport, resolve undefined to default, preserve on shallow copies, and avoid recursion on reassignment', async () => {
+      const inspectTransport = async (targetStorage: Storage) => {
+        let capturedOpts:
+          | (GaxiosOptionsPrepared & {explicitRetryConditional?: boolean})
+          | undefined;
+        const getClientStub = sandbox
+          .stub(targetStorage.storageTransport.authClient, 'getClient')
+          .resolves();
+        const requestStub = sandbox
+          .stub(targetStorage.storageTransport.authClient, 'request')
+          .callsFake(async opts => {
+            capturedOpts = opts as GaxiosOptionsPrepared & {
+              explicitRetryConditional?: boolean;
+            };
+            return {
+              status: 204,
+              statusText: 'No Content',
+              headers: new Headers(),
+              data: '',
+              config: opts as GaxiosOptionsPrepared,
+            } as unknown as GaxiosResponse;
+          });
+        try {
+          await targetStorage.storageTransport.makeRequest({
+            method: 'DELETE',
+            url: '/b/bucket/o/object',
+          });
+        } finally {
+          requestStub.restore();
+          getClientStub.restore();
+        }
+        assert.ok(capturedOpts);
+        const err = new GaxiosError('Service Unavailable', capturedOpts, {
+          status: 503,
+          statusText: 'Service Unavailable',
+          headers: new Headers(),
+          data: {},
+          config: capturedOpts,
+        } as unknown as GaxiosResponse);
+        err.status = 503;
+        return {
+          explicitRetryConditional: capturedOpts.explicitRetryConditional,
+          retry: capturedOpts.retryConfig?.retry,
+          shouldRetry: capturedOpts.retryConfig?.shouldRetry?.(err),
+        };
+      };
+
+      const storageExplicit = new Storage({
+        projectId: PROJECT_ID,
+        retryOptions: {
+          idempotencyStrategy: IdempotencyStrategy.RetryConditional,
+        },
+      });
+      assert.strictEqual(
+        isExplicitIdempotencyStrategy(storageExplicit.retryOptions),
+        true,
+      );
+      assert.strictEqual(
+        isExplicitIdempotencyStrategy({...storageExplicit.retryOptions}),
+        true,
+      );
+      const explicitState = await inspectTransport(storageExplicit);
+      assert.strictEqual(explicitState.explicitRetryConditional, true);
+      assert.strictEqual(explicitState.shouldRetry, false);
+
+      const storageAssigned = new Storage({projectId: PROJECT_ID});
+      const savedRetryOptions = Object.assign({}, storageAssigned.retryOptions);
+      for (const copy of [
+        storageAssigned.retryOptions,
+        {...storageAssigned.retryOptions},
+        savedRetryOptions,
+        new Storage({
+          projectId: PROJECT_ID,
+          retryOptions: {...storageAssigned.retryOptions},
+        }).retryOptions,
+      ]) {
+        assert.strictEqual(isExplicitIdempotencyStrategy(copy), false);
+      }
+      const defaultState = await inspectTransport(storageAssigned);
+      assert.strictEqual(defaultState.explicitRetryConditional, false);
+      assert.strictEqual(defaultState.shouldRetry, true);
+
+      // Assign RetryNever first to confirm non-default strategy syncs to storageTransport
+      storageAssigned.retryOptions.idempotencyStrategy =
+        IdempotencyStrategy.RetryNever;
+      const retryNeverState = await inspectTransport(storageAssigned);
+      assert.strictEqual(retryNeverState.retry, 0);
+      assert.strictEqual(retryNeverState.shouldRetry, false);
+      assert.strictEqual(retryNeverState.explicitRetryConditional, false);
+
+      storageAssigned.retryOptions.idempotencyStrategy =
+        IdempotencyStrategy.RetryConditional;
+      assert.strictEqual(
+        isExplicitIdempotencyStrategy(storageAssigned.retryOptions),
+        true,
+      );
+      const explicitAssignedState = await inspectTransport(storageAssigned);
+      assert.strictEqual(explicitAssignedState.explicitRetryConditional, true);
+      assert.ok((explicitAssignedState.retry ?? 0) > 0);
+      assert.strictEqual(explicitAssignedState.shouldRetry, false);
+
+      // Restoring a saved copy via Object.assign must also keep EXPLICIT_IDEMPOTENCY_STRATEGY in sync
+      Object.assign(storageAssigned.retryOptions, savedRetryOptions);
+      assert.strictEqual(
+        isExplicitIdempotencyStrategy(storageAssigned.retryOptions),
+        false,
+      );
+      const restoredState = await inspectTransport(storageAssigned);
+      assert.strictEqual(restoredState.explicitRetryConditional, false);
+      assert.strictEqual(restoredState.shouldRetry, true);
+
+      storageAssigned.retryOptions.idempotencyStrategy =
+        IdempotencyStrategy.RetryNever;
+      storageAssigned.retryOptions.idempotencyStrategy = undefined;
+      assert.strictEqual(
+        storageAssigned.retryOptions.idempotencyStrategy,
+        IdempotencyStrategy.RetryConditional,
+      );
+      assert.strictEqual(
+        isExplicitIdempotencyStrategy(storageAssigned.retryOptions),
+        false,
+      );
+      const resetState = await inspectTransport(storageAssigned);
+      assert.strictEqual(resetState.explicitRetryConditional, false);
+      assert.strictEqual(resetState.shouldRetry, true);
+
+      // Reassigning retryOptions and mutating the detached object must not recurse
+      const detachedRetryOptions =
+        storageAssigned.retryOptions as RetryOptionsInternal;
+      storageAssigned.retryOptions = {...detachedRetryOptions};
+      assert.doesNotThrow(() => {
+        detachedRetryOptions.idempotencyStrategy =
+          IdempotencyStrategy.RetryNever;
+        detachedRetryOptions[EXPLICIT_IDEMPOTENCY_STRATEGY] = false;
+      });
+      assert.strictEqual(
+        detachedRetryOptions.idempotencyStrategy,
+        IdempotencyStrategy.RetryNever,
+      );
+      assert.strictEqual(
+        isExplicitIdempotencyStrategy(detachedRetryOptions),
+        false,
+      );
+      assert.strictEqual(
+        isExplicitIdempotencyStrategy(storageAssigned.retryOptions),
+        false,
+      );
     });
 
     it('should propagate maxRetries in retryOptions', () => {
@@ -324,6 +493,112 @@ describe('Storage', () => {
       error.code = 'some error message';
 
       assert.strictEqual(storage.retryOptions.retryableErrorFn!(error), false);
+    });
+
+    it('should return false from RETRYABLE_ERR_FN_DEFAULT when err.config is missing', () => {
+      assert.strictEqual(RETRYABLE_ERR_FN_DEFAULT(undefined), false);
+      assert.strictEqual(
+        RETRYABLE_ERR_FN_DEFAULT({
+          response: {status: 503},
+        } as unknown as GaxiosError),
+        false,
+      );
+      assert.strictEqual(
+        RETRYABLE_ERR_FN_DEFAULT({
+          code: 'ECONNRESET',
+        } as unknown as GaxiosError),
+        false,
+      );
+    });
+
+    it('should anchor ACL URL matching so objects named acl or defaultObjectAcl follow normal object retry rules', () => {
+      const base = 'https://storage.googleapis.com/storage/v1';
+      // Objects literally named `acl` or `defaultObjectAcl`
+      for (const path of [
+        '/b/my-bucket/o/acl',
+        '/b/my-bucket/o/acl?userProject=p',
+        '/b/my-bucket/o/defaultObjectAcl',
+        '/b/my-bucket/o/defaultObjectAcl?userProject=p',
+        '/b/acl/o/my-object',
+      ]) {
+        const url = `${base}${path}`;
+        for (const method of ['DELETE', 'PATCH']) {
+          assert.strictEqual(isRequestIdempotent({method, url}), true);
+          assert.strictEqual(
+            isRequestIdempotent({method, url, explicitRetryConditional: true}),
+            false,
+          );
+        }
+        assert.strictEqual(
+          isRequestIdempotent({
+            method: 'DELETE',
+            url,
+            params: {ifGenerationMatch: 1},
+            explicitRetryConditional: true,
+          }),
+          true,
+        );
+      }
+
+      // Bucket literally named `acl`, bucket with `/o/` in query params, and custom apiEndpoint containing `/o/`
+      for (const bucketUrl of [
+        `${base}/b/acl`,
+        `${base}/b/my-bucket?userProject=/o/foo`,
+        'https://example.com/o/storage/v1/b/my-bucket',
+      ]) {
+        for (const explicitRetryConditional of [false, true]) {
+          assert.strictEqual(
+            isRequestIdempotent({
+              method: 'DELETE',
+              url: bucketUrl,
+              explicitRetryConditional,
+            }),
+            true,
+          );
+        }
+      }
+      assert.strictEqual(
+        isRequestIdempotent({
+          method: 'DELETE',
+          url: 'https://example.com/o/storage/v1/b/my-bucket/o/my-object',
+        }),
+        true,
+      );
+      assert.strictEqual(
+        isRequestIdempotent({
+          method: 'DELETE',
+          url: 'https://example.com/o/storage/v1/b/my-bucket/o/my-object',
+          explicitRetryConditional: true,
+        }),
+        false,
+      );
+
+      // Actual bucket ACL, defaultObjectAcl, and object ACL endpoints must NOT retry
+      for (const path of [
+        '/b/my-bucket/acl',
+        '/b/my-bucket/acl?userProject=p',
+        '/b/my-bucket/acl/allUsers',
+        '/b/my-bucket/acl/allUsers?userProject=p',
+        '/b/my-bucket/defaultObjectAcl',
+        '/b/my-bucket/defaultObjectAcl?userProject=p',
+        '/b/my-bucket/defaultObjectAcl/allUsers',
+        '/b/my-bucket/o/my-object/acl',
+        '/b/my-bucket/o/my-object/acl?userProject=p',
+        '/b/my-bucket/o/my-object/acl/allUsers',
+        '/b/my-bucket/o/acl/acl/allUsers',
+        '/b/my-bucket/o/defaultObjectAcl/acl/allUsers',
+      ]) {
+        for (const explicitRetryConditional of [false, true]) {
+          assert.strictEqual(
+            isRequestIdempotent({
+              method: 'DELETE',
+              url: `${base}${path}`,
+              explicitRetryConditional,
+            }),
+            false,
+          );
+        }
+      }
     });
 
     it('should retry a 999 error if dictated by custom function', () => {
@@ -1660,6 +1935,7 @@ describe('Storage', () => {
           projectId: PROJECT_ID,
           universeDomain: '',
           apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
+          useAuthWithCustomEndpoint: true,
           credentials: DEFAULT_UNIVERSE_CREDENTIALS,
         });
         await assert.rejects(s.getBuckets(), expectUniverseMismatch(''));
@@ -1713,6 +1989,7 @@ describe('Storage', () => {
         const s = new Storage({
           projectId: PROJECT_ID,
           apiEndpoint: `https://storage.${DEFAULT_UNIVERSE}`,
+          useAuthWithCustomEndpoint: true,
           credentials: DEFAULT_UNIVERSE_CREDENTIALS,
         });
         assert.strictEqual(s.universeDomain, OTHER_UNIVERSE);
@@ -1860,6 +2137,7 @@ describe('Storage', () => {
         const nonCanonicalDefault = new Storage({
           projectId: PROJECT_ID,
           apiEndpoint: `storage.${DEFAULT_UNIVERSE}/`,
+          useAuthWithCustomEndpoint: true,
           credentials: OTHER_UNIVERSE_CREDENTIALS,
         });
         assert.strictEqual(
@@ -2134,6 +2412,7 @@ describe('Storage', () => {
           const s = new Storage({
             projectId: PROJECT_ID,
             apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
+            useAuthWithCustomEndpoint: true,
             credentials: OTHER_UNIVERSE_CREDENTIALS,
           });
 
@@ -2156,6 +2435,7 @@ describe('Storage', () => {
           const s = new Storage({
             projectId: PROJECT_ID,
             apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
+            useAuthWithCustomEndpoint: true,
             credentials: OTHER_UNIVERSE_CREDENTIALS,
           });
           const testFile = s.bucket(BUCKET_NAME).file('test-file.txt');
@@ -2326,6 +2606,7 @@ describe('Storage', () => {
           const withOption = new Storage({
             projectId: PROJECT_ID,
             apiEndpoint: 'https://proxy.internal.test',
+            useAuthWithCustomEndpoint: true,
             universeDomain: 'another-universe.test',
             credentials: OTHER_UNIVERSE_CREDENTIALS,
           });
@@ -2343,6 +2624,7 @@ describe('Storage', () => {
           const withEnv = new Storage({
             projectId: PROJECT_ID,
             apiEndpoint: 'https://proxy.internal.test',
+            useAuthWithCustomEndpoint: true,
             credentials: OTHER_UNIVERSE_CREDENTIALS,
           });
           await assert.rejects(withEnv.getBuckets(), (err: Error) => {
@@ -2358,6 +2640,7 @@ describe('Storage', () => {
           process.env.STORAGE_EMULATOR_HOST = 'http://localhost:9000';
           const s = new Storage({
             projectId: PROJECT_ID,
+            useAuthWithCustomEndpoint: true,
             credentials: OTHER_UNIVERSE_CREDENTIALS,
           });
           assert.strictEqual(s.customEndpoint, true);
@@ -2436,6 +2719,7 @@ describe('Storage', () => {
           const s = new Storage({
             projectId: PROJECT_ID,
             apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
+            useAuthWithCustomEndpoint: true,
             authClient: oauth2,
           });
           const requestStub = sandbox.stub(
@@ -2459,6 +2743,7 @@ describe('Storage', () => {
           const s = new Storage({
             projectId: PROJECT_ID,
             apiEndpoint: `https://storage.${OTHER_UNIVERSE}`,
+            useAuthWithCustomEndpoint: true,
             authClient: oauth2,
           });
           const requestStub = sandbox.stub(
@@ -2697,6 +2982,7 @@ describe('Storage', () => {
             projectId: PROJECT_ID,
             authClient: new PassThroughClient(),
             apiEndpoint: 'http://localhost:9000',
+            useAuthWithCustomEndpoint: true,
           });
           const requestStub = sandbox
             .stub(s.storageTransport.authClient, 'request')
@@ -2946,6 +3232,321 @@ describe('Storage', () => {
           fs.rmSync(tmpDir, {recursive: true, force: true});
         }
       });
+    });
+  });
+
+  describe('custom endpoint authentication', () => {
+    const CUSTOM_ENDPOINT = 'http://localhost:4443';
+    const OTHER_UNIVERSE = 'example-universe.test';
+    const OTHER_UNIVERSE_CREDENTIALS = {
+      type: 'service_account',
+      client_email: 'test@example.iam.gserviceaccount.com',
+      private_key: 'not-a-real-key',
+      universe_domain: OTHER_UNIVERSE,
+    };
+    const MISMATCH =
+      /does not match the universe domain found in the credentials/;
+    let savedEmulatorHost: string | undefined;
+    let savedDefaultFetch: GaxiosOptions['fetchImplementation'];
+
+    beforeEach(() => {
+      savedEmulatorHost = process.env.STORAGE_EMULATOR_HOST;
+      delete process.env.STORAGE_EMULATOR_HOST;
+      savedDefaultFetch = defaultGaxios.defaults.fetchImplementation;
+    });
+
+    afterEach(() => {
+      if (savedEmulatorHost === undefined) {
+        delete process.env.STORAGE_EMULATOR_HOST;
+      } else {
+        process.env.STORAGE_EMULATOR_HOST = savedEmulatorHost;
+      }
+      if (savedDefaultFetch === undefined) {
+        delete defaultGaxios.defaults.fetchImplementation;
+      } else {
+        defaultGaxios.defaults.fetchImplementation = savedDefaultFetch;
+      }
+    });
+
+    const stubNoAdc = () => {
+      const err = new Error('Could not load the default credentials');
+      return {
+        authRequestStub: sandbox
+          .stub(GoogleAuth.prototype, 'request')
+          .rejects(err),
+        getClientStub: sandbox
+          .stub(GoogleAuth.prototype, 'getClient')
+          .rejects(err),
+        getProjectIdStub: sandbox
+          .stub(GoogleAuth.prototype, 'getProjectId')
+          .rejects(err),
+      };
+    };
+
+    const setJsonFetch = (
+      s: Storage,
+      body: unknown = {name: 'obj'},
+      onReq?: (url: string, hdrs: Headers) => void,
+    ) => {
+      s.storageTransport.gaxiosInstance.defaults.fetchImplementation = async (
+        url,
+        init,
+      ) => {
+        onReq?.(String(url), new Headers(init?.headers));
+        return new Response(JSON.stringify(body), {
+          status: 200,
+          headers: {'content-type': 'application/json'},
+        });
+      };
+    };
+
+    for (const tc of [
+      {label: 'apiEndpoint (omitted)', opts: {apiEndpoint: CUSTOM_ENDPOINT}},
+      {
+        label: 'apiEndpoint (false)',
+        opts: {apiEndpoint: CUSTOM_ENDPOINT, useAuthWithCustomEndpoint: false},
+      },
+      {label: 'STORAGE_EMULATOR_HOST', opts: {}, emulator: true},
+    ]) {
+      it(`should bypass auth without ADC on JSON API operations for ${tc.label}`, async () => {
+        if (tc.emulator) {
+          process.env.STORAGE_EMULATOR_HOST = CUSTOM_ENDPOINT;
+        }
+        const {authRequestStub, getClientStub, getProjectIdStub} = stubNoAdc();
+        const gaxiosStub = sandbox
+          .stub(Gaxios.prototype, 'request')
+          .callsFake(async (opts?: GaxiosOptions) => {
+            assert.strictEqual(
+              new Headers(opts?.headers).get('authorization'),
+              null,
+            );
+            const url = opts?.url?.toString() || '';
+            if (opts?.responseType === 'stream') {
+              return {
+                data: Readable.from(['file-content']),
+                headers: new Headers({'content-length': '12'}),
+                status: 200,
+              } as unknown as GaxiosResponse;
+            }
+            const data = url.endsWith('/storage/v1/b')
+              ? {items: [{id: BUCKET_NAME}]}
+              : url.endsWith(`/storage/v1/b/${BUCKET_NAME}/o`)
+                ? {items: [{name: 'test.txt'}]}
+                : url.includes('/rewriteTo/')
+                  ? {done: true, resource: {name: 'dest.txt'}}
+                  : {name: 'test.txt', bucket: BUCKET_NAME};
+            return {
+              data,
+              headers: new Headers(),
+              status: 200,
+            } as unknown as GaxiosResponse;
+          });
+
+        const s = new Storage(tc.opts);
+        const b = s.bucket(BUCKET_NAME);
+        const f = b.file('test.txt');
+
+        assert.strictEqual((await f.exists())[0], true);
+        if (tc.emulator) {
+          assert.strictEqual(
+            gaxiosStub.firstCall.args[0]?.url,
+            `${CUSTOM_ENDPOINT}/storage/v1/b/${BUCKET_NAME}/o/test.txt`,
+          );
+        } else {
+          assert.strictEqual((await s.getBuckets())[0][0].name, BUCKET_NAME);
+          assert.strictEqual((await f.getMetadata())[0].name, 'test.txt');
+          await f.delete();
+          await f.save('hello', {resumable: false, validation: false});
+          assert.strictEqual(
+            (await f.download({validation: false}))[0].toString(),
+            'file-content',
+          );
+          assert.strictEqual((await b.getFiles())[0].length, 1);
+          await f.copy('dest.txt');
+          assert.strictEqual(gaxiosStub.callCount, 8);
+        }
+        assert.strictEqual(authRequestStub.called, false);
+        assert.strictEqual(getClientStub.called, false);
+        assert.strictEqual(getProjectIdStub.called, false);
+      });
+    }
+
+    for (const tc of [
+      {
+        label: 'custom apiEndpoint (useAuthWithCustomEndpoint: false)',
+        opts: {apiEndpoint: CUSTOM_ENDPOINT, useAuthWithCustomEndpoint: false},
+        token: 'leaked-token',
+        expectedAuth: null,
+      },
+      {
+        label: 'STORAGE_EMULATOR_HOST (useAuthWithCustomEndpoint: true)',
+        opts: {useAuthWithCustomEndpoint: true},
+        emulator: true,
+        token: 'emulator-token',
+        expectedAuth: 'Bearer emulator-token',
+      },
+      {
+        label: 'storage.googleapis.com with non-default universeDomain',
+        opts: {
+          apiEndpoint: 'https://storage.googleapis.com',
+          universeDomain: OTHER_UNIVERSE,
+        },
+        token: 'other-universe-token',
+        expectedAuth: null,
+      },
+    ]) {
+      it(`should handle Authorization header for ${tc.label}`, async () => {
+        if (tc.emulator) {
+          process.env.STORAGE_EMULATOR_HOST = CUSTOM_ENDPOINT;
+        }
+        const oauth = new OAuth2Client();
+        oauth.setCredentials({
+          access_token: tc.token,
+          expiry_date: Date.now() + 3_600_000,
+        });
+        const getReqHdrsSpy = sandbox.spy(oauth, 'getRequestHeaders');
+        const s = new Storage({...tc.opts, authClient: oauth});
+        assert.strictEqual(s.customEndpoint, true);
+        const authReqSpy = sandbox.spy(
+          s.storageTransport.authClient,
+          'request',
+        );
+
+        let capturedAuth: string | null | undefined;
+        setJsonFetch(s, {name: 'obj'}, (_u, h) => {
+          capturedAuth = h.get('authorization');
+        });
+        await s.bucket(BUCKET_NAME).file('obj').getMetadata();
+        assert.strictEqual(capturedAuth, tc.expectedAuth);
+        assert.strictEqual(authReqSpy.calledOnce, tc.expectedAuth !== null);
+        if (tc.expectedAuth === null) {
+          assert.strictEqual(getReqHdrsSpy.called, false);
+        }
+      });
+    }
+
+    it('should gate File#createWriteStream(resumable: false) universe checks and forward projectId without ADC', async () => {
+      const {authRequestStub, getClientStub, getProjectIdStub} = stubNoAdc();
+      const capturedUrls: string[] = [];
+
+      const unauthStorage = new Storage({
+        apiEndpoint: CUSTOM_ENDPOINT,
+        useAuthWithCustomEndpoint: false,
+        credentials: OTHER_UNIVERSE_CREDENTIALS,
+        projectId: 'explicit-proj',
+      });
+      setJsonFetch(
+        unauthStorage,
+        {items: [{id: BUCKET_NAME}], name: BUCKET_NAME},
+        url => capturedUrls.push(url),
+      );
+      await unauthStorage.getBuckets();
+      await unauthStorage.createBucket(BUCKET_NAME);
+      await unauthStorage
+        .bucket(BUCKET_NAME)
+        .file('obj')
+        .save('data', {resumable: false, validation: false});
+
+      const noProjectStorage = new Storage({apiEndpoint: CUSTOM_ENDPOINT});
+      setJsonFetch(
+        noProjectStorage,
+        {items: [{id: BUCKET_NAME}], name: BUCKET_NAME},
+        url => capturedUrls.push(url),
+      );
+      await noProjectStorage.getBuckets();
+      await noProjectStorage.createBucket(BUCKET_NAME);
+
+      assert.deepStrictEqual(capturedUrls.slice(0, 2), [
+        `${CUSTOM_ENDPOINT}/storage/v1/b?project=explicit-proj`,
+        `${CUSTOM_ENDPOINT}/storage/v1/b?project=explicit-proj`,
+      ]);
+      assert.deepStrictEqual(capturedUrls.slice(3), [
+        `${CUSTOM_ENDPOINT}/storage/v1/b`,
+        `${CUSTOM_ENDPOINT}/storage/v1/b`,
+      ]);
+      assert.strictEqual(authRequestStub.called, false);
+      assert.strictEqual(getClientStub.called, false);
+      assert.strictEqual(getProjectIdStub.called, false);
+
+      sandbox.restore();
+      const authFile = new Storage({
+        apiEndpoint: CUSTOM_ENDPOINT,
+        useAuthWithCustomEndpoint: true,
+        credentials: OTHER_UNIVERSE_CREDENTIALS,
+      })
+        .bucket(BUCKET_NAME)
+        .file('obj');
+      await assert.rejects(authFile.getMetadata(), MISMATCH);
+      await assert.rejects(
+        authFile.save('data', {resumable: false, validation: false}),
+        MISMATCH,
+      );
+    });
+
+    it('should bypass auth and universe checks for resumable uploads and bucket.iam on unauthenticated custom endpoints', async () => {
+      const {authRequestStub, getClientStub, getProjectIdStub} = stubNoAdc();
+      const capturedAuth: Array<string | null> = [];
+      const mockFetch: GaxiosOptions['fetchImplementation'] = async (
+        url,
+        init,
+      ) => {
+        const urlStr = String(url);
+        capturedAuth.push(new Headers(init?.headers).get('authorization'));
+        if (
+          init?.body &&
+          typeof (init.body as AsyncIterable<unknown>)[Symbol.asyncIterator] ===
+            'function'
+        ) {
+          for await (const chunk of init.body as AsyncIterable<unknown>) {
+            void chunk;
+          }
+        }
+        if (urlStr.includes('uploadType=resumable')) {
+          return new Response('', {
+            status: 200,
+            headers: {location: `${CUSTOM_ENDPOINT}/upload/session/123`},
+          });
+        }
+        const body = urlStr.includes('/upload/session/123')
+          ? {name: 'resumable.txt', bucket: BUCKET_NAME}
+          : urlStr.includes('/iam/testPermissions')
+            ? {permissions: ['storage.buckets.get']}
+            : urlStr.endsWith('/iam')
+              ? {bindings: []}
+              : {};
+        return new Response(JSON.stringify(body), {
+          status: 200,
+          headers: {'content-type': 'application/json'},
+        });
+      };
+
+      defaultGaxios.defaults.fetchImplementation = mockFetch;
+      const s = new Storage({
+        apiEndpoint: CUSTOM_ENDPOINT,
+        credentials: OTHER_UNIVERSE_CREDENTIALS,
+      });
+      s.storageTransport.gaxiosInstance.defaults.fetchImplementation =
+        mockFetch;
+
+      const b = s.bucket(BUCKET_NAME);
+      const f = b.file('resumable.txt');
+      await f.save('hello resumable', {validation: false});
+      await f.save('hello explicit', {resumable: true, validation: false});
+      assert.strictEqual(
+        (await f.createResumableUpload())[0],
+        `${CUSTOM_ENDPOINT}/upload/session/123`,
+      );
+      assert.deepStrictEqual((await b.iam.getPolicy())[0].bindings, []);
+      assert.deepStrictEqual(
+        (await b.iam.testPermissions(['storage.buckets.get']))[0],
+        {'storage.buckets.get': true},
+      );
+
+      assert.strictEqual(capturedAuth.length, 7);
+      assert.ok(capturedAuth.every(h => h === null));
+      assert.strictEqual(authRequestStub.called, false);
+      assert.strictEqual(getClientStub.called, false);
+      assert.strictEqual(getProjectIdStub.called, false);
     });
   });
 
