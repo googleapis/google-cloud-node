@@ -12,11 +12,15 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# Adds the label that starts the Kokoro presubmit jobs to pull requests from
-# Dependabot and release-please. Kokoro starts a job by itself only for pull
-# requests from repository collaborators, so a bot pull request gets no
+# Adds the label that starts the Kokoro presubmit jobs to same-repository pull
+# requests from Dependabot and release-please. Kokoro starts a job by itself only
+# for pull requests from repository collaborators, so a bot pull request gets no
 # "Kokoro - Airlock Dependencies" check without this label. Kokoro removes the
-# label when a job starts.
+# label when a build starts (it remains when skipped by path filtering).
+#
+# Fork-based bots (such as renovate-bot and yoshi-code-bot) receive a read-only
+# token under pull_request and are labeled via .github/trusted-contribution.yml
+# instead, avoiding pull_request_target.
 name: Kokoro label for bot pull requests
 
 on:
@@ -29,7 +33,8 @@ permissions: {}
 jobs:
   label:
     # Both bots open pull requests from branches in this repository. The token
-    # is read-only for a pull request from a fork, so the job skips forks.
+    # is read-only for a pull request from a fork, so the job skips forks
+    # (fork-based trusted bots are labeled by .github/trusted-contribution.yml).
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository &&
       (github.event.pull_request.user.login == 'dependabot[bot]' ||
