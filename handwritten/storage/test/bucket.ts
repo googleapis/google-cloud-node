@@ -50,6 +50,11 @@ import {
 import {convertObjKeysToSnakeCase, getDirName} from '../src/util.js';
 import {DeleteOptions, util} from '../src/nodejs-common/index.js';
 import {RetryOptions} from '../src/nodejs-common/util.js';
+import {
+  EXPLICIT_IDEMPOTENCY_STRATEGY,
+  isExplicitIdempotencyStrategy,
+  RetryOptionsInternal,
+} from '../src/storage.js';
 import path from 'path';
 import fs from 'fs';
 import * as stream from 'stream';
@@ -93,6 +98,9 @@ describe('Bucket', () => {
       }
     }
     Object.assign(STORAGE.retryOptions, originalRetryOptions);
+    (STORAGE.retryOptions as RetryOptionsInternal)[
+      EXPLICIT_IDEMPOTENCY_STRATEGY
+    ] = isExplicitIdempotencyStrategy(originalRetryOptions);
   });
 
   describe('instantiation', () => {
@@ -3280,6 +3288,284 @@ describe('Bucket', () => {
           assert.strictEqual(retryCount, 2);
           done();
         });
+      });
+
+      it('should retry by default without preconditions, respect File destination preconditions under explicit RetryConditional, handle undefined maxRetries, and avoid leaking autoRetry across concurrent uploads', async () => {
+        const textfilepath = path.join(
+          getDirName(),
+          '../../../test/testdata/textfile.txt',
+        );
+
+        // 1. Default retries without preconditions succeed on retry
+        const defaultStorage = new Storage({
+          projectId: 'project-id',
+          retryOptions: {maxRetries: 2, retryableErrorFn: () => true},
+        });
+        const defaultBucket = new Bucket(defaultStorage, 'default-bucket');
+        const defaultFile = new File(defaultBucket, 'default-upload');
+        let defaultAttempts = 0;
+        defaultFile.createWriteStream = () => {
+          defaultAttempts++;
+          return new DelayedStream500Error(defaultAttempts);
+        };
+        await defaultBucket.upload(textfilepath, {
+          destination: defaultFile,
+          resumable: false,
+        });
+        assert.strictEqual(defaultAttempts, 2);
+
+        // 2. Explicit RetryConditional: File destination uses its own instancePreconditionOpts, not bucket's
+        const explicitStorage = new Storage({
+          projectId: 'project-id',
+          retryOptions: {
+            autoRetry: true,
+            maxRetries: 2,
+            idempotencyStrategy: IdempotencyStrategy.RetryConditional,
+            retryableErrorFn: () => true,
+          },
+        });
+        const bucketWithPrecond = new Bucket(
+          explicitStorage,
+          'precond-bucket',
+          {
+            preconditionOpts: {ifGenerationMatch: 0},
+          },
+        );
+        const fileWithInstancePrecond = new File(
+          new Bucket(explicitStorage, 'plain-bucket'),
+          'file-with-precond',
+          {preconditionOpts: {ifGenerationMatch: 0}},
+        );
+        const fileWithoutPrecond = new File(
+          bucketWithPrecond,
+          'file-without-precond',
+        );
+
+        let withPrecondAttempts = 0;
+        fileWithInstancePrecond.createWriteStream = opts => {
+          withPrecondAttempts++;
+          assert.strictEqual(
+            (opts as CreateWriteStreamOptionsInternal)?.maxRetries,
+            0,
+          );
+          assert.strictEqual(explicitStorage.retryOptions.autoRetry, true);
+          return new DelayedStream500Error(withPrecondAttempts);
+        };
+
+        let releaseUnprecond!: () => void;
+        const unprecondGate = new Promise<void>(resolve => {
+          releaseUnprecond = resolve;
+        });
+        let unprecondAttempts = 0;
+        const unprecondStarted = new Promise<void>(resolve => {
+          fileWithoutPrecond.createWriteStream = opts => {
+            unprecondAttempts++;
+            assert.strictEqual(
+              (opts as CreateWriteStreamOptionsInternal)?.maxRetries,
+              0,
+            );
+            assert.strictEqual(explicitStorage.retryOptions.autoRetry, true);
+            resolve();
+            return new stream.Writable({
+              write(_c, _e, cb) {
+                cb();
+              },
+              final(cb) {
+                void (async () => {
+                  await unprecondGate;
+                  cb(new HTTPError('transient upload error', 500));
+                })();
+              },
+            });
+          };
+        });
+
+        const unprecondPromise = bucketWithPrecond.upload(textfilepath, {
+          destination: fileWithoutPrecond,
+          resumable: false,
+        });
+        await unprecondStarted;
+        const precondPromise = new Bucket(
+          explicitStorage,
+          'plain-bucket',
+        ).upload(textfilepath, {
+          destination: fileWithInstancePrecond,
+          resumable: false,
+        });
+        releaseUnprecond();
+
+        await assert.rejects(unprecondPromise, /transient upload error/);
+        await precondPromise;
+        assert.strictEqual(unprecondAttempts, 1);
+        assert.strictEqual(withPrecondAttempts, 2);
+        assert.strictEqual(explicitStorage.retryOptions.autoRetry, true);
+
+        // 3. Undefined maxRetries does not default to 10 retries
+        defaultStorage.retryOptions.maxRetries = undefined;
+        let undefAttempts = 0;
+        let capturedMaxRetries: number | undefined;
+        defaultFile.createWriteStream = opts => {
+          undefAttempts++;
+          capturedMaxRetries = (opts as CreateWriteStreamOptionsInternal)
+            ?.maxRetries;
+          return new DelayedStream500Error(1);
+        };
+        await assert.rejects(
+          defaultBucket.upload(textfilepath, {
+            destination: defaultFile,
+            resumable: false,
+          }),
+          /first error/,
+        );
+        assert.strictEqual(undefAttempts, 1);
+        assert.strictEqual(capturedMaxRetries, 0);
+
+        // 4. resumable: true does not stack outer AsyncRetry (allowed -> maxRetries: undefined; disallowed -> maxRetries: 0)
+        defaultStorage.retryOptions.maxRetries = 2;
+        let resumableAllowedCalls = 0;
+        let resumableAllowedMaxRetries: number | undefined = -1;
+        defaultFile.createWriteStream = opts => {
+          resumableAllowedCalls++;
+          resumableAllowedMaxRetries = (
+            opts as CreateWriteStreamOptionsInternal
+          )?.maxRetries;
+          return new DelayedStream500Error(1);
+        };
+        await assert.rejects(
+          defaultBucket.upload(textfilepath, {
+            destination: defaultFile,
+            resumable: true,
+          }),
+          /first error/,
+        );
+        assert.strictEqual(resumableAllowedCalls, 1);
+        assert.strictEqual(resumableAllowedMaxRetries, undefined);
+
+        let resumableDisallowedCalls = 0;
+        let resumableDisallowedMaxRetries: number | undefined;
+        fileWithoutPrecond.createWriteStream = opts => {
+          resumableDisallowedCalls++;
+          resumableDisallowedMaxRetries = (
+            opts as CreateWriteStreamOptionsInternal
+          )?.maxRetries;
+          return new DelayedStream500Error(1);
+        };
+        await assert.rejects(
+          bucketWithPrecond.upload(textfilepath, {
+            destination: fileWithoutPrecond,
+            resumable: true,
+          }),
+          /first error/,
+        );
+        assert.strictEqual(resumableDisallowedCalls, 1);
+        assert.strictEqual(resumableDisallowedMaxRetries, 0);
+        assert.strictEqual(explicitStorage.retryOptions.autoRetry, true);
+      });
+
+      it('should count destination File generation on Bucket#upload under explicit RetryConditional', async () => {
+        const textfilepath = path.join(
+          getDirName(),
+          '../../../test/testdata/textfile.txt',
+        );
+        const explicitStorage = new Storage({
+          projectId: 'project-id',
+          retryOptions: {
+            autoRetry: true,
+            maxRetries: 2,
+            idempotencyStrategy: IdempotencyStrategy.RetryConditional,
+            retryableErrorFn: () => true,
+          },
+        });
+        const uploadBucket = new Bucket(explicitStorage, 'upload-bucket');
+
+        for (const generation of [0, 123]) {
+          const genFile = new File(uploadBucket, `gen-${generation}`, {
+            generation,
+          });
+
+          // Simple upload retries via outer AsyncRetry
+          let simpleAttempts = 0;
+          genFile.createWriteStream = opts => {
+            simpleAttempts++;
+            assert.strictEqual(
+              (opts as CreateWriteStreamOptionsInternal)?.maxRetries,
+              0,
+            );
+            return new DelayedStream500Error(simpleAttempts);
+          };
+          await uploadBucket.upload(textfilepath, {
+            destination: genFile,
+            resumable: false,
+          });
+          assert.strictEqual(simpleAttempts, 2);
+
+          // Resumable upload keeps inner Upload retries enabled (maxRetries: undefined)
+          let resumableCalls = 0;
+          let resumableMaxRetries: number | undefined = -1;
+          genFile.createWriteStream = opts => {
+            resumableCalls++;
+            resumableMaxRetries = (opts as CreateWriteStreamOptionsInternal)
+              ?.maxRetries;
+            return new DelayedStream500Error(1);
+          };
+          await assert.rejects(
+            uploadBucket.upload(textfilepath, {
+              destination: genFile,
+              resumable: true,
+            }),
+            /first error/,
+          );
+          assert.strictEqual(resumableCalls, 1);
+          assert.strictEqual(resumableMaxRetries, undefined);
+        }
+
+        // String destination has no generation pin, so retries stay disabled
+        let stringDestAttempts = 0;
+        let stringDestMaxRetries: number | undefined;
+        const originalFile = uploadBucket.file.bind(uploadBucket);
+        uploadBucket.file = (name, options) => {
+          const created = originalFile(name, options);
+          created.createWriteStream = opts => {
+            stringDestAttempts++;
+            stringDestMaxRetries = (opts as CreateWriteStreamOptionsInternal)
+              ?.maxRetries;
+            return new DelayedStream500Error(1);
+          };
+          return created;
+        };
+        await assert.rejects(
+          uploadBucket.upload(textfilepath, {
+            destination: 'unpinned-string-dest',
+            resumable: false,
+          }),
+          /first error/,
+        );
+        assert.strictEqual(stringDestAttempts, 1);
+        assert.strictEqual(stringDestMaxRetries, 0);
+
+        // RetryNever still disables retries even on a generation-pinned File
+        explicitStorage.retryOptions.idempotencyStrategy =
+          IdempotencyStrategy.RetryNever;
+        const neverGenFile = new File(uploadBucket, 'gen-never', {
+          generation: 0,
+        });
+        let neverCalls = 0;
+        let neverMaxRetries: number | undefined;
+        neverGenFile.createWriteStream = opts => {
+          neverCalls++;
+          neverMaxRetries = (opts as CreateWriteStreamOptionsInternal)
+            ?.maxRetries;
+          return new DelayedStream500Error(1);
+        };
+        await assert.rejects(
+          uploadBucket.upload(textfilepath, {
+            destination: neverGenFile,
+            resumable: true,
+          }),
+          /first error/,
+        );
+        assert.strictEqual(neverCalls, 1);
+        assert.strictEqual(neverMaxRetries, 0);
       });
 
       it('should not mutate storage.retryOptions.autoRetry when numberOfRetries is 0', done => {
