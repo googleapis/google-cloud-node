@@ -14,6 +14,7 @@
 import {createHash} from 'crypto';
 import {
   GaxiosOptions,
+  GaxiosOptionsPrepared,
   GaxiosPromise,
   GaxiosResponse,
   GaxiosError,
@@ -1551,7 +1552,7 @@ export class Upload extends Writable {
       } catch (e) {
         throw augmentError(e);
       }
-      const successfulRequest = await this.onResponse(res);
+      const successfulRequest = await this.onResponse(res, combinedReqOpts);
 
       return successfulRequest ? res : null;
     } finally {
@@ -1562,14 +1563,14 @@ export class Upload extends Writable {
   /**
    * @return {bool} is the request good?
    */
-  private onResponse(resp: GaxiosResponse) {
+  private onResponse(resp: GaxiosResponse, reqOpts?: GaxiosOptions) {
     if (
       resp.status !== 200 &&
       this.retryOptions.retryableErrorFn!({
         code: resp.status.toString(),
         message: resp.statusText,
         name: resp.statusText,
-        config: resp.config,
+        config: (resp.config || reqOpts) as GaxiosOptionsPrepared,
         response: resp,
       } as GaxiosError)
     ) {

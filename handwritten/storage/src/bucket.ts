@@ -56,6 +56,7 @@ import {
   Cors,
   PreconditionOptions,
   IdempotencyStrategy,
+  isExplicitRetryConditional,
   BucketOptions,
 } from './storage.js';
 import {
@@ -4633,9 +4634,14 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
   ): Promise<UploadResponse> | void {
     const persistentInvocationId = randomUUID();
     const upload = (numberOfRetries: number | undefined) => {
+      const allowRetry =
+        this.storage.retryOptions.autoRetry !== false &&
+        Boolean(numberOfRetries);
+      const isSimpleUpload = options.resumable === false;
       // For resumable uploads (`resumable !== false`), Upload handles its own
       // session/chunk retries; only let outer AsyncRetry retry simple uploads.
-      const outerRetries = options.resumable === false ? numberOfRetries : 0;
+      const outerRetries = allowRetry && isSimpleUpload ? numberOfRetries : 0;
+      const innerMaxRetries = !allowRetry || isSimpleUpload ? 0 : undefined;
       const asyncRetryOptions = buildAsyncRetryOptions(
         this.storage.retryOptions,
         outerRetries,
@@ -4646,7 +4652,9 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
             const writable = newFile.createWriteStream({
               ...options,
               invocationId: persistentInvocationId,
-              ...(options.resumable === false ? {maxRetries: 0} : {}),
+              ...(innerMaxRetries !== undefined
+                ? {maxRetries: innerMaxRetries}
+                : {}),
             } as CreateWriteStreamOptionsInternal);
             if (options.onUploadProgress) {
               writable.on('progress', options.onUploadProgress);
@@ -4713,20 +4721,6 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
       options,
     );
 
-    // Do not retry if precondition option ifGenerationMatch is not set
-    // because this is a file operation
-    let maxRetries = this.storage.retryOptions.maxRetries;
-    if (
-      (options?.preconditionOpts?.ifGenerationMatch === undefined &&
-        this.instancePreconditionOpts?.ifGenerationMatch === undefined &&
-        this.storage.retryOptions.idempotencyStrategy ===
-          IdempotencyStrategy.RetryConditional) ||
-      this.storage.retryOptions.idempotencyStrategy ===
-        IdempotencyStrategy.RetryNever
-    ) {
-      maxRetries = 0;
-    }
-
     let newFile: File;
     if (options.destination instanceof File) {
       newFile = options.destination;
@@ -4748,6 +4742,20 @@ class Bucket extends ServiceObject<Bucket, BucketMetadata> {
         kmsKeyName: options.kmsKeyName,
         preconditionOpts: this.instancePreconditionOpts,
       });
+    }
+
+    // Do not retry if precondition option ifGenerationMatch is not set
+    // and idempotencyStrategy is explicitly set to RetryConditional
+    let maxRetries = this.storage.retryOptions.maxRetries;
+    if (
+      (options?.preconditionOpts?.ifGenerationMatch === undefined &&
+        newFile.instancePreconditionOpts?.ifGenerationMatch === undefined &&
+        newFile.generation === undefined &&
+        isExplicitRetryConditional(this.storage.retryOptions)) ||
+      this.storage.retryOptions.idempotencyStrategy ===
+        IdempotencyStrategy.RetryNever
+    ) {
+      maxRetries = 0;
     }
 
     // eslint-disable-next-line @typescript-eslint/no-floating-promises
