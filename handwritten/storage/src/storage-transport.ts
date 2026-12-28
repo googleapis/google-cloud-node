@@ -255,11 +255,23 @@ function createMultipartStream(
 
       const signal = await new Promise<'readable' | 'end' | 'detached'>(
         (resolve, reject) => {
+          let cleanedUp = false;
+          let errorFired = false;
           const cleanup = () => {
+            if (cleanedUp) {
+              return;
+            }
+            cleanedUp = true;
             stream.removeListener('readable', onReadable);
             stream.removeListener('end', onEnd);
-            stream.removeListener('error', onError);
             stream.removeListener('close', onClose);
+            if (stream.errored && !errorFired) {
+              process.nextTick(() => {
+                stream.removeListener('error', onError);
+              });
+            } else {
+              stream.removeListener('error', onError);
+            }
             if (detachActivePart === onDetach) {
               detachActivePart = undefined;
             }
@@ -274,7 +286,10 @@ function createMultipartStream(
           };
           const onReadable = () => finish('readable');
           const onEnd = () => finish('end');
-          const onError = (err: Error) => fail(err);
+          const onError = (err: Error) => {
+            errorFired = true;
+            fail(err);
+          };
           const onDetach = () => finish('detached');
           const onClose = () => {
             if (stream.errored) {
@@ -394,6 +409,8 @@ function createMultipartStream(
 
     const queue: Buffer[] = [];
     let ended = false;
+    let cleanedUp = false;
+    let errorFired = false;
     let streamError: Error | undefined;
     let notifyWaiter: (() => void) | undefined;
 
@@ -403,10 +420,20 @@ function createMultipartStream(
       fn?.();
     };
     const cleanup = () => {
+      if (cleanedUp) {
+        return;
+      }
+      cleanedUp = true;
       stream.removeListener('data', onData);
       stream.removeListener('end', onEnd);
-      stream.removeListener('error', onError);
       stream.removeListener('close', onClose);
+      if (stream.errored && !errorFired) {
+        process.nextTick(() => {
+          stream.removeListener('error', onError);
+        });
+      } else {
+        stream.removeListener('error', onError);
+      }
       if (detachActivePart === onDetach) {
         detachActivePart = undefined;
       }
@@ -432,6 +459,7 @@ function createMultipartStream(
       wake();
     };
     const onError = (err: unknown) => {
+      errorFired = true;
       streamError = err instanceof Error ? err : new Error(String(err));
       cleanup();
       wake();
@@ -720,10 +748,12 @@ function attachEarlyMultipartListeners(multipart: unknown): {
         }
       };
 
+      let errorFired = false;
       const onEnd = () => {
         endedStreams.add(stream);
       };
       const onError = (err: unknown) => {
+        errorFired = true;
         recordPartError(err instanceof Error ? err : new Error(String(err)));
       };
       const onClose = () => {
@@ -738,18 +768,13 @@ function attachEarlyMultipartListeners(multipart: unknown): {
         // and emits `'error'` on `nextTick`; attach a one-shot listener and
         // defer removal via `process.nextTick` if `'error'` has not fired yet
         // so fast/cached requests never emit an unhandled `'error'` event.
-        let errorFired = false;
-        const onPreErrored = (err: unknown) => {
-          errorFired = true;
-          onError(err);
-        };
-        stream.once('error', onPreErrored);
+        stream.once('error', onError);
         cleanupFns.push(() => {
           if (errorFired) {
             return;
           }
           process.nextTick(() => {
-            stream.removeListener('error', onPreErrored);
+            stream.removeListener('error', onError);
           });
         });
         continue;
@@ -771,8 +796,14 @@ function attachEarlyMultipartListeners(multipart: unknown): {
       stream.once('close', onClose);
       cleanupFns.push(() => {
         stream.removeListener('end', onEnd);
-        stream.removeListener('error', onError);
         stream.removeListener('close', onClose);
+        if (stream.errored && !errorFired) {
+          process.nextTick(() => {
+            stream.removeListener('error', onError);
+          });
+        } else {
+          stream.removeListener('error', onError);
+        }
       });
     }
   }

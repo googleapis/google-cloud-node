@@ -2411,6 +2411,97 @@ describe('Storage Transport', () => {
       }
     });
 
+    it('should not emit an unhandled error when a Readable part calls this.destroy(err) synchronously inside _read()', async () => {
+      // 1. Cached transport: first-pull synchronous destroy(err) inside _read()
+      // triggers AbortSignal abort so cleanup runs before nextTick.
+      const firstPullErr = new Error('sync _read destroy on first pull');
+      let firstPullReadCount = 0;
+      const firstPullStream = new Readable({
+        read() {
+          if (++firstPullReadCount === 1) {
+            this.destroy(firstPullErr);
+          }
+        },
+      });
+      (authClientStub.request as sinon.SinonStub).callsFake(
+        (opts: GaxiosOptions) =>
+          new Promise((resolve, reject) => {
+            const onAbort = () => reject(opts.signal?.reason);
+            opts.signal?.addEventListener('abort', onAbort, {once: true});
+            const body = opts.body as unknown as Readable;
+            body.on('data', () => {});
+            body.once('end', () => {
+              opts.signal?.removeEventListener('abort', onAbort);
+              resolve({status: 200, data: {}, headers: new Headers()});
+            });
+            body.once('error', () => {});
+          }),
+      );
+      const firstPullReq = trackedMultipartRequest(transport, firstPullStream);
+      await assert.rejects(
+        firstPullReq.reqPromise,
+        err => err === firstPullErr,
+      );
+      await new Promise(resolve => setImmediate(resolve));
+      assert.strictEqual(firstPullReadCount, 1);
+      assertListenersRemoved(firstPullStream, firstPullReq.addedListeners);
+
+      // 2. Live HTTP multipart upload: Part 1 establishes the TCP connection
+      // and finishes in a microtask, then Part 2's first _read() calls
+      // this.destroy(err) synchronously so cleanup runs before nextTick.
+      const liveCap = createCaptureHandler({trigger: 'live-sync-destroy-1'});
+      await withServer(liveCap.handler, async endpoint => {
+        const liveDestroyErr = new Error('live sync _read destroy boom');
+        let destroyedInRead = false;
+        const gatePart: AsyncIterable<Buffer> = {
+          async *[Symbol.asyncIterator]() {
+            yield Buffer.from('live-sync-destroy-1');
+            await liveCap.triggered;
+          },
+        };
+        const liveDestroyStream = new Readable({
+          read() {
+            destroyedInRead = true;
+            this.destroy(liveDestroyErr);
+          },
+        });
+        const liveReq = trackedMultipartRequest(
+          createLiveTransport(endpoint),
+          liveDestroyStream,
+          {
+            multipart: [
+              {
+                headers: new Headers({'Content-Type': 'application/json'}),
+                content: '{}',
+              },
+              {
+                headers: new Headers({
+                  'Content-Type': 'application/octet-stream',
+                }),
+                content: gatePart as unknown as Readable,
+              },
+              {
+                headers: new Headers({
+                  'Content-Type': 'application/octet-stream',
+                }),
+                content: liveDestroyStream,
+              },
+            ],
+          },
+        );
+        await assert.rejects(liveReq.reqPromise, (err: GaxiosError) => {
+          assert.ok(err instanceof GaxiosError);
+          assert.strictEqual(err.config?.signal?.aborted, true);
+          assert.strictEqual(err.config?.signal?.reason, liveDestroyErr);
+          return true;
+        });
+        await new Promise(resolve => setImmediate(resolve));
+        assert.strictEqual(destroyedInRead, true);
+        assert.strictEqual(liveCap.state.sawEnd, false);
+        assertListenersRemoved(liveDestroyStream, liveReq.addedListeners);
+      });
+    });
+
     it('should abort a streaming multipart upload across >64 KiB chunks when the caller AbortSignal aborts mid-upload', async () => {
       const cap = createCaptureHandler({trigger: 16 * 1024});
 
@@ -2828,6 +2919,7 @@ describe('Storage Transport', () => {
       );
       const syncReq = trackedMultipartRequest(transport, syncErrLegacy);
       await assert.rejects(syncReq.reqPromise, err => err === syncResumeErr);
+      await new Promise(resolve => setImmediate(resolve));
       assertListenersRemoved(syncErrLegacy, syncReq.addedListeners);
     });
 
@@ -2959,6 +3051,7 @@ describe('Storage Transport', () => {
       erroredCloseLegacy.errored = closeErr;
       erroredCloseLegacy.emit('close');
       await assert.rejects(closeReq.reqPromise, err => err === closeErr);
+      await new Promise(resolve => setImmediate(resolve));
       assert.strictEqual(closeStub.called, false);
       assertListenersRemoved(erroredCloseLegacy, closeReq.addedListeners);
 
