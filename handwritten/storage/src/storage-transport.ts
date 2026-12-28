@@ -41,10 +41,13 @@ import {
 import {getPackageJSON} from './package-json-helper.cjs';
 import {GCCL_GCS_CMD_KEY, decorateHeaders} from './nodejs-common/util.js';
 import {
+  EXPLICIT_IDEMPOTENCY_STRATEGY,
   IdempotencyStrategy,
+  isExplicitRetryConditional,
   MAX_RETRY_DEFAULT,
   RETRYABLE_ERR_FN_DEFAULT,
   RetryOptions,
+  RetryOptionsInternal,
 } from './storage.js';
 
 export interface StandardStorageQueryParams {
@@ -73,6 +76,7 @@ export interface StorageRequestOptions extends GaxiosOptions {
   queryParameters?: StorageQueryParameters;
   shouldReturnStream?: boolean;
   hasPrecondition?: boolean;
+  explicitRetryConditional?: boolean;
 }
 
 const DEFAULT_PROJECT_ID_TOKEN = '{{projectId}}';
@@ -222,8 +226,10 @@ export function buildGaxiosRetryConfig(
       }
 
       const config = err?.config?.retryConfig;
-      const currentRetryAttempt =
-        config?.currentRetryAttempt ?? localRetryAttempts;
+      const currentRetryAttempt = Math.max(
+        config?.currentRetryAttempt ?? 0,
+        localRetryAttempts,
+      );
       const attemptLimit = err?.response
         ? (config?.retry ?? maxRetries)
         : (config?.noResponseRetries ?? config?.retry ?? maxRetries);
@@ -339,9 +345,34 @@ export class StorageTransport {
     }
     this.providedUserAgent = options.userAgent;
     this.packageJson = getPackageJSON();
-    this.retryOptions = options.retryOptions || {
-      retryableErrorFn: RETRYABLE_ERR_FN_DEFAULT,
-    };
+    if (options.retryOptions) {
+      if (EXPLICIT_IDEMPOTENCY_STRATEGY in options.retryOptions) {
+        this.retryOptions = options.retryOptions;
+      } else {
+        const explicitIdempotencyStrategy =
+          options.retryOptions.idempotencyStrategy !== undefined;
+        if (Object.isExtensible(options.retryOptions)) {
+          (options.retryOptions as RetryOptionsInternal)[
+            EXPLICIT_IDEMPOTENCY_STRATEGY
+          ] = explicitIdempotencyStrategy;
+          this.retryOptions = options.retryOptions;
+        } else {
+          const retryOptions: RetryOptionsInternal = {
+            ...options.retryOptions,
+            [EXPLICIT_IDEMPOTENCY_STRATEGY]: explicitIdempotencyStrategy,
+            retryableErrorFn:
+              options.retryOptions.retryableErrorFn || RETRYABLE_ERR_FN_DEFAULT,
+          };
+          this.retryOptions = retryOptions;
+        }
+      }
+    } else {
+      const retryOptions: RetryOptionsInternal = {
+        [EXPLICIT_IDEMPOTENCY_STRATEGY]: false,
+        retryableErrorFn: RETRYABLE_ERR_FN_DEFAULT,
+      };
+      this.retryOptions = retryOptions;
+    }
     this.baseUrl = options.baseUrl;
     this.timeout = options.timeout;
     this.projectId =
@@ -410,10 +441,26 @@ export class StorageTransport {
   ): Promise<GaxiosResponse<T>> {
     // Snapshot retry configuration synchronously before any `await` so
     // concurrent mutations on `this.retryOptions` cannot race across awaits.
+    let retryCount = 0;
     const retryConfig = buildGaxiosRetryConfig(
       this.retryOptions,
       reqOpts.retry === false ? 0 : reqOpts.maxRetries,
     );
+    const baseShouldRetry = retryConfig.shouldRetry;
+    if (baseShouldRetry) {
+      retryConfig.shouldRetry = (err: GaxiosError): boolean => {
+        const willRetry = Boolean(baseShouldRetry(err));
+        if (willRetry) {
+          retryCount++;
+        }
+        return willRetry;
+      };
+    }
+    const explicitRetryConditional = isExplicitRetryConditional(
+      this.retryOptions,
+    );
+    const isRetryAlways =
+      this.retryOptions.idempotencyStrategy === IdempotencyStrategy.RetryAlways;
 
     const rawUrl = reqOpts.url?.toString() || '';
     const isRawAbsolute = this.#isValidUrl(rawUrl);
@@ -572,8 +619,7 @@ export class StorageTransport {
 
     // Compute the final hasPrecondition flag
     const hasPrecondition = !!(
-      this.retryOptions.idempotencyStrategy ===
-        IdempotencyStrategy.RetryAlways ||
+      isRetryAlways ||
       reqOpts.hasPrecondition ||
       queryParameters?.ifGenerationMatch !== undefined ||
       queryParameters?.ifMetagenerationMatch !== undefined ||
@@ -581,6 +627,9 @@ export class StorageTransport {
       hasEtagInBody
     );
 
+    const isObjectDelete =
+      (reqOpts.method || '').toUpperCase() === 'DELETE' &&
+      /\/b\/[^/?]+\/o\/[^/?]+(?:\?|$)/.test(requestUrl);
     retryConfig.timeOfFirstRequest = Date.now();
 
     const hasDefinedQueryParams = Boolean(
@@ -596,6 +645,7 @@ export class StorageTransport {
       ...reqOpts,
       queryParameters,
       hasPrecondition, // Pass flag to Gaxios / AuthClient options
+      explicitRetryConditional,
       params: hasDefinedQueryParams ? queryParameters : undefined,
       paramsSerializer: this.#paramsSerializer,
       headers,
@@ -612,12 +662,96 @@ export class StorageTransport {
       },
     } as unknown as GaxiosOptions;
 
+    const createNoContentResponse = <R>(
+      resp: GaxiosResponse<R> | undefined,
+      config: GaxiosOptionsPrepared,
+    ): GaxiosResponse<R> => {
+      const responseConfig = resp?.config || config;
+      const respHeaders = resp?.headers || new Headers();
+      if (typeof Response === 'function') {
+        try {
+          const noContent = new Response(null, {
+            status: 204,
+            statusText: 'No Content',
+            headers: respHeaders as unknown as ConstructorParameters<
+              typeof Headers
+            >[0],
+          });
+          return Object.assign(noContent, {
+            config: responseConfig,
+            data: '' as unknown as R,
+          }) as unknown as GaxiosResponse<R>;
+        } catch {
+          // Fall back if a mocked response provides non-standard headers.
+        }
+      }
+      return {
+        ...(resp || {}),
+        config: responseConfig,
+        headers: respHeaders,
+        ok: true,
+        status: 204,
+        statusText: 'No Content',
+        data: '' as unknown as R,
+      } as GaxiosResponse<R>;
+    };
+
+    const executeWithRetryDelete404 = async <R>(
+      requestOpts: GaxiosOptions,
+      outerOpts?: GaxiosOptions,
+      hasOuterGaxios = false,
+      urlHasParams = false,
+    ): Promise<GaxiosResponse<R>> => {
+      try {
+        const resp = await requestGaxiosInstance.request<R>(requestOpts);
+        const isRetry =
+          retryCount > 0 ||
+          (outerOpts?.retryConfig?.currentRetryAttempt ?? 0) > 0 ||
+          (resp?.config?.retryConfig?.currentRetryAttempt ?? 0) > 0;
+        if (isRetry && isObjectDelete && resp.status === 404) {
+          return createNoContentResponse(
+            resp,
+            resp.config || (requestOpts as GaxiosOptionsPrepared),
+          );
+        }
+        return resp;
+      } catch (err) {
+        const gaxiosErr = err as GaxiosError<R>;
+        const isRetry =
+          retryCount > 0 ||
+          (outerOpts?.retryConfig?.currentRetryAttempt ?? 0) > 0 ||
+          (gaxiosErr?.config?.retryConfig?.currentRetryAttempt ?? 0) > 0;
+        const status = gaxiosErr?.response?.status ?? gaxiosErr?.status;
+        if (isRetry && isObjectDelete && status === 404) {
+          return createNoContentResponse(
+            gaxiosErr.response,
+            gaxiosErr.config || (requestOpts as GaxiosOptionsPrepared),
+          );
+        }
+        if (
+          hasOuterGaxios &&
+          outerOpts &&
+          err &&
+          typeof err === 'object' &&
+          'config' in err &&
+          gaxiosErr.config
+        ) {
+          gaxiosErr.config.retryConfig = outerOpts.retryConfig;
+          gaxiosErr.config.retry = outerOpts.retry;
+          if (urlHasParams && !gaxiosErr.config.params && outerOpts.params) {
+            gaxiosErr.config.params = outerOpts.params;
+          }
+        }
+        throw err;
+      }
+    };
+
     if (!useAuth) {
-      return requestGaxiosInstance.request<T>(baseRequestOpts);
+      return executeWithRetryDelete404<T>(baseRequestOpts);
     }
 
     return this.authClient.request<T>({
-      adapter: async (
+      adapter: async <R>(
         opts: GaxiosOptions,
         defaultAdapter?: (
           config: GaxiosOptionsPrepared,
@@ -637,26 +771,12 @@ export class StorageTransport {
           ...(hasOuterGaxios ? {retry: false, retryConfig: undefined} : {}),
           params: urlHasParams ? undefined : opts.params,
         };
-        try {
-          return await requestGaxiosInstance.request(innerOpts);
-        } catch (err) {
-          if (
-            hasOuterGaxios &&
-            err &&
-            typeof err === 'object' &&
-            'config' in err
-          ) {
-            const gaxiosErr = err as GaxiosError;
-            if (gaxiosErr.config) {
-              gaxiosErr.config.retryConfig = opts.retryConfig;
-              gaxiosErr.config.retry = opts.retry;
-              if (urlHasParams && !gaxiosErr.config.params && opts.params) {
-                gaxiosErr.config.params = opts.params;
-              }
-            }
-          }
-          throw err;
-        }
+        return executeWithRetryDelete404<R>(
+          innerOpts,
+          opts,
+          hasOuterGaxios,
+          urlHasParams,
+        );
       },
       ...baseRequestOpts,
     });
