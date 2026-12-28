@@ -119,6 +119,17 @@ describe('resumable-upload', () => {
   let REQ_OPTS: GaxiosOptions;
   let savedUniverseEnv: string | undefined;
   const keyFile = path.join(getDirName(), '../../../test/fixtures/keys.json');
+  const cpuStarvationHint =
+    ' (Hint: This may be caused by severe CPU starvation or network throttling in constrained environments like Kubernetes.)';
+  const tokenExpirationHint =
+    ' (Hint: If this occurs intermittently under heavy load, check your container for CPU starvation which can cause tokens to expire in flight.)';
+  const createFetchError = (cause: unknown): TypeError & {cause?: unknown} =>
+    new (
+      TypeError as unknown as new (
+        message: string,
+        options?: {cause?: unknown},
+      ) => TypeError & {cause?: unknown}
+    )('fetch failed', {cause});
 
   before(() => {
     mockery.enable({useCleanCache: false, warnOnUnregistered: false});
@@ -1302,6 +1313,29 @@ describe('resumable-upload', () => {
       up.startUploading();
     });
 
+    it('should augment 401 errors when makeRequestStream receives a 401 response without resp.data.error', done => {
+      delete up.makeRequestStream;
+      up.uri = 'https://fake.googleapis.com/upload/session';
+      up.upstreamEnded = true;
+      up.authClient = {
+        request: async () => ({
+          status: 401,
+          statusText: 'Unauthorized',
+          data: {},
+          headers: {},
+          config: {},
+        }),
+      };
+
+      up.on('error', (err: Error & {code?: number}) => {
+        assert.strictEqual(err.code, 401);
+        assert.strictEqual(err.message, `Upload failed${tokenExpirationHint}`);
+        done();
+      });
+
+      up.startUploading();
+    });
+
     describe('request preparation', () => {
       // Simulating the amount of data written from upstream (exhaustive)
       const UPSTREAM_BUFFER_SIZE = 512;
@@ -2072,12 +2106,41 @@ describe('resumable-upload', () => {
       up.responseHandler(RESP);
     });
 
+    it('should augment 401 errors from response data before destroying the stream', done => {
+      const RESP = {
+        data: {error: {code: 401, message: 'Invalid Credentials'}},
+      };
+      up.on('metadata', done);
+      up.destroy = (err: Error & {code?: number}) => {
+        assert.strictEqual(err.code, 401);
+        assert.strictEqual(
+          err.message,
+          `Invalid Credentials${tokenExpirationHint}`,
+        );
+        done();
+      };
+      up.upstreamEnded = true;
+      up.responseHandler(RESP);
+    });
+
     it('should destroy the stream if the status code is out of range', done => {
       const RESP = {data: {}, status: 300};
       up.on('metadata', done);
       // metadata shouldn't be emitted... will blow up test if called
       up.destroy = (err: Error) => {
         assert.strictEqual(err.message, 'Upload failed');
+        done();
+      };
+      up.upstreamEnded = true;
+      up.responseHandler(RESP);
+    });
+
+    it('should augment 401 errors when status is 401 without resp.data.error', done => {
+      const RESP = {data: {}, status: 401};
+      up.on('metadata', done);
+      up.destroy = (err: Error & {code?: number}) => {
+        assert.strictEqual(err.code, 401);
+        assert.strictEqual(err.message, `Upload failed${tokenExpirationHint}`);
         done();
       };
       up.upstreamEnded = true;
@@ -3631,6 +3694,48 @@ describe('resumable-upload', () => {
       assert.strictEqual(res.status, 200);
       assert.deepStrictEqual(res.data, data);
     });
+
+    it('should augment fetch connect timeout errors from authClient.request', async () => {
+      const cause = Object.assign(new Error('Connect Timeout Error'), {
+        code: 'UND_ERR_CONNECT_TIMEOUT',
+      });
+      const fetchError = createFetchError(cause);
+      up.authClient = {
+        request: async () => {
+          throw fetchError;
+        },
+      };
+
+      await assert.rejects(
+        up.makeRequest(REQ_OPTS),
+        (err: Error & {cause?: unknown}) => {
+          assert.ok(err instanceof TypeError);
+          assert.strictEqual(err.cause, cause);
+          assert.strictEqual(err.message, `fetch failed${cpuStarvationHint}`);
+          return true;
+        },
+      );
+    });
+
+    it('should augment 401 errors from response data in makeRequest', async () => {
+      up.authClient = {
+        request: async () => ({
+          data: {error: {code: 401, message: 'Invalid Credentials'}},
+        }),
+      };
+
+      await assert.rejects(
+        up.makeRequest(REQ_OPTS),
+        (err: {code?: number; message?: string}) => {
+          assert.strictEqual(err.code, 401);
+          assert.strictEqual(
+            err.message,
+            `Invalid Credentials${tokenExpirationHint}`,
+          );
+          return true;
+        },
+      );
+    });
   });
 
   describe('#makeRequestStream', () => {
@@ -3762,6 +3867,51 @@ describe('resumable-upload', () => {
 
       const stream = await up.makeRequestStream(REQ_OPTS);
       assert.strictEqual(stream, null);
+    });
+
+    it('should augment fetch connect timeout errors from authClient.request', async () => {
+      const cause = Object.assign(new Error('Connect Timeout Error'), {
+        code: 'UND_ERR_CONNECT_TIMEOUT',
+      });
+      const fetchError = createFetchError(cause);
+      up.authClient = {
+        request: async () => {
+          throw fetchError;
+        },
+      };
+
+      await assert.rejects(
+        up.makeRequestStream(REQ_OPTS),
+        (err: Error & {cause?: unknown}) => {
+          assert.ok(err instanceof TypeError);
+          assert.strictEqual(err.cause, cause);
+          assert.strictEqual(err.message, `fetch failed${cpuStarvationHint}`);
+          return true;
+        },
+      );
+    });
+
+    it('should augment 401 errors from authClient.request', async () => {
+      const authError = Object.assign(new Error('Invalid Credentials'), {
+        status: 401,
+      });
+      up.authClient = {
+        request: async () => {
+          throw authError;
+        },
+      };
+
+      await assert.rejects(
+        up.makeRequestStream(REQ_OPTS),
+        (err: Error & {status?: number}) => {
+          assert.strictEqual(err.status, 401);
+          assert.strictEqual(
+            err.message,
+            `Invalid Credentials${tokenExpirationHint}`,
+          );
+          return true;
+        },
+      );
     });
 
     it('should reject a uri containing /o/../x before sending any HTTP request and restore error listeners', async () => {
