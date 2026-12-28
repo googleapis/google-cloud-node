@@ -95,6 +95,14 @@ export enum IdempotencyStrategy {
   RetryNever,
 }
 
+/**
+ * @private
+ * @internal
+ */
+export const EXPLICIT_IDEMPOTENCY_STRATEGY = Symbol.for(
+  'explicitIdempotencyStrategy',
+);
+
 export interface RetryOptions {
   retryDelayMultiplier?: number;
   totalTimeout?: number;
@@ -103,6 +111,42 @@ export interface RetryOptions {
   maxRetries?: number;
   retryableErrorFn?: (err: GaxiosError) => boolean;
   idempotencyStrategy?: IdempotencyStrategy;
+}
+
+/**
+ * @private
+ * @internal
+ */
+export interface RetryOptionsInternal extends RetryOptions {
+  [EXPLICIT_IDEMPOTENCY_STRATEGY]?: boolean;
+}
+
+/**
+ * @private
+ * @internal
+ */
+export function isExplicitIdempotencyStrategy(
+  retryOptions?: RetryOptions,
+): boolean {
+  return Boolean(
+    (retryOptions as RetryOptionsInternal | undefined)?.[
+      EXPLICIT_IDEMPOTENCY_STRATEGY
+    ],
+  );
+}
+
+/**
+ * @private
+ * @internal
+ */
+export function isExplicitRetryConditional(
+  retryOptions?: RetryOptions,
+): boolean {
+  return (
+    retryOptions?.idempotencyStrategy ===
+      IdempotencyStrategy.RetryConditional &&
+    isExplicitIdempotencyStrategy(retryOptions)
+  );
 }
 
 export interface PreconditionOptions {
@@ -336,7 +380,11 @@ export const TOTAL_TIMEOUT_DEFAULT = 600;
 export const MAX_RETRY_DELAY_DEFAULT = 64;
 
 /**
- * Default behavior: Retry conditionally idempotent operations if correct preconditions are set.
+ * Default behavior: Retry common object operations (insert, delete, and
+ * metadata patch) without preconditions, and retry other conditionally
+ * idempotent operations only when preconditions are set. Explicitly setting
+ * `IdempotencyStrategy.RetryConditional` restores precondition-only retries
+ * for all conditionally idempotent operations.
  *
  * @const {enum}
  * @private
@@ -459,6 +507,10 @@ export function isRequestIdempotent(
     return true;
   }
 
+  const explicitRetryConditional = Boolean(
+    (config as {explicitRetryConditional?: boolean}).explicitRetryConditional,
+  );
+
   if (method === 'PUT') {
     const isResumable = url.includes('upload_id=');
     const isSpecialMutation =
@@ -467,11 +519,29 @@ export function isRequestIdempotent(
   }
 
   if (method === 'DELETE') {
-    return !url.includes('/o/');
+    const pathname = url.split(/[?#]/, 1)[0];
+    const isAclEndpoint =
+      /\/b\/[^/]+\/(?:(?:defaultObjectAcl|acl)|o\/[^/]+\/acl)(?:\/|$)/.test(
+        pathname,
+      );
+    if (explicitRetryConditional) {
+      return !/\/b\/[^/]+\/o\//.test(pathname) && !isAclEndpoint;
+    }
+    return !isAclEndpoint;
   }
 
   if (method === 'POST') {
-    return /\/v1\/b(\?|$)/.test(url);
+    if (explicitRetryConditional) {
+      return /\/v1\/b(\?|$)/.test(url);
+    }
+    return /\/v1\/b(\?|$)/.test(url) || /\/b\/[^/?]+\/o(\?|$)/.test(url);
+  }
+
+  if (method === 'PATCH') {
+    if (explicitRetryConditional) {
+      return false;
+    }
+    return /\/b\/[^/?]+\/o\/[^/?]+(\?|$)/.test(url);
   }
 
   return false;
@@ -800,10 +870,14 @@ export class Storage {
    * @property {function} [retryOptions.retryableErrorFn] Function that returns true if a given
    *     error should be retried and false otherwise.
    * @property {enum} [retryOptions.idempotencyStrategy=IdempotencyStrategy.RetryConditional] Enumeration
-   *     controls how conditionally idempotent operations are retried. Possible values are: RetryAlways -
-   *     will respect other retry settings and attempt to retry conditionally idempotent operations. RetryConditional -
-   *     will retry conditionally idempotent operations if the correct preconditions are set. RetryNever - never
-   *     retry a conditionally idempotent operation.
+   *     controls how conditionally idempotent operations are retried. By default (when omitted),
+   *     common object operations (insert, delete, and metadata patch) are retried even without
+   *     preconditions, while other conditionally idempotent operations require preconditions.
+   *     Possible values are: RetryAlways - will respect other retry settings and attempt to retry
+   *     conditionally idempotent operations. RetryConditional - when set explicitly, opts out of
+   *     default unpreconditioned object retries and retries conditionally idempotent operations
+   *     only if the correct preconditions are set. RetryNever - never retry a conditionally
+   *     idempotent operation.
    * @property {string} [userAgent] The value to be prepended to the User-Agent
    *     header in API requests.
    * @property {object} [authClient] `AuthClient` or `GoogleAuth` client to reuse instead of creating a new one.
@@ -912,28 +986,59 @@ export class Storage {
     // Note: EMULATOR_HOST is an experimental configuration variable. Use apiEndpoint instead.
     this.baseUrl = EMULATOR_HOST || `${options.apiEndpoint}/storage/v1`;
 
+    let idempotencyStrategy =
+      options.retryOptions?.idempotencyStrategy !== undefined
+        ? options.retryOptions?.idempotencyStrategy
+        : IDEMPOTENCY_STRATEGY_DEFAULT;
+    let explicitIdempotencyStrategy =
+      options.retryOptions !== undefined &&
+      EXPLICIT_IDEMPOTENCY_STRATEGY in options.retryOptions
+        ? isExplicitIdempotencyStrategy(options.retryOptions)
+        : options.retryOptions?.idempotencyStrategy !== undefined;
+
+    const retryOptions: RetryOptions = {
+      autoRetry:
+        options.retryOptions?.autoRetry !== undefined
+          ? options.retryOptions?.autoRetry
+          : AUTO_RETRY_DEFAULT,
+      maxRetries: options.retryOptions?.maxRetries ?? MAX_RETRY_DEFAULT,
+      retryDelayMultiplier:
+        options.retryOptions?.retryDelayMultiplier ??
+        RETRY_DELAY_MULTIPLIER_DEFAULT,
+      totalTimeout: options.retryOptions?.totalTimeout ?? TOTAL_TIMEOUT_DEFAULT,
+      maxRetryDelay:
+        options.retryOptions?.maxRetryDelay ?? MAX_RETRY_DELAY_DEFAULT,
+      retryableErrorFn:
+        options.retryOptions?.retryableErrorFn ?? RETRYABLE_ERR_FN_DEFAULT,
+      idempotencyStrategy,
+    };
+
+    Object.defineProperty(retryOptions, EXPLICIT_IDEMPOTENCY_STRATEGY, {
+      get() {
+        return explicitIdempotencyStrategy;
+      },
+      set(val: boolean) {
+        explicitIdempotencyStrategy = Boolean(val);
+      },
+      enumerable: true,
+      configurable: true,
+    });
+
+    Object.defineProperty(retryOptions, 'idempotencyStrategy', {
+      get() {
+        return idempotencyStrategy;
+      },
+      set(val: IdempotencyStrategy | undefined) {
+        idempotencyStrategy = val ?? IDEMPOTENCY_STRATEGY_DEFAULT;
+        explicitIdempotencyStrategy = val !== undefined;
+      },
+      enumerable: true,
+      configurable: true,
+    });
+
     const config = {
       apiEndpoint: options.apiEndpoint!,
-      retryOptions: {
-        autoRetry:
-          options.retryOptions?.autoRetry !== undefined
-            ? options.retryOptions?.autoRetry
-            : AUTO_RETRY_DEFAULT,
-        maxRetries: options.retryOptions?.maxRetries ?? MAX_RETRY_DEFAULT,
-        retryDelayMultiplier:
-          options.retryOptions?.retryDelayMultiplier ??
-          RETRY_DELAY_MULTIPLIER_DEFAULT,
-        totalTimeout:
-          options.retryOptions?.totalTimeout ?? TOTAL_TIMEOUT_DEFAULT,
-        maxRetryDelay:
-          options.retryOptions?.maxRetryDelay ?? MAX_RETRY_DELAY_DEFAULT,
-        retryableErrorFn:
-          options.retryOptions?.retryableErrorFn ?? RETRYABLE_ERR_FN_DEFAULT,
-        idempotencyStrategy:
-          options.retryOptions?.idempotencyStrategy !== undefined
-            ? options.retryOptions?.idempotencyStrategy
-            : IDEMPOTENCY_STRATEGY_DEFAULT,
-      },
+      retryOptions,
       baseUrl: this.baseUrl,
       useAuthWithCustomEndpoint: options?.useAuthWithCustomEndpoint,
       scopes: [

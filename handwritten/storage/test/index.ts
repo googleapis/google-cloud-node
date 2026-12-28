@@ -41,8 +41,14 @@ import * as sinon from 'sinon';
 import {HmacKeyOptions} from '../src/hmacKey.js';
 import {
   CreateHmacKeyOptions,
+  EXPLICIT_IDEMPOTENCY_STRATEGY,
   GetBucketsRequest,
   GetHmacKeysOptions,
+  IdempotencyStrategy,
+  isExplicitIdempotencyStrategy,
+  isRequestIdempotent,
+  RETRYABLE_ERR_FN_DEFAULT,
+  RetryOptionsInternal,
   Storage,
   StorageExceptionMessages,
 } from '../src/storage.js';
@@ -187,6 +193,163 @@ describe('Storage', () => {
         storage.retryOptions.maxRetryDelay,
         maxRetryDelayDefault,
       );
+      assert.strictEqual(
+        storage.retryOptions.idempotencyStrategy,
+        IdempotencyStrategy.RetryConditional,
+      );
+      assert.strictEqual(
+        isExplicitIdempotencyStrategy(storage.retryOptions),
+        false,
+      );
+    });
+
+    it('should track explicit idempotencyStrategy, sync to storageTransport, resolve undefined to default, preserve on shallow copies, and avoid recursion on reassignment', async () => {
+      const inspectTransport = async (targetStorage: Storage) => {
+        let capturedOpts:
+          | (GaxiosOptionsPrepared & {explicitRetryConditional?: boolean})
+          | undefined;
+        const getClientStub = sandbox
+          .stub(targetStorage.storageTransport.authClient, 'getClient')
+          .resolves();
+        const requestStub = sandbox
+          .stub(targetStorage.storageTransport.authClient, 'request')
+          .callsFake(async opts => {
+            capturedOpts = opts as GaxiosOptionsPrepared & {
+              explicitRetryConditional?: boolean;
+            };
+            return {
+              status: 204,
+              statusText: 'No Content',
+              headers: new Headers(),
+              data: '',
+              config: opts as GaxiosOptionsPrepared,
+            } as unknown as GaxiosResponse;
+          });
+        try {
+          await targetStorage.storageTransport.makeRequest({
+            method: 'DELETE',
+            url: '/b/bucket/o/object',
+          });
+        } finally {
+          requestStub.restore();
+          getClientStub.restore();
+        }
+        assert.ok(capturedOpts);
+        const err = new GaxiosError('Service Unavailable', capturedOpts, {
+          status: 503,
+          statusText: 'Service Unavailable',
+          headers: new Headers(),
+          data: {},
+          config: capturedOpts,
+        } as unknown as GaxiosResponse);
+        err.status = 503;
+        return {
+          explicitRetryConditional: capturedOpts.explicitRetryConditional,
+          retry: capturedOpts.retryConfig?.retry,
+          shouldRetry: capturedOpts.retryConfig?.shouldRetry?.(err),
+        };
+      };
+
+      const storageExplicit = new Storage({
+        projectId: PROJECT_ID,
+        retryOptions: {
+          idempotencyStrategy: IdempotencyStrategy.RetryConditional,
+        },
+      });
+      assert.strictEqual(
+        isExplicitIdempotencyStrategy(storageExplicit.retryOptions),
+        true,
+      );
+      assert.strictEqual(
+        isExplicitIdempotencyStrategy({...storageExplicit.retryOptions}),
+        true,
+      );
+      const explicitState = await inspectTransport(storageExplicit);
+      assert.strictEqual(explicitState.explicitRetryConditional, true);
+      assert.strictEqual(explicitState.shouldRetry, false);
+
+      const storageAssigned = new Storage({projectId: PROJECT_ID});
+      const savedRetryOptions = Object.assign({}, storageAssigned.retryOptions);
+      for (const copy of [
+        storageAssigned.retryOptions,
+        {...storageAssigned.retryOptions},
+        savedRetryOptions,
+        new Storage({
+          projectId: PROJECT_ID,
+          retryOptions: {...storageAssigned.retryOptions},
+        }).retryOptions,
+      ]) {
+        assert.strictEqual(isExplicitIdempotencyStrategy(copy), false);
+      }
+      const defaultState = await inspectTransport(storageAssigned);
+      assert.strictEqual(defaultState.explicitRetryConditional, false);
+      assert.strictEqual(defaultState.shouldRetry, true);
+
+      // Assign RetryNever first to confirm non-default strategy syncs to storageTransport
+      storageAssigned.retryOptions.idempotencyStrategy =
+        IdempotencyStrategy.RetryNever;
+      const retryNeverState = await inspectTransport(storageAssigned);
+      assert.strictEqual(retryNeverState.retry, 0);
+      assert.strictEqual(retryNeverState.shouldRetry, false);
+      assert.strictEqual(retryNeverState.explicitRetryConditional, false);
+
+      storageAssigned.retryOptions.idempotencyStrategy =
+        IdempotencyStrategy.RetryConditional;
+      assert.strictEqual(
+        isExplicitIdempotencyStrategy(storageAssigned.retryOptions),
+        true,
+      );
+      const explicitAssignedState = await inspectTransport(storageAssigned);
+      assert.strictEqual(explicitAssignedState.explicitRetryConditional, true);
+      assert.ok((explicitAssignedState.retry ?? 0) > 0);
+      assert.strictEqual(explicitAssignedState.shouldRetry, false);
+
+      // Restoring a saved copy via Object.assign must also keep EXPLICIT_IDEMPOTENCY_STRATEGY in sync
+      Object.assign(storageAssigned.retryOptions, savedRetryOptions);
+      assert.strictEqual(
+        isExplicitIdempotencyStrategy(storageAssigned.retryOptions),
+        false,
+      );
+      const restoredState = await inspectTransport(storageAssigned);
+      assert.strictEqual(restoredState.explicitRetryConditional, false);
+      assert.strictEqual(restoredState.shouldRetry, true);
+
+      storageAssigned.retryOptions.idempotencyStrategy =
+        IdempotencyStrategy.RetryNever;
+      storageAssigned.retryOptions.idempotencyStrategy = undefined;
+      assert.strictEqual(
+        storageAssigned.retryOptions.idempotencyStrategy,
+        IdempotencyStrategy.RetryConditional,
+      );
+      assert.strictEqual(
+        isExplicitIdempotencyStrategy(storageAssigned.retryOptions),
+        false,
+      );
+      const resetState = await inspectTransport(storageAssigned);
+      assert.strictEqual(resetState.explicitRetryConditional, false);
+      assert.strictEqual(resetState.shouldRetry, true);
+
+      // Reassigning retryOptions and mutating the detached object must not recurse
+      const detachedRetryOptions =
+        storageAssigned.retryOptions as RetryOptionsInternal;
+      storageAssigned.retryOptions = {...detachedRetryOptions};
+      assert.doesNotThrow(() => {
+        detachedRetryOptions.idempotencyStrategy =
+          IdempotencyStrategy.RetryNever;
+        detachedRetryOptions[EXPLICIT_IDEMPOTENCY_STRATEGY] = false;
+      });
+      assert.strictEqual(
+        detachedRetryOptions.idempotencyStrategy,
+        IdempotencyStrategy.RetryNever,
+      );
+      assert.strictEqual(
+        isExplicitIdempotencyStrategy(detachedRetryOptions),
+        false,
+      );
+      assert.strictEqual(
+        isExplicitIdempotencyStrategy(storageAssigned.retryOptions),
+        false,
+      );
     });
 
     it('should propagate maxRetries in retryOptions', () => {
@@ -324,6 +487,112 @@ describe('Storage', () => {
       error.code = 'some error message';
 
       assert.strictEqual(storage.retryOptions.retryableErrorFn!(error), false);
+    });
+
+    it('should return false from RETRYABLE_ERR_FN_DEFAULT when err.config is missing', () => {
+      assert.strictEqual(RETRYABLE_ERR_FN_DEFAULT(undefined), false);
+      assert.strictEqual(
+        RETRYABLE_ERR_FN_DEFAULT({
+          response: {status: 503},
+        } as unknown as GaxiosError),
+        false,
+      );
+      assert.strictEqual(
+        RETRYABLE_ERR_FN_DEFAULT({
+          code: 'ECONNRESET',
+        } as unknown as GaxiosError),
+        false,
+      );
+    });
+
+    it('should anchor ACL URL matching so objects named acl or defaultObjectAcl follow normal object retry rules', () => {
+      const base = 'https://storage.googleapis.com/storage/v1';
+      // Objects literally named `acl` or `defaultObjectAcl`
+      for (const path of [
+        '/b/my-bucket/o/acl',
+        '/b/my-bucket/o/acl?userProject=p',
+        '/b/my-bucket/o/defaultObjectAcl',
+        '/b/my-bucket/o/defaultObjectAcl?userProject=p',
+        '/b/acl/o/my-object',
+      ]) {
+        const url = `${base}${path}`;
+        for (const method of ['DELETE', 'PATCH']) {
+          assert.strictEqual(isRequestIdempotent({method, url}), true);
+          assert.strictEqual(
+            isRequestIdempotent({method, url, explicitRetryConditional: true}),
+            false,
+          );
+        }
+        assert.strictEqual(
+          isRequestIdempotent({
+            method: 'DELETE',
+            url,
+            params: {ifGenerationMatch: 1},
+            explicitRetryConditional: true,
+          }),
+          true,
+        );
+      }
+
+      // Bucket literally named `acl`, bucket with `/o/` in query params, and custom apiEndpoint containing `/o/`
+      for (const bucketUrl of [
+        `${base}/b/acl`,
+        `${base}/b/my-bucket?userProject=/o/foo`,
+        'https://example.com/o/storage/v1/b/my-bucket',
+      ]) {
+        for (const explicitRetryConditional of [false, true]) {
+          assert.strictEqual(
+            isRequestIdempotent({
+              method: 'DELETE',
+              url: bucketUrl,
+              explicitRetryConditional,
+            }),
+            true,
+          );
+        }
+      }
+      assert.strictEqual(
+        isRequestIdempotent({
+          method: 'DELETE',
+          url: 'https://example.com/o/storage/v1/b/my-bucket/o/my-object',
+        }),
+        true,
+      );
+      assert.strictEqual(
+        isRequestIdempotent({
+          method: 'DELETE',
+          url: 'https://example.com/o/storage/v1/b/my-bucket/o/my-object',
+          explicitRetryConditional: true,
+        }),
+        false,
+      );
+
+      // Actual bucket ACL, defaultObjectAcl, and object ACL endpoints must NOT retry
+      for (const path of [
+        '/b/my-bucket/acl',
+        '/b/my-bucket/acl?userProject=p',
+        '/b/my-bucket/acl/allUsers',
+        '/b/my-bucket/acl/allUsers?userProject=p',
+        '/b/my-bucket/defaultObjectAcl',
+        '/b/my-bucket/defaultObjectAcl?userProject=p',
+        '/b/my-bucket/defaultObjectAcl/allUsers',
+        '/b/my-bucket/o/my-object/acl',
+        '/b/my-bucket/o/my-object/acl?userProject=p',
+        '/b/my-bucket/o/my-object/acl/allUsers',
+        '/b/my-bucket/o/acl/acl/allUsers',
+        '/b/my-bucket/o/defaultObjectAcl/acl/allUsers',
+      ]) {
+        for (const explicitRetryConditional of [false, true]) {
+          assert.strictEqual(
+            isRequestIdempotent({
+              method: 'DELETE',
+              url: `${base}${path}`,
+              explicitRetryConditional,
+            }),
+            false,
+          );
+        }
+      }
     });
 
     it('should retry a 999 error if dictated by custom function', () => {
