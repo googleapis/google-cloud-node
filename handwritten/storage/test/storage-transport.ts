@@ -591,6 +591,423 @@ describe('Storage Transport', () => {
     });
   });
 
+  describe('error augmentation', () => {
+    const cpuStarvationHint =
+      ' (Hint: This may be caused by severe CPU starvation or network throttling in constrained environments like Kubernetes.)';
+    const tokenExpirationHint =
+      ' (Hint: If this occurs intermittently under heavy load, check your container for CPU starvation which can cause tokens to expire in flight.)';
+
+    const createFetchError = (cause: unknown): TypeError & {cause?: unknown} =>
+      new (
+        TypeError as unknown as new (
+          message: string,
+          options?: {cause?: unknown},
+        ) => TypeError & {cause?: unknown}
+      )('fetch failed', {cause});
+
+    it('should append CPU starvation hint when fetch fails with UND_ERR_CONNECT_TIMEOUT', async () => {
+      const requestStub = authClientStub.request as sinon.SinonStub;
+      const cause = Object.assign(new Error('Connect Timeout Error'), {
+        code: 'UND_ERR_CONNECT_TIMEOUT',
+      });
+      const fetchError = createFetchError(cause);
+      const originalStack = fetchError.stack;
+      requestStub.rejects(fetchError);
+
+      await assert.rejects(
+        transport.makeRequest({url: '/test'}),
+        (err: Error & {cause?: unknown}) => {
+          assert.strictEqual(err, fetchError);
+          assert.ok(err instanceof TypeError);
+          assert.strictEqual(err.message, `fetch failed${cpuStarvationHint}`);
+          assert.strictEqual(err.cause, cause);
+          assert.strictEqual(err.stack, originalStack);
+          return true;
+        },
+      );
+    });
+
+    it('should append CPU starvation hint when fetch fails with a TLS cause message', async () => {
+      const requestStub = authClientStub.request as sinon.SinonStub;
+      const cause = new Error(
+        'Client network socket disconnected before secure TLS connection was established',
+      );
+      const fetchError = createFetchError(cause);
+      requestStub.rejects(fetchError);
+
+      await assert.rejects(
+        transport.makeRequest({url: '/test'}),
+        (err: Error & {cause?: unknown}) => {
+          assert.ok(err instanceof TypeError);
+          assert.ok(err.message.includes(cpuStarvationHint));
+          assert.strictEqual(err.cause, cause);
+          return true;
+        },
+      );
+    });
+
+    it('should append CPU starvation hint when GaxiosError wraps a fetch failed TypeError', async () => {
+      const requestStub = authClientStub.request as sinon.SinonStub;
+      const undiciCause = Object.assign(new Error('Connect Timeout Error'), {
+        code: 'UND_ERR_CONNECT_TIMEOUT',
+      });
+      const fetchError = createFetchError(undiciCause);
+      const gaxiosError = new GaxiosError(
+        fetchError.message,
+        {
+          headers: new Headers(),
+          url: new URL('https://storage.googleapis.com/test'),
+        },
+        undefined,
+        fetchError,
+      );
+      requestStub.rejects(gaxiosError);
+
+      await assert.rejects(
+        transport.makeRequest({url: '/test'}),
+        (err: Error & {cause?: unknown}) => {
+          assert.strictEqual(err.cause, fetchError);
+          assert.ok(err instanceof GaxiosError);
+          assert.strictEqual(err.message, `fetch failed${cpuStarvationHint}`);
+          return true;
+        },
+      );
+    });
+
+    it('should not append CPU starvation hint when fetch fails with an unrelated cause', async () => {
+      const requestStub = authClientStub.request as sinon.SinonStub;
+      const cause = Object.assign(new Error('connect ECONNREFUSED'), {
+        code: 'ECONNREFUSED',
+      });
+      const fetchError = createFetchError(cause);
+      requestStub.rejects(fetchError);
+
+      await assert.rejects(
+        transport.makeRequest({url: '/test'}),
+        (err: Error) => {
+          assert.strictEqual(err.message, 'fetch failed');
+          return true;
+        },
+      );
+    });
+
+    it('should not append CPU starvation hint when fetch fails with an unrelated TLS error', async () => {
+      const requestStub = authClientStub.request as sinon.SinonStub;
+      const cause = new Error('TLS certificate verification failed');
+      const fetchError = createFetchError(cause);
+      requestStub.rejects(fetchError);
+
+      await assert.rejects(
+        transport.makeRequest({url: '/test'}),
+        (err: Error) => {
+          assert.strictEqual(err.message, 'fetch failed');
+          return true;
+        },
+      );
+    });
+
+    it('should append in-flight token expiration hint when request returns a 401 status', async () => {
+      const requestStub = authClientStub.request as sinon.SinonStub;
+      const cause = new Error('Underlying auth failure');
+      const gaxiosError = new GaxiosError(
+        'Invalid Credentials',
+        {
+          headers: new Headers(),
+          url: new URL('https://storage.googleapis.com/test'),
+        },
+        {
+          bodyUsed: true,
+          config: {
+            headers: new Headers(),
+            url: new URL('https://storage.googleapis.com/test'),
+          },
+          data: {
+            error: {
+              code: 401,
+              message: 'Invalid Credentials',
+            },
+          },
+          headers: new Headers(),
+          status: 401,
+          statusText: 'Unauthorized',
+        } as unknown as GaxiosResponse,
+        cause,
+      );
+      const originalStack = gaxiosError.stack;
+      requestStub.rejects(gaxiosError);
+
+      await assert.rejects(
+        transport.makeRequest({url: '/test'}),
+        (err: Error & {code?: number; status?: number; cause?: unknown}) => {
+          assert.strictEqual(err, gaxiosError);
+          assert.ok(err instanceof GaxiosError);
+          assert.strictEqual(
+            err.message,
+            `Invalid Credentials${tokenExpirationHint}`,
+          );
+          assert.strictEqual(err.status, 401);
+          assert.strictEqual(err.code, 401);
+          assert.strictEqual(err.cause, cause);
+          assert.strictEqual(err.stack, originalStack);
+          return true;
+        },
+      );
+    });
+
+    it('should preserve prototype, stack, and cause when error is frozen', async () => {
+      const requestStub = authClientStub.request as sinon.SinonStub;
+      const cause = Object.assign(new Error('Connect Timeout Error'), {
+        code: 'UND_ERR_CONNECT_TIMEOUT',
+      });
+      const fetchError = Object.freeze(createFetchError(cause));
+      const originalStack = fetchError.stack;
+      requestStub.rejects(fetchError);
+
+      await assert.rejects(
+        transport.makeRequest({url: '/test'}),
+        (err: Error & {cause?: unknown}) => {
+          assert.ok(err instanceof TypeError);
+          assert.strictEqual(err.message, `fetch failed${cpuStarvationHint}`);
+          assert.strictEqual(err.cause, cause);
+          assert.strictEqual(err.stack, originalStack);
+          return true;
+        },
+      );
+    });
+
+    it('should safely decorate and augment a frozen GaxiosError with response error metadata', async () => {
+      const requestStub = authClientStub.request as sinon.SinonStub;
+      const cause = new Error('Underlying auth failure');
+      const apiErrors = [{reason: 'authError', message: 'Invalid Credentials'}];
+      const frozenGaxiosError = Object.freeze(
+        new GaxiosError(
+          'Request failed with status code 401',
+          {
+            headers: new Headers(),
+            url: new URL('https://storage.googleapis.com/test'),
+          },
+          {
+            bodyUsed: true,
+            config: {
+              headers: new Headers(),
+              url: new URL('https://storage.googleapis.com/test'),
+            },
+            data: {
+              error: {
+                code: 401,
+                message: 'Invalid Credentials',
+                errors: apiErrors,
+              },
+            },
+            headers: new Headers(),
+            status: 401,
+            statusText: 'Unauthorized',
+          } as unknown as GaxiosResponse,
+          cause,
+        ),
+      );
+      const originalStack = frozenGaxiosError.stack;
+      requestStub.rejects(frozenGaxiosError);
+
+      await assert.rejects(
+        transport.makeRequest({url: '/test'}),
+        (
+          err: Error & {
+            code?: number;
+            status?: number;
+            errors?: unknown[];
+            cause?: unknown;
+          },
+        ) => {
+          assert.strictEqual(err.cause, cause);
+          assert.strictEqual(err.code, 401);
+          assert.strictEqual(err.status, 401);
+          assert.deepStrictEqual(err.errors, apiErrors);
+          assert.strictEqual(err.stack, originalStack);
+          assert.ok(err instanceof GaxiosError);
+          assert.strictEqual(
+            err.message,
+            `Invalid Credentials${tokenExpirationHint}`,
+          );
+          return true;
+        },
+      );
+    });
+
+    it('should append CPU starvation hint when wrapper modifies outer error message', async () => {
+      const requestStub = authClientStub.request as sinon.SinonStub;
+      const undiciCause = Object.assign(new Error('Connect Timeout Error'), {
+        code: 'UND_ERR_CONNECT_TIMEOUT',
+      });
+      const fetchError = createFetchError(undiciCause);
+      const gaxiosError = new GaxiosError(
+        'The operation was aborted due to timeout',
+        {
+          headers: new Headers(),
+          url: new URL('https://storage.googleapis.com/test'),
+        },
+        undefined,
+        fetchError,
+      );
+      requestStub.rejects(gaxiosError);
+
+      await assert.rejects(
+        transport.makeRequest({url: '/test'}),
+        (err: Error & {cause?: unknown}) => {
+          assert.strictEqual(err.cause, fetchError);
+          assert.ok(err instanceof GaxiosError);
+          assert.strictEqual(
+            err.message,
+            `The operation was aborted due to timeout${cpuStarvationHint}`,
+          );
+          return true;
+        },
+      );
+    });
+
+    it('should mark accessor descriptors as configurable when cloning a frozen error', async () => {
+      const requestStub = authClientStub.request as sinon.SinonStub;
+      const baseError = new Error();
+      Object.defineProperty(baseError, 'message', {
+        get: () => 'Original getter message',
+        enumerable: false,
+        configurable: true,
+      });
+      Object.defineProperty(baseError, 'detail', {
+        get: () => 'accessor detail',
+        enumerable: true,
+        configurable: false,
+      });
+      Object.defineProperty(baseError, 'status', {
+        value: 401,
+        writable: true,
+        enumerable: true,
+        configurable: true,
+      });
+      const frozenAccessorError = Object.freeze(baseError);
+      requestStub.rejects(frozenAccessorError);
+
+      await assert.rejects(
+        transport.makeRequest({url: '/test'}),
+        (err: Error & {code?: number; status?: number; detail?: string}) => {
+          assert.strictEqual(err.code, 401);
+          assert.strictEqual(err.status, 401);
+          assert.strictEqual(err.detail, 'accessor detail');
+          const detailDesc = Object.getOwnPropertyDescriptor(err, 'detail');
+          assert.strictEqual(detailDesc?.configurable, true);
+          assert.strictEqual(typeof detailDesc?.get, 'function');
+          assert.strictEqual(
+            err.message,
+            `Original getter message${tokenExpirationHint}`,
+          );
+          return true;
+        },
+      );
+    });
+
+    it('should clone and enrich errors and message on a frozen error when code already matches response.status', async () => {
+      const requestStub = authClientStub.request as sinon.SinonStub;
+      const apiErrors = [{reason: 'authError', message: 'Invalid Credentials'}];
+      const frozenError = Object.freeze(
+        Object.assign(new Error('Request failed with status code 401'), {
+          code: 401,
+          response: {
+            status: 401,
+            data: {
+              error: {
+                code: 401,
+                message: 'Invalid Credentials',
+                errors: apiErrors,
+              },
+            },
+          } as unknown as GaxiosResponse,
+        }),
+      );
+      const originalStack = frozenError.stack;
+      requestStub.rejects(frozenError);
+
+      await assert.rejects(
+        transport.makeRequest({url: '/test'}),
+        (err: Error & {code?: number; errors?: unknown[]}) => {
+          assert.notStrictEqual(err, frozenError);
+          assert.ok(err instanceof Error);
+          assert.strictEqual(err.code, 401);
+          assert.deepStrictEqual(err.errors, apiErrors);
+          assert.strictEqual(
+            err.message,
+            `Invalid Credentials${tokenExpirationHint}`,
+          );
+          assert.strictEqual(err.stack, originalStack);
+          return true;
+        },
+      );
+    });
+
+    it('should clone and enrich message on a frozen error when code matches response.status and apiError has no errors', async () => {
+      const requestStub = authClientStub.request as sinon.SinonStub;
+      const frozenError = Object.freeze(
+        Object.assign(new Error('Request failed with status code 401'), {
+          code: 401,
+          response: {
+            status: 401,
+            data: {
+              error: {
+                code: 401,
+                message: 'Invalid Credentials',
+              },
+            },
+          } as unknown as GaxiosResponse,
+        }),
+      );
+      const originalStack = frozenError.stack;
+      requestStub.rejects(frozenError);
+
+      await assert.rejects(
+        transport.makeRequest({url: '/test'}),
+        (err: Error & {code?: number; errors?: unknown[]}) => {
+          assert.notStrictEqual(err, frozenError);
+          assert.ok(err instanceof Error);
+          assert.strictEqual(err.code, 401);
+          assert.strictEqual(err.errors, undefined);
+          assert.strictEqual(
+            err.message,
+            `Invalid Credentials${tokenExpirationHint}`,
+          );
+          assert.strictEqual(err.stack, originalStack);
+          return true;
+        },
+      );
+    });
+
+    it('should return the original frozen error if a response.data getter throws after cloning on code', async () => {
+      const requestStub = authClientStub.request as sinon.SinonStub;
+      const throwingResponse = {status: 500};
+      Object.defineProperty(throwingResponse, 'data', {
+        get() {
+          throw new Error('response.data getter failed');
+        },
+        enumerable: true,
+        configurable: true,
+      });
+      const frozenError = Object.freeze(
+        Object.assign(new Error('Original frozen error'), {
+          response: throwingResponse as unknown as GaxiosResponse,
+        }),
+      );
+      requestStub.rejects(frozenError);
+
+      await assert.rejects(
+        transport.makeRequest({url: '/test'}),
+        (err: Error & {code?: number}) => {
+          assert.strictEqual(err, frozenError);
+          assert.strictEqual('code' in err, false);
+          assert.strictEqual(err.message, 'Original frozen error');
+          return true;
+        },
+      );
+    });
+  });
+
   describe('universe domain', () => {
     const OTHER_UNIVERSE = 'example-universe.test';
     function mismatchMessage(configured: string, found: string): string {
@@ -2365,10 +2782,10 @@ describe('Storage Transport', () => {
         response: circularResponse,
       });
 
-      for (const [thrownErr, expectedResp] of [
-        [domErr, undefined],
-        [frozenErr, frozenResponse],
-        [circularErr, circularResponse],
+      for (const [thrownErr, expectedResp, expectSameRef] of [
+        [domErr, undefined, true],
+        [frozenErr, frozenResponse, false],
+        [circularErr, circularResponse, true],
       ] as const) {
         (authClientStub.request as sinon.SinonStub).rejects(thrownErr);
 
@@ -2390,7 +2807,21 @@ describe('Storage Transport', () => {
 
         assert.strictEqual(result, undefined);
         assert.strictEqual(calls, 1);
-        assert.strictEqual(capturedErr, thrownErr);
+        if (expectSameRef) {
+          assert.strictEqual(capturedErr, thrownErr);
+        } else {
+          const decoratedFrozenErr = capturedErr as Error & {
+            code?: unknown;
+            errors?: unknown;
+          };
+          assert.ok(decoratedFrozenErr instanceof Error);
+          assert.strictEqual(decoratedFrozenErr.code, frozenResponse.status);
+          assert.strictEqual(decoratedFrozenErr.message, 'Frozen Server Error');
+          assert.deepStrictEqual(decoratedFrozenErr.errors, [
+            {reason: 'backendError'},
+          ]);
+          assert.strictEqual(decoratedFrozenErr.stack, frozenErr.stack);
+        }
         assert.strictEqual(capturedData, null);
         assert.strictEqual(capturedResp, expectedResp);
       }
@@ -2408,7 +2839,7 @@ describe('Storage Transport', () => {
       assert.strictEqual(unhandledRejections.length, 0);
     });
 
-    it('should still enrich writable fields when error code is read-only', async () => {
+    it('should safely enrich fields when error code is read-only', async () => {
       const apiErrors = [{reason: 'conflict'}];
       const partialResponse = {
         status: 409,
@@ -2457,13 +2888,13 @@ describe('Storage Transport', () => {
       assert.strictEqual(capturedErr, partialErr);
       assert.strictEqual(capturedData, null);
       assert.strictEqual(capturedResp, partialResponse);
-      assert.strictEqual(capturedErr!.code, 'READ_ONLY');
+      assert.strictEqual(capturedErr!.code, partialResponse.status);
       assert.deepStrictEqual(capturedErr!.errors, apiErrors);
       assert.strictEqual(capturedErr!.message, 'Conflict details');
       assert.strictEqual(unhandledRejections.length, 0);
     });
 
-    it('should still enrich writable fields when error errors is read-only', async () => {
+    it('should safely enrich fields when error errors is read-only', async () => {
       const originalErrors = [{reason: 'existing'}];
       const apiErrors = [{reason: 'conflict'}];
       const partialResponse = {
@@ -2514,7 +2945,7 @@ describe('Storage Transport', () => {
       assert.strictEqual(capturedData, null);
       assert.strictEqual(capturedResp, partialResponse);
       assert.strictEqual(capturedErr!.code, partialResponse.status);
-      assert.strictEqual(capturedErr!.errors, originalErrors);
+      assert.deepStrictEqual(capturedErr!.errors, apiErrors);
       assert.strictEqual(capturedErr!.message, 'Conflict details');
       assert.strictEqual(unhandledRejections.length, 0);
     });

@@ -31,8 +31,10 @@ import {
 import {
   assertNoDotPathSegments,
   assertUniverseDomain,
+  augmentError,
   buildGoogleAuthOptions,
   normalizeUniverseDomain,
+  setErrorProperty,
 } from './util.js';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
@@ -559,21 +561,19 @@ export class StorageTransport {
     } as unknown as GaxiosOptions);
   }
 
-  // Helper to enrich GaxiosError objects with legacy ApiError properties
+  // Helper to enrich GaxiosError objects with legacy ApiError properties and troubleshooting hints
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   #decorateError(err: any) {
     try {
-      if (err && typeof err === 'object') {
-        const code = err.response?.status || err.status || err.code;
-        if (code !== undefined && err.code !== code) {
-          try {
-            err.code = code;
-          } catch {
-            // Best-effort enrichment for read-only/frozen error objects.
-          }
+      let decorated = err;
+      if (decorated && typeof decorated === 'object') {
+        const resolvedCode =
+          decorated.response?.status || decorated.status || decorated.code;
+        if (resolvedCode !== undefined && decorated.code !== resolvedCode) {
+          decorated = setErrorProperty(decorated, 'code', resolvedCode);
         }
-        if (err.response?.data?.error) {
-          const apiError = err.response.data.error;
+        if (decorated.response?.data?.error) {
+          const apiError = decorated.response.data.error;
           let message: string | undefined;
           if (typeof apiError === 'string') {
             message = apiError;
@@ -597,22 +597,19 @@ export class StorageTransport {
               }
             }
             if (apiError.errors) {
-              try {
-                err.errors = apiError.errors;
-              } catch {
-                // Best-effort enrichment for read-only/frozen error objects.
-              }
+              decorated = setErrorProperty(
+                decorated,
+                'errors',
+                apiError.errors,
+              );
             }
           }
           if (message !== undefined) {
-            try {
-              err.message = message;
-            } catch {
-              // Best-effort enrichment for read-only/frozen error objects.
-            }
+            decorated = setErrorProperty(decorated, 'message', message, false);
           }
         }
       }
+      return augmentError(decorated);
     } catch {
       // Best-effort enrichment; never suppress the original failure.
     }
