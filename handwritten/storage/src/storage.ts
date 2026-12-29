@@ -20,9 +20,12 @@ import {Bucket, BucketMetadata} from './bucket.js';
 import {Channel} from './channel.js';
 import {File} from './file.js';
 import {
+  encodeProjectIdPathSegment,
+  isUnsetProjectId,
   normalize,
   PROTOCOL_REGEX,
   resolveConfiguredUniverseDomain,
+  resolveProjectIdPathSegment,
   sanitizeEndpoint,
 } from './util.js';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -551,6 +554,27 @@ export const RETRYABLE_ERR_FN_DEFAULT = function (err?: GaxiosError) {
   if (!err || !err.config) return false;
   return isRequestIdempotent(err.config) && isTransientError(err);
 };
+
+function isValidProjectId(projectId: unknown): boolean {
+  try {
+    encodeProjectIdPathSegment(projectId);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function resolveProjectIdOrReport(
+  projectId: unknown,
+  callback: (err: Error) => void,
+): string | undefined {
+  try {
+    return resolveProjectIdPathSegment(projectId);
+  } catch (err) {
+    queueMicrotask(() => callback(err as Error));
+    return undefined;
+  }
+}
 
 /*! Developer Documentation
  *
@@ -1424,6 +1448,8 @@ export class Storage {
    * @param {?Error} err Request error, if any.
    * @param {HmacKey} hmacKey The HmacKey instance created from API response.
    * @param {string} secret The HMAC key's secret used to access the XML API.
+   *     May still be present alongside `err` if constructing the `HmacKey`
+   *     wrapper fails after the key has already been created on the server.
    * @param {object} apiResponse The raw API response.
    */
   /**
@@ -1477,8 +1503,14 @@ export class Storage {
       CreateHmacKeyCallback
     >(optionsOrCb, cb);
     const query = Object.assign({}, options, {serviceAccountEmail});
-    const projectId = query.projectId || this.projectId;
+    const requestProjectId = isUnsetProjectId(query.projectId)
+      ? this.projectId
+      : query.projectId;
+    const projectId = resolveProjectIdOrReport(requestProjectId, callback);
     delete query.projectId;
+    if (projectId === undefined) {
+      return;
+    }
 
     void this.storageTransport.makeRequest<HmacKeyResourceResponse>(
       {
@@ -1493,12 +1525,29 @@ export class Storage {
           callback(err);
           return;
         }
-        const hmacMetadata = data!.metadata;
-        const hmacKey = this.hmacKey(hmacMetadata.accessId!, {
-          projectId: hmacMetadata?.projectId,
-        });
-        hmacKey.metadata = hmacMetadata;
-        hmacKey.secret = data?.secret;
+        let hmacKey: HmacKey;
+        try {
+          const hmacMetadata = data!.metadata;
+          // Unlike getHmacKeys (which fails the call on an invalid item
+          // projectId), fall back to requestProjectId here so the caller still
+          // receives the one-time secret that cannot be retrieved again.
+          hmacKey = this.hmacKey(hmacMetadata.accessId!, {
+            projectId: isValidProjectId(hmacMetadata.projectId)
+              ? hmacMetadata.projectId
+              : requestProjectId,
+          });
+          hmacKey.metadata = hmacMetadata;
+          hmacKey.secret = data?.secret;
+        } catch (e) {
+          // The key already exists; hand back the secret and response.
+          callback(
+            e as Error,
+            null,
+            data?.secret ?? null,
+            data as HmacKeyResourceResponse,
+          );
+          return;
+        }
 
         callback(
           null,
@@ -1759,8 +1808,16 @@ export class Storage {
   ): Promise<GetHmacKeysResponse> | void {
     const {options, callback} = normalize<GetHmacKeysOptions>(optionsOrCb, cb);
     const query = Object.assign({}, options);
-    const projectId = query.projectId || this.projectId;
+    const requestProjectId = isUnsetProjectId(query.projectId)
+      ? this.projectId
+      : query.projectId;
+    const projectId = resolveProjectIdOrReport(requestProjectId, err =>
+      callback(err, null, null),
+    );
     delete query.projectId;
+    if (projectId === undefined) {
+      return;
+    }
 
     void this.storageTransport.makeRequest<{
       kind: string;
@@ -1779,13 +1836,21 @@ export class Storage {
           return;
         }
         const itemsArray = data?.items ? data.items : [];
-        const hmacKeys = itemsArray.map((hmacKey: HmacKeyMetadata) => {
-          const hmacKeyInstance = this.hmacKey(hmacKey.accessId!, {
-            projectId: hmacKey.projectId,
+        let hmacKeys: HmacKey[];
+        try {
+          hmacKeys = itemsArray.map((hmacKey: HmacKeyMetadata) => {
+            const hmacKeyInstance = this.hmacKey(hmacKey.accessId!, {
+              projectId: isUnsetProjectId(hmacKey.projectId)
+                ? requestProjectId
+                : encodeProjectIdPathSegment(hmacKey.projectId),
+            });
+            hmacKeyInstance.metadata = hmacKey;
+            return hmacKeyInstance;
           });
-          hmacKeyInstance.metadata = hmacKey;
-          return hmacKeyInstance;
-        });
+        } catch (e) {
+          callback(e as Error, null, null, resp);
+          return;
+        }
 
         const nextQuery = data?.nextPageToken
           ? Object.assign({}, options, {pageToken: data.nextPageToken})
@@ -1867,10 +1932,17 @@ export class Storage {
       cb,
     );
 
+    const projectId = resolveProjectIdOrReport(this.projectId, err =>
+      callback(err, null),
+    );
+    if (projectId === undefined) {
+      return;
+    }
+
     void this.storageTransport.makeRequest<ServiceAccount>(
       {
         method: 'GET',
-        url: `/storage/v1/projects/${this.projectId}/serviceAccount`,
+        url: `/storage/v1/projects/${projectId}/serviceAccount`,
         queryParameters: (options || {}) as StorageQueryParameters,
         responseType: 'json',
       },

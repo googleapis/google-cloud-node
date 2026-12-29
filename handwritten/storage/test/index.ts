@@ -3651,4 +3651,201 @@ describe('Storage', () => {
       assert.strictEqual(unhandledRejections.length, 0);
     });
   });
+
+  describe('projectId path validation', () => {
+    const SA = 'service-account@gserviceaccount.com';
+    const BASE = 'https://storage.googleapis.com/storage/v1/projects';
+    const OVERRIDE_BASE = '/storage/v1/projects/override-proj/hmacKeys';
+    const MOCK_RESP = {
+      items: [{accessId: 'some-access-id', projectId: PROJECT_ID}],
+      email_address: SA,
+      secret: 'my-secret',
+      metadata: {accessId: 'some-access-id', projectId: PROJECT_ID},
+    };
+    const stubAuth = (s: Storage) => {
+      sandbox.stub(s.storageTransport.authClient, 'getClient').resolves();
+      return sandbox.stub(s.storageTransport.authClient, 'request').resolves({
+        data: MOCK_RESP,
+        headers: new Headers(),
+        status: 200,
+      } as never);
+    };
+    const stubMakeReq = (s: Storage, getData: (o: GaxiosOptions) => unknown) =>
+      sandbox.stub(s.storageTransport, 'makeRequest').callsFake((opts, cb) => {
+        cb?.(null, getData(opts) as never, {} as GaxiosResponse);
+        return Promise.resolve();
+      });
+
+    for (const bad of ['../b/my-bucket/o?prefix=', 'proj#frag', '%2E%2E', 0]) {
+      it(`should reject invalid projectId ${JSON.stringify(bad)}`, async () => {
+        const s1 = new Storage({projectId: PROJECT_ID});
+        const makeReq = sandbox.stub(s1.storageTransport, 'makeRequest');
+        const opts = {projectId: bad as string};
+        for (const p of [s1.getHmacKeys(opts), s1.createHmacKey(SA, opts)]) {
+          await assert.rejects(p, /Invalid project ID/i);
+        }
+        assert.strictEqual(makeReq.called, false);
+
+        const s2 = new Storage({projectId: bad as string});
+        const req = stubAuth(s2);
+        for (const p of [
+          s2.getHmacKeys(),
+          s2.createHmacKey(SA),
+          s2.getServiceAccount(),
+        ]) {
+          await assert.rejects(p, /Invalid project ID/i);
+        }
+        assert.strictEqual(req.called, false);
+      });
+    }
+
+    it('should surface validation errors asynchronously to callbacks and stream', async () => {
+      const s = new Storage({projectId: '../b/my-bucket/o?prefix='});
+      const makeReq = sandbox.stub(s.storageTransport, 'makeRequest');
+      const asyncErr = (run: (cb: (err: Error | null) => void) => void) =>
+        new Promise<Error | null>(resolve => {
+          let sync = true;
+          run(err => {
+            assert.strictEqual(sync, false);
+            resolve(err);
+          });
+          sync = false;
+        });
+      const errs = await Promise.all([
+        asyncErr(cb => s.createHmacKey(SA, {projectId: 'a/b'}, cb)),
+        asyncErr(cb => s.getHmacKeys({projectId: 'proj?x=1'}, cb)),
+        asyncErr(cb =>
+          s.getHmacKeys({projectId: 'proj#frag', autoPaginate: false}, cb),
+        ),
+        asyncErr(cb => s.getServiceAccount(cb)),
+        new Promise<Error>(resolve =>
+          (s.getHmacKeysStream as (o?: GetHmacKeysOptions) => Readable)({
+            projectId: '..',
+          })
+            .on('error', resolve)
+            .resume(),
+        ),
+      ]);
+      errs.forEach(e => assert.match(e!.message, /Invalid project ID/i));
+      assert.strictEqual(makeReq.called, false);
+    });
+
+    it('should accept valid project IDs and fall back on unset overrides', async () => {
+      for (const id of ['my-project-123', 'example.com:project']) {
+        const s1 = new Storage({projectId: 'client-default-project'});
+        const req1 = stubAuth(s1);
+        await s1.getHmacKeys({projectId: id});
+        await s1.createHmacKey(SA, {projectId: id});
+        const s2 = new Storage({projectId: id});
+        const req2 = stubAuth(s2);
+        await s2.getServiceAccount();
+        assert.deepStrictEqual(
+          [...req1.getCalls(), ...req2.getCalls()].map(c => c.args[0].url),
+          [
+            `${BASE}/${id}/hmacKeys`,
+            `${BASE}/${id}/hmacKeys`,
+            `${BASE}/${id}/serviceAccount`,
+          ],
+        );
+      }
+      const s = new Storage({projectId: 'fallback-proj-1'});
+      const req = stubAuth(s);
+      for (const projectId of [undefined, '']) {
+        await s.getHmacKeys({projectId});
+        await s.createHmacKey(SA, {projectId});
+      }
+      assert.strictEqual(req.callCount, 4);
+      assert.ok(
+        req
+          .getCalls()
+          .every(c => c.args[0].url === `${BASE}/fallback-proj-1/hmacKeys`),
+      );
+    });
+
+    for (const ctorOpts of [undefined, {projectId: ''}]) {
+      it(`should resolve {{projectId}} lazily for new Storage(${JSON.stringify(ctorOpts ?? {})})`, async () => {
+        const s = new Storage(ctorOpts);
+        const req = stubAuth(s);
+        const getProj = sandbox.stub(
+          s.storageTransport.authClient,
+          'getProjectId',
+        );
+        getProj.onFirstCall().resolves('../b/my-bucket/o?prefix=');
+        getProj.onSecondCall().resolves('detected-project-123');
+        await assert.rejects(s.getServiceAccount(), /Invalid project ID/i);
+        assert.strictEqual(req.called, false);
+        await s.getHmacKeys();
+        await s.createHmacKey(SA);
+        await s.getServiceAccount();
+        assert.deepStrictEqual(
+          req.getCalls().map(c => c.args[0].url),
+          [
+            `${BASE}/detected-project-123/hmacKeys`,
+            `${BASE}/detected-project-123/hmacKeys`,
+            `${BASE}/detected-project-123/serviceAccount`,
+          ],
+        );
+      });
+    }
+
+    it('should preserve secret on createHmacKey fallback and construction failure', async () => {
+      for (const respProjectId of [undefined, '../evil']) {
+        const s = new Storage({projectId: 'default-proj'});
+        stubMakeReq(s, () => ({
+          secret: 'top-secret',
+          metadata: {accessId: 'key-1', projectId: respProjectId},
+        }));
+        const [key, secret] = await s.createHmacKey(SA, {
+          projectId: 'override-proj',
+        });
+        assert.strictEqual(secret, 'top-secret');
+        assert.strictEqual(key.baseUrl, OVERRIDE_BASE);
+      }
+      const failS = new Storage({projectId: 'default-proj'});
+      const badResp = {
+        secret: 'top-secret',
+        metadata: {accessId: '', projectId: 'default-proj'},
+      };
+      stubMakeReq(failS, () => badResp);
+      let cbArgs: unknown[] = [];
+      failS.createHmacKey(SA, (...args) => (cbArgs = args));
+      assert.ok(cbArgs[0] instanceof Error && !('secret' in cbArgs[0]));
+      assert.strictEqual(cbArgs[2], 'top-secret');
+      assert.strictEqual(cbArgs[3], badResp);
+    });
+
+    it('should preserve projectId override on page 2 and fail on invalid item projectId', async () => {
+      const s = new Storage({projectId: 'default-proj'});
+      const req = stubMakeReq(s, opts =>
+        !(opts as {queryParameters?: {pageToken?: string}}).queryParameters
+          ?.pageToken
+          ? {
+              items: [{accessId: 'key-1', projectId: 'override-proj'}],
+              nextPageToken: 'page-2',
+            }
+          : {items: [{accessId: 'key-2'}]},
+      );
+      const [keys] = await s.getHmacKeys({projectId: 'override-proj'});
+      assert.deepStrictEqual(
+        req.getCalls().map(c => c.args[0].url),
+        [OVERRIDE_BASE, OVERRIDE_BASE],
+      );
+      assert.deepStrictEqual(
+        keys.map(k => [k.id, k.baseUrl]),
+        [
+          ['key-1', OVERRIDE_BASE],
+          ['key-2', OVERRIDE_BASE],
+        ],
+      );
+
+      const badS = new Storage({projectId: 'default-proj'});
+      stubMakeReq(badS, () => ({
+        items: [
+          {accessId: 'valid-key', projectId: 'default-proj'},
+          {accessId: 'bad-key', projectId: '../evil'},
+        ],
+      }));
+      await assert.rejects(badS.getHmacKeys(), /Invalid project ID/i);
+    });
+  });
 });

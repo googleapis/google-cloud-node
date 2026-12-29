@@ -3839,33 +3839,62 @@ describe('Storage Transport', () => {
       assert.strictEqual(cbCalls, 1);
       assert.match(cbErr!.message, /projectId is required/);
 
-      // 3b. Dot-segment validation runs after {{projectId}} substitution before any HTTP request
-      const dotProjectTransport = createCustomTransport({
-        authClient: auth,
-        projectId: '..',
-        gaxiosInstance: fetchGaxios,
-      });
-      await assert.rejects(
-        dotProjectTransport.makeRequest({
-          url: '/storage/v1/projects/{{projectId}}/hmacKeys',
-        }),
-        {
-          message:
-            "Invalid request URL: path cannot contain '.' or '..' segments.",
-        },
-      );
-      await assert.rejects(
-        withoutProject.makeRequest({
-          url: '/storage/v1/projects/{{projectId}}/hmacKeys',
-          projectId: '..',
-        }),
-        {
-          message:
-            "Invalid request URL: path cannot contain '.' or '..' segments.",
-        },
-      );
+      // 3b. Project ID validation rejects invalid values during {{projectId}} substitution before any HTTP request
+      for (const badProjectId of [
+        '..',
+        '../b/my-bucket/o?prefix=',
+        0,
+      ] as unknown[]) {
+        const badProjectTransport = createCustomTransport({
+          authClient: auth,
+          projectId: badProjectId as string,
+          gaxiosInstance: fetchGaxios,
+        });
+        await assert.rejects(
+          badProjectTransport.makeRequest({
+            url: '/storage/v1/projects/{{projectId}}/hmacKeys',
+          }),
+          /Invalid project ID/i,
+          `Expected rejection for transport projectId=${JSON.stringify(badProjectId)}`,
+        );
+        await assert.rejects(
+          withoutProject.makeRequest({
+            url: '/storage/v1/projects/{{projectId}}/hmacKeys',
+            projectId: badProjectId as string,
+          }),
+          /Invalid project ID/i,
+          `Expected rejection for request projectId=${JSON.stringify(badProjectId)}`,
+        );
+        await assert.rejects(
+          withProject.makeRequest({
+            url: '/storage/v1/projects/%7B%7BprojectId%7D%7D/hmacKeys',
+            projectId: badProjectId as string,
+          }),
+          /Invalid project ID/i,
+          `Expected rejection for encoded token with projectId=${JSON.stringify(badProjectId)}`,
+        );
+        await assert.rejects(
+          withProject.makeRequest({
+            url: '/storage/v1/b',
+            queryParameters: {userProject: '{{projectId}}'},
+            projectId: badProjectId as string,
+          }),
+          /Invalid project ID/i,
+          `Expected rejection for query parameter token with projectId=${JSON.stringify(badProjectId)}`,
+        );
+      }
       assert.strictEqual(capturedUrls.length, countBeforeReject);
       assert.strictEqual(getProjectIdStub.called, false);
+
+      // 3c. Domain-scoped project ID preserves literal ':' during {{projectId}} substitution
+      await withoutProject.makeRequest({
+        url: '/storage/v1/projects/{{projectId}}/hmacKeys',
+        projectId: 'example.com:project',
+      });
+      assert.strictEqual(
+        capturedUrls[capturedUrls.length - 1],
+        `${CUSTOM_ENDPOINT}/storage/v1/projects/example.com:project/hmacKeys`,
+      );
 
       // 4. Authenticated transport with projectIdRequired: false lazily calls getProjectId once and caches this.projectId
       const createLazyTransport = () => {

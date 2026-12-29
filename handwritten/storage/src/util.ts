@@ -89,6 +89,88 @@ export function encodeURI(uri: string, encodeSlash: boolean): string {
 }
 
 const DOT_PATH_SEGMENTS = new Set(['.', '..', '%2e', '%2e%2e', '.%2e', '%2e.']);
+/**
+ * Placeholder substituted with the detected project ID by `StorageTransport`.
+ *
+ * @private
+ * @internal
+ */
+export const DEFAULT_PROJECT_ID_TOKEN = '{{projectId}}';
+const INVALID_PROJECT_ID_SEGMENT_ERROR =
+  'Invalid project ID: value must be a single URI path segment.';
+
+/**
+ * Returns whether a project ID value should be treated as unset so callers
+ * fall back to the client default or auto-detection placeholder.
+ *
+ * @param projectId Candidate project ID value.
+ * @private
+ * @internal
+ */
+export function isUnsetProjectId(projectId: unknown): boolean {
+  return (
+    projectId === undefined ||
+    projectId === null ||
+    projectId === '' ||
+    projectId === DEFAULT_PROJECT_ID_TOKEN
+  );
+}
+
+/**
+ * Validates and percent-encodes a project ID as a single URI path segment.
+ *
+ * @param projectId The raw project ID to validate and encode.
+ * @private
+ * @internal
+ */
+export function encodeProjectIdPathSegment(projectId: unknown): string {
+  // Untyped callers may pass a project number; it was accepted before validation.
+  if (Number.isSafeInteger(projectId) && (projectId as number) > 0) {
+    return String(projectId);
+  }
+  if (typeof projectId !== 'string' || projectId.trim().length === 0) {
+    throw new Error('Invalid project ID: value must be a non-empty string.');
+  }
+  let hasControlChar = false;
+  for (let i = 0; i < projectId.length; i++) {
+    const code = projectId.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) {
+      hasControlChar = true;
+      break;
+    }
+  }
+  if (
+    hasControlChar ||
+    projectId !== projectId.trim() ||
+    /[/\\?#%]/.test(projectId) ||
+    projectId.includes(DEFAULT_PROJECT_ID_TOKEN) ||
+    projectId === '.' ||
+    projectId === '..'
+  ) {
+    throw new Error(INVALID_PROJECT_ID_SEGMENT_ERROR);
+  }
+  try {
+    // ':' is legal in a path segment; keep it literal for domain-scoped projects.
+    return projectId.split(':').map(encodeURIComponent).join(':');
+  } catch {
+    // encodeURIComponent throws URIError on lone surrogates.
+    throw new Error(INVALID_PROJECT_ID_SEGMENT_ERROR);
+  }
+}
+
+/**
+ * Resolves a project ID to an encoded path segment or the `{{projectId}}`
+ * placeholder when unset.
+ *
+ * @param projectId Candidate project ID value.
+ * @private
+ * @internal
+ */
+export function resolveProjectIdPathSegment(projectId: unknown): string {
+  return isUnsetProjectId(projectId)
+    ? DEFAULT_PROJECT_ID_TOKEN
+    : encodeProjectIdPathSegment(projectId);
+}
 
 /**
  * Validates and percent-encodes a single URI path segment, rejecting `.` and
