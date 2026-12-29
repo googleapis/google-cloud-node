@@ -61,6 +61,7 @@ interface MultipartPartLike {
 }
 
 interface EventEmitterStreamLike {
+  closed?: boolean;
   destroyed?: boolean;
   errored?: Error | null;
   readableEnded?: boolean;
@@ -78,6 +79,40 @@ function createPrematureCloseError(): NodeJS.ErrnoException {
   const err = new Error('Premature close') as NodeJS.ErrnoException;
   err.code = 'ERR_STREAM_PREMATURE_CLOSE';
   return err;
+}
+
+/**
+ * Detaches a stream `'error'` listener without exposing an unhandled `'error'`
+ * event when destruction finishes asynchronously (async `_destroy(err, cb)`,
+ * where `stream.destroyed` is true and `stream.closed === false`) or on the
+ * next tick (sync `stream.destroy(err)`, where `stream.errored` is already set).
+ */
+function detachErrorListener(
+  stream: EventEmitterStreamLike,
+  onError: (...args: unknown[]) => void,
+  errorFired: boolean,
+): void {
+  if (errorFired) {
+    stream.removeListener('error', onError);
+    return;
+  }
+  if (stream.destroyed && stream.closed === false) {
+    stream.removeListener('error', onError);
+    const onSettled = () => {
+      stream.removeListener('error', onSettled);
+      stream.removeListener('close', onSettled);
+    };
+    stream.once('error', onSettled);
+    stream.once('close', onSettled);
+    return;
+  }
+  if (stream.errored) {
+    process.nextTick(() => {
+      stream.removeListener('error', onError);
+    });
+    return;
+  }
+  stream.removeListener('error', onError);
 }
 
 function isBinaryValue(value: unknown): boolean {
@@ -265,13 +300,7 @@ function createMultipartStream(
             stream.removeListener('readable', onReadable);
             stream.removeListener('end', onEnd);
             stream.removeListener('close', onClose);
-            if (stream.errored && !errorFired) {
-              process.nextTick(() => {
-                stream.removeListener('error', onError);
-              });
-            } else {
-              stream.removeListener('error', onError);
-            }
+            detachErrorListener(stream, onError, errorFired);
             if (detachActivePart === onDetach) {
               detachActivePart = undefined;
             }
@@ -286,9 +315,9 @@ function createMultipartStream(
           };
           const onReadable = () => finish('readable');
           const onEnd = () => finish('end');
-          const onError = (err: Error) => {
+          const onError = (err: unknown) => {
             errorFired = true;
-            fail(err);
+            fail(err instanceof Error ? err : new Error(String(err)));
           };
           const onDetach = () => finish('detached');
           const onClose = () => {
@@ -427,13 +456,7 @@ function createMultipartStream(
       stream.removeListener('data', onData);
       stream.removeListener('end', onEnd);
       stream.removeListener('close', onClose);
-      if (stream.errored && !errorFired) {
-        process.nextTick(() => {
-          stream.removeListener('error', onError);
-        });
-      } else {
-        stream.removeListener('error', onError);
-      }
+      detachErrorListener(stream, onError, errorFired);
       if (detachActivePart === onDetach) {
         detachActivePart = undefined;
       }
@@ -765,17 +788,11 @@ function attachEarlyMultipartListeners(multipart: unknown): {
       if (stream.errored) {
         recordPartError(stream.errored);
         // A same-tick `stream.destroy(err)` sets `stream.errored` synchronously
-        // and emits `'error'` on `nextTick`; attach a one-shot listener and
-        // defer removal via `process.nextTick` if `'error'` has not fired yet
-        // so fast/cached requests never emit an unhandled `'error'` event.
+        // and emits `'error'` on `nextTick`, while an async `_destroy(err, cb)`
+        // keeps `stream.closed === false` until a later I/O or timer tick.
         stream.once('error', onError);
         cleanupFns.push(() => {
-          if (errorFired) {
-            return;
-          }
-          process.nextTick(() => {
-            stream.removeListener('error', onError);
-          });
+          detachErrorListener(stream, onError, errorFired);
         });
         continue;
       }
@@ -788,6 +805,12 @@ function attachEarlyMultipartListeners(multipart: unknown): {
         !endedStreams.has(stream)
       ) {
         recordPartError(createPrematureCloseError());
+        if (stream.closed === false) {
+          stream.once('error', onError);
+          cleanupFns.push(() => {
+            detachErrorListener(stream, onError, errorFired);
+          });
+        }
         continue;
       }
 
@@ -797,13 +820,7 @@ function attachEarlyMultipartListeners(multipart: unknown): {
       cleanupFns.push(() => {
         stream.removeListener('end', onEnd);
         stream.removeListener('close', onClose);
-        if (stream.errored && !errorFired) {
-          process.nextTick(() => {
-            stream.removeListener('error', onError);
-          });
-        } else {
-          stream.removeListener('error', onError);
-        }
+        detachErrorListener(stream, onError, errorFired);
       });
     }
   }

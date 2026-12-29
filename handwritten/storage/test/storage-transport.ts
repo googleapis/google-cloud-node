@@ -2502,6 +2502,202 @@ describe('Storage Transport', () => {
       });
     });
 
+    it('should not emit unhandled errors or leak listeners for streams with async _destroy()', async () => {
+      const createAsyncDestroyStream = (opts: {
+        onRead?: (this: Readable) => void;
+        destroyErrOverride?: Error | null;
+      }) => {
+        let resolveDestroyDone!: () => void;
+        const destroyDone = new Promise<void>(resolve => {
+          resolveDestroyDone = resolve;
+        });
+        const stream = new Readable({
+          read() {
+            opts.onRead?.call(this);
+          },
+          destroy(err, cb) {
+            setTimeout(() => {
+              cb(
+                opts.destroyErrOverride !== undefined
+                  ? opts.destroyErrOverride
+                  : err,
+              );
+              resolveDestroyDone();
+            }, 15);
+          },
+        });
+        return {stream, destroyDone};
+      };
+
+      const waitUntilClosed = async (stream: Readable) => {
+        while (!stream.closed) {
+          await new Promise(resolve => setTimeout(resolve, 5));
+        }
+        await new Promise(resolve => setImmediate(resolve));
+      };
+
+      // Pre-errored Readable with async _destroy(err, cb) (hits if (stream.errored) cleanup).
+      const preAsyncErr = new Error('pre-errored async _destroy boom');
+      const preErrored = createAsyncDestroyStream({});
+      preErrored.stream.destroy(preAsyncErr);
+      assert.strictEqual(preErrored.stream.closed, false);
+      let preErroredPromise!: Promise<GaxiosResponse<unknown>>;
+      const preErroredListeners = captureAddedListeners(
+        preErrored.stream,
+        ['error'],
+        () => {
+          preErroredPromise = transport.makeRequest({
+            url: '/upload',
+            method: 'POST',
+            multipart: multipartParts(preErrored.stream),
+          });
+        },
+      );
+      await assert.rejects(preErroredPromise, err => err === preAsyncErr);
+      assert.strictEqual(
+        (authClientStub.request as sinon.SinonStub).called,
+        false,
+      );
+      await preErrored.destroyDone;
+      await new Promise(resolve => setImmediate(resolve));
+      assert.strictEqual(preErrored.stream.closed, true);
+      assertListenersRemoved(preErrored.stream, preErroredListeners);
+
+      // Real fs.createReadStream destroyed before makeRequest.
+      const tmpFile = path.join(
+        os.tmpdir(),
+        `gcs-async-destroy-${process.pid}-${Date.now()}.txt`,
+      );
+      fs.writeFileSync(tmpFile, 'hello async destroy');
+      try {
+        const fsErr = new Error('fs stream destroyed pre-request');
+        const fsStream = fs.createReadStream(tmpFile);
+        fsStream.destroy(fsErr);
+        let fsReqPromise!: Promise<GaxiosResponse<unknown>>;
+        const fsListeners = captureAddedListeners(fsStream, ['error'], () => {
+          fsReqPromise = transport.makeRequest({
+            url: '/upload',
+            method: 'POST',
+            multipart: multipartParts(fsStream),
+          });
+        });
+        await assert.rejects(fsReqPromise, err => err === fsErr);
+        await waitUntilClosed(fsStream);
+        assertListenersRemoved(fsStream, fsListeners);
+      } finally {
+        fs.rmSync(tmpFile, {force: true});
+      }
+
+      // Pre-destroyed Readable without error arg where async _destroy finishes
+      // with 'close' only (verifies paired one-shot 'error' listener cleans up)
+      // and where async _destroy later emits an error with stream.errored initially unset.
+      for (const closeErr of [
+        null,
+        new Error('async close err without sync errored'),
+      ]) {
+        const preDestroyed = createAsyncDestroyStream({
+          destroyErrOverride: closeErr,
+        });
+        preDestroyed.stream.destroy();
+        assert.strictEqual(preDestroyed.stream.errored, null);
+        assert.strictEqual(preDestroyed.stream.closed, false);
+        let preDestroyedPromise!: Promise<GaxiosResponse<unknown>>;
+        const preDestroyedListeners = captureAddedListeners(
+          preDestroyed.stream,
+          ['error'],
+          () => {
+            preDestroyedPromise = transport.makeRequest({
+              url: '/upload',
+              method: 'POST',
+              multipart: multipartParts(preDestroyed.stream),
+            });
+          },
+        );
+        await assert.rejects(
+          preDestroyedPromise,
+          (err: NodeJS.ErrnoException) =>
+            err.code === 'ERR_STREAM_PREMATURE_CLOSE',
+        );
+        await preDestroyed.destroyDone;
+        await new Promise(resolve => setImmediate(resolve));
+        assert.strictEqual(preDestroyed.stream.closed, true);
+        assertListenersRemoved(preDestroyed.stream, preDestroyedListeners);
+      }
+
+      // Live HTTP multipart upload where Part 2 has an async _destroy(err, cb)
+      // and triggers cleanup before _destroy invokes cb(err) (and also cb(null)).
+      for (const liveDestroyErr of [
+        new Error('live async _destroy boom'),
+        null,
+      ]) {
+        const liveCap = createCaptureHandler({
+          trigger: 'live-async-destroy-1',
+        });
+        await withServer(liveCap.handler, async endpoint => {
+          let destroyedInRead = false;
+          const gatePart: AsyncIterable<Buffer> = {
+            async *[Symbol.asyncIterator]() {
+              yield Buffer.from('live-async-destroy-1');
+              await liveCap.triggered;
+            },
+          };
+          const livePart = createAsyncDestroyStream({
+            onRead() {
+              destroyedInRead = true;
+              if (liveDestroyErr) {
+                this.destroy(liveDestroyErr);
+              } else {
+                this.destroy();
+              }
+            },
+          });
+          const liveReq = trackedMultipartRequest(
+            createLiveTransport(endpoint),
+            livePart.stream,
+            {
+              multipart: [
+                {
+                  headers: new Headers({'Content-Type': 'application/json'}),
+                  content: '{}',
+                },
+                {
+                  headers: new Headers({
+                    'Content-Type': 'application/octet-stream',
+                  }),
+                  content: gatePart as unknown as Readable,
+                },
+                {
+                  headers: new Headers({
+                    'Content-Type': 'application/octet-stream',
+                  }),
+                  content: livePart.stream,
+                },
+              ],
+            },
+          );
+          await assert.rejects(liveReq.reqPromise, (err: GaxiosError) => {
+            assert.ok(err instanceof GaxiosError);
+            assert.strictEqual(err.config?.signal?.aborted, true);
+            if (liveDestroyErr) {
+              assert.strictEqual(err.config?.signal?.reason, liveDestroyErr);
+            } else {
+              assert.strictEqual(
+                (err.config?.signal?.reason as NodeJS.ErrnoException)?.code,
+                'ERR_STREAM_PREMATURE_CLOSE',
+              );
+            }
+            return true;
+          });
+          await livePart.destroyDone;
+          await new Promise(resolve => setImmediate(resolve));
+          assert.strictEqual(destroyedInRead, true);
+          assert.strictEqual(livePart.stream.closed, true);
+          assert.strictEqual(liveCap.state.sawEnd, false);
+          assertListenersRemoved(livePart.stream, liveReq.addedListeners);
+        });
+      }
+    });
+
     it('should abort a streaming multipart upload across >64 KiB chunks when the caller AbortSignal aborts mid-upload', async () => {
       const cap = createCaptureHandler({trigger: 16 * 1024});
 
