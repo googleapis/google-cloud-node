@@ -39,7 +39,10 @@ import {
   traceConfig,
   getQueryTraceConfig,
 } from './instrument';
-import {injectRequestIDIntoHeaders} from './request_id_header';
+import {
+  injectRequestIDIntoHeaders,
+  X_GOOG_SPANNER_REQUEST_ID_HEADER,
+} from './request_id_header';
 import {isString} from './helper';
 import {PartialResultStream} from './partial-result-stream';
 
@@ -252,18 +255,24 @@ class BatchTransaction extends Snapshot {
           session: this.session.formattedName_,
           transaction: {id: this.id},
         });
-        config.reqOpts = baseRequest;
         const headers = {
           [CLOUD_RESOURCE_HEADER]: (this.session.parent as Database)
             .formattedName_,
+          ...config.headers,
         };
-        config.headers = injectRequestIDIntoHeaders(headers, this.session);
+        const requestConfig = {
+          ...config,
+          reqOpts: baseRequest,
+          headers: headers[X_GOOG_SPANNER_REQUEST_ID_HEADER]
+            ? headers
+            : injectRequestIDIntoHeaders(headers, this.session),
+        };
         const {
           partitionOptions: _omittedPartitionOptions,
           ...baseRequestWithoutPartitionOptions
         } = baseRequest;
         void _omittedPartitionOptions;
-        this.session.request(config, (err, resp) => {
+        this.session.request(requestConfig, (err, resp) => {
           if (err) {
             setSpanError(span, err);
             span.end();

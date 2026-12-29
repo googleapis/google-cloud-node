@@ -400,7 +400,7 @@ export class Session extends common.GrpcServiceObject {
         gaxOpts,
         headers: injectRequestIDIntoHeaders(
           headers,
-          this.session,
+          this,
           nextNthRequest(database),
           1,
         ),
@@ -549,11 +549,6 @@ export class Session extends common.GrpcServiceObject {
    */
   private _getSpanner(): Spanner {
     return this.parent.parent.parent as Spanner;
-  }
-
-  private channelId(): number {
-    // The Node.js client does not use a gRPC channel pool, so this always returns 1.
-    return 1;
   }
 }
 
