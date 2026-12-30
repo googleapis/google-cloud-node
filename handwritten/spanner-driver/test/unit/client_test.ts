@@ -17,6 +17,7 @@ import {afterEach, beforeEach, describe, it} from 'mocha';
 import * as sinon from 'sinon';
 import {Client, DatabaseError, Query, QueryResult} from '../../src/index.js';
 import {Pool as NativePool} from '../../src/lib/native.js';
+import {hasSessionStateStatement} from '../../src/lib/utilities.js';
 import {createMockPool} from './mock_native.js';
 
 describe('Client Class', () => {
@@ -604,6 +605,107 @@ describe('Client Class', () => {
       await client.connect();
       await client.end();
       assert.strictEqual(client.isEnded, true);
+    });
+  });
+
+  describe('hasSessionStateStatement SQL Scanner', () => {
+    it('should detect top-level session-mutating statements and set_config()', () => {
+      assert.strictEqual(hasSessionStateStatement('SET READONLY = true'), true);
+      assert.strictEqual(
+        hasSessionStateStatement('  set statement_timeout = 100'),
+        true,
+      );
+      assert.strictEqual(hasSessionStateStatement('RESET ALL'), true);
+      assert.strictEqual(hasSessionStateStatement('DISCARD ALL'), true);
+      assert.strictEqual(
+        hasSessionStateStatement('PREPARE plan AS SELECT 1'),
+        true,
+      );
+      assert.strictEqual(hasSessionStateStatement('DEALLOCATE plan'), true);
+      assert.strictEqual(hasSessionStateStatement('LISTEN chan'), true);
+      assert.strictEqual(hasSessionStateStatement('UNLISTEN chan'), true);
+      assert.strictEqual(
+        hasSessionStateStatement('SELECT 1; SET AUTOCOMMIT_DML_MODE = 1'),
+        true,
+      );
+      assert.strictEqual(
+        hasSessionStateStatement(
+          '/* /* nested */ comment */ -- line\nSET READONLY = true',
+        ),
+        true,
+      );
+      assert.strictEqual(
+        hasSessionStateStatement('SELECT 1;; RESET statement_timeout'),
+        true,
+      );
+      assert.strictEqual(
+        hasSessionStateStatement("SELECT E'end\\\\'; SET READONLY = true"),
+        true,
+      );
+      assert.strictEqual(
+        hasSessionStateStatement(
+          "SELECT set_config('statement_timeout', '100', false)",
+        ),
+        true,
+      );
+      assert.strictEqual(
+        hasSessionStateStatement(
+          "SELECT pg_catalog.set_config /* c */ ('statement_timeout', '100', false)",
+        ),
+        true,
+      );
+    });
+
+    it('should ignore session keywords inside clauses, comments, identifiers, and string literals', () => {
+      assert.strictEqual(
+        hasSessionStateStatement("UPDATE users SET name = 'bob' WHERE id = 1"),
+        false,
+      );
+      assert.strictEqual(
+        hasSessionStateStatement("SELECT 'a; SET READONLY = true'"),
+        false,
+      );
+      assert.strictEqual(
+        hasSessionStateStatement("SELECT E'it\\'s; SET READONLY = true'"),
+        false,
+      );
+      assert.strictEqual(
+        hasSessionStateStatement('SELECT "SET" FROM "RESET"'),
+        false,
+      );
+      assert.strictEqual(
+        hasSessionStateStatement('SELECT $tag$; SET READONLY = true $tag$'),
+        false,
+      );
+      assert.strictEqual(
+        hasSessionStateStatement('SELECT $$; SET READONLY = true $$'),
+        false,
+      );
+      assert.strictEqual(
+        hasSessionStateStatement('-- SET READONLY = true\nSELECT 1'),
+        false,
+      );
+      assert.strictEqual(
+        hasSessionStateStatement('/* SET READONLY = true */ SELECT 1'),
+        false,
+      );
+      assert.strictEqual(hasSessionStateStatement('SETTING value'), false);
+      assert.strictEqual(
+        hasSessionStateStatement('SELECT set_config FROM config_table'),
+        false,
+      );
+      assert.strictEqual(
+        hasSessionStateStatement('BEGIN; SELECT 1; COMMIT'),
+        false,
+      );
+      // Large parameterized query with many '$' placeholders completes in linear time
+      const placeholders = Array.from({length: 5000}, (_, i) => `$${i + 1}`);
+      assert.strictEqual(
+        hasSessionStateStatement(
+          `SELECT * FROM t WHERE id IN (${placeholders.join(',')})`,
+        ),
+        false,
+      );
     });
   });
 });

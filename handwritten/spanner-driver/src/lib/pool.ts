@@ -17,7 +17,12 @@ import {Client} from './client.js';
 import {PoolConfig, resolveDsn} from './config.js';
 import {Query, QueryCallback} from './query.js';
 import {QueryConfig, QueryResult} from './types.js';
-import {dispatchQueryError, normalizeQueryArgs} from './utilities.js';
+import {
+  dispatchQueryError,
+  IS_CLIENT_DIRTY,
+  normalizeQueryArgs,
+  RESET_SESSION_DIRTY,
+} from './utilities.js';
 
 /**
  * Connection Pool class managing reusable database connection instances.
@@ -170,7 +175,11 @@ export class Pool extends EventEmitter {
         meta !== undefined &&
         (Date.now() - meta.createdAt) / 1000 >= this.options.maxLifetimeSeconds;
 
-      if (isExpiredByLifetime || !item.client.isConnected) {
+      if (
+        isExpiredByLifetime ||
+        !item.client.isConnected ||
+        item.client[IS_CLIENT_DIRTY]()
+      ) {
         this.removeClient(item.client);
         continue;
       }
@@ -254,6 +263,7 @@ export class Pool extends EventEmitter {
       await client.connect();
       if (typeof this.options.onConnect === 'function') {
         await this.options.onConnect(client);
+        client[RESET_SESSION_DIRTY]();
       }
     })();
     initPromise.catch(() => {});
@@ -341,6 +351,7 @@ export class Pool extends EventEmitter {
 
         if (
           isErrored ||
+          client[IS_CLIENT_DIRTY]() ||
           isExpiredByUses ||
           isExpiredByLifetime ||
           this.isEnding ||
@@ -520,7 +531,7 @@ export class Pool extends EventEmitter {
       } catch (err: unknown) {
         queryErr = err instanceof Error ? err : new Error(String(err));
       } finally {
-        await client.release();
+        await client.release(queryErr);
       }
 
       if (queryErr) {
