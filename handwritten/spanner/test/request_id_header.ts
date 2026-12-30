@@ -158,6 +158,11 @@ describe('RequestId', () => {
         '8-char hex process ID should not match strict 16-char regex',
       );
       assert.strictEqual(
+        X_GOOG_REQ_ID_REGEX.test('1.0123456789ABCDEF.1.0.1.1'),
+        false,
+        'uppercase hex process ID should not match lowercase regex',
+      );
+      assert.strictEqual(
         X_GOOG_REQ_ID_REGEX.test(`1.${randIdForProcess}.1.1.1.1-extra`),
         false,
         'trailing characters should not match strict regex',
@@ -385,18 +390,6 @@ describe('RequestId', () => {
       const got = injectRequestIDIntoHeaders(headers, session, null as any, 1);
       assert.deepStrictEqual(got, headers);
       assert.notStrictEqual(got, headers);
-      done();
-    });
-
-    it('resolves database directly when passed a database-like object', done => {
-      const database = {
-        _requestIdPrefix: `1.${randIdForProcess}.3.1.`,
-        _nextNthRequest: () => 9,
-      };
-      const got = injectRequestIDIntoHeaders({}, database);
-      assert.deepStrictEqual(got, {
-        'x-goog-spanner-request-id': `1.${randIdForProcess}.3.1.9.1`,
-      });
       done();
     });
 

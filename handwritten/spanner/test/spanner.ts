@@ -295,7 +295,8 @@ describe('Spanner with mock server', () => {
 
   beforeEach(() => {
     resetNthClientId();
-    spanner?._resetNthRequest();
+    // Some tests (e.g. isolationLevel) reassign `instance` to a local Spanner
+    // client, so reset `instance.parent` rather than the outer `spanner`.
     (instance?.parent as Spanner | undefined)?._resetNthRequest();
     xGoogReqIDInterceptor.reset();
   });

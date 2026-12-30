@@ -120,26 +120,22 @@ function injectRequestIDIntoHeaders(
     // Always return a copy so callers can never mutate shared headers.
     return {...headers};
   }
-  const actualDatabase =
-    typeof session._nextNthRequest === 'function' ? session : session.parent;
+  const database = session.parent;
   if (nthRequest === undefined || nthRequest === null) {
-    if (
-      !actualDatabase ||
-      typeof actualDatabase._nextNthRequest !== 'function'
-    ) {
+    if (!database || typeof database._nextNthRequest !== 'function') {
       return {...headers};
     }
-    nthRequest = actualDatabase._nextNthRequest();
+    nthRequest = database._nextNthRequest();
   }
   const requestCount = nthRequest ?? 1;
   const attemptCount = attempt ?? 1;
 
   const withReqId = {...headers};
-  withReqId[X_GOOG_SPANNER_REQUEST_ID_HEADER] = actualDatabase?._requestIdPrefix
-    ? `${actualDatabase._requestIdPrefix}${requestCount}.${attemptCount}`
+  withReqId[X_GOOG_SPANNER_REQUEST_ID_HEADER] = database?._requestIdPrefix
+    ? `${database._requestIdPrefix}${requestCount}.${attemptCount}`
     : craftRequestId(
-        actualDatabase?._clientId ?? actualDatabase?._nthClientId ?? 1,
-        actualDatabase?._channelId ?? 0,
+        database?._clientId ?? database?._nthClientId ?? 1,
+        database?._channelId ?? 0,
         requestCount,
         attemptCount,
       );
@@ -174,7 +170,7 @@ function attributeXGoogSpannerRequestIdToActiveSpan(config: any) {
   span.setAttribute(X_GOOG_SPANNER_REQUEST_ID_SPAN_ATTR, reqId);
 }
 
-const X_GOOG_REQ_ID_REGEX = /^1\.[0-9A-Fa-f]{16}(\.\d+){3}\.\d+$/;
+const X_GOOG_REQ_ID_REGEX = /^1\.[0-9a-f]{16}(\.\d+){3}\.\d+$/;
 
 export {
   AtomicCounter,

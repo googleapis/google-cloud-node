@@ -389,11 +389,16 @@ describe('BatchTransaction', () => {
       });
     });
 
-    it('should shallow-copy config and headers and preserve caller-supplied request ID', done => {
-      const originalHeaders = {
-        'x-custom': 'value',
-        [X_GOOG_SPANNER_REQUEST_ID_HEADER]: '1.0123456789abcdef.1.1.9.1',
-      };
+    it('should shallow-copy config and headers and inject request ID', done => {
+      batchTransaction.session = {
+        ...SESSION,
+        parent: {
+          ...SESSION.parent,
+          _requestIdPrefix: '1.0123456789abcdef.1.0.',
+          _nextNthRequest: () => 9,
+        },
+      } as unknown as Session;
+      const originalHeaders = {'x-custom': 'value'};
       const config = {
         reqOpts: {sql: 'SELECT 1'},
         headers: originalHeaders,
@@ -405,11 +410,15 @@ describe('BatchTransaction', () => {
         assert.notStrictEqual(sentConfig, config);
         assert.notStrictEqual(sentConfig.headers, originalHeaders);
         assert.strictEqual(originalHeaders[CLOUD_RESOURCE_HEADER], undefined);
+        assert.strictEqual(
+          originalHeaders[X_GOOG_SPANNER_REQUEST_ID_HEADER],
+          undefined,
+        );
         assert.deepStrictEqual(sentConfig.headers, {
           [CLOUD_RESOURCE_HEADER]: (batchTransaction.session.parent as Database)
             .formattedName_,
           'x-custom': 'value',
-          [X_GOOG_SPANNER_REQUEST_ID_HEADER]: '1.0123456789abcdef.1.1.9.1',
+          [X_GOOG_SPANNER_REQUEST_ID_HEADER]: '1.0123456789abcdef.1.0.9.1',
         });
         done();
       });

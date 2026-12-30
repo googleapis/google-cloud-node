@@ -39,10 +39,7 @@ import {
   traceConfig,
   getQueryTraceConfig,
 } from './instrument';
-import {
-  injectRequestIDIntoHeaders,
-  X_GOOG_SPANNER_REQUEST_ID_HEADER,
-} from './request_id_header';
+import {injectRequestIDIntoHeaders} from './request_id_header';
 import {isString} from './helper';
 import {PartialResultStream} from './partial-result-stream';
 
@@ -212,7 +209,7 @@ class BatchTransaction extends Snapshot {
             method: 'partitionQuery',
             reqOpts,
             gaxOpts: request.gaxOptions,
-            headers: injectRequestIDIntoHeaders(headers, this.session),
+            headers,
           },
           (err, partitions, resp) => {
             if (err) {
@@ -255,17 +252,17 @@ class BatchTransaction extends Snapshot {
           session: this.session.formattedName_,
           transaction: {id: this.id},
         });
-        const headers = {
-          [CLOUD_RESOURCE_HEADER]: (this.session.parent as Database)
-            .formattedName_,
-          ...config.headers,
-        };
         const requestConfig = {
           ...config,
           reqOpts: baseRequest,
-          headers: headers[X_GOOG_SPANNER_REQUEST_ID_HEADER]
-            ? headers
-            : injectRequestIDIntoHeaders(headers, this.session),
+          headers: injectRequestIDIntoHeaders(
+            {
+              [CLOUD_RESOURCE_HEADER]: (this.session.parent as Database)
+                .formattedName_,
+              ...config.headers,
+            },
+            this.session,
+          ),
         };
         const {
           partitionOptions: _omittedPartitionOptions,
@@ -380,7 +377,7 @@ class BatchTransaction extends Snapshot {
             method: 'partitionRead',
             reqOpts,
             gaxOpts: options.gaxOptions,
-            headers: injectRequestIDIntoHeaders(headers, this.session),
+            headers,
           },
           (err, partitions, resp) => {
             if (err) {
