@@ -12,6 +12,20 @@
     "* 9 * * 1"
   ],
   "gitAuthor": null,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Keep PNPM_VERSION in ci/Dockerfile aligned with pnpm releases",
+      "managerFilePatterns": [
+        "/^ci\\/Dockerfile$/"
+      ],
+      "matchStrings": [
+        "(?:^|\\r?\\n)[ \\t]*ENV PNPM_VERSION=(?<currentValue>\\S+)"
+      ],
+      "depNameTemplate": "pnpm",
+      "datasourceTemplate": "npm"
+    }
+  ],
   "packageRules": [
     {
       "description": "Override the 3-day security:minimumReleaseAgeNpm preset from config:best-practices to enforce the 21-day npm release soak",
@@ -43,6 +57,42 @@
       ],
       "matchUpdateTypes": [
         "minor"
+      ],
+      "enabled": false
+    },
+    {
+      "matchDatasources": [
+        "npm"
+      ],
+      "matchPackageNames": [
+        "pnpm"
+      ],
+      "groupName": "pnpm toolchain",
+      "enabled": true
+    },
+    {
+      "description": "Do not update pnpm engines constraints automatically",
+      "matchDatasources": [
+        "npm"
+      ],
+      "matchPackageNames": [
+        "pnpm"
+      ],
+      "matchDepTypes": [
+        "engines"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Hold pnpm major updates on the 10.x line",
+      "matchDatasources": [
+        "npm"
+      ],
+      "matchPackageNames": [
+        "pnpm"
+      ],
+      "matchUpdateTypes": [
+        "major"
       ],
       "enabled": false
     }
