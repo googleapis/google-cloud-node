@@ -2840,4 +2840,32 @@ describe('resumable upload', () => {
       }
     }
   });
+
+  it('sets redirect to manual and fails fast on 3xx responses without retrying', async () => {
+    const seenRedirects: Array<string | undefined> = [];
+    let attempts = 0;
+    const auth = mockAuth(async opts => {
+      attempts++;
+      seenRedirects.push((opts as {redirect?: string}).redirect);
+      return resumableUploadResponse(307, {
+        location: 'http://other.example.com/redirect-target',
+      });
+    });
+
+    const helper = new gax.ResumableUploadSession(buildContext(auth));
+    await assert.rejects(
+      helper.start({
+        uploadSource: bufferSource(Buffer.from('hello')).source,
+        chunkSize: GRANULARITY,
+      }),
+      (err: Error & {code?: number; httpStatusCode?: number}) => {
+        assert.strictEqual(err.code, gax.Status.UNKNOWN);
+        assert.strictEqual(err.httpStatusCode, 307);
+        assert(!err.message.includes('other.example.com'));
+        return true;
+      },
+    );
+    assert.strictEqual(attempts, 1);
+    assert.deepStrictEqual(seenRedirects, ['manual']);
+  });
 });

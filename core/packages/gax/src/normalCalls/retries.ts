@@ -171,9 +171,16 @@ export function retryable(
           callback(err);
           return;
         }
+        // HTTP 3xx responses map to Status.UNKNOWN, so never retry them even
+        // when client retry configs mark UNKNOWN as retryable.
+        const isHttpRedirect =
+          err.httpStatusCode !== undefined &&
+          err.httpStatusCode >= 300 &&
+          err.httpStatusCode < 400;
         if (
-          retry.retryCodes.length > 0 &&
-          retry.retryCodes.indexOf(err!.code!) < 0
+          isHttpRedirect ||
+          (retry.retryCodes.length > 0 &&
+            retry.retryCodes.indexOf(err!.code!) < 0)
         ) {
           err.note =
             'Exception occurred in retry method that was ' +
