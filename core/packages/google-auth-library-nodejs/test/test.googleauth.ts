@@ -1332,6 +1332,22 @@ describe('googleauth', () => {
       await assert.rejects(auth.getCredentials());
     });
 
+    it('getCredentials should use the email and key of a JWT authClient', async () => {
+      const jwt = new JWT({
+        email: 'signer@example.com',
+        key: 'private-key',
+      });
+      const auth = new GoogleAuth({authClient: jwt});
+
+      const body = await auth.getCredentials();
+
+      assert.deepStrictEqual(body, {
+        client_email: 'signer@example.com',
+        private_key: 'private-key',
+        universe_domain: 'googleapis.com',
+      });
+    });
+
     it('should use jsonContent if available', async () => {
       const json = createJwtJSON();
       const auth = new GoogleAuth({credentials: json});
