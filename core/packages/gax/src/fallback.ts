@@ -395,7 +395,7 @@ export class GrpcClient {
       (opts as {universe_domain?: string}).universe_domain,
     );
     opts.universeDomain = universeDomain;
-    if (!shouldSkipUniverseValidation(authClient)) {
+    if (!shouldSkipUniverseValidation(authClient, this.auth)) {
       const universeFromAuth =
         this.auth && 'getUniverseDomain' in this.auth
           ? await this.auth.getUniverseDomain()
