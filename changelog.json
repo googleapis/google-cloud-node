@@ -5,6 +5,168 @@
       "changes": [
         {
           "type": "fix",
+          "sha": "3c0226be14d79293888fe5159b4312bfdf59b73f",
+          "message": "Pass file.name to bucket.file in rotateEncryptionKey",
+          "issues": [
+            "9986"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "fix",
+          "sha": "e5b6aaa1b6108c1384e56181bf13564b475d9a4e",
+          "message": "Resolve symlinks when checking downloadManyFiles paths",
+          "issues": [
+            "9985"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "fix",
+          "sha": "33455b9b3c438468cd2eae617a0f1d6552ba131c",
+          "message": "Skip symbolic links in TransferManager.uploadManyFiles",
+          "issues": [
+            "9987"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "fix",
+          "sha": "4bab4d32e8da58bef276f2dd087db0bb861dd423",
+          "message": "Make File.from URL matching consistent with GS_URL_REGEXP",
+          "issues": [
+            "9988"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "fix",
+          "sha": "89d2dcf060d234913cc12dcd9cd8136d43ec8482",
+          "message": "Stream non-resumable multipart uploads with random boundaries",
+          "issues": [
+            "9984"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "fix",
+          "sha": "1cc7322e14a2e9094672144ef4e9afc191d99707",
+          "message": "Skip authentication for custom endpoints by default",
+          "issues": [
+            "9982"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "feat",
+          "sha": "12379eacb69791ed8d1d811ece3ce710212a338d",
+          "message": "Enable retry by default for common object operations",
+          "issues": [
+            "9821"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "feat",
+          "sha": "a3d9592cee55bf0c7ccb28c0e0361fc710fb990e",
+          "message": "Append troubleshooting hints to fetch/TLS and 401 errors",
+          "issues": [
+            "9875"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "fix",
+          "sha": "8185919c18c0134398da057aeac736aaf663300d",
+          "message": "Enforce retry limits and convert retry delays to ms",
+          "issues": [
+            "9990"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "fix",
+          "sha": "2a6a7d2862fa9ecf6c7838db44e1cacdab6073ec",
+          "message": "Reject dot-only object names and path segments",
+          "issues": [
+            "10062"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "fix",
+          "sha": "d5c7596877f6d59826a1c63e2c5f07ffef2a0fd6",
+          "message": "Invoke callback once on failed requests",
+          "issues": [
+            "10082"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "fix",
+          "sha": "ef7d5203319a138831bf7fd3263674f35644db3c",
+          "message": "Normalize 404 status checks in ServiceObject",
+          "issues": [
+            "9922"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "fix",
+          "sha": "643f79962d12815ec921f2a86158c1cc440ac6cb",
+          "message": "Validate bucket name and safely construct XML multipart upload URLs",
+          "issues": [
+            "10051"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "fix",
+          "sha": "d87a1bc64b1a5e1d788e36a70224c78b61ba8cdf",
+          "message": "Stop leaking transport options in File.delete() URL",
+          "issues": [
+            "9977"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "fix",
+          "sha": "9194db7245125b82842785c264bc7600b3ef9d1b",
+          "message": "Defer clientOptions universe conflicts to request time",
+          "issues": [
+            "10152"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "fix",
+          "sha": "00da6170529d2079d95bc621a67be843e6351335",
+          "message": "Preserve whitespace-only and empty universe domain values",
+          "issues": [
+            "10124"
+          ],
+          "scope": "storage"
+        },
+        {
+          "type": "fix",
+          "sha": "4e76f401a77ff2ddd6688c9546d6fcefda5ed75e",
+          "message": "Emit standard universe domain mismatch error",
+          "issues": [
+            "10135"
+          ],
+          "scope": "storage"
+        }
+      ],
+      "version": "9.2.0",
+      "language": "JAVASCRIPT",
+      "artifactName": "@google-cloud/storage",
+      "id": "b9d27b61-96ca-41a0-8eef-3d3979344adf",
+      "createTime": "2026-12-30T16:22:49.767Z"
+    },
+    {
+      "changes": [
+        {
+          "type": "fix",
           "sha": "c14800842c5fa7243b348d75bcd10656648b11c2",
           "message": "Bump google-gax minimum version to ^6.18.1",
           "issues": [
@@ -118554,5 +118716,5 @@
       "createTime": "2023-01-28T04:18:24.718Z"
     }
   ],
-  "updateTime": "2026-12-16T16:47:45.734Z"
+  "updateTime": "2026-12-30T16:22:49.767Z"
 }
