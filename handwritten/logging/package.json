@@ -47,7 +47,7 @@
     "@google-cloud/paginator": "^7.2.0",
     "@google-cloud/projectify": "^6.2.0",
     "@google-cloud/promisify": "^6.2.0",
-    "@grpc/grpc-js": "^1.14.3",
+    "@grpc/grpc-js": "^1.14.6",
     "@opentelemetry/api": "^1.7.0",
     "arrify": "^2.0.1",
     "dot-prop": "^6.0.0",
