@@ -43,6 +43,32 @@ function isConvertFieldsToJsonStubbed(): boolean {
   return codec.convertFieldsToJson !== originalConvertFieldsToJson;
 }
 
+const nonRetryableRequestStreams = new WeakSet<Readable>();
+
+/**
+ * Marks a request stream as non-retryable when it fails before an RPC is even
+ * sent (for example, because `BeginTransaction` failed, parameter encoding
+ * failed, or the transaction ended).
+ *
+ * Without this, the stream retry loops would retry a setup error like
+ * `UNAVAILABLE` from `begin()` instead of returning it to the caller.
+ *
+ * @private
+ */
+export function markNonRetryableRequestStream(stream: Readable): void {
+  nonRetryableRequestStreams.add(stream);
+}
+
+/**
+ * Returns whether the stream failed before starting an RPC and should not be
+ * retried.
+ *
+ * @private
+ */
+export function isNonRetryableRequestStream(stream?: Readable): boolean {
+  return Boolean(stream && nonRetryableRequestStreams.has(stream));
+}
+
 export type ResumeToken = string | Uint8Array;
 
 /**
@@ -755,6 +781,7 @@ export class PartialResultStream extends Transform implements ResultEvents {
 export function partialResultStream(
   requestFn: RequestFunction,
   options?: RowOptions,
+  onRawChunk?: (chunk: google.spanner.v1.PartialResultSet) => void,
 ): PartialResultStream {
   const retryableCodes = [grpc.status.UNAVAILABLE];
   const maxQueued = 10;
@@ -908,6 +935,7 @@ export function partialResultStream(
         return;
       }
 
+      onRawChunk?.(chunk);
       chunkQueue.push(chunk);
 
       if (chunk.last) {
@@ -939,7 +967,12 @@ export function partialResultStream(
       if (receivedLast) {
         return;
       }
+      const skipRetry = isNonRetryableRequestStream(lastRequestStream);
       destroyRequestStream(false);
+      if (skipRetry) {
+        flushAndDestroy(err);
+        return;
+      }
       setImmediate(() => retry(err));
     };
 

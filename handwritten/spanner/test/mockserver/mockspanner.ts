@@ -700,6 +700,7 @@ export class MockSpanner {
         const res = this.statementResults.get(call.request!.sql);
         const session = this.sessions.get(call.request!.session);
         if (res) {
+          let inlineBeginTransaction: protobuf.Transaction | undefined;
           if (call.request!.transaction?.begin) {
             const txn = this._updateTransaction(
               call.request!.session,
@@ -711,6 +712,7 @@ export class MockSpanner {
               call.end();
               return;
             }
+            inlineBeginTransaction = txn;
             transactionKey = `${call.request!.session}/transactions/${txn.id.toString()}`;
             if (res.type === StatementResultType.RESULT_SET) {
               (res.resultSet as protobuf.ResultSet).metadata!.transaction = txn;
@@ -772,6 +774,7 @@ export class MockSpanner {
                 MockSpanner.emptyPartialResultSet(
                   precommitToken,
                   Buffer.from('1'.padStart(8, '0')),
+                  inlineBeginTransaction,
                 ),
               );
               streamErr = this.shiftStreamError(
@@ -861,11 +864,19 @@ export class MockSpanner {
     precommitToken:
       protobuf.IMultiplexedSessionPrecommitToken | null | undefined,
     resumeToken: Uint8Array,
+    transaction?: protobuf.Transaction,
   ): protobuf.PartialResultSet {
-    return protobuf.PartialResultSet.create({
+    const partialResultSet: protobuf.IPartialResultSet = {
       resumeToken,
       precommitToken: precommitToken,
-    });
+    };
+    if (transaction) {
+      partialResultSet.metadata = protobuf.ResultSetMetadata.create({
+        rowType: protobuf.StructType.create({fields: []}),
+        transaction,
+      });
+    }
+    return protobuf.PartialResultSet.create(partialResultSet);
   }
 
   private static toPartialResultSet(

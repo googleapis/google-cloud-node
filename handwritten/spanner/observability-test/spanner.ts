@@ -246,7 +246,6 @@ describe('EndToEnd', async () => {
         assert.ifError(err);
         assert.ok(transaction);
         transaction!.end();
-        void transaction!.commit();
 
         const expectedSpanNames = ['CloudSpanner.Database.getTransaction'];
         const expectedEventNames = [...cacheSessionEvents, 'Using Session'];
@@ -1339,9 +1338,10 @@ SELECT 1p
       'CloudSpanner.MultiplexedSession.createSession',
       'CloudSpanner.Snapshot.runStream',
       'CloudSpanner.Snapshot.run',
-      'CloudSpanner.Snapshot.begin',
-      'CloudSpanner.Snapshot.begin',
       'CloudSpanner.Transaction.commit',
+      'CloudSpanner.Snapshot.begin',
+      'CloudSpanner.Snapshot.runStream',
+      'CloudSpanner.Snapshot.run',
       'CloudSpanner.Transaction.commit',
       'CloudSpanner.Database.runTransactionAsync',
     ];
@@ -1390,12 +1390,14 @@ SELECT 1p
     );
 
     // We need to ensure a strict relationship between the spans.
-    // |-Database.runTransactionAsync |-------------------------------------|
-    //   |-Snapshot.run                |------------------------|
-    //      |-Snapshot.runStream           |---------------------|
-    //   |-Transaction.commit                                 |--------|
-    //      |-Snapshot.begin                                   |------|
-    //       |-Snapshot.commit                                  |-----|
+    // |-Database.runTransactionAsync |-------------------------------------------|
+    //   |-Snapshot.run                |-------|
+    //      |-Snapshot.runStream         |-----|
+    //   |-Transaction.commit                   |-|  (synthetic ABORTED -> retry)
+    //   |-Snapshot.begin                         |----|
+    //   |-Snapshot.run                                |-------|
+    //      |-Snapshot.runStream                         |-----|
+    //   |-Transaction.commit                                  |-----|
     const spanDatabaseRunTransactionAsync = spans[spans.length - 1];
     assert.deepStrictEqual(
       spanDatabaseRunTransactionAsync.name,
@@ -1432,11 +1434,9 @@ SELECT 1p
     const expectedEventNames = [
       ...createSessionEvents,
       'Starting stream',
-      'Stream broken. Safe to retry',
       'Begin Transaction',
       'Transaction Creation Done',
-      'Begin Transaction',
-      'Transaction Creation Done',
+      'Starting stream',
       'Starting Commit',
       'Commit Done',
       ...waitingSessionsEvents,
@@ -1938,8 +1938,6 @@ describe('Traces for ExecuteStream broken stream retries', () => {
       'CloudSpanner.Snapshot.runStream',
       'CloudSpanner.Snapshot.run',
       'CloudSpanner.Dml.runUpdate',
-      'CloudSpanner.Snapshot.begin',
-      'CloudSpanner.Transaction.commit',
       'CloudSpanner.Transaction.commit',
       'CloudSpanner.Database.runTransactionAsync',
     ];
@@ -1954,7 +1952,6 @@ describe('Traces for ExecuteStream broken stream retries', () => {
       ...createSessionEvents,
       'Starting stream',
       'Re-attempting start stream',
-      'Begin Transaction',
       'Transaction Creation Done',
       'Starting Commit',
       'Commit Done',
