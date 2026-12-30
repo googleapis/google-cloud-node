@@ -393,6 +393,76 @@ describe('🥁 configuration options', () => {
     assert.strictEqual(targetScope.isDone(), false);
   });
 
+  it('should omit 3xx redirect response bodies from GaxiosError message', async () => {
+    const htmlBody =
+      '<html><body>Moved to <a href="https://other.example.com/secret?token=xyz">here</a></body></html>';
+    const jsonBody = {
+      error: {
+        message: 'Moved to https://other.example.com/secret?token=xyz',
+      },
+    };
+
+    for (const status of [301, 302, 303, 307, 308]) {
+      const htmlScope = nock(url).get('/html').reply(status, htmlBody, {
+        'content-type': 'text/html',
+        location: 'https://other.example.com/secret?token=xyz',
+      });
+      await assert.rejects(
+        request({url: `${url}/html`}),
+        (err: GaxiosError) => {
+          assert(err instanceof GaxiosError);
+          assert.strictEqual(err.status, status);
+          assert.strictEqual(err.code, status);
+          assert.strictEqual(
+            err.message,
+            `Request failed with status code ${status}`,
+          );
+          assert(!err.message.includes('other.example.com'));
+          assert(!err.message.includes('token=xyz'));
+          return true;
+        },
+      );
+      htmlScope.done();
+
+      const jsonScope = nock(url).get('/json').reply(status, jsonBody, {
+        'content-type': 'application/json',
+        location: 'https://other.example.com/secret?token=xyz',
+      });
+      await assert.rejects(
+        request({url: `${url}/json`}),
+        (err: GaxiosError) => {
+          assert(err instanceof GaxiosError);
+          assert.strictEqual(err.status, status);
+          assert.strictEqual(
+            err.message,
+            `Request failed with status code ${status}`,
+          );
+          assert(!err.message.includes('other.example.com'));
+          assert(!err.message.includes('token=xyz'));
+          return true;
+        },
+      );
+      jsonScope.done();
+    }
+
+    const streamScope = nock(url).get('/stream').reply(303, htmlBody, {
+      'content-type': 'text/html',
+      location: 'https://other.example.com/secret?token=xyz',
+    });
+    await assert.rejects(
+      request({url: `${url}/stream`, responseType: 'stream'}),
+      (err: GaxiosError) => {
+        assert(err instanceof GaxiosError);
+        assert.strictEqual(err.status, 303);
+        assert.strictEqual(err.message, 'Request failed with status code 303');
+        assert(!err.message.includes('other.example.com'));
+        assert(!err.message.includes('token=xyz'));
+        return true;
+      },
+    );
+    streamScope.done();
+  });
+
   it('should allow opting in to redirects with redirect: follow', async () => {
     const body = {hello: '🌎'};
     const scopes = [
@@ -445,11 +515,15 @@ describe('🥁 configuration options', () => {
     const originServer = http.createServer((req, res) => {
       originHits++;
       req.resume();
+      const targetUrl = `${targetOrigin}/redirect-target?token=secret`;
       res.writeHead(currentStatus, {
-        location: `${targetOrigin}/redirect-target`,
+        location: targetUrl,
+        'content-type': 'text/html',
         connection: 'close',
       });
-      res.end();
+      res.end(
+        `<html><body>Moved to <a href="${targetUrl}">here</a></body></html>`,
+      );
     });
 
     await Promise.all([
