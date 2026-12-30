@@ -94,9 +94,15 @@ describe('Pool Class', () => {
 
       const client2 = await pool.connect();
       assert.strictEqual(
+        poolStub.callCount,
+        1,
+        'Should reuse the same underlying native connection',
+      );
+      assert.strictEqual(pool.totalCount, 1);
+      assert.notStrictEqual(
         client1,
         client2,
-        'Should reuse the same client instance',
+        'Each checkout should return a distinct lease handle',
       );
       await client2.release();
       await pool.end();
@@ -131,9 +137,15 @@ describe('Pool Class', () => {
 
       assert.strictEqual(c3Acquired, true);
       assert.strictEqual(
+        poolStub.callCount,
+        2,
+        'Queued acquirer should reuse released underlying connection without creating a new one',
+      );
+      assert.strictEqual(pool.totalCount, 2);
+      assert.notStrictEqual(
         c3Client,
         c1,
-        'Queued acquirer should receive released client',
+        'Queued acquirer should receive a distinct checkout handle',
       );
       assert.strictEqual(pool.waitingCount, 0);
 
@@ -452,7 +464,9 @@ describe('Pool Class', () => {
       assert.strictEqual(pool.idleCount, 1);
 
       const c1Again = await pool.connect();
-      assert.strictEqual(c1, c1Again);
+      assert.strictEqual(poolStub.callCount, 1);
+      assert.strictEqual(pool.totalCount, 1);
+      assert.notStrictEqual(c1, c1Again);
 
       await c1Again.release();
       assert.strictEqual(
@@ -1204,6 +1218,422 @@ describe('Pool Class', () => {
       await client.end();
       assert.strictEqual(removeEmitted, true);
       assert.strictEqual(pool.totalCount, 0);
+      await pool.end();
+    });
+
+    it('should ignore stale duplicate done() calls after waitQueue handoff in callback mode', async () => {
+      const pool = new Pool({
+        project: 'p',
+        instance: 'i',
+        database: 'd',
+        max: 1,
+      });
+
+      let doneA!: (err?: boolean | Error) => void;
+      let clientA!: Client;
+      await new Promise<void>((resolve, reject) => {
+        pool.connect((err, client, done) => {
+          if (err) {
+            reject(err);
+            return;
+          }
+          clientA = client!;
+          doneA = done!;
+          resolve();
+        });
+      });
+
+      // Queue Borrower B while Borrower A holds the only client
+      const pB = pool.connect();
+      assert.strictEqual(pool.waitingCount, 1);
+
+      // Borrower A releases -> hands client to Borrower B
+      doneA();
+      const clientB = await pB;
+      assert.notStrictEqual(clientB, clientA);
+      assert.strictEqual(poolStub.callCount, 1);
+      assert.strictEqual(pool.idleCount, 0);
+      assert.strictEqual(pool.waitingCount, 0);
+
+      // Borrower A mistakenly calls its stale done() again (and even with an error)
+      doneA();
+      doneA(new Error('stale error'));
+
+      // Client must remain exclusively checked out to Borrower B
+      assert.strictEqual(
+        pool.idleCount,
+        0,
+        'Stale done() must not return in-use client to idle pool',
+      );
+      assert.strictEqual(
+        pool.totalCount,
+        1,
+        'Stale done(err) must not destroy in-use client',
+      );
+      assert.strictEqual(clientB.isConnected, true);
+
+      // Borrower C must queue rather than receiving Borrower B's active client
+      let clientCAcquired = false;
+      const pC = pool.connect().then(c => {
+        clientCAcquired = true;
+        return c;
+      });
+      await new Promise(r => setTimeout(r, 10));
+      assert.strictEqual(clientCAcquired, false);
+      assert.strictEqual(pool.waitingCount, 1);
+
+      // Releasing Borrower B properly hands the client to Borrower C
+      await clientB.release();
+      const clientC = await pC;
+      assert.strictEqual(clientCAcquired, true);
+      assert.notStrictEqual(clientC, clientB);
+      assert.strictEqual(poolStub.callCount, 1);
+
+      await clientC.release();
+      await pool.end();
+    });
+
+    it('should ignore stale duplicate done() calls after client is re-acquired from idle pool', async () => {
+      const pool = new Pool({
+        project: 'p',
+        instance: 'i',
+        database: 'd',
+        max: 1,
+      });
+
+      let doneA!: (err?: boolean | Error) => void;
+      await new Promise<void>((resolve, reject) => {
+        pool.connect((err, _client, done) => {
+          if (err) {
+            reject(err);
+            return;
+          }
+          doneA = done!;
+          resolve();
+        });
+      });
+
+      // Release to idle pool, then re-acquire as Borrower B
+      doneA();
+      assert.strictEqual(pool.idleCount, 1);
+
+      const clientB = await pool.connect();
+      assert.strictEqual(pool.idleCount, 0);
+
+      // Stale doneA() must not release Borrower B's active checkout
+      doneA();
+      assert.strictEqual(pool.idleCount, 0);
+      assert.strictEqual(pool.totalCount, 1);
+
+      await clientB.release();
+      await pool.end();
+    });
+
+    it('should ignore stale captured client.release() wrapper after next checkout', async () => {
+      const pool = new Pool({
+        project: 'p',
+        instance: 'i',
+        database: 'd',
+        max: 1,
+      });
+
+      const clientA = await pool.connect();
+      const staleRelease = clientA.release;
+
+      const pB = pool.connect();
+      await staleRelease();
+      const clientB = await pB;
+      assert.notStrictEqual(clientB, clientA);
+      assert.strictEqual(poolStub.callCount, 1);
+      assert.strictEqual(pool.idleCount, 0);
+
+      // Calling the stale release wrapper (Promise, error, and callback forms) must no-op
+      await staleRelease();
+      staleRelease(new Error('stale error'));
+      let callbackErr: Error | null | undefined;
+      staleRelease(err => {
+        callbackErr = err;
+      });
+
+      assert.strictEqual(callbackErr, null);
+      assert.strictEqual(pool.idleCount, 0);
+      assert.strictEqual(pool.totalCount, 1);
+      assert.strictEqual(clientB.isConnected, true);
+
+      await clientB.release();
+      await pool.end();
+    });
+
+    it('should ignore duplicate client.release() calls in Promise mode across await during waitQueue handoff', async () => {
+      const pool = new Pool({
+        project: 'p',
+        instance: 'i',
+        database: 'd',
+        max: 1,
+      });
+
+      const clientA = await pool.connect();
+      const pB = pool.connect();
+      assert.strictEqual(pool.waitingCount, 1);
+
+      // Simulate `try { ... await client.release(); } finally { client.release(); }`
+      await clientA.release();
+      const clientB = await pB;
+      assert.notStrictEqual(clientB, clientA);
+      assert.strictEqual(poolStub.callCount, 1);
+
+      // Second clientA.release() after await (and even with an error) must not affect clientB
+      await clientA.release();
+      clientA.release(new Error('stale error'));
+
+      assert.strictEqual(
+        pool.idleCount,
+        0,
+        'Stale clientA.release() must not return clientB to idle pool',
+      );
+      assert.strictEqual(pool.totalCount, 1);
+      assert.strictEqual(clientB.isConnected, true);
+
+      // A third borrower must wait until Borrower B actually releases
+      let clientCAcquired = false;
+      const pC = pool.connect().then(c => {
+        clientCAcquired = true;
+        return c;
+      });
+      await new Promise(r => setTimeout(r, 10));
+      assert.strictEqual(clientCAcquired, false);
+      assert.strictEqual(pool.waitingCount, 1);
+
+      await clientB.release();
+      const clientC = await pC;
+      assert.strictEqual(clientCAcquired, true);
+      await clientC.release();
+      await pool.end();
+    });
+
+    it('should ignore duplicate client.release() calls in Promise mode after idle re-acquisition', async () => {
+      const pool = new Pool({
+        project: 'p',
+        instance: 'i',
+        database: 'd',
+        max: 1,
+      });
+
+      const clientA = await pool.connect();
+      await clientA.release();
+      assert.strictEqual(pool.idleCount, 1);
+
+      // Borrower B re-acquires the same underlying client from idle pool
+      const clientB = await pool.connect();
+      assert.notStrictEqual(clientB, clientA);
+      assert.strictEqual(poolStub.callCount, 1);
+      assert.strictEqual(pool.idleCount, 0);
+
+      // Borrower A calling clientA.release() again must not release or destroy Borrower B's checkout
+      await clientA.release();
+      clientA.release(new Error('stale error'));
+
+      assert.strictEqual(pool.idleCount, 0);
+      assert.strictEqual(pool.totalCount, 1);
+      assert.strictEqual(clientB.isConnected, true);
+
+      await clientB.release();
+      await pool.end();
+    });
+
+    it('should ignore synchronous duplicate client.release() calls when handing off to a queued waiter', async () => {
+      const pool = new Pool({
+        project: 'p',
+        instance: 'i',
+        database: 'd',
+        max: 1,
+      });
+
+      const clientA = await pool.connect();
+      const pB = pool.connect();
+      assert.strictEqual(pool.waitingCount, 1);
+
+      // Simulate duplicate synchronous release() calls (e.g., error path + finally)
+      void clientA.release();
+      void clientA.release();
+
+      const clientB = await pB;
+      assert.notStrictEqual(clientB, clientA);
+      assert.strictEqual(poolStub.callCount, 1);
+      assert.strictEqual(
+        pool.idleCount,
+        0,
+        'Second synchronous release() must not release the handed-off client',
+      );
+      assert.strictEqual(pool.totalCount, 1);
+
+      await clientB.release();
+      await pool.end();
+    });
+
+    it('should emit a process warning on duplicate or stale release() calls', async () => {
+      const warnStub = sinon.stub(process, 'emitWarning');
+      const pool = new Pool({
+        project: 'p',
+        instance: 'i',
+        database: 'd',
+        max: 1,
+      });
+
+      try {
+        const clientA = await pool.connect();
+        await clientA.release();
+        assert.strictEqual(warnStub.callCount, 0);
+
+        // Duplicate release should emit a warning and no-op
+        await clientA.release();
+        assert.strictEqual(warnStub.callCount, 1);
+        assert.strictEqual(
+          warnStub.firstCall.args[0],
+          'Release called on client which has already been released to the pool.',
+        );
+        assert.deepStrictEqual(warnStub.firstCall.args[1], {
+          code: 'SPANNER_POOL_DUPLICATE_RELEASE',
+        });
+      } finally {
+        warnStub.restore();
+        await pool.end();
+      }
+    });
+
+    it('should reject a pending callback-mode waiter when pool.end() is called', async () => {
+      const pool = new Pool({
+        project: 'p',
+        instance: 'i',
+        database: 'd',
+        max: 1,
+      });
+
+      const clientA = await pool.connect();
+
+      const callbackResult = new Promise<{
+        err: Error | null;
+        client?: Client;
+        done?: (err?: boolean | Error) => void;
+      }>(resolve => {
+        pool.connect((err, client, done) => {
+          resolve({err, client, done});
+        });
+      });
+
+      assert.strictEqual(pool.waitingCount, 1);
+
+      const endPromise = pool.end();
+      await clientA.release();
+      await endPromise;
+
+      const {err, client, done} = await callbackResult;
+      assert.ok(err instanceof Error);
+      assert.strictEqual(err.message, 'Cannot acquire client from ending pool');
+      assert.strictEqual(client, undefined);
+      assert.strictEqual(typeof done, 'function');
+      assert.doesNotThrow(() => done!());
+      assert.strictEqual(pool.totalCount, 0);
+    });
+
+    it('should deliver a replacement client to a pending callback-mode waiter when active client errors', async () => {
+      const pool = new Pool({
+        project: 'p',
+        instance: 'i',
+        database: 'd',
+        max: 1,
+      });
+      pool.on('error', () => {});
+
+      const clientA = await pool.connect();
+
+      const callbackResult = new Promise<{
+        err: Error | null;
+        client?: Client;
+        done?: (err?: boolean | Error) => void;
+      }>(resolve => {
+        pool.connect((err, client, done) => {
+          resolve({err, client, done});
+        });
+      });
+
+      assert.strictEqual(pool.waitingCount, 1);
+
+      // Active client emits a fatal background error while callback waiter is queued
+      clientA.emit('error', new Error('connection dropped'));
+
+      const {err, client: clientB, done: doneB} = await callbackResult;
+      assert.strictEqual(err, null);
+      assert.ok(clientB);
+      assert.notStrictEqual(clientB, clientA);
+      assert.strictEqual(clientA.isConnected, false);
+      assert.strictEqual(clientB!.isConnected, true);
+      assert.strictEqual(poolStub.callCount, 2);
+      assert.strictEqual(pool.totalCount, 1);
+
+      doneB!();
+      assert.strictEqual(pool.idleCount, 1);
+      await pool.end();
+    });
+
+    it('should replace client when maxUses expires during waitQueue handoff', async () => {
+      const pool = new Pool({
+        project: 'p',
+        instance: 'i',
+        database: 'd',
+        max: 1,
+        maxUses: 1,
+      });
+
+      const clientA = await pool.connect();
+      assert.strictEqual(poolStub.callCount, 1);
+
+      const pB = pool.connect();
+      assert.strictEqual(pool.waitingCount, 1);
+
+      // Releasing clientA hits maxUses=1 -> must destroy clientA and create a fresh client for waiter B
+      await clientA.release();
+      const clientB = await pB;
+
+      assert.strictEqual(clientA.isConnected, false);
+      assert.strictEqual(clientB.isConnected, true);
+      assert.notStrictEqual(clientB, clientA);
+      assert.strictEqual(poolStub.callCount, 2);
+      assert.strictEqual(pool.totalCount, 1);
+      assert.strictEqual(pool.idleCount, 0);
+
+      await clientB.release();
+      await pool.end();
+    });
+
+    it('should replace client when maxLifetimeSeconds expires during waitQueue handoff', async () => {
+      const pool = new Pool({
+        project: 'p',
+        instance: 'i',
+        database: 'd',
+        max: 1,
+        maxLifetimeSeconds: 0.05, // 50ms
+      });
+
+      const clientA = await pool.connect();
+      assert.strictEqual(poolStub.callCount, 1);
+
+      const pB = pool.connect();
+      assert.strictEqual(pool.waitingCount, 1);
+
+      // Wait for clientA to exceed maxLifetimeSeconds before releasing
+      await new Promise(r => setTimeout(r, 60));
+      await clientA.release();
+      const clientB = await pB;
+
+      assert.strictEqual(clientA.isConnected, false);
+      assert.strictEqual(clientB.isConnected, true);
+      assert.notStrictEqual(clientB, clientA);
+      assert.strictEqual(poolStub.callCount, 2);
+      assert.strictEqual(pool.totalCount, 1);
+      assert.strictEqual(pool.idleCount, 0);
+
+      await clientB.release();
       await pool.end();
     });
   });
