@@ -130,7 +130,7 @@ export class LeaseManager extends EventEmitter {
 
     message.subSpans.flowStart();
 
-    if (allowExcessMessages! || !wasFull) {
+    if (allowExcessMessages! || (!wasFull && this.pending === 0)) {
       this._dispense(message);
     } else {
       if (this.pending === 0) {
@@ -231,23 +231,25 @@ export class LeaseManager extends EventEmitter {
     if (this._pending.includes(message)) {
       const index = this._pending.indexOf(message);
       this._pending.splice(index, 1);
+      message.subSpans.flowEnd();
     } else if (this.pending > 0) {
       if (!this._subscriber.isOpen && !this._subscriber.hasMessageListeners()) {
         this._nackPending();
       } else {
-        if (this.pending > 1) {
-          logs.subscriberFlowControl.info(
-            'subscriber for %s dispensing one blocked message',
-            this._subscriber.name,
-          );
-        } else {
-          logs.subscriberFlowControl.info(
-            'subscriber for %s fully unblocked on client-side flow control',
-            this._subscriber.name,
-          );
-        }
+        // this.size and this.bytes include _pending, so isFull() can remain true
+        // even after an active message is removed; dispense one replacement now.
+        this._dispenseNextPending();
+      }
+    }
 
-        this._dispense(this._pending.shift()!);
+    // Drain any additional pending messages that now fit below capacity.
+    if (this.pending > 0 && !this.isFull()) {
+      if (!this._subscriber.isOpen && !this._subscriber.hasMessageListeners()) {
+        this._nackPending();
+      } else {
+        while (!this.isFull() && this.pending > 0) {
+          this._dispenseNextPending();
+        }
       }
     }
 
@@ -262,6 +264,26 @@ export class LeaseManager extends EventEmitter {
     if (this.size === 0 && this._isLeasing) {
       this._cancelExtension();
     }
+  }
+  /**
+   * Dispenses the next pending message in FIFO order.
+   *
+   * @private
+   */
+  private _dispenseNextPending(): void {
+    if (this.pending > 1) {
+      logs.subscriberFlowControl.info(
+        'subscriber for %s dispensing one blocked message',
+        this._subscriber.name,
+      );
+    } else {
+      logs.subscriberFlowControl.info(
+        'subscriber for %s fully unblocked on client-side flow control',
+        this._subscriber.name,
+      );
+    }
+
+    this._dispense(this._pending.shift()!);
   }
   /**
    * Sets options for the LeaseManager.
