@@ -65,7 +65,6 @@
     "@google-cloud/opentelemetry-cloud-trace-exporter": "^3.0.0",
     "@google-cloud/pubsub": "^6.0.0",
     "@google-cloud/storage": "^8.4.0",
-    "@opentelemetry/api": "^1.7.0",
     "@opentelemetry/resources": "^2.7.1",
     "@opentelemetry/sdk-node": "^0.217.0",
     "@opentelemetry/sdk-trace-base": "^2.7.1",
