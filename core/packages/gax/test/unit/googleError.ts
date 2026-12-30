@@ -282,6 +282,91 @@ describe('parse grpc status details with ErrorInfo from grpc metadata', () => {
     assert(decodedError instanceof GoogleError);
     assert.strictEqual(decodedError, grpcError);
   });
+
+  it('converts a plain gRPC Error with grpc-status-details-bin into a GoogleError', () => {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const errorProtoJson = require('../../protos/status.json');
+    const root = protobuf.Root.fromJSON(errorProtoJson);
+    const errorInfoType = root.lookupType('ErrorInfo');
+    const buffer = errorInfoType.encode(errorInfoObj).finish() as Buffer;
+    const any = {
+      type_url: 'type.googleapis.com/google.rpc.ErrorInfo',
+      value: buffer,
+    };
+    const status = {code: 7, message: 'permission denied', details: [any]};
+    const StatusType = root.lookupType('google.rpc.Status');
+    const statusBuffer = StatusType.encode(status).finish() as Buffer;
+    const metadata = new Metadata();
+    metadata.set('grpc-status-details-bin', statusBuffer);
+    const cause = new Error('root cause');
+    const plainError = Object.assign(
+      new Error('7 PERMISSION_DENIED: mock error with ErrorInfo', {cause}),
+      {
+        code: 7,
+        details: 'mock error with ErrorInfo',
+        metadata,
+        note: 'extra note',
+        stack: 'Error: custom gRPC stack\nfor call at\n    at test',
+      },
+    );
+    assert(!(plainError instanceof GoogleError));
+
+    const decodedError = GoogleError.parseGRPCStatusDetails(plainError);
+    assert(decodedError instanceof GoogleError);
+    assert.notStrictEqual(decodedError, plainError);
+    assert.strictEqual(decodedError.message, plainError.message);
+    assert.strictEqual(decodedError.code, 7);
+    assert.strictEqual(
+      (decodedError as {details?: string}).details,
+      'mock error with ErrorInfo',
+    );
+    assert.strictEqual(decodedError.metadata, metadata);
+    assert.strictEqual(decodedError.note, 'extra note');
+    assert.strictEqual(decodedError.stack, plainError.stack);
+    assert.strictEqual(decodedError.cause, cause);
+    assert.strictEqual(decodedError.domain, errorInfoObj.domain);
+    assert.strictEqual(decodedError.reason, errorInfoObj.reason);
+    assert.strictEqual(
+      JSON.stringify(decodedError.errorInfoMetadata),
+      JSON.stringify(errorInfoObj.metadata),
+    );
+    assert.strictEqual(
+      JSON.stringify(decodedError.statusDetails),
+      JSON.stringify([errorInfoObj]),
+    );
+  });
+
+  it('converts a plain gRPC Error without grpc-status-details-bin into a GoogleError', () => {
+    const metadata = new Metadata();
+    const plainError = Object.assign(new Error('5 NOT_FOUND: missing'), {
+      code: 5,
+      details: 'missing',
+      metadata,
+    });
+    assert(!(plainError instanceof GoogleError));
+
+    const decodedError = GoogleError.parseGRPCStatusDetails(plainError);
+    assert(decodedError instanceof GoogleError);
+    assert.strictEqual(decodedError.message, '5 NOT_FOUND: missing');
+    assert.strictEqual(decodedError.code, 5);
+    assert.strictEqual((decodedError as {details?: string}).details, 'missing');
+    assert.strictEqual(decodedError.metadata, metadata);
+    assert.strictEqual(decodedError.stack, plainError.stack);
+    assert.strictEqual('cause' in decodedError, false);
+  });
+
+  it('converts a plain Error without metadata into a GoogleError preserving stack and cause', () => {
+    const cause = new Error('underlying');
+    const plainError = new Error('plain failure', {cause});
+    const originalStack = plainError.stack;
+    assert(!(plainError instanceof GoogleError));
+
+    const decodedError = GoogleError.parseGRPCStatusDetails(plainError);
+    assert(decodedError instanceof GoogleError);
+    assert.strictEqual(decodedError.message, 'plain failure');
+    assert.strictEqual(decodedError.stack, originalStack);
+    assert.strictEqual(decodedError.cause, cause);
+  });
 });
 
 describe('map http status code to gRPC status code', () => {

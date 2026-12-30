@@ -88,33 +88,49 @@ export class GoogleError extends Error {
   domain?: string;
   errorInfoMetadata?: {[propName: string]: string};
 
-  // Parse details field in google.rpc.status wire over gRPC medatadata.
+  // Parse details field in google.rpc.status wire over gRPC metadata.
   // Promote google.rpc.ErrorInfo if exist.
-  static parseGRPCStatusDetails(err: GoogleError): GoogleError {
-    const decoder = new GoogleErrorDecoder();
+  static parseGRPCStatusDetails(err: Error | GoogleError): GoogleError {
+    let error: GoogleError;
+    if (err instanceof GoogleError) {
+      error = err;
+    } else {
+      error = Object.assign(
+        new GoogleError(
+          err.message,
+          'cause' in err ? {cause: err.cause} : undefined,
+        ),
+        err,
+      );
+      if (err.stack && error.stack !== err.stack) {
+        error.stack = err.stack;
+      }
+    }
     try {
-      if (err.metadata && err.metadata.get('grpc-status-details-bin')) {
+      const statusDetailsBin = error.metadata?.get(
+        'grpc-status-details-bin',
+      ) as Buffer[] | ArrayBuffer[] | undefined;
+      if (statusDetailsBin && statusDetailsBin.length > 0) {
+        const decoder = new GoogleErrorDecoder();
         const statusDetailsObj: GRPCStatusDetailsObject =
-          decoder.decodeGRPCStatusDetails(
-            err.metadata.get('grpc-status-details-bin') as [],
-          );
+          decoder.decodeGRPCStatusDetails(statusDetailsBin);
         if (
           statusDetailsObj &&
           statusDetailsObj.details &&
           statusDetailsObj.details.length > 0
         ) {
-          err.statusDetails = statusDetailsObj.details;
+          error.statusDetails = statusDetailsObj.details;
         }
         if (statusDetailsObj && statusDetailsObj.errorInfo) {
-          err.reason = statusDetailsObj.errorInfo.reason;
-          err.domain = statusDetailsObj.errorInfo.domain;
-          err.errorInfoMetadata = statusDetailsObj.errorInfo.metadata;
+          error.reason = statusDetailsObj.errorInfo.reason;
+          error.domain = statusDetailsObj.errorInfo.domain;
+          error.errorInfoMetadata = statusDetailsObj.errorInfo.metadata;
         }
       }
     } catch (decodeErr) {
       // ignoring the error
     }
-    return err;
+    return error;
   }
 
   // Parse http JSON error and promote google.rpc.ErrorInfo if exist.

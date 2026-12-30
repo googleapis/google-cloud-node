@@ -18,7 +18,8 @@ import assert from 'assert';
 import {spawnSync} from 'child_process';
 import * as path from 'path';
 import {PassThrough} from 'stream';
-import {status} from '@grpc/grpc-js';
+import {Metadata, status} from '@grpc/grpc-js';
+import * as protobuf from 'protobufjs';
 import {
   Context,
   ContextManager,
@@ -3111,6 +3112,171 @@ describe('Promise', () => {
     assert.strictEqual(response, 42);
     assert.strictEqual(removeSpy.calledWith('abort'), true);
     removeSpy.restore();
+  });
+
+  it('returns GoogleError with parsed details when gRPC unary promise call fails with a plain Error', async () => {
+    const errorInfoObj = {
+      reason: 'SERVICE_DISABLED',
+      domain: 'googleapis.com',
+      metadata: {
+        service: 'translate.googleapis.com',
+      },
+    };
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const errorProtoJson = require('../../protos/status.json');
+    const root = protobuf.Root.fromJSON(errorProtoJson);
+    const errorInfoType = root.lookupType('ErrorInfo');
+    const buffer = errorInfoType.encode(errorInfoObj).finish() as Buffer;
+    const statusBuffer = root
+      .lookupType('google.rpc.Status')
+      .encode({
+        code: status.PERMISSION_DENIED,
+        message: 'API disabled',
+        details: [
+          {
+            type_url: 'type.googleapis.com/google.rpc.ErrorInfo',
+            value: buffer,
+          },
+        ],
+      })
+      .finish() as Buffer;
+    const metadata = new Metadata();
+    metadata.set('grpc-status-details-bin', statusBuffer);
+
+    const grpcServiceError = Object.assign(
+      new Error('7 PERMISSION_DENIED: API disabled'),
+      {
+        code: status.PERMISSION_DENIED,
+        details: 'API disabled',
+        metadata,
+      },
+    );
+    function func(argument: {}, md: {}, options: {}, callback: Function) {
+      callback(grpcServiceError);
+    }
+    const apiCall = createApiCall(func);
+    await assert.rejects(apiCall({}, undefined), (err: unknown) => {
+      assert(err instanceof GoogleError);
+      assert.strictEqual(err.code, status.PERMISSION_DENIED);
+      assert.strictEqual(err.message, '7 PERMISSION_DENIED: API disabled');
+      assert.strictEqual((err as {details?: string}).details, 'API disabled');
+      assert.strictEqual(err.metadata, metadata);
+      assert.strictEqual(err.domain, errorInfoObj.domain);
+      assert.strictEqual(err.reason, errorInfoObj.reason);
+      assert.strictEqual(
+        JSON.stringify(err.errorInfoMetadata),
+        JSON.stringify(errorInfoObj.metadata),
+      );
+      return true;
+    });
+  });
+
+  it('returns GoogleError when gRPC unary promise call fails with plain Error and empty metadata', async () => {
+    const metadata = new Metadata();
+    const grpcServiceError = Object.assign(new Error('5 NOT_FOUND: missing'), {
+      code: status.NOT_FOUND,
+      details: 'missing',
+      metadata,
+    });
+    function func(argument: {}, md: {}, options: {}, callback: Function) {
+      callback(grpcServiceError);
+    }
+    const apiCall = createApiCall(func);
+    await assert.rejects(apiCall({}, undefined), (err: unknown) => {
+      assert(err instanceof GoogleError);
+      assert.strictEqual(err.code, status.NOT_FOUND);
+      assert.strictEqual(err.message, '5 NOT_FOUND: missing');
+      assert.strictEqual(err.metadata, metadata);
+      return true;
+    });
+  });
+
+  it('returns GoogleError with parsed details when gRPC unary callback call fails with a plain Error', done => {
+    const errorInfoObj = {
+      reason: 'SERVICE_DISABLED',
+      domain: 'googleapis.com',
+      metadata: {
+        service: 'translate.googleapis.com',
+      },
+    };
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const errorProtoJson = require('../../protos/status.json');
+    const root = protobuf.Root.fromJSON(errorProtoJson);
+    const buffer = root
+      .lookupType('ErrorInfo')
+      .encode(errorInfoObj)
+      .finish() as Buffer;
+    const statusBuffer = root
+      .lookupType('google.rpc.Status')
+      .encode({
+        code: status.PERMISSION_DENIED,
+        message: 'API disabled',
+        details: [
+          {
+            type_url: 'type.googleapis.com/google.rpc.ErrorInfo',
+            value: buffer,
+          },
+        ],
+      })
+      .finish() as Buffer;
+    const metadata = new Metadata();
+    metadata.set('grpc-status-details-bin', statusBuffer);
+
+    const grpcServiceError = Object.assign(
+      new Error('7 PERMISSION_DENIED: API disabled'),
+      {
+        code: status.PERMISSION_DENIED,
+        details: 'API disabled',
+        metadata,
+      },
+    );
+    function func(argument: {}, md: {}, options: {}, callback: Function) {
+      callback(grpcServiceError);
+    }
+    const apiCall = createApiCall(func);
+    void apiCall({}, undefined, err => {
+      try {
+        assert(err instanceof GoogleError);
+        assert.strictEqual(err.code, status.PERMISSION_DENIED);
+        assert.strictEqual(err.domain, errorInfoObj.domain);
+        assert.strictEqual(err.reason, errorInfoObj.reason);
+        done();
+      } catch (assertErr) {
+        done(assertErr);
+      }
+    });
+  });
+
+  it('returns GoogleError preserving note on non-retryable plain gRPC Error', async () => {
+    const metadata = new Metadata();
+    const grpcServiceError = Object.assign(
+      new Error('7 PERMISSION_DENIED: denied'),
+      {
+        code: status.PERMISSION_DENIED,
+        details: 'denied',
+        metadata,
+      },
+    );
+    function func(argument: {}, md: {}, options: {}, callback: Function) {
+      callback(grpcServiceError);
+    }
+    const apiCall = createApiCall(func, {
+      settings: {
+        retry: gax.createRetryOptions(
+          [status.UNAVAILABLE],
+          gax.createBackoffSettings(10, 1.2, 100, 10, 1.2, 100, 1000),
+        ),
+      },
+    });
+    await assert.rejects(apiCall({}, undefined), (err: unknown) => {
+      assert(err instanceof GoogleError);
+      assert.strictEqual(err.code, status.PERMISSION_DENIED);
+      assert.strictEqual(
+        err.note,
+        'Exception occurred in retry method that was not classified as transient',
+      );
+      return true;
+    });
   });
 });
 

@@ -27,13 +27,13 @@ import {
   RequestType,
   CancellableStream,
   SimpleCallbackFunction,
+  APICallback,
 } from '../../src/apitypes';
 import {createApiCall} from '../../src/createApiCall';
 import {StreamingApiCaller} from '../../src/streamingCalls/streamingApiCaller';
 import * as gax from '../../src/gax';
 import {StreamDescriptor} from '../../src/streamingCalls/streamDescriptor';
 import * as streaming from '../../src/streamingCalls/streaming';
-import {APICallback} from '../../src/apitypes';
 import * as warnings from '../../src/warnings';
 import internal = require('stream');
 import {StreamArrayParser} from '../../src/streamArrayParser';
@@ -2635,6 +2635,254 @@ describe('REST streaming apiCall return StreamArrayParser', () => {
     });
     s.on('end', () => {
       done();
+    });
+  });
+});
+
+describe('streaming converts plain gRPC Errors to GoogleError', () => {
+  const errorInfoObj = {
+    reason: 'SERVICE_DISABLED',
+    domain: 'googleapis.com',
+    metadata: {
+      consumer: 'projects/455411330361',
+      service: 'translate.googleapis.com',
+    },
+  };
+
+  function makePlainGrpcError(code = 5) {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const errorProtoJson = require('../../protos/status.json');
+    const root = protobuf.Root.fromJSON(errorProtoJson);
+    const buffer = root
+      .lookupType('ErrorInfo')
+      .encode(errorInfoObj)
+      .finish() as Buffer;
+    const statusBuffer = root
+      .lookupType('google.rpc.Status')
+      .encode({
+        code,
+        message: 'test',
+        details: [
+          {
+            type_url: 'type.googleapis.com/google.rpc.ErrorInfo',
+            value: buffer,
+          },
+        ],
+      })
+      .finish() as Buffer;
+    const metadata = new Metadata();
+    metadata.set('grpc-status-details-bin', statusBuffer);
+    return Object.assign(new Error('plain grpc stream error'), {
+      code,
+      details: 'Failed to read',
+      metadata,
+    });
+  }
+
+  it('converts plain gRPC Error on server streaming (retry-request)', done => {
+    const error = makePlainGrpcError(5);
+    assert(!(error instanceof GoogleError));
+    const spy = sinon.spy(() => {
+      const s = new PassThrough({objectMode: true});
+      s.push(null);
+      setImmediate(() => {
+        s.emit('error', error);
+      });
+      return s;
+    });
+    const apiCall = createApiCallStreaming(
+      spy,
+      streaming.StreamType.SERVER_STREAMING,
+    );
+    const s = apiCall(
+      {},
+      {
+        retryRequestOptions: {
+          noResponseRetries: 0,
+        },
+      },
+    );
+    s.on('error', (err: GoogleError) => {
+      try {
+        s.pause();
+        s.destroy();
+        assert(err instanceof GoogleError);
+        assert.strictEqual(err.message, 'plain grpc stream error');
+        assert.strictEqual(err.code, 5);
+        assert.strictEqual(err.domain, errorInfoObj.domain);
+        assert.strictEqual(err.reason, errorInfoObj.reason);
+        assert.strictEqual(
+          JSON.stringify(err.errorInfoMetadata),
+          JSON.stringify(errorInfoObj.metadata),
+        );
+        done();
+      } catch (assertErr) {
+        done(assertErr);
+      }
+    });
+  });
+
+  it('converts plain gRPC Error on server streaming (gaxStreamingRetries)', done => {
+    const error = makePlainGrpcError(3);
+    assert(!(error instanceof GoogleError));
+    let seenInShouldRetry: GoogleError | undefined;
+    const spy = sinon.spy(() => {
+      const s = new PassThrough({objectMode: true});
+      s.push(null);
+      setImmediate(() => {
+        s.emit('error', error);
+      });
+      return s;
+    });
+    const apiCall = createApiCallStreaming(
+      spy,
+      streaming.StreamType.SERVER_STREAMING,
+      false,
+      true,
+    );
+    const s = apiCall(
+      {},
+      {
+        retry: gax.createRetryOptions(
+          [],
+          {
+            initialRetryDelayMillis: 100,
+            retryDelayMultiplier: 1.2,
+            maxRetryDelayMillis: 1000,
+            rpcTimeoutMultiplier: 1.5,
+            maxRpcTimeoutMillis: 3000,
+            maxRetries: 1,
+          },
+          (err: GoogleError) => {
+            seenInShouldRetry = err;
+            return false;
+          },
+        ),
+      },
+    );
+    s.on('error', (err: GoogleError) => {
+      try {
+        s.pause();
+        s.destroy();
+        assert(seenInShouldRetry instanceof GoogleError);
+        assert.strictEqual(seenInShouldRetry.reason, errorInfoObj.reason);
+        assert(err instanceof GoogleError);
+        assert.strictEqual(err.message, 'plain grpc stream error');
+        assert.strictEqual(err.code, 3);
+        assert.strictEqual(err.domain, errorInfoObj.domain);
+        assert.strictEqual(err.reason, errorInfoObj.reason);
+        assert.strictEqual(
+          err.note,
+          'Exception occurred in retry method that was not classified as transient',
+        );
+        done();
+      } catch (assertErr) {
+        done(assertErr);
+      }
+    });
+  });
+
+  it('converts plain gRPC Error on server streaming (gaxStreamingRetries, maxRetries 0)', done => {
+    const error = makePlainGrpcError(14);
+    assert(!(error instanceof GoogleError));
+    const spy = sinon.spy(() => {
+      const s = new PassThrough({objectMode: true});
+      s.push(null);
+      setImmediate(() => {
+        s.emit('error', error);
+      });
+      return s;
+    });
+    const apiCall = createApiCallStreaming(
+      spy,
+      streaming.StreamType.SERVER_STREAMING,
+      false,
+      true,
+    );
+    const s = apiCall(
+      {},
+      {
+        retry: gax.createRetryOptions([14], {
+          initialRetryDelayMillis: 100,
+          retryDelayMultiplier: 1.2,
+          maxRetryDelayMillis: 1000,
+          rpcTimeoutMultiplier: 1.5,
+          maxRpcTimeoutMillis: 3000,
+          maxRetries: 0,
+        }),
+      },
+    );
+    s.on('error', (err: GoogleError) => {
+      try {
+        s.pause();
+        s.destroy();
+        assert(err instanceof GoogleError);
+        assert.strictEqual(err.code, 14);
+        assert.strictEqual(err.note, 'Max retries is set to zero.');
+        assert.strictEqual(err.domain, errorInfoObj.domain);
+        assert.strictEqual(err.reason, errorInfoObj.reason);
+        done();
+      } catch (assertErr) {
+        done(assertErr);
+      }
+    });
+  });
+
+  it('converts plain gRPC Error on bidi streaming', done => {
+    const error = makePlainGrpcError(5);
+    assert(!(error instanceof GoogleError));
+    const spy = sinon.spy(() => {
+      const s = new PassThrough({objectMode: true});
+      setImmediate(() => {
+        s.emit('error', error);
+      });
+      return s;
+    });
+    const apiCall = createApiCallStreaming(
+      spy,
+      streaming.StreamType.BIDI_STREAMING,
+    );
+    const s = apiCall({}, undefined);
+    s.on('error', (err: GoogleError) => {
+      try {
+        s.pause();
+        s.destroy();
+        assert(err instanceof GoogleError);
+        assert.strictEqual(err.code, 5);
+        assert.strictEqual(err.domain, errorInfoObj.domain);
+        assert.strictEqual(err.reason, errorInfoObj.reason);
+        done();
+      } catch (assertErr) {
+        done(assertErr);
+      }
+    });
+  });
+
+  it('converts plain gRPC Error on client streaming callback', done => {
+    const error = makePlainGrpcError(7);
+    assert(!(error instanceof GoogleError));
+    const spy = sinon.spy((...args: Array<{}>) => {
+      const callback = args[2] as Function | undefined;
+      const s = new PassThrough({objectMode: true});
+      setImmediate(() => {
+        callback?.(error);
+      });
+      return s;
+    });
+    const apiCall = createApiCallStreaming(
+      spy,
+      streaming.StreamType.CLIENT_STREAMING,
+    );
+    apiCall({}, undefined, err => {
+      try {
+        assert(err instanceof GoogleError);
+        assert.strictEqual(err.code, 7);
+        assert.strictEqual(err.domain, errorInfoObj.domain);
+        assert.strictEqual(err.reason, errorInfoObj.reason);
+        done();
+      } catch (assertErr) {
+        done(assertErr);
+      }
     });
   });
 });

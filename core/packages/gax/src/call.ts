@@ -44,7 +44,12 @@ export class OngoingCall {
    * @private
    */
   constructor(callback: APICallback) {
-    this.callback = callback;
+    this.callback = (err, response, next, rawResponse) => {
+      if (err && err.metadata) {
+        err = GoogleError.parseGRPCStatusDetails(err);
+      }
+      callback(err, response, next, rawResponse);
+    };
     this.completed = false;
   }
 
@@ -123,12 +128,7 @@ export class OngoingCallPromise extends OngoingCall {
       rawResponse?: RawResponseType,
     ) => {
       if (err) {
-        // If gRPC metadata exist, parsed google.rpc.status details.
-        if (err.metadata) {
-          rejectCallback(GoogleError.parseGRPCStatusDetails(err));
-        } else {
-          rejectCallback(err);
-        }
+        rejectCallback(err);
       } else if (response !== undefined) {
         resolveCallback([response, next || null, rawResponse || null]);
       } else {
