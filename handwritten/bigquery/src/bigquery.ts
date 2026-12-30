@@ -1388,7 +1388,7 @@ export class BigQuery extends Service {
     if (value === null) {
       return null;
     }
-    if (value.type) type = value;
+    if (value.type === 'BigQueryInt') type = value;
     return BigQuery._isCustomType(type) ? value.value : value;
   }
 
