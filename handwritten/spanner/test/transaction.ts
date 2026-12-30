@@ -25,11 +25,12 @@ import * as sinon from 'sinon';
 import {codec} from '../src/codec';
 import {protos} from '@google-cloud/spanner-api';
 import google = protos.google;
-import {
+import * as common from '../src/common';
+const {
   CLOUD_RESOURCE_HEADER,
   LEADER_AWARE_ROUTING_HEADER,
   AFE_SERVER_TIMING_HEADER,
-} from '../src/common';
+} = common;
 import {
   X_GOOG_SPANNER_REQUEST_ID_HEADER,
   craftRequestId,
@@ -552,14 +553,18 @@ describe('Transaction', () => {
         assert.deepStrictEqual(reqOpts, expectedRequest);
       });
 
-      it('should pass along `gaxOpts`', () => {
-        const fakeOptions = {};
+      it('should pass along `gaxOpts` with transport retries disabled', () => {
+        const fakeOptions = {timeout: 5000};
 
         snapshot.createReadStream(TABLE, {gaxOptions: fakeOptions});
 
         const {gaxOpts, reqOpts} = REQUEST_STREAM.lastCall.args[0];
 
-        assert.strictEqual(gaxOpts, fakeOptions);
+        assert.deepStrictEqual(gaxOpts, {
+          timeout: 5000,
+          retryRequestOptions: {noResponseRetries: 0, retries: 0},
+        });
+        assert.deepStrictEqual(fakeOptions, {timeout: 5000});
         assert.strictEqual(reqOpts.gaxOptions, undefined);
       });
 
@@ -1243,6 +1248,7 @@ describe('Transaction', () => {
       });
 
       it('should retry retryable error up to maxResumeRetries', done => {
+        sandbox.stub(common, 'getNextRetryDelayMs').returns(0);
         PARTIAL_RESULT_STREAM.resetHistory();
         let attempt = 0;
         REQUEST_STREAM.callsFake(() => {
@@ -1302,6 +1308,7 @@ describe('Transaction', () => {
       });
 
       it('should preserve the same seqno across retries', done => {
+        sandbox.stub(common, 'getNextRetryDelayMs').returns(0);
         PARTIAL_RESULT_STREAM.resetHistory();
         let attempt = 0;
         REQUEST_STREAM.callsFake(() => {
@@ -1425,6 +1432,7 @@ describe('Transaction', () => {
       });
 
       it('should retry multi-chunk fallback stream with resumeToken on retryable error', done => {
+        sandbox.stub(common, 'getNextRetryDelayMs').returns(0);
         const {
           partialResultStream: realPartialResultStream,
         } = require('../src/partial-result-stream');
@@ -1488,6 +1496,7 @@ describe('Transaction', () => {
       });
 
       it('should retry when isRetryableInternalError occurs', done => {
+        sandbox.stub(common, 'getNextRetryDelayMs').returns(0);
         PARTIAL_RESULT_STREAM.resetHistory();
         let attempt = 0;
         REQUEST_STREAM.callsFake(() => {
@@ -1532,6 +1541,7 @@ describe('Transaction', () => {
       });
 
       it('should stop retrying when attempts exceed maxResumeRetries', done => {
+        sandbox.stub(common, 'getNextRetryDelayMs').returns(0);
         PARTIAL_RESULT_STREAM.resetHistory();
         let attempts = 0;
         REQUEST_STREAM.callsFake(() => {
@@ -1593,6 +1603,52 @@ describe('Transaction', () => {
             }
           },
         );
+      });
+
+      it('should emit DeadlineError without sleeping when backoff delay exceeds remaining totalTimeoutMillis', async () => {
+        const clock = sandbox.useFakeTimers();
+        sandbox.stub(Math, 'random').returns(0.5);
+        PARTIAL_RESULT_STREAM.resetHistory();
+        let attempts = 0;
+        REQUEST_STREAM.callsFake(() => {
+          attempts++;
+          const stream = through.obj();
+          setImmediate(() => {
+            stream.emit(
+              'error',
+              Object.assign(new Error('Unavailable'), {
+                code: grpc.status.UNAVAILABLE,
+              }),
+            );
+          });
+          return stream;
+        });
+
+        let caughtError: grpc.ServiceError | undefined;
+        snapshot.run(
+          {
+            sql: 'SELECT 1',
+            gaxOptions: {
+              retry: {
+                retryCodes: [grpc.status.UNAVAILABLE],
+                backoffSettings: {
+                  initialRetryDelayMillis: 5000,
+                  retryDelayMultiplier: 1.3,
+                  maxRetryDelayMillis: 5000,
+                  totalTimeoutMillis: 100,
+                },
+              },
+            },
+          },
+          error => {
+            caughtError = error as grpc.ServiceError;
+          },
+        );
+
+        await clock.tickAsync(10);
+        assert.ok(caughtError);
+        assert.strictEqual(caughtError!.code, grpc.status.DEADLINE_EXCEEDED);
+        assert.strictEqual(attempts, 1);
       });
 
       it('should fall back to _runLegacy when runStream is overridden on Snapshot', done => {
@@ -1684,7 +1740,9 @@ describe('Transaction', () => {
         });
       });
 
-      it('should allow retries beyond 10 attempts as long as elapsed time is within timeout', done => {
+      it('should allow retries beyond 10 attempts as long as elapsed time is within timeout', async () => {
+        const clock = sandbox.useFakeTimers();
+        sandbox.stub(Math, 'random').returns(0.5);
         PARTIAL_RESULT_STREAM.resetHistory();
         let attempts = 0;
         REQUEST_STREAM.callsFake(() => {
@@ -1713,19 +1771,96 @@ describe('Transaction', () => {
           return stream;
         });
 
+        let callbackErr: Error | null | undefined;
+        let resultRows: Row[] | undefined;
         snapshot.run(
-          {sql: 'SELECT 1', gaxOptions: {timeout: 5000}},
+          {
+            sql: 'SELECT 1',
+            gaxOptions: {timeout: 30000},
+          },
           (err, rows) => {
-            try {
-              assert.ifError(err);
-              assert.strictEqual(attempts, 15);
-              assert.strictEqual(rows!.length, 1);
-              done();
-            } catch (error) {
-              done(error);
-            }
+            callbackErr = err;
+            resultRows = rows as Row[];
           },
         );
+
+        await clock.tickAsync(25000);
+        assert.ifError(callbackErr);
+        assert.strictEqual(attempts, 15);
+        assert.strictEqual(resultRows!.length, 1);
+      });
+
+      it('should still retry transient errors on low timeouts when using default backoff', async () => {
+        const clock = sandbox.useFakeTimers();
+        sandbox.stub(Math, 'random').returns(0.5);
+        PARTIAL_RESULT_STREAM.resetHistory();
+        let attempts = 0;
+        REQUEST_STREAM.callsFake(() => {
+          attempts++;
+          const stream = through.obj();
+          setImmediate(() => {
+            if (attempts === 1) {
+              stream.emit(
+                'error',
+                Object.assign(new Error('Unavailable'), {
+                  code: grpc.status.UNAVAILABLE,
+                }),
+              );
+            } else {
+              stream.push({
+                metadata: {
+                  rowType: {
+                    fields: [{name: 'id', type: {code: 'INT64'}}],
+                  },
+                },
+                values: [convertToIValue(7)],
+                last: true,
+              });
+            }
+          });
+          return stream;
+        });
+
+        let callbackErr: Error | null | undefined;
+        let resultRows: Row[] | undefined;
+        snapshot.run(
+          {sql: 'SELECT 1', gaxOptions: {timeout: 50}},
+          (err, rows) => {
+            callbackErr = err;
+            resultRows = rows as Row[];
+          },
+        );
+
+        await clock.tickAsync(100);
+        assert.ifError(callbackErr);
+        assert.strictEqual(attempts, 2);
+        assert.strictEqual(resultRows!.length, 1);
+      });
+
+      it('should surface non-retryable errors instead of DeadlineError after timeout elapses', async () => {
+        const clock = sandbox.useFakeTimers();
+        PARTIAL_RESULT_STREAM.resetHistory();
+        REQUEST_STREAM.callsFake(() => {
+          const stream = through.obj();
+          setTimeout(() => {
+            stream.emit(
+              'error',
+              Object.assign(new Error('Invalid query'), {
+                code: grpc.status.INVALID_ARGUMENT,
+              }),
+            );
+          }, 200);
+          return stream;
+        });
+
+        let caughtError: grpc.ServiceError | undefined;
+        snapshot.run({sql: 'SELECT 1', gaxOptions: {timeout: 50}}, err => {
+          caughtError = err as grpc.ServiceError;
+        });
+
+        await clock.tickAsync(300);
+        assert.ok(caughtError);
+        assert.strictEqual(caughtError!.code, grpc.status.INVALID_ARGUMENT);
       });
     });
 
@@ -1957,15 +2092,20 @@ describe('Transaction', () => {
         assert.strictEqual(reqOpts.sql, QUERY.sql);
       });
 
-      it('should pass along `gaxOpts`', () => {
-        const fakeQuery = Object.assign({gaxOptions: {}}, QUERY);
+      it('should pass along `gaxOpts` with transport retries disabled', () => {
+        const fakeGaxOptions = {timeout: 5000};
+        const fakeQuery = Object.assign({gaxOptions: fakeGaxOptions}, QUERY);
 
         snapshot.runStream(fakeQuery);
 
         const {gaxOpts, reqOpts} = REQUEST_STREAM.lastCall.args[0];
 
         assert.strictEqual(reqOpts.gaxOptions, undefined);
-        assert.strictEqual(gaxOpts, fakeQuery.gaxOptions);
+        assert.deepStrictEqual(gaxOpts, {
+          timeout: 5000,
+          retryRequestOptions: {noResponseRetries: 0, retries: 0},
+        });
+        assert.deepStrictEqual(fakeGaxOptions, {timeout: 5000});
       });
 
       it('should update the `seqno` for each call', () => {

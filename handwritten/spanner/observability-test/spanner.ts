@@ -27,7 +27,8 @@ import * as mockInstanceAdmin from '../test/mockserver/mockinstanceadmin';
 import * as mockDatabaseAdmin from '../test/mockserver/mockdatabaseadmin';
 import * as sinon from 'sinon';
 import {Row} from '../src/partial-result-stream';
-import {END_TO_END_TRACING_HEADER} from '../src/common';
+import * as common from '../src/common';
+const {END_TO_END_TRACING_HEADER} = common;
 import {MetricsTracerFactory} from '../src/metrics/metrics-tracer-factory';
 const {
   AlwaysOnSampler,
@@ -1515,6 +1516,7 @@ describe('Traces for ExecuteStream broken stream retries', () => {
 
   before(async () => {
     sandbox = sinon.createSandbox();
+    sandbox.stub(common, 'getNextRetryDelayMs').returns(0);
     port = await new Promise((resolve, reject) => {
       server.bindAsync(
         '0.0.0.0:0',

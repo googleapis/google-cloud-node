@@ -20,10 +20,11 @@ import {before, beforeEach, afterEach, describe, it} from 'mocha';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const concat = require('concat-stream');
 import * as sinon from 'sinon';
-import {Transform, finished} from 'stream';
+import {Readable, Transform, finished} from 'stream';
 import * as through from 'through2';
 
 import {codec} from '../src/codec';
+import * as common from '../src/common';
 import {PreciseDate} from '@google-cloud/precise-date';
 import * as prs from '../src/partial-result-stream';
 import {grpc} from 'google-gax';
@@ -1266,6 +1267,7 @@ describe('PartialResultStream', () => {
     });
 
     beforeEach(() => {
+      sandbox.stub(common, 'getNextRetryDelayMs').returns(0);
       fakeRequestStream = through.obj();
       stream = partialResultStream(() => fakeRequestStream);
     });
@@ -4678,6 +4680,400 @@ describe('PartialResultStream', () => {
       const rows = prs.decodeRowsDirect(chunk, {json: true});
       assert.deepStrictEqual(rows[0], {id: 42});
       assert.strictEqual(stub.callCount, 1);
+    });
+  });
+
+  describe('retry backoff and timeout handling', () => {
+    it('should schedule retry backoff timer and clear it on destroy()', async () => {
+      const clock = sandbox.useFakeTimers();
+      sandbox.stub(Math, 'random').returns(0.5);
+      let requestCount = 0;
+      const scheduledHandles: ReturnType<typeof setTimeout>[] = [];
+      const originalSetTimeout = global.setTimeout;
+      sandbox.stub(global, 'setTimeout').callsFake(((
+        callback: (...args: unknown[]) => void,
+        delay?: number,
+        ...args: unknown[]
+      ) => {
+        const handle = originalSetTimeout(callback, delay, ...args);
+        if (delay === 500) {
+          scheduledHandles.push(handle);
+        }
+        return handle;
+      }) as typeof setTimeout);
+      const clearTimeoutSpy = sandbox.spy(global, 'clearTimeout');
+
+      const stream = partialResultStream(
+        () => {
+          requestCount++;
+          const requestStream = new Readable({objectMode: true, read() {}});
+          setImmediate(() => {
+            requestStream.emit(
+              'error',
+              Object.assign(new Error('Transient unavailable'), {
+                code: grpc.status.UNAVAILABLE,
+              }),
+            );
+          });
+          return requestStream;
+        },
+        {
+          gaxOptions: {
+            retry: {
+              retryCodes: [grpc.status.UNAVAILABLE],
+              backoffSettings: {
+                initialRetryDelayMillis: 500,
+                retryDelayMultiplier: 1.3,
+                maxRetryDelayMillis: 500,
+                totalTimeoutMillis: 60000,
+              },
+            },
+          },
+        },
+      );
+
+      stream.on('data', () => {});
+      stream.on('error', () => {});
+
+      await clock.tickAsync(10);
+      assert.strictEqual(requestCount, 1);
+      assert.strictEqual(scheduledHandles.length, 1);
+
+      stream.destroy();
+      await clock.tickAsync(1000);
+      assert.strictEqual(requestCount, 1);
+      assert.strictEqual(clearTimeoutSpy.calledWith(scheduledHandles[0]), true);
+    });
+
+    it('should emit DeadlineError without sleeping when backoff delay exceeds remaining timeout', async () => {
+      const clock = sandbox.useFakeTimers();
+      sandbox.stub(Math, 'random').returns(0.5);
+      let requestCount = 0;
+      const stream = partialResultStream(
+        () => {
+          requestCount++;
+          const requestStream = new Readable({objectMode: true, read() {}});
+          setImmediate(() => {
+            requestStream.emit(
+              'error',
+              Object.assign(new Error('Transient unavailable'), {
+                code: grpc.status.UNAVAILABLE,
+              }),
+            );
+          });
+          return requestStream;
+        },
+        {
+          gaxOptions: {
+            timeout: 100,
+            retry: {
+              retryCodes: [grpc.status.UNAVAILABLE],
+              backoffSettings: {
+                initialRetryDelayMillis: 5000,
+                retryDelayMultiplier: 1.3,
+                maxRetryDelayMillis: 5000,
+                totalTimeoutMillis: 60000,
+              },
+            },
+          },
+        },
+      );
+
+      let caughtError: grpc.ServiceError | undefined;
+      stream.on('data', () => {});
+      stream.on('error', error => {
+        caughtError = error as grpc.ServiceError;
+      });
+
+      await clock.tickAsync(10);
+      assert.ok(caughtError);
+      assert.strictEqual(caughtError!.code, grpc.status.DEADLINE_EXCEEDED);
+      assert.strictEqual(requestCount, 1);
+    });
+
+    it('should reset retry backoff attempt counter after receiving a new resumeToken', async () => {
+      const clock = sandbox.useFakeTimers();
+      sandbox.stub(Math, 'random').returns(0.5);
+      const fields = [{name: 'id', type: {code: 'INT64'}}];
+      const delays: number[] = [];
+      const originalSetTimeout = global.setTimeout;
+      sandbox.stub(global, 'setTimeout').callsFake(((
+        callback: (...args: unknown[]) => void,
+        delay?: number,
+        ...args: unknown[]
+      ) => {
+        if (typeof delay === 'number') {
+          delays.push(delay);
+        }
+        return originalSetTimeout(callback, delay, ...args);
+      }) as typeof setTimeout);
+
+      let attempt = 0;
+      const stream = partialResultStream(
+        () => {
+          attempt++;
+          const requestStream = new Readable({objectMode: true, read() {}});
+          setImmediate(() => {
+            if (attempt === 1) {
+              requestStream.emit(
+                'error',
+                Object.assign(new Error('Transient 1'), {
+                  code: grpc.status.UNAVAILABLE,
+                }),
+              );
+            } else if (attempt === 2) {
+              requestStream.push({
+                metadata: {rowType: {fields}},
+                values: [convertToIValue('1')],
+                resumeToken: Buffer.from('tok-1'),
+              });
+              setImmediate(() => {
+                requestStream.emit(
+                  'error',
+                  Object.assign(new Error('Transient 2'), {
+                    code: grpc.status.UNAVAILABLE,
+                  }),
+                );
+              });
+            } else {
+              requestStream.push({
+                values: [convertToIValue('2')],
+                last: true,
+              });
+              requestStream.push(null);
+            }
+          });
+          return requestStream;
+        },
+        {
+          gaxOptions: {
+            retry: {
+              retryCodes: [grpc.status.UNAVAILABLE],
+              backoffSettings: {
+                initialRetryDelayMillis: 100,
+                retryDelayMultiplier: 2,
+                maxRetryDelayMillis: 1000,
+                totalTimeoutMillis: 60000,
+              },
+            },
+          },
+        },
+      );
+
+      const rows: Row[] = [];
+      let streamError: Error | undefined;
+      let ended = false;
+      stream.on('data', row => rows.push(row));
+      stream.on('error', err => {
+        streamError = err;
+      });
+      stream.on('end', () => {
+        ended = true;
+      });
+
+      await clock.tickAsync(500);
+      assert.strictEqual(streamError, undefined);
+      assert.strictEqual(ended, true);
+      assert.strictEqual(rows.length, 2);
+      assert.deepStrictEqual(delays, [100, 100]);
+    });
+
+    it('should not reset backoff attempt when chunk repeats the same resumeToken', async () => {
+      const clock = sandbox.useFakeTimers();
+      sandbox.stub(Math, 'random').returns(0.5);
+      const scheduledDelays: number[] = [];
+      const originalSetTimeout = global.setTimeout;
+      sandbox.stub(global, 'setTimeout').callsFake(((
+        callback: (...args: unknown[]) => void,
+        delay?: number,
+        ...args: unknown[]
+      ) => {
+        if (typeof delay === 'number') {
+          scheduledDelays.push(delay);
+        }
+        return originalSetTimeout(callback, delay, ...args);
+      }) as typeof setTimeout);
+
+      const fields = [{name: 'id', type: {code: 'INT64'}}];
+      let attempt = 0;
+
+      const stream = partialResultStream(
+        () => {
+          attempt++;
+          const requestStream = new Readable({objectMode: true, read() {}});
+          setImmediate(() => {
+            if (attempt <= 2) {
+              requestStream.push({
+                metadata: {rowType: {fields}},
+                values: [],
+                resumeToken: Buffer.from('same-tok'),
+              });
+              setImmediate(() => {
+                requestStream.emit(
+                  'error',
+                  Object.assign(new Error('Transient unavailable'), {
+                    code: grpc.status.UNAVAILABLE,
+                  }),
+                );
+              });
+            } else {
+              requestStream.push({
+                metadata: {rowType: {fields}},
+                values: [convertToIValue('1')],
+                last: true,
+              });
+              requestStream.push(null);
+            }
+          });
+          return requestStream;
+        },
+        {
+          gaxOptions: {
+            retry: {
+              retryCodes: [grpc.status.UNAVAILABLE],
+              backoffSettings: {
+                initialRetryDelayMillis: 100,
+                retryDelayMultiplier: 2,
+                maxRetryDelayMillis: 1000,
+              },
+            },
+          },
+        },
+      );
+
+      let ended = false;
+      stream.on('data', () => {});
+      stream.on('end', () => {
+        ended = true;
+      });
+
+      await clock.tickAsync(500);
+      assert.strictEqual(ended, true);
+      assert.deepStrictEqual(scheduledDelays, [100, 200]);
+    });
+
+    it('should use backoffSettings.totalTimeoutMillis as stream deadline when timeout is omitted', async () => {
+      const clock = sandbox.useFakeTimers();
+      sandbox.stub(Math, 'random').returns(0.5);
+      let requestCount = 0;
+      const stream = partialResultStream(
+        () => {
+          requestCount++;
+          const requestStream = new Readable({objectMode: true, read() {}});
+          setImmediate(() => {
+            requestStream.emit(
+              'error',
+              Object.assign(new Error('Transient unavailable'), {
+                code: grpc.status.UNAVAILABLE,
+              }),
+            );
+          });
+          return requestStream;
+        },
+        {
+          gaxOptions: {
+            retry: {
+              retryCodes: [grpc.status.UNAVAILABLE],
+              backoffSettings: {
+                initialRetryDelayMillis: 5000,
+                retryDelayMultiplier: 1.3,
+                maxRetryDelayMillis: 5000,
+                totalTimeoutMillis: 100,
+              },
+            },
+          },
+        },
+      );
+
+      let caughtError: grpc.ServiceError | undefined;
+      stream.on('data', () => {});
+      stream.on('error', error => {
+        caughtError = error as grpc.ServiceError;
+      });
+
+      await clock.tickAsync(10);
+      assert.ok(caughtError);
+      assert.strictEqual(caughtError!.code, grpc.status.DEADLINE_EXCEEDED);
+      assert.strictEqual(requestCount, 1);
+    });
+
+    it('should still retry transient errors on low timeouts when using default backoff', async () => {
+      const clock = sandbox.useFakeTimers();
+      sandbox.stub(Math, 'random').returns(0.5);
+      const fields = [{name: 'id', type: {code: 'INT64'}}];
+      let requestCount = 0;
+
+      const stream = partialResultStream(
+        () => {
+          requestCount++;
+          const requestStream = new Readable({objectMode: true, read() {}});
+          setImmediate(() => {
+            if (requestCount === 1) {
+              requestStream.emit(
+                'error',
+                Object.assign(new Error('Transient unavailable'), {
+                  code: grpc.status.UNAVAILABLE,
+                }),
+              );
+            } else {
+              requestStream.push({
+                metadata: {rowType: {fields}},
+                values: [convertToIValue('42')],
+                last: true,
+              });
+              requestStream.push(null);
+            }
+          });
+          return requestStream;
+        },
+        {gaxOptions: {timeout: 50}},
+      );
+
+      const rows: Row[] = [];
+      let streamError: Error | undefined;
+      let ended = false;
+      stream.on('data', row => rows.push(row));
+      stream.on('error', err => {
+        streamError = err;
+      });
+      stream.on('end', () => {
+        ended = true;
+      });
+
+      await clock.tickAsync(100);
+      assert.strictEqual(streamError, undefined);
+      assert.strictEqual(ended, true);
+      assert.strictEqual(requestCount, 2);
+      assert.strictEqual(rows.length, 1);
+    });
+
+    it('should surface non-retryable errors instead of DeadlineError after timeout elapses', async () => {
+      const clock = sandbox.useFakeTimers();
+      const stream = partialResultStream(
+        () => {
+          const requestStream = new Readable({objectMode: true, read() {}});
+          setTimeout(() => {
+            requestStream.emit(
+              'error',
+              Object.assign(new Error('Invalid syntax'), {
+                code: grpc.status.INVALID_ARGUMENT,
+              }),
+            );
+          }, 200);
+          return requestStream;
+        },
+        {gaxOptions: {timeout: 50}},
+      );
+
+      let caughtError: grpc.ServiceError | undefined;
+      stream.on('data', () => {});
+      stream.on('error', err => {
+        caughtError = err as grpc.ServiceError;
+      });
+
+      await clock.tickAsync(300);
+      assert.ok(caughtError);
+      assert.strictEqual(caughtError!.code, grpc.status.INVALID_ARGUMENT);
     });
   });
 });

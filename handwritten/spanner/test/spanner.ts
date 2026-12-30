@@ -52,10 +52,8 @@ import {Float, Int, Json, Numeric, SpannerDate} from '../src/codec';
 import * as stream from 'stream';
 import * as util from 'util';
 import {PreciseDate} from '@google-cloud/precise-date';
-import {
-  CLOUD_RESOURCE_HEADER,
-  LEADER_AWARE_ROUTING_HEADER,
-} from '../src/common';
+import * as common from '../src/common';
+const {CLOUD_RESOURCE_HEADER, LEADER_AWARE_ROUTING_HEADER} = common;
 import {
   RequestIDError,
   X_GOOG_REQ_ID_REGEX,
@@ -351,6 +349,7 @@ describe('Spanner with mock server', () => {
     // process.env.SPANNER_EMULATOR_HOST = `localhost:${port}`;
     process.env.GOOGLE_CLOUD_PROJECT = 'test-project';
     await disableMetrics(sandbox);
+    sandbox.stub(common, 'getNextRetryDelayMs').returns(0);
     resetNthClientId();
     spanner = new Spanner({
       servicePath: 'localhost',
