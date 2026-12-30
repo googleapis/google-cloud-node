@@ -16,7 +16,9 @@ export function bytesToProto3JSON(obj: Buffer | Uint8Array) {
   if (Buffer.isBuffer(obj)) {
     return obj.toString('base64');
   } else {
-    return Buffer.from(obj.buffer, 0, obj.byteLength).toString('base64');
+    return Buffer.from(obj.buffer, obj.byteOffset, obj.byteLength).toString(
+      'base64',
+    );
   }
 }
 

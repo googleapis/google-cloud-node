@@ -841,71 +841,6 @@ describe('v1.DeviceCapabilityServiceClient', () => {
   });
 
   describe('Path templates', () => {
-    describe('adBreak', async () => {
-      const fakePath = '/rendered/path/adBreak';
-      const expectedParameters = {
-        network_code: 'networkCodeValue',
-        asset_key: 'assetKeyValue',
-        ad_break: 'adBreakValue',
-      };
-      const client =
-        new devicecapabilityserviceModule.v1.DeviceCapabilityServiceClient({
-          credentials: {client_email: 'bogus', private_key: 'bogus'},
-          projectId: 'bogus',
-        });
-      await client.initialize();
-      client.pathTemplates.adBreakPathTemplate.render = sinon
-        .stub()
-        .returns(fakePath);
-      client.pathTemplates.adBreakPathTemplate.match = sinon
-        .stub()
-        .returns(expectedParameters);
-
-      it('adBreakPath', () => {
-        const result = client.adBreakPath(
-          'networkCodeValue',
-          'assetKeyValue',
-          'adBreakValue',
-        );
-        assert.strictEqual(result, fakePath);
-        assert(
-          (client.pathTemplates.adBreakPathTemplate.render as SinonStub)
-            .getCall(-1)
-            .calledWith(expectedParameters),
-        );
-      });
-
-      it('matchNetworkCodeFromAdBreakName', () => {
-        const result = client.matchNetworkCodeFromAdBreakName(fakePath);
-        assert.strictEqual(result, 'networkCodeValue');
-        assert(
-          (client.pathTemplates.adBreakPathTemplate.match as SinonStub)
-            .getCall(-1)
-            .calledWith(fakePath),
-        );
-      });
-
-      it('matchAssetKeyFromAdBreakName', () => {
-        const result = client.matchAssetKeyFromAdBreakName(fakePath);
-        assert.strictEqual(result, 'assetKeyValue');
-        assert(
-          (client.pathTemplates.adBreakPathTemplate.match as SinonStub)
-            .getCall(-1)
-            .calledWith(fakePath),
-        );
-      });
-
-      it('matchAdBreakFromAdBreakName', () => {
-        const result = client.matchAdBreakFromAdBreakName(fakePath);
-        assert.strictEqual(result, 'adBreakValue');
-        assert(
-          (client.pathTemplates.adBreakPathTemplate.match as SinonStub)
-            .getCall(-1)
-            .calledWith(fakePath),
-        );
-      });
-    });
-
     describe('adCategory', async () => {
       const fakePath = '/rendered/path/adCategory';
       const expectedParameters = {
@@ -953,6 +888,59 @@ describe('v1.DeviceCapabilityServiceClient', () => {
         assert.strictEqual(result, 'adCategoryValue');
         assert(
           (client.pathTemplates.adCategoryPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('adProduct', async () => {
+      const fakePath = '/rendered/path/adProduct';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        ad_product: 'adProductValue',
+      };
+      const client =
+        new devicecapabilityserviceModule.v1.DeviceCapabilityServiceClient({
+          credentials: {client_email: 'bogus', private_key: 'bogus'},
+          projectId: 'bogus',
+        });
+      await client.initialize();
+      client.pathTemplates.adProductPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.adProductPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('adProductPath', () => {
+        const result = client.adProductPath(
+          'networkCodeValue',
+          'adProductValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.adProductPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromAdProductName', () => {
+        const result = client.matchNetworkCodeFromAdProductName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (client.pathTemplates.adProductPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchAdProductFromAdProductName', () => {
+        const result = client.matchAdProductFromAdProductName(fakePath);
+        assert.strictEqual(result, 'adProductValue');
+        assert(
+          (client.pathTemplates.adProductPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
@@ -1517,6 +1505,56 @@ describe('v1.DeviceCapabilityServiceClient', () => {
         assert.strictEqual(result, 'bandwidthGroupValue');
         assert(
           (client.pathTemplates.bandwidthGroupPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('bidder', async () => {
+      const fakePath = '/rendered/path/bidder';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        bidder: 'bidderValue',
+      };
+      const client =
+        new devicecapabilityserviceModule.v1.DeviceCapabilityServiceClient({
+          credentials: {client_email: 'bogus', private_key: 'bogus'},
+          projectId: 'bogus',
+        });
+      await client.initialize();
+      client.pathTemplates.bidderPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.bidderPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('bidderPath', () => {
+        const result = client.bidderPath('networkCodeValue', 'bidderValue');
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.bidderPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromBidderName', () => {
+        const result = client.matchNetworkCodeFromBidderName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (client.pathTemplates.bidderPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchBidderFromBidderName', () => {
+        const result = client.matchBidderFromBidderName(fakePath);
+        assert.strictEqual(result, 'bidderValue');
+        assert(
+          (client.pathTemplates.bidderPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
@@ -3078,6 +3116,123 @@ describe('v1.DeviceCapabilityServiceClient', () => {
       });
     });
 
+    describe('exchangeAdvertiser', async () => {
+      const fakePath = '/rendered/path/exchangeAdvertiser';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        exchange_advertiser: 'exchangeAdvertiserValue',
+      };
+      const client =
+        new devicecapabilityserviceModule.v1.DeviceCapabilityServiceClient({
+          credentials: {client_email: 'bogus', private_key: 'bogus'},
+          projectId: 'bogus',
+        });
+      await client.initialize();
+      client.pathTemplates.exchangeAdvertiserPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.exchangeAdvertiserPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('exchangeAdvertiserPath', () => {
+        const result = client.exchangeAdvertiserPath(
+          'networkCodeValue',
+          'exchangeAdvertiserValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.exchangeAdvertiserPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromExchangeAdvertiserName', () => {
+        const result =
+          client.matchNetworkCodeFromExchangeAdvertiserName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (
+            client.pathTemplates.exchangeAdvertiserPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchExchangeAdvertiserFromExchangeAdvertiserName', () => {
+        const result =
+          client.matchExchangeAdvertiserFromExchangeAdvertiserName(fakePath);
+        assert.strictEqual(result, 'exchangeAdvertiserValue');
+        assert(
+          (
+            client.pathTemplates.exchangeAdvertiserPathTemplate
+              .match as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('exchangeBrand', async () => {
+      const fakePath = '/rendered/path/exchangeBrand';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        exchange_brand: 'exchangeBrandValue',
+      };
+      const client =
+        new devicecapabilityserviceModule.v1.DeviceCapabilityServiceClient({
+          credentials: {client_email: 'bogus', private_key: 'bogus'},
+          projectId: 'bogus',
+        });
+      await client.initialize();
+      client.pathTemplates.exchangeBrandPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.exchangeBrandPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('exchangeBrandPath', () => {
+        const result = client.exchangeBrandPath(
+          'networkCodeValue',
+          'exchangeBrandValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.exchangeBrandPathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromExchangeBrandName', () => {
+        const result = client.matchNetworkCodeFromExchangeBrandName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (client.pathTemplates.exchangeBrandPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchExchangeBrandFromExchangeBrandName', () => {
+        const result = client.matchExchangeBrandFromExchangeBrandName(fakePath);
+        assert.strictEqual(result, 'exchangeBrandValue');
+        assert(
+          (client.pathTemplates.exchangeBrandPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
     describe('forecastAdjustment', async () => {
       const fakePath = '/rendered/path/forecastAdjustment';
       const expectedParameters = {
@@ -3585,60 +3740,6 @@ describe('v1.DeviceCapabilityServiceClient', () => {
         assert.strictEqual(result, 'liveStreamValue');
         assert(
           (client.pathTemplates.liveStreamPathTemplate.match as SinonStub)
-            .getCall(-1)
-            .calledWith(fakePath),
-        );
-      });
-    });
-
-    describe('liveStreamEvent', async () => {
-      const fakePath = '/rendered/path/liveStreamEvent';
-      const expectedParameters = {
-        network_code: 'networkCodeValue',
-        live_stream_event: 'liveStreamEventValue',
-      };
-      const client =
-        new devicecapabilityserviceModule.v1.DeviceCapabilityServiceClient({
-          credentials: {client_email: 'bogus', private_key: 'bogus'},
-          projectId: 'bogus',
-        });
-      await client.initialize();
-      client.pathTemplates.liveStreamEventPathTemplate.render = sinon
-        .stub()
-        .returns(fakePath);
-      client.pathTemplates.liveStreamEventPathTemplate.match = sinon
-        .stub()
-        .returns(expectedParameters);
-
-      it('liveStreamEventPath', () => {
-        const result = client.liveStreamEventPath(
-          'networkCodeValue',
-          'liveStreamEventValue',
-        );
-        assert.strictEqual(result, fakePath);
-        assert(
-          (client.pathTemplates.liveStreamEventPathTemplate.render as SinonStub)
-            .getCall(-1)
-            .calledWith(expectedParameters),
-        );
-      });
-
-      it('matchNetworkCodeFromLiveStreamEventName', () => {
-        const result = client.matchNetworkCodeFromLiveStreamEventName(fakePath);
-        assert.strictEqual(result, 'networkCodeValue');
-        assert(
-          (client.pathTemplates.liveStreamEventPathTemplate.match as SinonStub)
-            .getCall(-1)
-            .calledWith(fakePath),
-        );
-      });
-
-      it('matchLiveStreamEventFromLiveStreamEventName', () => {
-        const result =
-          client.matchLiveStreamEventFromLiveStreamEventName(fakePath);
-        assert.strictEqual(result, 'liveStreamEventValue');
-        assert(
-          (client.pathTemplates.liveStreamEventPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );
@@ -4182,6 +4283,59 @@ describe('v1.DeviceCapabilityServiceClient', () => {
       });
     });
 
+    describe('pricingRule', async () => {
+      const fakePath = '/rendered/path/pricingRule';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        pricing_rule: 'pricingRuleValue',
+      };
+      const client =
+        new devicecapabilityserviceModule.v1.DeviceCapabilityServiceClient({
+          credentials: {client_email: 'bogus', private_key: 'bogus'},
+          projectId: 'bogus',
+        });
+      await client.initialize();
+      client.pathTemplates.pricingRulePathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.pricingRulePathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('pricingRulePath', () => {
+        const result = client.pricingRulePath(
+          'networkCodeValue',
+          'pricingRuleValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.pricingRulePathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromPricingRuleName', () => {
+        const result = client.matchNetworkCodeFromPricingRuleName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (client.pathTemplates.pricingRulePathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchPricingRuleFromPricingRuleName', () => {
+        const result = client.matchPricingRuleFromPricingRuleName(fakePath);
+        assert.strictEqual(result, 'pricingRuleValue');
+        assert(
+          (client.pathTemplates.pricingRulePathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
     describe('privateAuction', async () => {
       const fakePath = '/rendered/path/privateAuction';
       const expectedParameters = {
@@ -4408,6 +4562,64 @@ describe('v1.DeviceCapabilityServiceClient', () => {
         assert.strictEqual(result, 'proposalValue');
         assert(
           (client.pathTemplates.proposalPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('proposalLineItem', async () => {
+      const fakePath = '/rendered/path/proposalLineItem';
+      const expectedParameters = {
+        network_code: 'networkCodeValue',
+        proposal_line_item: 'proposalLineItemValue',
+      };
+      const client =
+        new devicecapabilityserviceModule.v1.DeviceCapabilityServiceClient({
+          credentials: {client_email: 'bogus', private_key: 'bogus'},
+          projectId: 'bogus',
+        });
+      await client.initialize();
+      client.pathTemplates.proposalLineItemPathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.proposalLineItemPathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('proposalLineItemPath', () => {
+        const result = client.proposalLineItemPath(
+          'networkCodeValue',
+          'proposalLineItemValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (
+            client.pathTemplates.proposalLineItemPathTemplate
+              .render as SinonStub
+          )
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchNetworkCodeFromProposalLineItemName', () => {
+        const result =
+          client.matchNetworkCodeFromProposalLineItemName(fakePath);
+        assert.strictEqual(result, 'networkCodeValue');
+        assert(
+          (client.pathTemplates.proposalLineItemPathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchProposalLineItemFromProposalLineItemName', () => {
+        const result =
+          client.matchProposalLineItemFromProposalLineItemName(fakePath);
+        assert.strictEqual(result, 'proposalLineItemValue');
+        assert(
+          (client.pathTemplates.proposalLineItemPathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );

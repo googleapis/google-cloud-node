@@ -67,6 +67,7 @@ function main(parent) {
    *  (...)`).
    *  **Filterable fields:**
    *  * `adIdSize`
+   *  * `audienceSegmentCategories`
    *  * `categoryIds`
    *  * `dataProviderDisplayName`
    *  * `displayName`

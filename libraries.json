@@ -3545,24 +3545,6 @@
     "support_documentation": "https://cloud.google.com/oracle/database/docs/getting-support"
   },
   {
-    "api_description": "Parallelstore is a high performance, managed parallel file service based on DAOS. It delivers up to 6x greater read throughput performance compared to competitive Lustre scratch offerings.",
-    "api_id": "parallelstore.googleapis.com",
-    "api_shortname": "parallelstore",
-    "client_documentation": "https://cloud.google.com/nodejs/docs/reference/parallelstore/latest",
-    "default_version": "v1beta",
-    "distribution_name": "@google-cloud/parallelstore",
-    "issue_tracker": "https://issuetracker.google.com/issues/new?component=1181190",
-    "language": "nodejs",
-    "library_type": "GAPIC_AUTO",
-    "name": "parallelstore",
-    "name_pretty": "Parallelstore",
-    "product_documentation": "https://cloud.google.com/parallelstore?hl=en/docs",
-    "release_level": "preview",
-    "repo": "googleapis/google-cloud-node",
-    "linkToRepoHomepage": "https://github.com/googleapis/google-cloud-node/tree/main/packages/google-cloud-parallelstore",
-    "support_documentation": "https://cloud.google.com/parallelstore?hl=en/docs/getting-support"
-  },
-  {
     "api_description": "Parameter Manager is a single source of truth to store, access and manage\nthe lifecycle of your workload parameters. Parameter Manager aims to make\nmanagement of sensitive application parameters effortless for customers\nwithout diminishing focus on security.",
     "api_id": "parametermanager.googleapis.com",
     "api_shortname": "parametermanager",

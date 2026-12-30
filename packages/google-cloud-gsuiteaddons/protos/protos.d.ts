@@ -13380,6 +13380,9 @@ export namespace google {
 
                     /** InteractiveFeatureConfig allowlistedTestingPrincipals */
                     allowlistedTestingPrincipals?: (string[]|null);
+
+                    /** InteractiveFeatureConfig agenticConfig */
+                    agenticConfig?: (google.cloud.gsuiteaddons.v1.IAgenticConfig|null);
                 }
 
                 /** Represents an InteractiveFeatureConfig. */
@@ -13405,6 +13408,9 @@ export namespace google {
 
                     /** InteractiveFeatureConfig allowlistedTestingPrincipals. */
                     public allowlistedTestingPrincipals: string[];
+
+                    /** InteractiveFeatureConfig agenticConfig. */
+                    public agenticConfig?: (google.cloud.gsuiteaddons.v1.IAgenticConfig|null);
 
                     /**
                      * Creates a new InteractiveFeatureConfig instance using the specified properties.
@@ -14492,6 +14498,103 @@ export namespace google {
 
                     /**
                      * Gets the default type url for UrlPattern
+                     * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+                     * @returns The default type url
+                     */
+                    public static getTypeUrl(typeUrlPrefix?: string): string;
+                }
+
+                /** Properties of an AgenticConfig. */
+                interface IAgenticConfig {
+
+                    /** AgenticConfig isAgentic */
+                    isAgentic?: (boolean|null);
+                }
+
+                /** Represents an AgenticConfig. */
+                class AgenticConfig implements IAgenticConfig {
+
+                    /**
+                     * Constructs a new AgenticConfig.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: google.cloud.gsuiteaddons.v1.IAgenticConfig);
+
+                    /** AgenticConfig isAgentic. */
+                    public isAgentic: boolean;
+
+                    /**
+                     * Creates a new AgenticConfig instance using the specified properties.
+                     * @param [properties] Properties to set
+                     * @returns AgenticConfig instance
+                     */
+                    public static create(properties?: google.cloud.gsuiteaddons.v1.IAgenticConfig): google.cloud.gsuiteaddons.v1.AgenticConfig;
+
+                    /**
+                     * Encodes the specified AgenticConfig message. Does not implicitly {@link google.cloud.gsuiteaddons.v1.AgenticConfig.verify|verify} messages.
+                     * @param message AgenticConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encode(message: google.cloud.gsuiteaddons.v1.IAgenticConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Encodes the specified AgenticConfig message, length delimited. Does not implicitly {@link google.cloud.gsuiteaddons.v1.AgenticConfig.verify|verify} messages.
+                     * @param message AgenticConfig message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    public static encodeDelimited(message: google.cloud.gsuiteaddons.v1.IAgenticConfig, writer?: $protobuf.Writer): $protobuf.Writer;
+
+                    /**
+                     * Decodes an AgenticConfig message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns AgenticConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): google.cloud.gsuiteaddons.v1.AgenticConfig;
+
+                    /**
+                     * Decodes an AgenticConfig message from the specified reader or buffer, length delimited.
+                     * @param reader Reader or buffer to decode from
+                     * @returns AgenticConfig
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): google.cloud.gsuiteaddons.v1.AgenticConfig;
+
+                    /**
+                     * Verifies an AgenticConfig message.
+                     * @param message Plain object to verify
+                     * @returns `null` if valid, otherwise the reason why it is not
+                     */
+                    public static verify(message: { [k: string]: any }): (string|null);
+
+                    /**
+                     * Creates an AgenticConfig message from a plain object. Also converts values to their respective internal types.
+                     * @param object Plain object
+                     * @returns AgenticConfig
+                     */
+                    public static fromObject(object: { [k: string]: any }): google.cloud.gsuiteaddons.v1.AgenticConfig;
+
+                    /**
+                     * Creates a plain object from an AgenticConfig message. Also converts values to other types if specified.
+                     * @param message AgenticConfig
+                     * @param [options] Conversion options
+                     * @returns Plain object
+                     */
+                    public static toObject(message: google.cloud.gsuiteaddons.v1.AgenticConfig, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+                    /**
+                     * Converts this AgenticConfig to JSON.
+                     * @returns JSON object
+                     */
+                    public toJSON(): { [k: string]: any };
+
+                    /**
+                     * Gets the default type url for AgenticConfig
                      * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
                      * @returns The default type url
                      */

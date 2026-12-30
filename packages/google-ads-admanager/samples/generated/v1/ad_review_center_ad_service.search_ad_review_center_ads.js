@@ -66,10 +66,13 @@ function main(parent) {
    */
   // const pageToken = 'abc123'
   /**
-   *  Optional. Only return ads with the given AdReviewCenterAd IDs. If provided,
-   *  no other filter can be set (other than page size and page token).
+   *  Optional. Only return ads with the given
+   *  AdReviewCenterAd google.ads.admanager.v1.AdReviewCenterAd  instances. If
+   *  provided, no other filter can be set (other than page size and page token).
+   *  Format:
+   *  `networks/{network_code}/webProperties/{web_property_code}/adReviewCenterAds/{ad_review_center_ad_id}`
    */
-  // const adReviewCenterAdId = ['abc','def']
+  // const adReviewCenterAds = ['abc','def']
   /**
    *  Optional. If provided, only return ads that served within the given date
    *  range (inclusive). The date range must be within the last 30 days. If not
@@ -86,10 +89,11 @@ function main(parent) {
   // const searchText = ['abc','def']
   /**
    *  Optional. If provided, restrict the search to creatives belonging to one of
-   *  the given Adx buyer account IDs. Only applicable to RTB creatives. Adx
-   *  buyer account IDs can be found using the `ProgrammaticBuyerService`.
+   *  the given ProgrammaticBuyer google.ads.admanager.v1.ProgrammaticBuyer 
+   *  instances. Only applicable to RTB creatives. Format:
+   *  `networks/{network_code}/programmaticBuyers/{programmatic_buyer_id}`
    */
-  // const buyerAccountId = [1,2,3,4]
+  // const programmaticBuyers = ['abc','def']
   /**
    *  Optional. If provided, only return ads with the given ad response IDs.
    *  This filter is exclusive and cannot be combined with any other filters.

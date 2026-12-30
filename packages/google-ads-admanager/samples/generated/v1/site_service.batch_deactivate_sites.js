@@ -34,6 +34,7 @@ function main(parent, names) {
   // const parent = 'abc123'
   /**
    *  Required. The resource names of the `Site` objects to deactivate.
+   *  Format: `networks/{network_code}/sites/{site_id}`
    */
   // const names = ['abc','def']
 

@@ -246,7 +246,6 @@
     "packages/google-cloud-orgpolicy": {},
     "packages/google-cloud-osconfig": {},
     "packages/google-cloud-oslogin": {},
-    "packages/google-cloud-parallelstore": {},
     "packages/google-cloud-parametermanager": {},
     "packages/google-cloud-phishingprotection": {},
     "packages/google-cloud-policysimulator": {},

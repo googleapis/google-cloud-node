@@ -56,19 +56,11 @@
           "retry_codes_name": "non_idempotent",
           "retry_params_name": "default"
         },
-        "BatchResumeAndOverbookLineItems": {
-          "retry_codes_name": "non_idempotent",
-          "retry_params_name": "default"
-        },
         "BatchDeleteLineItems": {
           "retry_codes_name": "non_idempotent",
           "retry_params_name": "default"
         },
         "BatchReserveLineItems": {
-          "retry_codes_name": "non_idempotent",
-          "retry_params_name": "default"
-        },
-        "BatchReserveAndOverbookLineItems": {
           "retry_codes_name": "non_idempotent",
           "retry_params_name": "default"
         },

@@ -29,24 +29,24 @@ function main(parent) {
    * TODO(developer): Uncomment these variables before running the sample.
    */
   /**
-   *  Required. Parent value for ListReportConfigsRequest
+   *  Required. Parent value for `ListReportConfigsRequest`
    */
   // const parent = 'abc123'
   /**
-   *  Requested page size. Server may return fewer items than requested.
-   *  If unspecified, server will pick an appropriate default.
+   *  Optional. Requested page size. Server may return fewer items than
+   *  requested. If unspecified, the server picks the default value.
    */
   // const pageSize = 1234
   /**
-   *  A token identifying a page of results the server should return.
+   *  Optional. A token identifying a page of results the server should return.
    */
   // const pageToken = 'abc123'
   /**
-   *  Filtering results
+   *  Optional. Filtering results
    */
   // const filter = 'abc123'
   /**
-   *  Hint for how to order the results
+   *  Optional. Hint for how to order the results
    */
   // const orderBy = 'abc123'
 

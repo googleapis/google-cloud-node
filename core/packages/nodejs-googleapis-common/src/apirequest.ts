@@ -80,6 +80,9 @@ export function createAPIRequest<T>(
   callback?: BodyResponseCallback<T>,
 ): void | Promise<GaxiosResponseWithHTTP2<T>> {
   if (callback) {
+    // Pre-existing callback wrapper flagged by strict linting; leave refactor
+    // to a separate PR to avoid mixing control-flow changes into this fix.
+    // eslint-disable-next-line promise/catch-or-return, promise/no-callback-in-promise
     createAPIRequestAsync<T>(parameters).then(r => callback(null, r), callback);
   } else {
     return createAPIRequestAsync<T>(parameters);
@@ -184,16 +187,6 @@ async function createAPIRequestAsync<T>(
     parameters.mediaUrl = urlTemplate.parse(parameters.mediaUrl).expand(params);
   }
 
-  // Rewrite url if rootUrl is globally set
-  if (
-    parameters.context._options.rootUrl !== undefined &&
-    options.url !== undefined
-  ) {
-    const originalUrl = new URL(options.url);
-    const path = originalUrl.href.substr(originalUrl.origin.length);
-    options.url = new URL(path, parameters.context._options.rootUrl).href;
-  }
-
   // When forming the querystring, override the serializer so that array
   // values are serialized like this:
   // myParams: ['one', 'two'] ---> 'myParams=one&myParams=two'
@@ -296,6 +289,17 @@ async function createAPIRequestAsync<T>(
     options.data = resource || undefined;
   }
 
+  // Rewrite URL origin if rootUrl is configured (call > service > global)
+  const rootUrl =
+    parameters.options?.rootUrl ||
+    parameters.context._options?.rootUrl ||
+    parameters.context.google?._options?.rootUrl;
+  if (rootUrl && options.url) {
+    const originalUrl = new URL(options.url);
+    const path = `${originalUrl.pathname}${originalUrl.search}${originalUrl.hash}`;
+    options.url = new URL(path, rootUrl).href;
+  }
+
   options.headers = Gaxios.mergeHeaders(options.headers || {}, headers);
   options.params = params;
   if (!isBrowser()) {
@@ -353,8 +357,14 @@ async function createAPIRequestAsync<T>(
   // Update URL to point to the given TPC universe
   if (universeDomain !== 'googleapis.com' && options.url) {
     const url = new URL(options.url);
-    if (url.hostname.endsWith('.googleapis.com')) {
-      url.hostname = url.hostname.replace(/googleapis\.com$/, universeDomain);
+    if (
+      url.hostname === 'googleapis.com' ||
+      url.hostname.endsWith('.googleapis.com')
+    ) {
+      url.hostname = url.hostname.replace(
+        /googleapis\.com$/,
+        () => universeDomain,
+      );
       options.url = url.toString();
     }
   }

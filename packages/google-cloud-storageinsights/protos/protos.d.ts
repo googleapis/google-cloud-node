@@ -2649,6 +2649,9 @@ export namespace google {
                     /** DatasetConfig retentionPeriodDays */
                     retentionPeriodDays?: (number|null);
 
+                    /** DatasetConfig activityDataRetentionPeriodDays */
+                    activityDataRetentionPeriodDays?: (number|null);
+
                     /** DatasetConfig link */
                     link?: (google.cloud.storageinsights.v1.DatasetConfig.ILink|null);
 
@@ -2724,6 +2727,9 @@ export namespace google {
 
                     /** DatasetConfig retentionPeriodDays. */
                     public retentionPeriodDays: number;
+
+                    /** DatasetConfig activityDataRetentionPeriodDays. */
+                    public activityDataRetentionPeriodDays?: (number|null);
 
                     /** DatasetConfig link. */
                     public link?: (google.cloud.storageinsights.v1.DatasetConfig.ILink|null);

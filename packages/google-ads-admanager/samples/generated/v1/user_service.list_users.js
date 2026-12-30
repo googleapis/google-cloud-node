@@ -66,7 +66,6 @@ function main(parent) {
    *  * `name`
    *  * `role`
    *  * `serviceAccount`
-   *  * `userId`
    */
   // const filter = 'abc123'
   /**

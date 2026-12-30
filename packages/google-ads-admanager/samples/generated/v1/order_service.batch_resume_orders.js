@@ -43,6 +43,13 @@ function main(parent, names) {
    *  performing this action.
    */
   // const skipInventoryCheck = true
+  /**
+   *  Optional. Indicates whether to allow overbooking when performing this
+   *  action. Cannot be set to true if
+   *  skipInventoryCheck google.ads.admanager.v1.BatchResumeOrdersRequest.skip_inventory_check 
+   *  is also true.
+   */
+  // const allowOverbook = true
 
   // Imports the Admanager library
   const {OrderServiceClient} = require('@google-ads/admanager').v1;

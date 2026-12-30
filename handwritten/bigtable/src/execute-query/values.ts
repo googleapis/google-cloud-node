@@ -175,40 +175,39 @@ export class EncodedKeyMap implements ReadonlyMap<
     return this.map_impl.size;
   }
 
-  entries(): MapIterator<[string | bigint | Uint8Array | null, SqlValue]> {
+  entries(): ReturnType<
+    ReadonlyMap<string | bigint | Uint8Array | null, SqlValue>['entries']
+  > {
     return this.map_impl.values();
   }
 
-  keys(): MapIterator<string | bigint | Uint8Array | null> {
-    const iterator = this.map_impl.values();
-    return {
-      next: () => {
-        const result = iterator.next();
-        if (result.done) return result;
-        return {value: result.value[0], done: false};
-      },
-      [Symbol.iterator]() {
-        return this;
-      },
-    };
+  keys(): ReturnType<
+    ReadonlyMap<string | bigint | Uint8Array | null, SqlValue>['keys']
+  > {
+    return (function* (iter: Iterable<_MapValue>) {
+      for (const [key] of iter) {
+        yield key;
+      }
+      return undefined;
+    })(this.map_impl.values());
   }
 
-  values(): MapIterator<SqlValue> {
-    const iterator = this.map_impl.values();
-    return {
-      next: () => {
-        const result = iterator.next();
-        if (result.done) return result;
-        return {value: result.value[1], done: false};
-      },
-      [Symbol.iterator]() {
-        return this;
-      },
-    };
+  values(): ReturnType<
+    ReadonlyMap<string | bigint | Uint8Array | null, SqlValue>['values']
+  > {
+    return (function* (iter: Iterable<_MapValue>) {
+      for (const [, value] of iter) {
+        yield value;
+      }
+      return undefined;
+    })(this.map_impl.values());
   }
 
-  [Symbol.iterator](): MapIterator<
-    [string | bigint | Uint8Array | null, SqlValue]
+  [Symbol.iterator](): ReturnType<
+    ReadonlyMap<
+      string | bigint | Uint8Array | null,
+      SqlValue
+    >[typeof Symbol.iterator]
   > {
     return this.entries();
   }

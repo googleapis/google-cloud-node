@@ -146,7 +146,7 @@ function shouldRetryRequest(err: GaxiosError) {
 
   // If this wasn't in the list of status codes where we want
   // to automatically retry, return.
-  if (err.response && err.response.status) {
+  if (err.response && typeof err.response.status === 'number') {
     let isInRange = false;
     for (const [min, max] of config.statusCodesToRetry!) {
       const status = err.response.status;

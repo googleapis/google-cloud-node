@@ -15,6 +15,7 @@
 import * as assert from 'assert';
 import * as protobuf from 'protobufjs';
 import {it} from 'mocha';
+import {bytesToProto3JSON} from '../../src/bytes';
 import {fromProto3JSON} from '../../src/fromproto3json';
 import {toProto3JSON} from '../../src/toproto3json';
 import {testTwoTypesOfLoad} from './common';
@@ -46,6 +47,45 @@ function testBytes(root: protobuf.Root) {
   it('deserializes from proto3 JSON', () => {
     const deserialized = fromProto3JSON(MessageWithBytesField, json);
     assert.deepStrictEqual(deserialized, message);
+  });
+
+  it('serializes a Uint8Array subarray with non-zero byteOffset to proto3 JSON', () => {
+    const backing = new Uint8Array(Buffer.from('prefix-payload-suffix'));
+    const slice = backing.subarray(7, 14);
+    assert.strictEqual(slice.byteOffset, 7);
+    const msg = MessageWithBytesField.fromObject({
+      bytesField: slice,
+    });
+    assert.deepStrictEqual(toProto3JSON(msg), {
+      bytesField: Buffer.from('payload').toString('base64'),
+    });
+  });
+
+  it('serializes a Uint8Array view over a shared ArrayBuffer with non-zero byteOffset', () => {
+    const backing = Buffer.from('AAAABBBBCCCC');
+    const view = new Uint8Array(backing.buffer, backing.byteOffset + 4, 4);
+    assert.strictEqual(Buffer.isBuffer(view), false);
+    assert.ok(view.byteOffset >= 4);
+    const msg = MessageWithBytesField.fromObject({
+      bytesField: view,
+    });
+    assert.deepStrictEqual(toProto3JSON(msg), {
+      bytesField: Buffer.from('BBBB').toString('base64'),
+    });
+  });
+
+  it('serializes an empty Uint8Array view with non-zero byteOffset', () => {
+    const backing = new Uint8Array(Buffer.from('abcdef'));
+    const emptyMiddle = backing.subarray(3, 3);
+    const emptyEnd = backing.subarray(backing.byteLength);
+    assert.strictEqual(bytesToProto3JSON(emptyMiddle), '');
+    assert.strictEqual(bytesToProto3JSON(emptyEnd), '');
+    const msg = MessageWithBytesField.fromObject({
+      bytesField: emptyEnd,
+    });
+    assert.deepStrictEqual(toProto3JSON(msg), {
+      bytesField: '',
+    });
   });
 }
 

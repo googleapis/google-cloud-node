@@ -5,68 +5,136 @@
   "protoPackage": "google.ads.admanager.v1",
   "libraryPackage": "@google-ads/admanager",
   "services": {
-    "AdBreakService": {
+    "AdCategoryService": {
       "clients": {
         "grpc": {
-          "libraryClient": "AdBreakServiceClient",
+          "libraryClient": "AdCategoryServiceClient",
           "rpcs": {
-            "GetAdBreak": {
+            "GetAdCategory": {
               "methods": [
-                "getAdBreak"
+                "getAdCategory"
               ]
             },
-            "CreateAdBreak": {
+            "ListAdCategories": {
               "methods": [
-                "createAdBreak"
-              ]
-            },
-            "UpdateAdBreak": {
-              "methods": [
-                "updateAdBreak"
-              ]
-            },
-            "DeleteAdBreak": {
-              "methods": [
-                "deleteAdBreak"
-              ]
-            },
-            "ListAdBreaks": {
-              "methods": [
-                "listAdBreaks",
-                "listAdBreaksStream",
-                "listAdBreaksAsync"
+                "listAdCategories",
+                "listAdCategoriesStream",
+                "listAdCategoriesAsync"
               ]
             }
           }
         },
         "grpc-fallback": {
-          "libraryClient": "AdBreakServiceClient",
+          "libraryClient": "AdCategoryServiceClient",
           "rpcs": {
-            "GetAdBreak": {
+            "GetAdCategory": {
               "methods": [
-                "getAdBreak"
+                "getAdCategory"
               ]
             },
-            "CreateAdBreak": {
+            "ListAdCategories": {
               "methods": [
-                "createAdBreak"
+                "listAdCategories",
+                "listAdCategoriesStream",
+                "listAdCategoriesAsync"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "AdProductService": {
+      "clients": {
+        "grpc": {
+          "libraryClient": "AdProductServiceClient",
+          "rpcs": {
+            "GetAdProduct": {
+              "methods": [
+                "getAdProduct"
               ]
             },
-            "UpdateAdBreak": {
+            "CreateAdProduct": {
               "methods": [
-                "updateAdBreak"
+                "createAdProduct"
               ]
             },
-            "DeleteAdBreak": {
+            "BatchCreateAdProducts": {
               "methods": [
-                "deleteAdBreak"
+                "batchCreateAdProducts"
               ]
             },
-            "ListAdBreaks": {
+            "UpdateAdProduct": {
               "methods": [
-                "listAdBreaks",
-                "listAdBreaksStream",
-                "listAdBreaksAsync"
+                "updateAdProduct"
+              ]
+            },
+            "BatchUpdateAdProducts": {
+              "methods": [
+                "batchUpdateAdProducts"
+              ]
+            },
+            "BatchArchiveAdProducts": {
+              "methods": [
+                "batchArchiveAdProducts"
+              ]
+            },
+            "BatchUnarchiveAdProducts": {
+              "methods": [
+                "batchUnarchiveAdProducts"
+              ]
+            },
+            "ListAdProducts": {
+              "methods": [
+                "listAdProducts",
+                "listAdProductsStream",
+                "listAdProductsAsync"
+              ]
+            }
+          }
+        },
+        "grpc-fallback": {
+          "libraryClient": "AdProductServiceClient",
+          "rpcs": {
+            "GetAdProduct": {
+              "methods": [
+                "getAdProduct"
+              ]
+            },
+            "CreateAdProduct": {
+              "methods": [
+                "createAdProduct"
+              ]
+            },
+            "BatchCreateAdProducts": {
+              "methods": [
+                "batchCreateAdProducts"
+              ]
+            },
+            "UpdateAdProduct": {
+              "methods": [
+                "updateAdProduct"
+              ]
+            },
+            "BatchUpdateAdProducts": {
+              "methods": [
+                "batchUpdateAdProducts"
+              ]
+            },
+            "BatchArchiveAdProducts": {
+              "methods": [
+                "batchArchiveAdProducts"
+              ]
+            },
+            "BatchUnarchiveAdProducts": {
+              "methods": [
+                "batchUnarchiveAdProducts"
+              ]
+            },
+            "ListAdProducts": {
+              "methods": [
+                "listAdProducts",
+                "listAdProductsStream",
+                "listAdProductsAsync"
               ]
             }
           }
@@ -751,6 +819,44 @@
         }
       }
     },
+    "BidderService": {
+      "clients": {
+        "grpc": {
+          "libraryClient": "BidderServiceClient",
+          "rpcs": {
+            "GetBidder": {
+              "methods": [
+                "getBidder"
+              ]
+            },
+            "ListBidders": {
+              "methods": [
+                "listBidders",
+                "listBiddersStream",
+                "listBiddersAsync"
+              ]
+            }
+          }
+        },
+        "grpc-fallback": {
+          "libraryClient": "BidderServiceClient",
+          "rpcs": {
+            "GetBidder": {
+              "methods": [
+                "getBidder"
+              ]
+            },
+            "ListBidders": {
+              "methods": [
+                "listBidders",
+                "listBiddersStream",
+                "listBiddersAsync"
+              ]
+            }
+          }
+        }
+      }
+    },
     "BreakTemplateService": {
       "clients": {
         "grpc": {
@@ -1081,11 +1187,6 @@
                 "batchRenegotiateChildPublisherAgreements"
               ]
             },
-            "BatchRejectChildPublishers": {
-              "methods": [
-                "batchRejectChildPublishers"
-              ]
-            },
             "BatchWithdrawChildPublishers": {
               "methods": [
                 "batchWithdrawChildPublishers"
@@ -1136,11 +1237,6 @@
             "BatchRenegotiateChildPublisherAgreements": {
               "methods": [
                 "batchRenegotiateChildPublisherAgreements"
-              ]
-            },
-            "BatchRejectChildPublishers": {
-              "methods": [
-                "batchRejectChildPublishers"
               ]
             },
             "BatchWithdrawChildPublishers": {
@@ -2563,6 +2659,82 @@
         }
       }
     },
+    "ExchangeAdvertiserService": {
+      "clients": {
+        "grpc": {
+          "libraryClient": "ExchangeAdvertiserServiceClient",
+          "rpcs": {
+            "GetExchangeAdvertiser": {
+              "methods": [
+                "getExchangeAdvertiser"
+              ]
+            },
+            "ListExchangeAdvertisers": {
+              "methods": [
+                "listExchangeAdvertisers",
+                "listExchangeAdvertisersStream",
+                "listExchangeAdvertisersAsync"
+              ]
+            }
+          }
+        },
+        "grpc-fallback": {
+          "libraryClient": "ExchangeAdvertiserServiceClient",
+          "rpcs": {
+            "GetExchangeAdvertiser": {
+              "methods": [
+                "getExchangeAdvertiser"
+              ]
+            },
+            "ListExchangeAdvertisers": {
+              "methods": [
+                "listExchangeAdvertisers",
+                "listExchangeAdvertisersStream",
+                "listExchangeAdvertisersAsync"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "ExchangeBrandService": {
+      "clients": {
+        "grpc": {
+          "libraryClient": "ExchangeBrandServiceClient",
+          "rpcs": {
+            "GetExchangeBrand": {
+              "methods": [
+                "getExchangeBrand"
+              ]
+            },
+            "ListExchangeBrands": {
+              "methods": [
+                "listExchangeBrands",
+                "listExchangeBrandsStream",
+                "listExchangeBrandsAsync"
+              ]
+            }
+          }
+        },
+        "grpc-fallback": {
+          "libraryClient": "ExchangeBrandServiceClient",
+          "rpcs": {
+            "GetExchangeBrand": {
+              "methods": [
+                "getExchangeBrand"
+              ]
+            },
+            "ListExchangeBrands": {
+              "methods": [
+                "listExchangeBrands",
+                "listExchangeBrandsStream",
+                "listExchangeBrandsAsync"
+              ]
+            }
+          }
+        }
+      }
+    },
     "ForecastAdjustmentService": {
       "clients": {
         "grpc": {
@@ -3014,11 +3186,6 @@
                 "batchResumeLineItems"
               ]
             },
-            "BatchResumeAndOverbookLineItems": {
-              "methods": [
-                "batchResumeAndOverbookLineItems"
-              ]
-            },
             "BatchDeleteLineItems": {
               "methods": [
                 "batchDeleteLineItems"
@@ -3027,11 +3194,6 @@
             "BatchReserveLineItems": {
               "methods": [
                 "batchReserveLineItems"
-              ]
-            },
-            "BatchReserveAndOverbookLineItems": {
-              "methods": [
-                "batchReserveAndOverbookLineItems"
               ]
             },
             "BatchReleaseLineItems": {
@@ -3101,11 +3263,6 @@
                 "batchResumeLineItems"
               ]
             },
-            "BatchResumeAndOverbookLineItems": {
-              "methods": [
-                "batchResumeAndOverbookLineItems"
-              ]
-            },
             "BatchDeleteLineItems": {
               "methods": [
                 "batchDeleteLineItems"
@@ -3114,11 +3271,6 @@
             "BatchReserveLineItems": {
               "methods": [
                 "batchReserveLineItems"
-              ]
-            },
-            "BatchReserveAndOverbookLineItems": {
-              "methods": [
-                "batchReserveAndOverbookLineItems"
               ]
             },
             "BatchReleaseLineItems": {
@@ -3770,19 +3922,9 @@
                 "batchApproveOrders"
               ]
             },
-            "BatchApproveAndOverbookOrders": {
-              "methods": [
-                "batchApproveAndOverbookOrders"
-              ]
-            },
             "BatchSubmitOrdersForApproval": {
               "methods": [
                 "batchSubmitOrdersForApproval"
-              ]
-            },
-            "BatchSubmitOrdersForApprovalAndOverbook": {
-              "methods": [
-                "batchSubmitOrdersForApprovalAndOverbook"
               ]
             },
             "BatchSubmitOrdersForApprovalWithoutReservationChanges": {
@@ -3798,11 +3940,6 @@
             "BatchResumeOrders": {
               "methods": [
                 "batchResumeOrders"
-              ]
-            },
-            "BatchResumeAndOverbookOrders": {
-              "methods": [
-                "batchResumeAndOverbookOrders"
               ]
             },
             "BatchApproveOrdersWithoutReservation": {
@@ -3877,19 +4014,9 @@
                 "batchApproveOrders"
               ]
             },
-            "BatchApproveAndOverbookOrders": {
-              "methods": [
-                "batchApproveAndOverbookOrders"
-              ]
-            },
             "BatchSubmitOrdersForApproval": {
               "methods": [
                 "batchSubmitOrdersForApproval"
-              ]
-            },
-            "BatchSubmitOrdersForApprovalAndOverbook": {
-              "methods": [
-                "batchSubmitOrdersForApprovalAndOverbook"
               ]
             },
             "BatchSubmitOrdersForApprovalWithoutReservationChanges": {
@@ -3905,11 +4032,6 @@
             "BatchResumeOrders": {
               "methods": [
                 "batchResumeOrders"
-              ]
-            },
-            "BatchResumeAndOverbookOrders": {
-              "methods": [
-                "batchResumeAndOverbookOrders"
               ]
             },
             "BatchApproveOrdersWithoutReservation": {
@@ -4129,6 +4251,94 @@
         }
       }
     },
+    "PricingRuleService": {
+      "clients": {
+        "grpc": {
+          "libraryClient": "PricingRuleServiceClient",
+          "rpcs": {
+            "GetPricingRule": {
+              "methods": [
+                "getPricingRule"
+              ]
+            },
+            "CreatePricingRule": {
+              "methods": [
+                "createPricingRule"
+              ]
+            },
+            "UpdatePricingRule": {
+              "methods": [
+                "updatePricingRule"
+              ]
+            },
+            "BatchActivatePricingRules": {
+              "methods": [
+                "batchActivatePricingRules"
+              ]
+            },
+            "BatchDeactivatePricingRules": {
+              "methods": [
+                "batchDeactivatePricingRules"
+              ]
+            },
+            "BatchEnableTargetCpmPricingRules": {
+              "methods": [
+                "batchEnableTargetCpmPricingRules"
+              ]
+            },
+            "ListPricingRules": {
+              "methods": [
+                "listPricingRules",
+                "listPricingRulesStream",
+                "listPricingRulesAsync"
+              ]
+            }
+          }
+        },
+        "grpc-fallback": {
+          "libraryClient": "PricingRuleServiceClient",
+          "rpcs": {
+            "GetPricingRule": {
+              "methods": [
+                "getPricingRule"
+              ]
+            },
+            "CreatePricingRule": {
+              "methods": [
+                "createPricingRule"
+              ]
+            },
+            "UpdatePricingRule": {
+              "methods": [
+                "updatePricingRule"
+              ]
+            },
+            "BatchActivatePricingRules": {
+              "methods": [
+                "batchActivatePricingRules"
+              ]
+            },
+            "BatchDeactivatePricingRules": {
+              "methods": [
+                "batchDeactivatePricingRules"
+              ]
+            },
+            "BatchEnableTargetCpmPricingRules": {
+              "methods": [
+                "batchEnableTargetCpmPricingRules"
+              ]
+            },
+            "ListPricingRules": {
+              "methods": [
+                "listPricingRules",
+                "listPricingRulesStream",
+                "listPricingRulesAsync"
+              ]
+            }
+          }
+        }
+      }
+    },
     "PrivateAuctionDealService": {
       "clients": {
         "grpc": {
@@ -4277,6 +4487,144 @@
                 "listProgrammaticBuyers",
                 "listProgrammaticBuyersStream",
                 "listProgrammaticBuyersAsync"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "ProposalLineItemService": {
+      "clients": {
+        "grpc": {
+          "libraryClient": "ProposalLineItemServiceClient",
+          "rpcs": {
+            "GetProposalLineItem": {
+              "methods": [
+                "getProposalLineItem"
+              ]
+            },
+            "CreateProposalLineItem": {
+              "methods": [
+                "createProposalLineItem"
+              ]
+            },
+            "BatchCreateProposalLineItems": {
+              "methods": [
+                "batchCreateProposalLineItems"
+              ]
+            },
+            "UpdateProposalLineItem": {
+              "methods": [
+                "updateProposalLineItem"
+              ]
+            },
+            "BatchUpdateProposalLineItems": {
+              "methods": [
+                "batchUpdateProposalLineItems"
+              ]
+            },
+            "BatchArchiveProposalLineItems": {
+              "methods": [
+                "batchArchiveProposalLineItems"
+              ]
+            },
+            "BatchUnarchiveProposalLineItems": {
+              "methods": [
+                "batchUnarchiveProposalLineItems"
+              ]
+            },
+            "BatchReleaseProposalLineItems": {
+              "methods": [
+                "batchReleaseProposalLineItems"
+              ]
+            },
+            "BatchPauseProposalLineItems": {
+              "methods": [
+                "batchPauseProposalLineItems"
+              ]
+            },
+            "BatchResumeProposalLineItems": {
+              "methods": [
+                "batchResumeProposalLineItems"
+              ]
+            },
+            "BatchReserveProposalLineItems": {
+              "methods": [
+                "batchReserveProposalLineItems"
+              ]
+            },
+            "ListProposalLineItems": {
+              "methods": [
+                "listProposalLineItems",
+                "listProposalLineItemsStream",
+                "listProposalLineItemsAsync"
+              ]
+            }
+          }
+        },
+        "grpc-fallback": {
+          "libraryClient": "ProposalLineItemServiceClient",
+          "rpcs": {
+            "GetProposalLineItem": {
+              "methods": [
+                "getProposalLineItem"
+              ]
+            },
+            "CreateProposalLineItem": {
+              "methods": [
+                "createProposalLineItem"
+              ]
+            },
+            "BatchCreateProposalLineItems": {
+              "methods": [
+                "batchCreateProposalLineItems"
+              ]
+            },
+            "UpdateProposalLineItem": {
+              "methods": [
+                "updateProposalLineItem"
+              ]
+            },
+            "BatchUpdateProposalLineItems": {
+              "methods": [
+                "batchUpdateProposalLineItems"
+              ]
+            },
+            "BatchArchiveProposalLineItems": {
+              "methods": [
+                "batchArchiveProposalLineItems"
+              ]
+            },
+            "BatchUnarchiveProposalLineItems": {
+              "methods": [
+                "batchUnarchiveProposalLineItems"
+              ]
+            },
+            "BatchReleaseProposalLineItems": {
+              "methods": [
+                "batchReleaseProposalLineItems"
+              ]
+            },
+            "BatchPauseProposalLineItems": {
+              "methods": [
+                "batchPauseProposalLineItems"
+              ]
+            },
+            "BatchResumeProposalLineItems": {
+              "methods": [
+                "batchResumeProposalLineItems"
+              ]
+            },
+            "BatchReserveProposalLineItems": {
+              "methods": [
+                "batchReserveProposalLineItems"
+              ]
+            },
+            "ListProposalLineItems": {
+              "methods": [
+                "listProposalLineItems",
+                "listProposalLineItemsStream",
+                "listProposalLineItemsAsync"
               ]
             }
           }

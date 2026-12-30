@@ -14,6 +14,7 @@
 import {createHash} from 'crypto';
 import {
   GaxiosOptions,
+  GaxiosOptionsPrepared,
   GaxiosPromise,
   GaxiosResponse,
   GaxiosError,
@@ -26,11 +27,14 @@ import {
 } from 'google-auth-library';
 import {Readable, Writable, WritableOptions} from 'stream';
 import AsyncRetry from 'async-retry';
-import {RetryOptions, PreconditionOptions} from './storage.js';
+import {PreconditionOptions, RetryOptions} from './storage.js';
+import {buildAsyncRetryOptions} from './storage-transport.js';
 import * as crypto from 'crypto';
 import {GCCL_GCS_CMD_KEY, decorateHeaders} from './nodejs-common/util.js';
 import {
+  assertNoDotPathSegments,
   assertUniverseDomain,
+  augmentError,
   buildGoogleAuthOptions,
   isCustomEndpoint,
   normalizeUniverseDomain,
@@ -79,9 +83,15 @@ export interface UploadConfig extends Pick<WritableOptions, 'highWaterMark'> {
    * Defaults to `storage.googleapis.com` (or `storage.<universeDomain>` when
    * a non-default universe domain is configured).
    *
+   * This option overrides only the upload request endpoint and does not
+   * configure `universeDomain`. To target a non-default universe, set
+   * `universeDomain`, `authConfig.universeDomain`, or the
+   * `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable.
+   *
    * **Warning**:
    * If this value does not match the current GCP universe an emulator context
-   * will be assumed and authentication will be bypassed.
+   * will be assumed and authentication will be bypassed, unless
+   * `useAuthWithCustomEndpoint` is set to `true`.
    */
   apiEndpoint?: string;
 
@@ -228,18 +238,10 @@ export interface UploadConfig extends Pick<WritableOptions, 'highWaterMark'> {
   /**
    * The service domain for a given Cloud universe.
    * Defaults to `authConfig.universeDomain`, then the
-   * `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable, and finally
-   * `'googleapis.com'`.
+   * `GOOGLE_CLOUD_UNIVERSE_DOMAIN` environment variable (if set to a non-empty
+   * value), and finally `'googleapis.com'`.
    */
   universeDomain?: string;
-
-  /**
-   * Whether to append custom-endpoint guidance on universe domain mismatch.
-   *
-   * @private
-   * @internal
-   */
-  showCustomEndpointHint?: boolean;
 
   /**
    * If you already have a resumable URI from a previously-created resumable
@@ -374,7 +376,6 @@ export class Upload extends Writable {
   private localWriteCacheByteLength = 0;
   private upstreamEnded = false;
   private universeDomain: string;
-  private showCustomEndpointHint: boolean;
   #gcclGcsCmd?: string;
 
   constructor(cfg: UploadConfig) {
@@ -398,37 +399,43 @@ export class Upload extends Writable {
     }
 
     const configuredUniverse = resolveConfiguredUniverseDomain(
-      normalizeUniverseDomain(cfg.universeDomain) ||
+      normalizeUniverseDomain(cfg.universeDomain) ??
         normalizeUniverseDomain(cfg.authConfig?.universeDomain),
     );
-    const universe = configuredUniverse || DEFAULT_UNIVERSE;
+    const universe = configuredUniverse ?? DEFAULT_UNIVERSE;
     this.universeDomain = universe;
 
     this.apiEndpoint = `https://storage.${universe}`;
-    let hasCustomApiEndpoint = false;
+    const hasBlankUniverse = universe.trim().length === 0;
     let useUnauthenticatedCustomEndpoint = false;
     if (cfg.apiEndpoint) {
       const sanitizedEndpoint = sanitizeEndpoint(cfg.apiEndpoint);
-      hasCustomApiEndpoint = isCustomEndpoint(sanitizedEndpoint, universe);
-      if (hasCustomApiEndpoint) {
+      if (isCustomEndpoint(sanitizedEndpoint, universe)) {
         this.apiEndpoint = sanitizedEndpoint;
 
-        const hostname = new URL(this.apiEndpoint).hostname;
-        const normalizedUniverseHost = universe.toLowerCase();
+        if (!hasBlankUniverse) {
+          let hostname = '';
+          try {
+            hostname = new URL(this.apiEndpoint).hostname;
+          } catch {
+            // Treat unparseable custom endpoints as non-universe domains.
+          }
+          const normalizedUniverseHost = universe.toLowerCase();
 
-        // check if it is a domain of the configured universe
-        const isDomain = hostname === normalizedUniverseHost;
+          // check if it is a domain of the configured universe
+          const isDomain = hostname === normalizedUniverseHost;
 
-        // check if it is a subdomain of the configured universe
-        const isSubDomainOfUniverse = hostname.endsWith(
-          `.${normalizedUniverseHost}`,
-        );
+          // check if it is a subdomain of the configured universe
+          const isSubDomainOfUniverse = hostname.endsWith(
+            `.${normalizedUniverseHost}`,
+          );
 
-        if (!isDomain && !isSubDomainOfUniverse) {
-          // a custom, non-universe domain,
-          // use gaxios only if useAuthWithCustomEndpoint is not true
-          if (cfg.useAuthWithCustomEndpoint !== true) {
-            useUnauthenticatedCustomEndpoint = true;
+          if (!isDomain && !isSubDomainOfUniverse) {
+            // a custom, non-universe domain,
+            // use gaxios only if useAuthWithCustomEndpoint is not true
+            if (cfg.useAuthWithCustomEndpoint !== true) {
+              useUnauthenticatedCustomEndpoint = true;
+            }
           }
         }
       }
@@ -448,10 +455,6 @@ export class Upload extends Writable {
             configuredUniverse,
           ),
         );
-    this.showCustomEndpointHint =
-      cfg.showCustomEndpointHint !== undefined
-        ? cfg.showCustomEndpointHint
-        : Boolean(!configuredUniverse && hasCustomApiEndpoint);
 
     this.baseURI = `${this.apiEndpoint}/upload/storage/v1/b`;
     this.bucket = cfg.bucket;
@@ -949,33 +952,26 @@ export class Upload extends Writable {
     if (this.origin) {
       this.#setHeader(reqOpts.headers, 'Origin', this.origin);
     }
-    const uri = await AsyncRetry(
-      async (bail: (err: Error) => void) => {
-        try {
-          const res = await this.makeRequest(reqOpts);
-          // We have successfully got a URI we can now create a new invocation id
-          this.currentInvocationId.uri = crypto.randomUUID();
-          const respHeaders = new Headers(res.headers);
-          return respHeaders.get('location');
-        } catch (err) {
-          const e = err as GaxiosError;
-          if (
-            this.retryOptions.maxRetries! > 0 &&
-            this.retryOptions.retryableErrorFn!(e)
-          ) {
-            throw e;
-          } else {
-            return bail(e);
-          }
+    const asyncRetryOptions = buildAsyncRetryOptions(this.retryOptions);
+    const uri = await AsyncRetry(async (bail: (err: Error) => void) => {
+      try {
+        const res = await this.makeRequest(reqOpts);
+        // We have successfully got a URI we can now create a new invocation id
+        this.currentInvocationId.uri = crypto.randomUUID();
+        const respHeaders = new Headers(res.headers);
+        return respHeaders.get('location');
+      } catch (err) {
+        const e = err as GaxiosError;
+        if (
+          (asyncRetryOptions.retries ?? 0) > 0 &&
+          this.retryOptions.retryableErrorFn!(e)
+        ) {
+          throw e;
+        } else {
+          return bail(e);
         }
-      },
-      {
-        retries: this.retryOptions.maxRetries,
-        factor: this.retryOptions.retryDelayMultiplier,
-        maxTimeout: this.retryOptions.maxRetryDelay! * 1000, //convert to milliseconds
-        maxRetryTime: this.retryOptions.totalTimeout! * 1000, //convert to milliseconds
-      },
-    );
+      }
+    }, asyncRetryOptions);
 
     this.uri = uri!;
     this.offset = 0;
@@ -1174,7 +1170,7 @@ export class Upload extends Writable {
   // the response body.
   private async responseHandler(resp: GaxiosResponse) {
     if (resp.data.error) {
-      this.destroy(resp.data.error);
+      this.destroy(augmentError(resp.data.error));
       return;
     }
 
@@ -1233,7 +1229,7 @@ export class Upload extends Writable {
         err.errors = [resp?.data];
       }
 
-      this.destroy(err);
+      this.destroy(augmentError(err));
     } else if (this.isSuccessfulResponse(resp.status)) {
       const serverCrc32c = resp.data.crc32c;
       const serverMd5 = resp.data.md5Hash;
@@ -1321,11 +1317,18 @@ export class Upload extends Writable {
         throw e;
       }
 
-      const retryDelay = this.getRetryDelay();
-
-      if (retryDelay <= 0) {
+      const maxRetries = buildAsyncRetryOptions(this.retryOptions).retries ?? 0;
+      if (this.numRetries >= maxRetries) {
         throw e;
       }
+
+      const retryDelay = this.getRetryDelay();
+
+      if (retryDelay < 0) {
+        throw e;
+      }
+
+      this.numRetries++;
 
       await new Promise(resolve => setTimeout(resolve, retryDelay));
 
@@ -1409,16 +1412,22 @@ export class Upload extends Writable {
       }
     }
 
-    await assertUniverseDomain(this.authClient, this.universeDomain, {
-      showCustomEndpointHint: this.showCustomEndpointHint,
-    });
-    const res = await this.authClient.request<{error?: object}>(
-      combinedReqOpts,
-    );
-    if (res.data && res.data.error) {
-      throw res.data.error;
+    if (combinedReqOpts.url) {
+      assertNoDotPathSegments(combinedReqOpts.url.toString());
     }
-    return res;
+
+    await assertUniverseDomain(this.authClient, this.universeDomain);
+    try {
+      const res = await this.authClient.request<{error?: object}>(
+        combinedReqOpts,
+      );
+      if (res.data && res.data.error) {
+        throw res.data.error;
+      }
+      return res;
+    } catch (e) {
+      throw augmentError(e);
+    }
   }
 
   private async makeRequestStream(reqOpts: GaxiosOptions) {
@@ -1455,27 +1464,37 @@ export class Upload extends Writable {
       }
     }
 
-    await assertUniverseDomain(this.authClient, this.universeDomain, {
-      showCustomEndpointHint: this.showCustomEndpointHint,
-    });
-    const res = await this.authClient.request(combinedReqOpts);
-    const successfulRequest = await this.onResponse(res);
-    this.removeListener('error', errorCallback);
+    try {
+      if (combinedReqOpts.url) {
+        assertNoDotPathSegments(combinedReqOpts.url.toString());
+      }
 
-    return successfulRequest ? res : null;
+      await assertUniverseDomain(this.authClient, this.universeDomain);
+      let res: GaxiosResponse;
+      try {
+        res = await this.authClient.request(combinedReqOpts);
+      } catch (e) {
+        throw augmentError(e);
+      }
+      const successfulRequest = await this.onResponse(res, combinedReqOpts);
+
+      return successfulRequest ? res : null;
+    } finally {
+      this.removeListener('error', errorCallback);
+    }
   }
 
   /**
    * @return {bool} is the request good?
    */
-  private onResponse(resp: GaxiosResponse) {
+  private onResponse(resp: GaxiosResponse, reqOpts?: GaxiosOptions) {
     if (
       resp.status !== 200 &&
       this.retryOptions.retryableErrorFn!({
         code: resp.status.toString(),
         message: resp.statusText,
         name: resp.statusText,
-        config: resp.config,
+        config: (resp.config || reqOpts) as GaxiosOptionsPrepared,
         response: resp,
       } as GaxiosError)
     ) {
@@ -1502,7 +1521,7 @@ export class Upload extends Writable {
       } else {
         const retryDelay = this.getRetryDelay();
 
-        if (retryDelay <= 0) {
+        if (retryDelay < 0) {
           this.destroy(
             buildRetryError('Retry total time limit exceeded', resp),
           );
@@ -1544,7 +1563,13 @@ export class Upload extends Writable {
     const maxAllowableDelayMs =
       this.retryOptions.totalTimeout! * 1000 -
       (Date.now() - this.timeOfFirstRequest);
-    const maxRetryDelayMs = this.retryOptions.maxRetryDelay! * 1000;
+    if (maxAllowableDelayMs <= 0) {
+      return -1;
+    }
+    const maxRetryDelayMs = Math.max(
+      0,
+      this.retryOptions.maxRetryDelay! * 1000,
+    );
 
     return Math.min(waitTime, maxRetryDelayMs, maxAllowableDelayMs);
   }

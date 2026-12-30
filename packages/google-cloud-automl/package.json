@@ -1,7 +1,7 @@
 {
   "name": "@google-cloud/automl",
   "description": "Cloud AutoML API client for Node.js",
-  "version": "6.3.0",
+  "version": "6.3.1",
   "license": "Apache-2.0",
   "author": "Google LLC",
   "engines": {
@@ -45,7 +45,7 @@
     "precompile": "gts clean"
   },
   "dependencies": {
-    "google-gax": "^6.0.0"
+    "google-gax": "^6.18.1"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",

@@ -26,15 +26,23 @@ import {
   PassThroughClient,
 } from 'google-auth-library';
 import {
+  assertNoDotPathSegments,
   assertUniverseDomain,
+  augmentError,
   buildGoogleAuthOptions,
+  encodeObjectName,
+  encodePathSegment,
   isCustomEndpoint,
+  normalizeObjectName,
   normalizeUniverseDomain,
   resolveConfiguredUniverseDomain,
   sanitizeEndpoint,
   assertUniverseDomainIfKnown,
+  setErrorProperty,
   signBlob,
 } from '../src/util.js';
+import {BucketExceptionMessages} from '../src/bucket.js';
+import {FileExceptionMessages} from '../src/file.js';
 
 const utilPath = require.resolve('../src/util.js');
 
@@ -253,7 +261,21 @@ describe('universe domain', () => {
   const OTHER_UNIVERSE = 'example-universe.test';
   const MISMATCH =
     /does not match the universe domain found in the credentials/;
+  const BLANK_UNIVERSE_ERROR =
+    /The configured universe domain cannot be empty or whitespace-only\./;
+  function mismatchMessage(configured: string, found: string): string {
+    return (
+      `The configured universe domain (${configured}) does not match the universe domain found in the credentials (${found}). ` +
+      "If you haven't configured the universe domain explicitly, googleapis.com is the default."
+    );
+  }
   let sandbox: sinon.SinonSandbox;
+
+  function expectUniverseMismatch(expectedUniverse: string) {
+    return {
+      message: mismatchMessage(expectedUniverse, DEFAULT_UNIVERSE),
+    };
+  }
 
   function serviceAccount(universeDomain?: string): JWTInput {
     return {
@@ -297,10 +319,8 @@ describe('universe domain', () => {
         (err: Error) => {
           assert.strictEqual(
             err.message,
-            `The configured universe domain (${DEFAULT_UNIVERSE}) does not match the universe domain found in the credentials (${OTHER_UNIVERSE}). ` +
-              "If you haven't configured the universe domain explicitly, googleapis.com is the default.",
+            mismatchMessage(DEFAULT_UNIVERSE, OTHER_UNIVERSE),
           );
-          assert.strictEqual(err.message.includes('apiEndpoint'), false);
           return true;
         },
       );
@@ -309,36 +329,11 @@ describe('universe domain', () => {
           authFor(serviceAccount(DEFAULT_UNIVERSE)),
           OTHER_UNIVERSE,
         ),
-        MISMATCH,
-      );
-    });
-
-    it('should include custom-endpoint guidance hint only when showCustomEndpointHint is true', async () => {
-      await assert.rejects(
-        assertUniverseDomain(
-          authFor(serviceAccount(OTHER_UNIVERSE)),
-          DEFAULT_UNIVERSE,
-          {showCustomEndpointHint: true},
-        ),
         (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(
+          assert.strictEqual(
             err.message,
-            /Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint\./,
+            mismatchMessage(OTHER_UNIVERSE, DEFAULT_UNIVERSE),
           );
-          return true;
-        },
-      );
-
-      await assert.rejects(
-        assertUniverseDomain(
-          authFor(serviceAccount(OTHER_UNIVERSE)),
-          DEFAULT_UNIVERSE,
-          {showCustomEndpointHint: false},
-        ),
-        (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.strictEqual(err.message.includes('apiEndpoint'), false);
           return true;
         },
       );
@@ -396,13 +391,16 @@ describe('universe domain', () => {
       );
     });
 
-    it('should use the universe domain of the client, not the one given to its auth object', async () => {
+    it('should reject when universeDomain on the auth object conflicts with its auth client', async () => {
       const auth = new GoogleAuth({
         authClient: new OAuth2Client(),
         universeDomain: OTHER_UNIVERSE,
       });
 
-      await assertUniverseDomain(auth, DEFAULT_UNIVERSE);
+      await assert.rejects(
+        assertUniverseDomain(auth, DEFAULT_UNIVERSE),
+        MISMATCH,
+      );
       await assert.rejects(
         assertUniverseDomain(auth, OTHER_UNIVERSE),
         MISMATCH,
@@ -506,8 +504,10 @@ describe('universe domain', () => {
         await assert.rejects(
           assertUniverseDomain(auth, DEFAULT_UNIVERSE),
           (err: Error) => {
-            assert.match(err.message, MISMATCH);
-            assert.match(err.message, new RegExp(`\\(${OTHER_UNIVERSE}\\)`));
+            assert.strictEqual(
+              err.message,
+              mismatchMessage(DEFAULT_UNIVERSE, OTHER_UNIVERSE),
+            );
             return true;
           },
         );
@@ -593,10 +593,9 @@ describe('universe domain', () => {
           await assert.rejects(
             assertUniverseDomain(auth, mismatchedUniverse),
             (err: Error) => {
-              assert.match(err.message, MISMATCH);
               assert.strictEqual(
-                err.message.includes(`(${matchingUniverse})`),
-                true,
+                err.message,
+                mismatchMessage(mismatchedUniverse, matchingUniverse),
               );
               return true;
             },
@@ -623,6 +622,26 @@ describe('universe domain', () => {
         assert.strictEqual(metadataUniverse.called, false);
       });
 
+      it('should reject internal clientOptions universeDomain vs universe_domain conflict for Compute credentials', async () => {
+        const conflictingAuth = new GoogleAuth({
+          authClient: new Compute(),
+          clientOptions: {
+            universeDomain: 'a.test',
+            universe_domain: 'b.test',
+          },
+        });
+        await assert.rejects(
+          assertUniverseDomain(conflictingAuth, 'b.test'),
+          MISMATCH,
+        );
+        await assert.rejects(
+          assertUniverseDomain(conflictingAuth, 'a.test'),
+          MISMATCH,
+        );
+        assert.strictEqual(lookup.called, false);
+        assert.strictEqual(metadataUniverse.called, false);
+      });
+
       it('should ignore non-string values in googleAuth.clientOptions for Compute credentials', async () => {
         const nonStringClientOptionsAuth = {
           clientOptions: {universeDomain: null, universe_domain: 123},
@@ -633,7 +652,7 @@ describe('universe domain', () => {
         assert.strictEqual(metadataUniverse.called, false);
       });
 
-      it('should recognise credentials of a VM created by another copy of the auth library', async () => {
+      it('should recognize credentials of a VM created by another copy of the auth library', async () => {
         // Has the name of the class, without being an instance of it.
         const defaultClient = new (class Compute {
           universeDomain = DEFAULT_UNIVERSE;
@@ -742,6 +761,26 @@ describe('universe domain', () => {
           assert.strictEqual(metadataUniverse.called, false);
         });
       }
+
+      it('should reject empty or whitespace-only target universe domain for default Compute credentials without querying the metadata server', async () => {
+        await assert.rejects(
+          assertUniverseDomain(new GoogleAuth({authClient: new Compute()}), ''),
+          BLANK_UNIVERSE_ERROR,
+        );
+        await assert.rejects(
+          assertUniverseDomain(
+            new GoogleAuth({authClient: new Compute()}),
+            '   ',
+          ),
+          BLANK_UNIVERSE_ERROR,
+        );
+        await assert.rejects(
+          assertUniverseDomain(new Compute(), '\t'),
+          BLANK_UNIVERSE_ERROR,
+        );
+        assert.strictEqual(lookup.called, false);
+        assert.strictEqual(metadataUniverse.called, false);
+      });
     });
 
     it('should reject credentials reporting empty, whitespace-only, or padded universe domains', async () => {
@@ -779,6 +818,170 @@ describe('universe domain', () => {
         MISMATCH,
       );
     });
+
+    const clientOptionsMismatchCases: Array<
+      [string, () => GoogleAuth, string, string]
+    > = [
+      [
+        'mismatched clientOptions.universeDomain',
+        () =>
+          new GoogleAuth({
+            credentials: serviceAccount('a.test'),
+            clientOptions: {universeDomain: 'b.test'},
+          }),
+        'a.test',
+        'b.test',
+      ],
+      [
+        'mismatched clientOptions.universe_domain',
+        () =>
+          new GoogleAuth({
+            credentials: serviceAccount('a.test'),
+            clientOptions: {universe_domain: 'b.test'},
+          }),
+        'a.test',
+        'b.test',
+      ],
+      [
+        'conflicting clientOptions universeDomain vs universe_domain (matching universe_domain)',
+        () =>
+          new GoogleAuth({
+            credentials: serviceAccount('b.test'),
+            clientOptions: {
+              universeDomain: 'a.test',
+              universe_domain: 'b.test',
+            },
+          }),
+        'b.test',
+        'a.test',
+      ],
+      [
+        'conflicting clientOptions universeDomain vs universe_domain (matching universeDomain)',
+        () =>
+          new GoogleAuth({
+            credentials: serviceAccount('a.test'),
+            clientOptions: {
+              universeDomain: 'a.test',
+              universe_domain: 'b.test',
+            },
+          }),
+        'a.test',
+        'b.test',
+      ],
+      [
+        'empty clientOptions.universeDomain',
+        () =>
+          new GoogleAuth({
+            credentials: serviceAccount('a.test'),
+            clientOptions: {universeDomain: ''},
+          }),
+        'a.test',
+        '',
+      ],
+      [
+        'empty clientOptions.universe_domain',
+        () =>
+          new GoogleAuth({
+            credentials: serviceAccount('a.test'),
+            clientOptions: {universe_domain: ''},
+          }),
+        'a.test',
+        '',
+      ],
+      [
+        'API-key client with conflicting clientOptions.universeDomain',
+        () =>
+          new GoogleAuth({
+            projectId: 'test-project',
+            apiKey: 'test-api-key',
+            clientOptions: {universeDomain: 'b.test'},
+          }),
+        'a.test',
+        'b.test',
+      ],
+      [
+        'API-key client with conflicting clientOptions universeDomain vs universe_domain',
+        () =>
+          new GoogleAuth({
+            projectId: 'test-project',
+            apiKey: 'test-api-key',
+            clientOptions: {
+              universeDomain: 'a.test',
+              universe_domain: 'b.test',
+            },
+          }),
+        'b.test',
+        'a.test',
+      ],
+    ];
+
+    for (const [
+      label,
+      createAuth,
+      target,
+      expectedFound,
+    ] of clientOptionsMismatchCases) {
+      it(`should reject ${label}`, async () => {
+        await assert.rejects(
+          assertUniverseDomain(createAuth(), target),
+          (err: Error) => {
+            assert.strictEqual(
+              err.message,
+              mismatchMessage(target, expectedFound),
+            );
+            return true;
+          },
+        );
+      });
+    }
+
+    it('should reject default credentials when target universe domain is empty or whitespace-only', async () => {
+      await assert.rejects(
+        assertUniverseDomain(authFor(serviceAccount()), ''),
+        expectUniverseMismatch(''),
+      );
+      await assert.rejects(
+        assertUniverseDomain(authFor(serviceAccount()), '   '),
+        expectUniverseMismatch('   '),
+      );
+    });
+
+    it('should reject when both target and credential universe domain are empty or whitespace-only', async () => {
+      await assert.rejects(
+        assertUniverseDomain(new OAuth2Client({universeDomain: ''}), ''),
+        BLANK_UNIVERSE_ERROR,
+      );
+      await assert.rejects(
+        assertUniverseDomain(new OAuth2Client({universeDomain: '   '}), '   '),
+        BLANK_UNIVERSE_ERROR,
+      );
+    });
+
+    it('should allow blank universe domain when auth is undefined or reports no universe domain', async () => {
+      assert.strictEqual(await assertUniverseDomain(undefined, ''), '');
+      assert.strictEqual(await assertUniverseDomain(undefined, '   '), '   ');
+
+      const authWithNoUniverse = new GoogleAuth();
+      sandbox
+        .stub(authWithNoUniverse, 'getClient')
+        .resolves({universeDomain: undefined} as never);
+      assert.strictEqual(
+        await assertUniverseDomain(authWithNoUniverse, ''),
+        '',
+      );
+      assert.strictEqual(
+        await assertUniverseDomain(authWithNoUniverse, '   '),
+        '   ',
+      );
+      assert.strictEqual(
+        await assertUniverseDomain({universeDomain: undefined}, ''),
+        '',
+      );
+      assert.strictEqual(
+        await assertUniverseDomain({universeDomain: undefined}, '   '),
+        '   ',
+      );
+    });
   });
 
   describe('assertUniverseDomainIfKnown', () => {
@@ -789,29 +992,50 @@ describe('universe domain', () => {
           DEFAULT_UNIVERSE,
         ),
         (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.strictEqual(err.message.includes('apiEndpoint'), false);
+          assert.strictEqual(
+            err.message,
+            mismatchMessage(DEFAULT_UNIVERSE, OTHER_UNIVERSE),
+          );
           return true;
         },
       );
     });
 
-    it('should include custom-endpoint guidance hint when showCustomEndpointHint is true', async () => {
+    it('should rethrow when both target and credential universe domain are empty or whitespace-only', async () => {
+      await assert.rejects(
+        assertUniverseDomainIfKnown(new OAuth2Client({universeDomain: ''}), ''),
+        BLANK_UNIVERSE_ERROR,
+      );
       await assert.rejects(
         assertUniverseDomainIfKnown(
-          authFor(serviceAccount(OTHER_UNIVERSE)),
-          DEFAULT_UNIVERSE,
-          {showCustomEndpointHint: true},
+          new OAuth2Client({universeDomain: '   '}),
+          '   ',
         ),
-        (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(
-            err.message,
-            /Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint\./,
-          );
-          return true;
-        },
+        BLANK_UNIVERSE_ERROR,
       );
+    });
+
+    it('should rethrow empty or whitespace-only target universe domain for default Compute credentials', async () => {
+      const lookup = sandbox
+        .stub(GoogleAuth.prototype, 'getUniverseDomainFromMetadataServer')
+        .rejects(new Error('unexpected metadata server call'));
+      const metadataUniverse = sandbox
+        .stub(gcpMetadata, 'universe')
+        .rejects(new Error('unexpected metadata server call'));
+
+      await assert.rejects(
+        assertUniverseDomainIfKnown(
+          new GoogleAuth({authClient: new Compute()}),
+          '',
+        ),
+        BLANK_UNIVERSE_ERROR,
+      );
+      await assert.rejects(
+        assertUniverseDomainIfKnown(new Compute(), '   '),
+        BLANK_UNIVERSE_ERROR,
+      );
+      assert.strictEqual(lookup.called, false);
+      assert.strictEqual(metadataUniverse.called, false);
     });
 
     it('should accept an auth object that finds no credentials', async () => {
@@ -921,36 +1145,59 @@ describe('universe domain', () => {
       await assert.rejects(
         signBlob(auth, DEFAULT_UNIVERSE, 'data'),
         (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.strictEqual(err.message.includes('apiEndpoint'), false);
-          return true;
-        },
-      );
-      await assert.rejects(
-        signBlob(auth, DEFAULT_UNIVERSE, 'data', undefined, {
-          showCustomEndpointHint: true,
-        }),
-        (err: Error) => {
-          assert.match(err.message, MISMATCH);
-          assert.match(
+          assert.strictEqual(
             err.message,
-            /Setting apiEndpoint does not configure the universe domain; also set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN alongside apiEndpoint\./,
+            mismatchMessage(DEFAULT_UNIVERSE, OTHER_UNIVERSE),
           );
           return true;
         },
       );
       assert.strictEqual(sign.called, false);
     });
+
+    it('should reject empty or whitespace-only universe domain without a custom signing endpoint', async () => {
+      const sign = sandbox.stub().resolves('signature');
+      await assert.rejects(signBlob({sign}, '', 'data'), BLANK_UNIVERSE_ERROR);
+      await assert.rejects(
+        signBlob({sign}, '   ', 'data'),
+        BLANK_UNIVERSE_ERROR,
+      );
+      assert.strictEqual(sign.called, false);
+    });
+
+    it('should sign with a custom signing endpoint when universe domain is blank and auth reports no universe domain', async () => {
+      const sign = sandbox.stub().resolves('signature');
+      assert.strictEqual(
+        await signBlob({sign}, '', 'data', 'https://my-endpoint.com'),
+        'signature',
+      );
+      assert.strictEqual(
+        await signBlob({sign}, ' ', 'data', 'https://my-endpoint.com'),
+        'signature',
+      );
+      assert.strictEqual(sign.callCount, 2);
+      assert.deepStrictEqual(sign.firstCall.args, [
+        'data',
+        'https://my-endpoint.com',
+      ]);
+      assert.deepStrictEqual(sign.secondCall.args, [
+        'data',
+        'https://my-endpoint.com',
+      ]);
+    });
   });
 
   describe('normalizeUniverseDomain', () => {
-    it('should trim non-empty strings and return undefined for empty or non-string values', () => {
+    it('should trim non-whitespace strings, preserve empty and whitespace-only strings, and return undefined for non-string values', () => {
       assert.strictEqual(
         normalizeUniverseDomain(` ${OTHER_UNIVERSE} `),
         OTHER_UNIVERSE,
       );
-      assert.strictEqual(normalizeUniverseDomain(''), undefined);
-      assert.strictEqual(normalizeUniverseDomain('   '), undefined);
+      assert.strictEqual(normalizeUniverseDomain(''), '');
+      assert.strictEqual(normalizeUniverseDomain('   '), '   ');
+      assert.strictEqual(normalizeUniverseDomain('\t'), '\t');
+      assert.strictEqual(normalizeUniverseDomain('\n'), '\n');
+      assert.strictEqual(normalizeUniverseDomain('\u00A0'), '\u00A0');
       assert.strictEqual(normalizeUniverseDomain(undefined), undefined);
       assert.strictEqual(normalizeUniverseDomain(null), undefined);
     });
@@ -976,7 +1223,7 @@ describe('universe domain', () => {
       assert.strictEqual(resolveConfiguredUniverseDomain(), undefined);
     });
 
-    it('should resolve explicit universeDomain option and trim whitespace', () => {
+    it('should resolve explicit universeDomain option and trim surrounding whitespace on non-empty values', () => {
       assert.strictEqual(
         resolveConfiguredUniverseDomain(` ${OTHER_UNIVERSE} `),
         OTHER_UNIVERSE,
@@ -988,12 +1235,16 @@ describe('universe domain', () => {
       assert.strictEqual(resolveConfiguredUniverseDomain(), OTHER_UNIVERSE);
     });
 
-    it('should fall through when GOOGLE_CLOUD_UNIVERSE_DOMAIN is empty or whitespace', () => {
+    it('should fall through when GOOGLE_CLOUD_UNIVERSE_DOMAIN is empty', () => {
       process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '';
       assert.strictEqual(resolveConfiguredUniverseDomain(), undefined);
+    });
 
+    it('should preserve whitespace-only GOOGLE_CLOUD_UNIVERSE_DOMAIN values instead of treating them as unset', () => {
       process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '   ';
-      assert.strictEqual(resolveConfiguredUniverseDomain(), undefined);
+      assert.strictEqual(resolveConfiguredUniverseDomain(), '   ');
+      process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = '\t';
+      assert.strictEqual(resolveConfiguredUniverseDomain(), '\t');
     });
 
     it('should prioritize explicit universeDomain over GOOGLE_CLOUD_UNIVERSE_DOMAIN', () => {
@@ -1004,12 +1255,11 @@ describe('universe domain', () => {
       );
     });
 
-    it('should fall through from whitespace-only option to GOOGLE_CLOUD_UNIVERSE_DOMAIN', () => {
+    it('should preserve explicit empty and whitespace-only universeDomain options instead of falling through to GOOGLE_CLOUD_UNIVERSE_DOMAIN', () => {
       process.env.GOOGLE_CLOUD_UNIVERSE_DOMAIN = OTHER_UNIVERSE;
-      assert.strictEqual(
-        resolveConfiguredUniverseDomain('   '),
-        OTHER_UNIVERSE,
-      );
+      assert.strictEqual(resolveConfiguredUniverseDomain(''), '');
+      assert.strictEqual(resolveConfiguredUniverseDomain('   '), '   ');
+      assert.strictEqual(resolveConfiguredUniverseDomain('\t'), '\t');
     });
   });
 
@@ -1113,6 +1363,30 @@ describe('universe domain', () => {
       assert.strictEqual(
         isCustomEndpoint(`https://storage.${OTHER_UNIVERSE}`, DEFAULT_UNIVERSE),
         true,
+      );
+      assert.strictEqual(
+        isCustomEndpoint('https://storage.googleapis.com', '   '),
+        true,
+      );
+      assert.strictEqual(
+        isCustomEndpoint('https://storage.googleapis.com', ''),
+        true,
+      );
+      assert.strictEqual(isCustomEndpoint('https://storage.   ', '   '), false);
+      assert.strictEqual(isCustomEndpoint('https://storage.\t', '\t'), false);
+      assert.strictEqual(isCustomEndpoint('https://storage.', ''), false);
+      assert.strictEqual(isCustomEndpoint('https://storage.   ', ''), true);
+      assert.strictEqual(isCustomEndpoint('https://storage.', '   '), true);
+      assert.strictEqual(
+        isCustomEndpoint(
+          'https://storage.my\tuniverse.test',
+          'my\tuniverse.test',
+        ),
+        false,
+      );
+      assert.strictEqual(
+        isCustomEndpoint('HTTPS://STORAGE.BAD HOST', 'BAD HOST'),
+        false,
       );
     });
   });
@@ -1291,7 +1565,7 @@ describe('universe domain', () => {
       );
     });
 
-    it('should skip clientOptions universe conflict check and strip universe keys when authClient is provided while still cloning clientOptions', () => {
+    it('should strip clientOptions universe keys when authClient is provided while still cloning clientOptions', () => {
       const frozen = Object.freeze({
         quotaProjectId: 'my-proj',
         universeDomain: OTHER_UNIVERSE,
@@ -1313,11 +1587,11 @@ describe('universe domain', () => {
       assert.strictEqual(frozen.universe_domain, OTHER_UNIVERSE);
     });
 
-    it('should delete whitespace-only clientOptions universe keys from the clone', () => {
+    it('should delete non-string clientOptions universe keys from the clone', () => {
       const callerClientOptions = {
         quotaProjectId: 'my-proj',
-        universeDomain: '   ',
-        universe_domain: '',
+        universeDomain: undefined,
+        universe_domain: null as unknown as string,
       };
       const result = buildGoogleAuthOptions(
         {clientOptions: callerClientOptions},
@@ -1328,100 +1602,763 @@ describe('universe domain', () => {
       assert.strictEqual('universeDomain' in result.clientOptions!, false);
       assert.strictEqual('universe_domain' in result.clientOptions!, false);
       assert.deepStrictEqual(result.clientOptions, {quotaProjectId: 'my-proj'});
-      assert.strictEqual(callerClientOptions.universeDomain, '   ');
-      assert.strictEqual(callerClientOptions.universe_domain, '');
+      assert.strictEqual('universeDomain' in callerClientOptions, true);
+      assert.strictEqual(callerClientOptions.universe_domain, null);
     });
 
-    it('should delete blank clientOptions.universe_domain so it cannot shadow a valid clientOptions.universeDomain', () => {
-      const result = buildGoogleAuthOptions(
-        {
-          clientOptions: {
-            universeDomain: OTHER_UNIVERSE,
-            universe_domain: '   ',
+    it('should forward empty or whitespace-only clientOptions universe keys without throwing and fail closed at request time', async () => {
+      const cases: Array<
+        [Record<string, string>, string | undefined, string, string]
+      > = [
+        [{universeDomain: ''}, undefined, DEFAULT_UNIVERSE, ''],
+        [{universeDomain: '   '}, undefined, DEFAULT_UNIVERSE, '   '],
+        [
+          {universeDomain: OTHER_UNIVERSE, universe_domain: ''},
+          OTHER_UNIVERSE,
+          OTHER_UNIVERSE,
+          '',
+        ],
+        [
+          {universeDomain: OTHER_UNIVERSE, universe_domain: '   '},
+          OTHER_UNIVERSE,
+          OTHER_UNIVERSE,
+          '   ',
+        ],
+      ];
+
+      for (const [clientOptions, configured, target, expectedFound] of cases) {
+        const result = buildGoogleAuthOptions(
+          {credentials: serviceAccount(target), clientOptions},
+          configured,
+        );
+        assert.strictEqual('universeDomain' in result, false);
+        assert.deepStrictEqual(result.clientOptions, clientOptions);
+        await assert.rejects(
+          assertUniverseDomain(new GoogleAuth(result), target),
+          {
+            message: mismatchMessage(target, expectedFound),
           },
-        },
-        OTHER_UNIVERSE,
+        );
+      }
+    });
+
+    it('should forward conflicting clientOptions.universeDomain when configuredUniverse is explicit empty or whitespace-only and fail closed at request time', async () => {
+      for (const configured of ['', '   ']) {
+        const result = buildGoogleAuthOptions(
+          {
+            credentials: serviceAccount(),
+            clientOptions: {universeDomain: DEFAULT_UNIVERSE},
+          },
+          configured,
+        );
+        assert.strictEqual('universeDomain' in result, false);
+        assert.deepStrictEqual(result.clientOptions, {
+          universeDomain: DEFAULT_UNIVERSE,
+        });
+        await assert.rejects(
+          assertUniverseDomain(new GoogleAuth(result), configured),
+          expectUniverseMismatch(configured),
+        );
+      }
+    });
+
+    it('should forward matching empty or whitespace-only clientOptions universe keys and fail closed for apiKey clients', async () => {
+      const assertForwardedBlankApiKey = async (configured: string) => {
+        const result = buildGoogleAuthOptions(
+          {
+            apiKey: 'test-api-key',
+            projectId: 'my-proj',
+            clientOptions: {
+              quotaProjectId: 'my-proj',
+              universeDomain: configured,
+              universe_domain: configured,
+            },
+          },
+          configured,
+        );
+        assert.strictEqual('universeDomain' in result, false);
+        assert.deepStrictEqual(result.clientOptions, {
+          quotaProjectId: 'my-proj',
+          universeDomain: configured,
+          universe_domain: configured,
+        });
+        await assert.rejects(
+          assertUniverseDomain(new GoogleAuth(result), configured),
+          BLANK_UNIVERSE_ERROR,
+        );
+      };
+      await assertForwardedBlankApiKey('');
+      await assertForwardedBlankApiKey('   ');
+    });
+
+    it('should forward conflicting clientOptions.universeDomain without throwing when defaulting to googleapis.com', () => {
+      const result = buildGoogleAuthOptions(
+        {clientOptions: {universeDomain: OTHER_UNIVERSE}},
+        undefined,
       );
 
+      assert.strictEqual('universeDomain' in result, false);
       assert.strictEqual(
         (result.clientOptions as {universeDomain?: string}).universeDomain,
         OTHER_UNIVERSE,
       );
-      assert.strictEqual('universe_domain' in result.clientOptions!, false);
     });
 
-    it('should reject conflicting clientOptions.universeDomain when defaulting to googleapis.com', () => {
+    it('should forward conflicting clientOptions.universeDomain without throwing when universeDomain is configured', () => {
+      const result = buildGoogleAuthOptions(
+        {clientOptions: {universeDomain: ' another.test '}},
+        OTHER_UNIVERSE,
+      );
+
+      assert.strictEqual('universeDomain' in result, false);
+      assert.strictEqual(
+        (result.clientOptions as {universeDomain?: string}).universeDomain,
+        'another.test',
+      );
+    });
+
+    it('should forward conflicting clientOptions.universe_domain without throwing when defaulting to googleapis.com', () => {
+      const result = buildGoogleAuthOptions(
+        {clientOptions: {universe_domain: OTHER_UNIVERSE}},
+        undefined,
+      );
+
+      assert.strictEqual('universeDomain' in result, false);
+      assert.strictEqual(
+        (result.clientOptions as {universe_domain?: string}).universe_domain,
+        OTHER_UNIVERSE,
+      );
+    });
+
+    it('should forward conflicting clientOptions.universe_domain without throwing when universeDomain is configured', () => {
+      const result = buildGoogleAuthOptions(
+        {clientOptions: {universe_domain: ' another.test '}},
+        OTHER_UNIVERSE,
+      );
+
+      assert.strictEqual('universeDomain' in result, false);
+      assert.strictEqual(
+        (result.clientOptions as {universe_domain?: string}).universe_domain,
+        'another.test',
+      );
+    });
+
+    it('should forward internally conflicting clientOptions.universeDomain and clientOptions.universe_domain without throwing', () => {
+      const result = buildGoogleAuthOptions(
+        {
+          clientOptions: {
+            universeDomain: ' a.test ',
+            universe_domain: ' b.test ',
+          },
+        },
+        'b.test',
+      );
+
+      assert.strictEqual('universeDomain' in result, false);
+      assert.strictEqual(
+        (result.clientOptions as {universeDomain?: string}).universeDomain,
+        'a.test',
+      );
+      assert.strictEqual(
+        (result.clientOptions as {universe_domain?: string}).universe_domain,
+        'b.test',
+      );
+    });
+
+    it('should strip top-level universeDomain and forward conflicting clientOptions for API-key clients', async () => {
+      const result = buildGoogleAuthOptions(
+        {
+          projectId: 'test-project',
+          apiKey: 'test-api-key',
+          universeDomain: 'a.test',
+          clientOptions: {universeDomain: 'b.test'},
+        },
+        'a.test',
+      );
+
+      assert.strictEqual('universeDomain' in result, false);
+      assert.strictEqual(
+        (result.clientOptions as {universeDomain?: string}).universeDomain,
+        'b.test',
+      );
+      await assert.rejects(
+        assertUniverseDomain(new GoogleAuth(result), 'a.test'),
+        MISMATCH,
+      );
+    });
+  });
+});
+
+describe('setErrorProperty', () => {
+  it('should redefine a configurable read-only property in place via Object.defineProperty', () => {
+    const err = new Error('Original');
+    Object.defineProperty(err, 'code', {
+      value: 500,
+      writable: false,
+      enumerable: true,
+      configurable: true,
+    });
+
+    const result = setErrorProperty(err, 'code', 401);
+
+    assert.strictEqual(result, err);
+    assert.strictEqual((result as Error & {code?: number}).code, 401);
+    const desc = Object.getOwnPropertyDescriptor(result, 'code');
+    assert.strictEqual(desc?.writable, true);
+    assert.strictEqual(desc?.enumerable, true);
+    assert.strictEqual(desc?.configurable, true);
+  });
+
+  it('should fall back to Object.defineProperty when a no-op setter ignores assignment', () => {
+    const err = new Error('Original');
+    Object.defineProperty(err, 'message', {
+      get: () => 'Immutable getter value',
+      set: () => {},
+      enumerable: false,
+      configurable: true,
+    });
+
+    const result = setErrorProperty(err, 'message', 'Updated message', false);
+
+    assert.strictEqual(result, err);
+    assert.strictEqual(result.message, 'Updated message');
+    const desc = Object.getOwnPropertyDescriptor(result, 'message');
+    assert.strictEqual(desc?.value, 'Updated message');
+    assert.strictEqual(desc?.writable, true);
+    assert.strictEqual(desc?.enumerable, false);
+    assert.strictEqual(desc?.configurable, true);
+  });
+
+  it('should clone a frozen DOMException without throwing ERR_INVALID_THIS when reading name, message, or code', () => {
+    const domErr = Object.freeze(
+      new DOMException('The operation was aborted', 'AbortError'),
+    );
+    const originalStack = domErr.stack;
+
+    const withStatus = setErrorProperty(domErr, 'status', 401);
+    assert.notStrictEqual(withStatus, domErr);
+    assert.ok(withStatus instanceof DOMException);
+    assert.strictEqual(withStatus.name, 'AbortError');
+    assert.strictEqual(withStatus.message, 'The operation was aborted');
+    assert.strictEqual(withStatus.code, DOMException.ABORT_ERR);
+    assert.strictEqual(withStatus.stack, originalStack);
+    assert.strictEqual(
+      (withStatus as DOMException & {status?: number}).status,
+      401,
+    );
+    for (const prop of ['name', 'message', 'code'] as const) {
+      const protoDesc = Object.getOwnPropertyDescriptor(
+        DOMException.prototype,
+        prop,
+      );
+      assert.strictEqual(
+        Object.getOwnPropertyDescriptor(withStatus, prop)?.enumerable,
+        protoDesc?.enumerable ?? false,
+      );
+    }
+
+    const withCode = setErrorProperty(domErr, 'code', 499);
+    assert.notStrictEqual(withCode, domErr);
+    assert.ok(withCode instanceof DOMException);
+    assert.strictEqual(withCode.name, 'AbortError');
+    assert.strictEqual(withCode.message, 'The operation was aborted');
+    assert.strictEqual(withCode.code, 499);
+    assert.strictEqual(withCode.stack, originalStack);
+    for (const prop of ['name', 'message'] as const) {
+      const protoDesc = Object.getOwnPropertyDescriptor(
+        DOMException.prototype,
+        prop,
+      );
+      assert.strictEqual(
+        Object.getOwnPropertyDescriptor(withCode, prop)?.enumerable,
+        protoDesc?.enumerable ?? false,
+      );
+    }
+  });
+
+  it('should ignore throwing inherited getters and skip plain prototype data properties when cloning a frozen error', () => {
+    const proto = Object.create(Error.prototype);
+    Object.defineProperty(proto, 'code', {
+      get() {
+        throw new Error('inherited code getter failed');
+      },
+      enumerable: true,
+      configurable: true,
+    });
+    const err = Object.create(proto) as Error & {status?: number};
+    Object.defineProperty(err, 'message', {
+      value: 'Original',
+      writable: true,
+      enumerable: false,
+      configurable: true,
+    });
+    Object.freeze(err);
+
+    const result = setErrorProperty(err, 'status', 401);
+
+    assert.notStrictEqual(result, err);
+    assert.strictEqual(result.status, 401);
+    assert.strictEqual(result.message, 'Original');
+    assert.strictEqual(result.name, 'Error');
+    assert.strictEqual(
+      Object.prototype.hasOwnProperty.call(result, 'code'),
+      false,
+    );
+    assert.strictEqual(
+      Object.prototype.hasOwnProperty.call(result, 'name'),
+      false,
+    );
+  });
+
+  for (const testCase of [
+    {
+      label: 'writable non-enumerable code',
+      key: 'code',
+      initialValue: 500,
+      nextValue: 401,
+      writable: true,
+      enumerable: false,
+      defaultEnumerable: true,
+      frozen: false,
+    },
+    {
+      label: 'read-only non-enumerable code',
+      key: 'code',
+      initialValue: 500,
+      nextValue: 401,
+      writable: false,
+      enumerable: false,
+      defaultEnumerable: true,
+      frozen: false,
+    },
+    {
+      label: 'frozen non-enumerable code',
+      key: 'code',
+      initialValue: 500,
+      nextValue: 401,
+      writable: true,
+      enumerable: false,
+      defaultEnumerable: true,
+      frozen: true,
+    },
+    {
+      label: 'writable enumerable message',
+      key: 'message',
+      initialValue: 'Original',
+      nextValue: 'Updated',
+      writable: true,
+      enumerable: true,
+      defaultEnumerable: false,
+      frozen: false,
+    },
+    {
+      label: 'read-only enumerable message',
+      key: 'message',
+      initialValue: 'Original',
+      nextValue: 'Updated',
+      writable: false,
+      enumerable: true,
+      defaultEnumerable: false,
+      frozen: false,
+    },
+    {
+      label: 'frozen enumerable message',
+      key: 'message',
+      initialValue: 'Original',
+      nextValue: 'Updated',
+      writable: true,
+      enumerable: true,
+      defaultEnumerable: false,
+      frozen: true,
+    },
+  ]) {
+    it(`should preserve existing enumerable value opposite to default for ${testCase.label}`, () => {
+      const err = new Error('Original');
+      Object.defineProperty(err, testCase.key, {
+        value: testCase.initialValue,
+        writable: testCase.writable,
+        enumerable: testCase.enumerable,
+        configurable: true,
+      });
+      if (testCase.frozen) {
+        Object.freeze(err);
+      }
+
+      const result = setErrorProperty(
+        err,
+        testCase.key,
+        testCase.nextValue,
+        testCase.defaultEnumerable,
+      );
+
+      if (testCase.frozen) {
+        assert.notStrictEqual(result, err);
+      } else {
+        assert.strictEqual(result, err);
+      }
+      assert.strictEqual(
+        (result as unknown as Record<string, unknown>)[testCase.key],
+        testCase.nextValue,
+      );
+      assert.strictEqual(
+        Object.getOwnPropertyDescriptor(result, testCase.key)?.enumerable,
+        testCase.enumerable,
+      );
+    });
+  }
+});
+
+describe('augmentError', () => {
+  const cpuStarvationHint =
+    ' (Hint: This may be caused by severe CPU starvation or network throttling in constrained environments like Kubernetes.)';
+  const tokenExpirationHint =
+    ' (Hint: If this occurs intermittently under heavy load, check your container for CPU starvation which can cause tokens to expire in flight.)';
+
+  const createFetchError = (cause: unknown): TypeError & {cause?: unknown} =>
+    new (
+      TypeError as unknown as new (
+        message: string,
+        options?: {cause?: unknown},
+      ) => TypeError & {cause?: unknown}
+    )('fetch failed', {cause});
+
+  const createErrorWithCause = (
+    message: string,
+    cause: unknown,
+  ): Error & {cause?: unknown} =>
+    new (
+      Error as unknown as new (
+        message: string,
+        options?: {cause?: unknown},
+      ) => Error & {cause?: unknown}
+    )(message, {cause});
+
+  for (const tlsMessage of [
+    'Client network socket disconnected before secure TLS connection was established',
+    'TLS handshake timeout',
+    'TLS handshake timed out',
+  ]) {
+    it(`should append CPU starvation hint for TLS disconnect/timeout cause: "${tlsMessage}"`, () => {
+      const fetchError = createFetchError(new Error(tlsMessage));
+      const augmented = augmentError(fetchError);
+      assert.strictEqual(augmented.message, `fetch failed${cpuStarvationHint}`);
+    });
+  }
+
+  for (const unrelatedMessage of [
+    'TLS certificate verification failed',
+    'TLSv1 alert protocol version',
+    'TLS protocol error',
+    'TLS handshake failed: wrong version number',
+    'socket disconnected',
+    'connection timeout',
+    'request timed out',
+  ]) {
+    it(`should not append CPU starvation hint for non-matching cause: "${unrelatedMessage}"`, () => {
+      const fetchError = createFetchError(new Error(unrelatedMessage));
+      const augmented = augmentError(fetchError);
+      assert.strictEqual(augmented.message, 'fetch failed');
+    });
+  }
+
+  for (const primitiveOrNull of [null, undefined, 401, 'fetch failed']) {
+    it(`should return ${String(primitiveOrNull)} unchanged`, () => {
+      assert.strictEqual(augmentError(primitiveOrNull), primitiveOrNull);
+    });
+  }
+
+  it('should append 401 hint when error has a missing or non-string message', () => {
+    const missingMessageErr = {status: 401} as {
+      status: number;
+      message?: unknown;
+    };
+    const augmentedMissing = augmentError(missingMessageErr);
+    assert.strictEqual(augmentedMissing, missingMessageErr);
+    assert.strictEqual(augmentedMissing.message, tokenExpirationHint);
+
+    const nonStringMessageErr = {code: 401, message: 123} as {
+      code: number;
+      message?: unknown;
+    };
+    const augmentedNonString = augmentError(nonStringMessageErr);
+    assert.strictEqual(augmentedNonString, nonStringMessageErr);
+    assert.strictEqual(augmentedNonString.message, tokenExpirationHint);
+  });
+
+  for (const [label, createError] of [
+    [
+      "status: '401'",
+      () => Object.assign(new Error('Invalid Credentials'), {status: '401'}),
+    ],
+    [
+      "code: '401'",
+      () => Object.assign(new Error('Invalid Credentials'), {code: '401'}),
+    ],
+    [
+      'response.status: 401',
+      () =>
+        Object.assign(new Error('Invalid Credentials'), {
+          response: {status: 401},
+        }),
+    ],
+    [
+      "response.status: '401'",
+      () =>
+        Object.assign(new Error('Invalid Credentials'), {
+          response: {status: '401'},
+        }),
+    ],
+  ] as const) {
+    it(`should append 401 hint when error has ${label}`, () => {
+      const err = createError();
+      const augmented = augmentError(err);
+      assert.strictEqual(
+        augmented.message,
+        `Invalid Credentials${tokenExpirationHint}`,
+      );
+    });
+  }
+
+  it('should augment a frozen 401 DOMException without throwing ERR_INVALID_THIS', () => {
+    const domErr = Object.freeze(
+      Object.assign(new DOMException('Invalid Credentials', 'AbortError'), {
+        status: 401,
+      }),
+    );
+    const originalStack = domErr.stack;
+
+    const augmented = augmentError(domErr);
+
+    assert.notStrictEqual(augmented, domErr);
+    assert.ok(augmented instanceof DOMException);
+    assert.strictEqual(augmented.name, 'AbortError');
+    assert.strictEqual(
+      augmented.message,
+      `Invalid Credentials${tokenExpirationHint}`,
+    );
+    assert.strictEqual(augmented.code, DOMException.ABORT_ERR);
+    assert.strictEqual(augmented.status, 401);
+    assert.strictEqual(augmented.stack, originalStack);
+  });
+
+  it('should not append duplicate hints when called repeatedly on a 401 error', () => {
+    const err = Object.assign(new Error('Invalid Credentials'), {
+      status: 401,
+    });
+
+    const first = augmentError(err);
+    const second = augmentError(first);
+
+    assert.strictEqual(second, first);
+    assert.strictEqual(
+      second.message,
+      `Invalid Credentials${tokenExpirationHint}`,
+    );
+  });
+
+  it('should not append duplicate hints when called repeatedly on a wrapped fetch timeout error', () => {
+    const undiciCause = Object.assign(new Error('Connect Timeout Error'), {
+      code: 'UND_ERR_CONNECT_TIMEOUT',
+    });
+    const fetchError = createFetchError(undiciCause);
+    const wrappedError = createErrorWithCause('Request failed', fetchError);
+
+    const first = augmentError(wrappedError);
+    const second = augmentError(first);
+
+    assert.strictEqual(second, first);
+    assert.strictEqual(second.message, `Request failed${cpuStarvationHint}`);
+  });
+});
+
+describe('path segment encoding and validation', () => {
+  describe('normalizeObjectName', () => {
+    it('should return normalized primitive string for valid object names', () => {
+      assert.strictEqual(normalizeObjectName('.env'), '.env');
+      assert.strictEqual(
+        normalizeObjectName(new String('folder/../file') as unknown as string),
+        'folder/../file',
+      );
+    });
+
+    it('should reject empty, nullish, and dot-only object names', () => {
+      assert.throws(() => normalizeObjectName(''), {
+        message: BucketExceptionMessages.SPECIFY_FILE_NAME,
+      });
+      assert.throws(() => normalizeObjectName('.'), {
+        message: FileExceptionMessages.INVALID_FILE_NAME,
+      });
+      assert.throws(() => normalizeObjectName('..'), {
+        message: FileExceptionMessages.INVALID_FILE_NAME,
+      });
+    });
+  });
+
+  describe('encodeObjectName', () => {
+    it('should reject an empty object name', () => {
+      assert.throws(() => encodeObjectName(''), {
+        message: BucketExceptionMessages.SPECIFY_FILE_NAME,
+      });
+      assert.throws(() => encodeObjectName(null as unknown as string), {
+        message: BucketExceptionMessages.SPECIFY_FILE_NAME,
+      });
+      assert.throws(() => encodeObjectName(undefined as unknown as string), {
+        message: BucketExceptionMessages.SPECIFY_FILE_NAME,
+      });
+      assert.throws(() => encodeObjectName([''] as unknown as string), {
+        message: BucketExceptionMessages.SPECIFY_FILE_NAME,
+      });
+    });
+
+    for (const invalidName of ['.', '..']) {
+      it(`should reject dot-only object name "${invalidName}"`, () => {
+        assert.throws(() => encodeObjectName(invalidName), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+      });
+    }
+
+    it('should reject non-string values coercing to "." or ".."', () => {
+      for (const nonString of [
+        ['.'],
+        ['..'],
+        new String('.'),
+        new String('..'),
+        {toString: () => '..'},
+      ]) {
+        assert.throws(() => encodeObjectName(nonString as unknown as string), {
+          message: FileExceptionMessages.INVALID_FILE_NAME,
+        });
+      }
+    });
+
+    for (const validName of [
+      '.env',
+      '.gitignore',
+      'folder/../file',
+      '../file',
+      'folder/..',
+      'a/./b',
+      '...',
+      '..foo',
+      'foo..',
+      '%2e',
+      '%2e%2e',
+    ]) {
+      it(`should encode valid dot-containing object name "${validName}" without collapsing path segments`, () => {
+        const encoded = encodeObjectName(validName);
+        assert.strictEqual(encoded, encodeURIComponent(validName));
+
+        const resolved = new URL(
+          `/storage/v1/b/my-bucket/o/${encoded}/acl`,
+          'https://storage.googleapis.com/storage/v1',
+        );
+        assert.strictEqual(
+          resolved.pathname,
+          `/storage/v1/b/my-bucket/o/${encoded}/acl`,
+        );
+        assert.notStrictEqual(resolved.pathname, '/storage/v1/b/my-bucket/acl');
+      });
+    }
+  });
+
+  describe('encodePathSegment', () => {
+    for (const invalidSegment of ['.', '..']) {
+      it(`should reject dot-only segment "${invalidSegment}"`, () => {
+        assert.throws(() => encodePathSegment(invalidSegment, 'ACL entity'), {
+          message: "Invalid ACL entity: value cannot be '.' or '..'.",
+        });
+        assert.throws(() => encodePathSegment(invalidSegment), {
+          message: "Invalid path segment: value cannot be '.' or '..'.",
+        });
+      });
+    }
+
+    it('should reject non-string segments coercing to "." or ".."', () => {
       assert.throws(
-        () =>
-          buildGoogleAuthOptions(
-            {clientOptions: {universeDomain: OTHER_UNIVERSE}},
-            undefined,
-          ),
-        (err: Error) => {
-          assert.strictEqual(
-            err.message,
-            `The configured universe domain (${DEFAULT_UNIVERSE}) does not match the universe domain in clientOptions (${OTHER_UNIVERSE}). ` +
-              "If you haven't configured the universe domain explicitly, googleapis.com is the default. " +
-              'Set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN instead of clientOptions.',
-          );
-          return true;
+        () => encodePathSegment(['..'] as unknown as string, 'ACL entity'),
+        {
+          message: "Invalid ACL entity: value cannot be '.' or '..'.",
         },
       );
     });
 
-    it('should reject conflicting clientOptions.universeDomain when universeDomain is configured', () => {
-      assert.throws(
-        () =>
-          buildGoogleAuthOptions(
-            {clientOptions: {universeDomain: ' another.test '}},
-            OTHER_UNIVERSE,
-          ),
-        (err: Error) => {
-          assert.strictEqual(
-            err.message,
-            `The configured universe domain (${OTHER_UNIVERSE}) does not match the universe domain in clientOptions (another.test). ` +
-              'Set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN instead of clientOptions.',
-          );
-          return true;
-        },
+    it('should encode valid path segments with encodeURIComponent', () => {
+      assert.strictEqual(
+        encodePathSegment('user-test@example.com', 'ACL entity'),
+        encodeURIComponent('user-test@example.com'),
+      );
+      assert.strictEqual(
+        encodePathSegment('domain-example.com', 'ACL entity'),
+        'domain-example.com',
       );
     });
+  });
 
-    it('should reject conflicting clientOptions.universe_domain when defaulting to googleapis.com', () => {
-      assert.throws(
-        () =>
-          buildGoogleAuthOptions(
-            {clientOptions: {universe_domain: OTHER_UNIVERSE}},
-            undefined,
-          ),
-        (err: Error) => {
-          assert.strictEqual(
-            err.message,
-            `The configured universe domain (${DEFAULT_UNIVERSE}) does not match the universe domain in clientOptions (${OTHER_UNIVERSE}). ` +
-              "If you haven't configured the universe domain explicitly, googleapis.com is the default. " +
-              'Set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN instead of clientOptions.',
-          );
-          return true;
-        },
-      );
-    });
+  describe('assertNoDotPathSegments', () => {
+    for (const badUrl of [
+      '/storage/v1/b/my-bucket/o/./acl',
+      '/storage/v1/b/my-bucket/o/../acl',
+      '/storage/v1/b/my-bucket/o/../restore',
+      '/storage/v1/b/my-bucket/o/%2E/acl',
+      '/storage/v1/b/my-bucket/o/%2e/acl',
+      '/storage/v1/b/my-bucket/o/%2E%2E/acl',
+      '/storage/v1/b/my-bucket/o/%2e%2e/restore',
+      '/storage/v1/b/my-bucket/o/.%2e/acl',
+      '/storage/v1/b/my-bucket/o/%2e./acl',
+      '/storage/v1/b/my-bucket/o/..',
+      '/storage/v1/b/my-bucket/o/.',
+      '/storage/v1/b/my-bucket/o\\..\\acl',
+      '/storage/v1/b/my-bucket/o/.\t./acl',
+      '/storage/v1/b/my-bucket/o/%2\ne%2e/acl',
+      ' /storage/v1/b/my-bucket/o/.. ',
+      ' ..',
+      '\x00..',
+      '..\x00',
+      'https://storage.googleapis.com/storage/v1/b/my-bucket/o/../acl',
+      'https://storage.googleapis.com/storage/v1/b/my-bucket/o/%2E%2E/restore',
+      'https://storage.googleapis.com/storage/v1/b/my-bucket/o/../acl?generation=1',
+      'https://user:pass@storage.googleapis.com:8080/storage/v1/b/my-bucket/o/../acl#frag',
+      '//storage.googleapis.com/storage/v1/b/my-bucket/o/../acl',
+      'storage/v1/b/my-bucket/o/../acl',
+      '..',
+    ]) {
+      it(`should reject URL with dot path segment: ${JSON.stringify(badUrl)}`, () => {
+        assert.throws(() => assertNoDotPathSegments(badUrl), {
+          message:
+            "Invalid request URL: path cannot contain '.' or '..' segments.",
+        });
+      });
+    }
 
-    it('should reject conflicting clientOptions.universe_domain when universeDomain is configured', () => {
-      assert.throws(
-        () =>
-          buildGoogleAuthOptions(
-            {clientOptions: {universe_domain: ' another.test '}},
-            OTHER_UNIVERSE,
-          ),
-        (err: Error) => {
-          assert.strictEqual(
-            err.message,
-            `The configured universe domain (${OTHER_UNIVERSE}) does not match the universe domain in clientOptions (another.test). ` +
-              'Set universeDomain or GOOGLE_CLOUD_UNIVERSE_DOMAIN instead of clientOptions.',
-          );
-          return true;
-        },
-      );
-    });
+    for (const badRelative of [
+      '/\\..\\acl',
+      '\\..\\acl',
+      '/\t/../acl',
+      '//../acl',
+    ]) {
+      it(`should reject relative URL disguised as scheme-relative path: ${JSON.stringify(badRelative)}`, () => {
+        assert.throws(() => assertNoDotPathSegments(badRelative, false), {
+          message:
+            "Invalid request URL: path cannot contain '.' or '..' segments.",
+        });
+      });
+    }
+
+    for (const validUrl of [
+      '/storage/v1/b/my-bucket/o/.gitignore/acl',
+      '/storage/v1/b/my-bucket/o/.env/restore',
+      '/storage/v1/b/my-bucket/o/folder%2F..%2Ffile/acl',
+      '/storage/v1/b/my-bucket/o/.../acl',
+      '/storage/v1/b/my-bucket/o/%252e%252e/acl',
+      '/storage/v1/b/my-bucket/o?prefix=..&delimiter=/',
+      'https://storage.googleapis.com/storage/v1/b/my-bucket/o/.env',
+      'https://storage.googleapis.com',
+      'http://test',
+    ]) {
+      it(`should allow valid URL: ${validUrl}`, () => {
+        assert.doesNotThrow(() => assertNoDotPathSegments(validUrl));
+      });
+    }
   });
 });

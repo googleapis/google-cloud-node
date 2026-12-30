@@ -52,12 +52,13 @@ $ npm test     # run unit tests
 ### Start the server that serves an API
 
 Download the pre-compiled binary for your operating system from the
-[Releases](https://github.com/googleapis/gapic-showcase/releases/tag/v0.6.1) page
-and start the binary, or just use Docker:
+[Releases](https://github.com/googleapis/gapic-showcase/releases) page
+(or install it with `go install github.com/googleapis/gapic-showcase/cmd/gapic-showcase@latest`)
+and start the server:
 
 ```sh
 # in another window
-$ docker run -p 7469:7469/tcp -p 7469:7469/udp -p 1337:1337/tcp --rm gcr.io/gapic-images/gapic-showcase:0.6.1
+$ gapic-showcase run
 ```
 
 ### Write your JavaScript or TypeScript code that uses the server!

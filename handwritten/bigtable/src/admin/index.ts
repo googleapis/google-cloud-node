@@ -12,7 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-export * as v2 from './v2';
+import * as v2 from './v2';
+export {v2};
 export {TableAdminClient} from './table';
 export {InstanceAdminClient} from './instance';
 export {GcRuleBuilder} from './gc-rule-builder';

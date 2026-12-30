@@ -27,17 +27,24 @@ import {
 import * as path from 'path';
 import {createReadStream, existsSync, promises as fsp} from 'fs';
 import {CRC32C} from './crc32c.js';
-import {GoogleAuth} from 'google-auth-library';
+import {DEFAULT_UNIVERSE, GoogleAuth} from 'google-auth-library';
 import {XMLParser, XMLBuilder} from 'fast-xml-parser';
 import AsyncRetry from 'async-retry';
-import {GaxiosError, GaxiosResponse} from 'gaxios';
+import {Gaxios, GaxiosError, GaxiosOptions, GaxiosResponse} from 'gaxios';
 import {createHash} from 'crypto';
+import {isIPv4} from 'net';
 import {GCCL_GCS_CMD_KEY} from './nodejs-common/util.js';
+import {buildAsyncRetryOptions} from './storage-transport.js';
 import {
+  augmentError,
   assertUniverseDomain,
+  encodeURI as encodeUriPath,
+  fixedEncodeURIComponent,
   getRuntimeTrackingString,
   getUserAgentString,
   getPLimit,
+  isCustomEndpoint,
+  sanitizeEndpoint,
 } from './util.js';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
@@ -82,6 +89,157 @@ const UPLOAD_IN_CHUNKS_DEFAULT_CHUNK_SIZE = 32 * 1024 * 1024;
 const DEFAULT_PARALLEL_CHUNKED_UPLOAD_LIMIT = 5;
 
 const EMPTY_REGEX = '(?:)';
+const MAX_SYMLINK_HOPS = 40;
+
+function getErrorCode(err: unknown): string | undefined {
+  if (typeof err === 'object' && err !== null && 'code' in err) {
+    const {code} = err as {code?: unknown};
+    return typeof code === 'string' ? code : undefined;
+  }
+  return undefined;
+}
+
+function isPathWithinBase(base: string, target: string): boolean {
+  const relativeFromBase = path.relative(base, target);
+  return !(
+    path.isAbsolute(relativeFromBase) ||
+    relativeFromBase.split(/[\\/]/).includes('..')
+  );
+}
+
+/**
+ * Resolves symbolic links in each segment of targetPath, keeping non-existent
+ * trailing segments as-is. Throws an ELOOP error after maxSymlinkHops links.
+ */
+async function resolveCanonicalPath(
+  targetPath: string,
+  maxSymlinkHops = MAX_SYMLINK_HOPS,
+): Promise<string> {
+  const resolved = path.resolve(targetPath);
+  const separatorRegex = process.platform === 'win32' ? /[\\/]+/ : /\/+/;
+  const parsedRoot = path.parse(resolved).root;
+  let current = parsedRoot;
+  const pending = resolved
+    .slice(parsedRoot.length)
+    .split(separatorRegex)
+    .filter(Boolean)
+    .reverse();
+
+  let hops = 0;
+  let nonExistentDepth = 0;
+
+  while (pending.length > 0) {
+    const segment = pending.pop();
+    if (segment === undefined || segment === '.') {
+      continue;
+    }
+    if (segment === '..') {
+      if (nonExistentDepth > 0) {
+        nonExistentDepth--;
+      }
+      current = path.dirname(current);
+      continue;
+    }
+
+    const candidate = path.join(current, segment);
+    if (nonExistentDepth > 0) {
+      nonExistentDepth++;
+      current = candidate;
+      continue;
+    }
+
+    try {
+      const stat = await fsp.lstat(candidate);
+      if (stat.isSymbolicLink()) {
+        hops++;
+        if (hops > maxSymlinkHops) {
+          const loopError: NodeJS.ErrnoException = new Error(
+            `Too many symbolic links encountered while resolving ${targetPath}`,
+          );
+          loopError.code = 'ELOOP';
+          throw loopError;
+        }
+        let linkTarget = await fsp.readlink(candidate);
+        if (process.platform === 'win32') {
+          if (linkTarget.startsWith('\\\\?\\UNC\\')) {
+            linkTarget = '\\\\' + linkTarget.slice('\\\\?\\UNC\\'.length);
+          } else if (/^\\\\\?\\[a-zA-Z]:[\\/]/.test(linkTarget)) {
+            linkTarget = linkTarget.slice('\\\\?\\'.length);
+          }
+        }
+        let targetRemainder: string;
+        if (path.isAbsolute(linkTarget)) {
+          const linkRoot = path.parse(linkTarget).root;
+          const currentRoot = path.parse(current).root;
+          if (
+            process.platform === 'win32' &&
+            (linkRoot === '\\' || linkRoot === '/') &&
+            /^[a-zA-Z]:/.test(currentRoot)
+          ) {
+            current = currentRoot.slice(0, 2) + path.sep;
+          } else {
+            current = linkRoot;
+          }
+          targetRemainder = linkTarget.slice(linkRoot.length);
+        } else {
+          targetRemainder = linkTarget;
+        }
+        const targetSegments = targetRemainder
+          .split(separatorRegex)
+          .filter(Boolean);
+        for (let i = targetSegments.length - 1; i >= 0; i--) {
+          pending.push(targetSegments[i]);
+        }
+        continue;
+      }
+      current = candidate;
+    } catch (err) {
+      const code = getErrorCode(err);
+      if (code === 'ENOENT' || code === 'ENOTDIR') {
+        nonExistentDepth = 1;
+        current = candidate;
+        continue;
+      }
+      throw err;
+    }
+  }
+
+  return current;
+}
+
+async function isCanonicalDestinationWithinBase(
+  canonicalBase: string,
+  destinationPath: string,
+): Promise<boolean> {
+  try {
+    const canonicalDestination = await resolveCanonicalPath(destinationPath);
+    return isPathWithinBase(canonicalBase, canonicalDestination);
+  } catch (err) {
+    if (getErrorCode(err) === 'ELOOP') {
+      return false;
+    }
+    throw err;
+  }
+}
+
+function createSkippedDownloadResult(
+  fileName: string,
+  reason: SkipReason,
+  localPath?: string,
+  error?: Error,
+): DownloadResponseWithStatus {
+  const skippedResult = [Buffer.alloc(0)] as DownloadResponseWithStatus;
+  skippedResult.skipped = true;
+  skippedResult.reason = reason;
+  skippedResult.fileName = fileName;
+  if (localPath !== undefined) {
+    skippedResult.localPath = localPath;
+  }
+  if (error !== undefined) {
+    skippedResult.error = error;
+  }
+  return skippedResult;
+}
 
 /**
  * The `gccl-gcs-cmd` value for the `X-Goog-API-Client` header.
@@ -186,50 +344,239 @@ export class MultiPartUploadError extends Error {
   }
 }
 /**
+ * Validates a Cloud Storage bucket name before constructing XML API URLs.
+ *
+ * @param {string} bucketName The bucket name to validate.
+ * @param {boolean} usePathStyle Whether the target endpoint uses path-style URLs.
+ */
+function validateBucketName(bucketName: string, usePathStyle: boolean): void {
+  if (typeof bucketName !== 'string' || bucketName.length === 0) {
+    throw new Error(
+      'Invalid bucket name: bucket name must be a non-empty string.',
+    );
+  }
+  const safeName = JSON.stringify(bucketName);
+  if (/[^\x20-\x7e]/.test(bucketName)) {
+    throw new Error(
+      `Invalid bucket name ${safeName}: bucket name must contain only printable ASCII characters.`,
+    );
+  }
+  if (usePathStyle) {
+    if (
+      bucketName.includes('/') ||
+      bucketName.includes('\\') ||
+      bucketName === '.' ||
+      bucketName === '..'
+    ) {
+      throw new Error(
+        `Invalid bucket name ${safeName}: bucket name must not contain "/" or "\\" or be "." or "..".`,
+      );
+    }
+    return;
+  }
+
+  const maxLength = bucketName.includes('.') ? 222 : 63;
+  if (bucketName.length < 3 || bucketName.length > maxLength) {
+    throw new Error(
+      `Invalid bucket name ${safeName}: bucket name length must be between 3 and ${maxLength} characters.`,
+    );
+  }
+  if (bucketName.includes('..')) {
+    throw new Error(
+      `Invalid bucket name ${safeName}: bucket name must not contain consecutive dots ("..").`,
+    );
+  }
+  if (isIPv4(bucketName)) {
+    throw new Error(
+      `Invalid bucket name ${safeName}: bucket name must not be formatted as an IPv4 address.`,
+    );
+  }
+  if (!/^[a-z0-9][a-z0-9._-]*[a-z0-9]$/.test(bucketName)) {
+    throw new Error(
+      `Invalid bucket name ${safeName}: Cloud Storage bucket names must contain only lowercase ASCII letters, numbers, hyphens, underscores, and dots, and must start and end with a letter or number.`,
+    );
+  }
+  if (bucketName.split('.').some(label => label.length > 63)) {
+    throw new Error(
+      `Invalid bucket name ${safeName}: each dot-separated component must be at most 63 characters.`,
+    );
+  }
+}
+
+/**
+ * Encodes an object name for use as a URL pathname while preserving `/` path
+ * separators and preventing dot-segment traversal or query/fragment injection.
+ *
+ * @param {string} fileName The object name to encode.
+ * @returns {string} The encoded pathname segment(s).
+ */
+function encodeObjectName(fileName: string): string {
+  if (typeof fileName !== 'string' || fileName.length === 0) {
+    throw new Error('Invalid file name: file name must be a non-empty string.');
+  }
+  if (
+    fileName.split('/').some(segment => segment === '.' || segment === '..')
+  ) {
+    throw new Error(
+      `Invalid file name ${JSON.stringify(
+        fileName,
+      )}: XML multipart upload does not support "." or ".." path segments; use bucket.upload() instead.`,
+    );
+  }
+  try {
+    return encodeUriPath(fileName, false);
+  } catch (err) {
+    if (err instanceof URIError) {
+      throw new Error(
+        `Invalid file name ${JSON.stringify(fileName)}: ${err.message}`,
+      );
+    }
+    throw err;
+  }
+}
+
+/**
  * Class representing an implementation of MPU in the XML API. This class is not meant for public usage.
  *
  * @private
+ * @internal
  *
  */
-class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
+export class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
   public partsMap;
   public uploadId;
   public bucket;
   public fileName;
 
-  private authClient;
+  private authClient?: GoogleAuth;
+  private requester: GoogleAuth | Gaxios;
   private universeDomain;
-  private showCustomEndpointHint;
   private xmlParser;
   private xmlBuilder;
-  private baseUrl;
+  private baseUrl: URL;
   private retryOptions;
 
+  /**
+   * @throws {Error} If `bucket.name`, `fileName`, `apiEndpoint`, or a supplied `uploadId` is invalid.
+   */
   constructor(
     bucket: Bucket,
     fileName: string,
     uploadId?: string,
     partsMap?: Map<number, string>,
   ) {
-    this.authClient =
-      bucket.storage.storageTransport.authClient || new GoogleAuth();
-    this.universeDomain = bucket.storage.universeDomain;
-    this.showCustomEndpointHint = bucket.storage.showCustomEndpointHint;
-    this.uploadId = uploadId || '';
+    if (uploadId !== undefined) {
+      if (typeof uploadId !== 'string' || uploadId.length === 0) {
+        throw new Error(
+          'Invalid uploadId: uploadId must be a non-empty string.',
+        );
+      }
+    }
+
+    const useAuth =
+      !bucket.storage.customEndpoint ||
+      Boolean(bucket.storage.useAuthWithCustomEndpoint);
+    if (useAuth) {
+      this.authClient =
+        bucket.storage.storageTransport?.authClient || new GoogleAuth();
+      this.requester = this.authClient;
+    } else {
+      const transport = bucket.storage.storageTransport;
+      const gaxiosDefaults = transport?.gaxiosInstance?.defaults
+        ? {...transport.gaxiosInstance.defaults}
+        : undefined;
+      if (gaxiosDefaults) {
+        delete gaxiosDefaults.adapter;
+      }
+      const requester = new Gaxios(gaxiosDefaults);
+      const reqInterceptors = [
+        ...(transport?.gaxiosInstance?.interceptors?.request?.values() ?? []),
+        ...(bucket.storage.interceptors ?? []),
+      ];
+      for (const inter of reqInterceptors) {
+        if (inter && !requester.interceptors.request.has(inter)) {
+          requester.interceptors.request.add(inter);
+        }
+      }
+      for (const inter of transport?.gaxiosInstance?.interceptors?.response?.values() ??
+        []) {
+        if (inter) {
+          requester.interceptors.response.add(inter);
+        }
+      }
+      this.requester = requester;
+    }
+    this.universeDomain = bucket.storage.universeDomain ?? DEFAULT_UNIVERSE;
+    this.uploadId = uploadId ?? '';
     this.bucket = bucket;
     this.fileName = fileName;
-    this.baseUrl = `https://${bucket.name}.${
-      new URL(this.bucket.storage.apiEndpoint).hostname
-    }/${fileName}`;
+
+    const sanitizedEndpoint = sanitizeEndpoint(this.bucket.storage.apiEndpoint);
+    const apiUrl = new URL(sanitizedEndpoint);
+    if (apiUrl.protocol !== 'http:' && apiUrl.protocol !== 'https:') {
+      throw new Error(
+        `Invalid API endpoint protocol "${apiUrl.protocol}": expected "http:" or "https:".`,
+      );
+    }
+    if (apiUrl.username !== '' || apiUrl.password !== '') {
+      throw new Error(
+        'Invalid API endpoint: URL must not contain embedded credentials.',
+      );
+    }
+
+    const usePathStyle = isCustomEndpoint(
+      sanitizedEndpoint,
+      this.universeDomain,
+    );
+    validateBucketName(bucket.name, usePathStyle);
+
+    const apiBasePath = apiUrl.pathname.replace(/\/+$/, '');
+    const baseUrl = new URL(apiUrl.origin);
+    const encodedFileName = encodeObjectName(fileName);
+    if (usePathStyle) {
+      baseUrl.pathname = `${apiBasePath}/${fixedEncodeURIComponent(
+        bucket.name,
+      )}/${encodedFileName}`;
+    } else {
+      const expectedHostname = `${bucket.name}.${apiUrl.hostname}`;
+      baseUrl.hostname = expectedHostname;
+      baseUrl.pathname = `/${encodedFileName}`;
+      if (baseUrl.hostname !== expectedHostname) {
+        throw new Error(
+          `Constructed URL hostname "${baseUrl.hostname}" does not match expected bucket host "${expectedHostname}".`,
+        );
+      }
+    }
+
+    this.baseUrl = baseUrl;
     this.xmlBuilder = new XMLBuilder({arrayNodeName: 'Part'});
-    this.xmlParser = new XMLParser();
+    this.xmlParser = new XMLParser({parseTagValue: false});
     this.partsMap = partsMap || new Map<number, string>();
-    this.retryOptions = {
-      retries: this.bucket.storage.retryOptions.maxRetries,
-      factor: this.bucket.storage.retryOptions.retryDelayMultiplier,
-      maxTimeout: this.bucket.storage.retryOptions.maxRetryDelay! * 1000,
-      maxRetryTime: this.bucket.storage.retryOptions.totalTimeout! * 1000,
-    };
+    this.retryOptions = buildAsyncRetryOptions(
+      this.bucket.storage.retryOptions,
+    );
+  }
+
+  #assertValidUploadId(): void {
+    if (typeof this.uploadId !== 'string' || this.uploadId.length === 0) {
+      throw new Error('Invalid uploadId: uploadId must be a non-empty string.');
+    }
+  }
+
+  #buildRequestUrl(queryParams: Record<string, string>): string {
+    const url = new URL(this.baseUrl.toString());
+    url.search = new URLSearchParams(queryParams).toString();
+    return url.toString();
+  }
+
+  async #assertAuth(): Promise<void> {
+    if (this.authClient) {
+      await assertUniverseDomain(this.authClient, this.universeDomain);
+    }
+  }
+
+  async #request<T>(opts: GaxiosOptions): Promise<GaxiosResponse<T>> {
+    return this.requester.request<T>(opts);
   }
 
   #setGoogApiClientHeaders(headers = new Headers()): Headers {
@@ -266,13 +613,13 @@ class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
    */
   async initiateUpload(headers?: {[key: string]: string}): Promise<void> {
     const headersObject = new Headers(headers);
-    const url = `${this.baseUrl}?uploads`;
-    await assertUniverseDomain(this.authClient, this.universeDomain, {
-      showCustomEndpointHint: this.showCustomEndpointHint,
-    });
+    const initiateUrl = new URL(this.baseUrl.toString());
+    initiateUrl.search = 'uploads';
+    const url = initiateUrl.toString();
+    await this.#assertAuth();
     return AsyncRetry(async bail => {
       try {
-        const res = await this.authClient.request<
+        const res = await this.#request<
           string | Buffer | MultiPartUploadErrorResponse
         >({
           headers: this.#setGoogApiClientHeaders(headersObject),
@@ -283,13 +630,15 @@ class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
         if ((res?.data as MultiPartUploadErrorResponse)?.error) {
           throw (res.data as MultiPartUploadErrorResponse).error;
         }
+        let parsedUploadId: unknown;
         if (typeof res.data === 'string' || Buffer.isBuffer(res.data)) {
           const parsedXML = this.xmlParser.parse(res.data);
-          this.uploadId = parsedXML?.InitiateMultipartUploadResult?.UploadId;
+          parsedUploadId = parsedXML?.InitiateMultipartUploadResult?.UploadId;
         }
-        if (!this.uploadId) {
+        if (typeof parsedUploadId !== 'string' || parsedUploadId.length === 0) {
           throw new Error('Failed to parse UploadId from response');
         }
+        this.uploadId = parsedUploadId;
       } catch (e) {
         this.#handleErrorResponse(e as Error, bail);
       }
@@ -304,13 +653,23 @@ class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
    * @param {string | false} validation whether or not to include the md5 hash in the headers to cause the server
    * to validate the chunk was not corrupted.
    * @returns {Promise<void>}
+   * @throws {Error} If `uploadId` is empty or `partNumber` is not a positive integer.
    */
   async uploadPart(
     partNumber: number,
     chunk: Buffer,
     validation?: 'md5' | 'crc32c' | false,
   ): Promise<void> {
-    const url = `${this.baseUrl}?partNumber=${partNumber}&uploadId=${this.uploadId}`;
+    this.#assertValidUploadId();
+    if (!Number.isInteger(partNumber) || partNumber < 1) {
+      throw new Error(
+        `Invalid partNumber "${partNumber}": partNumber must be a positive integer.`,
+      );
+    }
+    const url = this.#buildRequestUrl({
+      partNumber: String(partNumber),
+      uploadId: this.uploadId,
+    });
     const headers: Headers = this.#setGoogApiClientHeaders();
 
     if (validation === 'md5') {
@@ -322,19 +681,15 @@ class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
       headers.set('x-goog-hash', `crc32c=${crc.toString()}`);
     }
 
-    await assertUniverseDomain(this.authClient, this.universeDomain, {
-      showCustomEndpointHint: this.showCustomEndpointHint,
-    });
+    await this.#assertAuth();
     return AsyncRetry(async bail => {
       try {
-        const res = await this.authClient.request<MultiPartUploadErrorResponse>(
-          {
-            url,
-            method: 'PUT',
-            body: chunk,
-            headers,
-          },
-        );
+        const res = await this.#request<MultiPartUploadErrorResponse>({
+          url,
+          method: 'PUT',
+          body: chunk,
+          headers,
+        });
         if (res.data && res.data.error) {
           throw res.data.error;
         }
@@ -350,9 +705,11 @@ class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
    * Sends the final request of the MPU to tell GCS the upload is now complete.
    *
    * @returns {Promise<void>}
+   * @throws {Error} If `uploadId` is empty.
    */
   async completeUpload(): Promise<GaxiosResponse | undefined> {
-    const url = `${this.baseUrl}?uploadId=${this.uploadId}`;
+    this.#assertValidUploadId();
+    const url = this.#buildRequestUrl({uploadId: this.uploadId});
     const sortedMap = new Map(
       [...this.partsMap.entries()].sort((a, b) => a[0] - b[0]),
     );
@@ -363,19 +720,15 @@ class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
     const body = `<CompleteMultipartUpload>${this.xmlBuilder.build(
       parts,
     )}</CompleteMultipartUpload>`;
-    await assertUniverseDomain(this.authClient, this.universeDomain, {
-      showCustomEndpointHint: this.showCustomEndpointHint,
-    });
+    await this.#assertAuth();
     return AsyncRetry(async bail => {
       try {
-        const res = await this.authClient.request<MultiPartUploadErrorResponse>(
-          {
-            headers: this.#setGoogApiClientHeaders(),
-            url,
-            method: 'POST',
-            body,
-          },
-        );
+        const res = await this.#request<MultiPartUploadErrorResponse>({
+          headers: this.#setGoogApiClientHeaders(),
+          url,
+          method: 'POST',
+          body,
+        });
         if (res.data && res.data.error) {
           throw res.data.error;
         }
@@ -392,20 +745,18 @@ class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
    * and future requests using the upload ID fail.
    *
    * @returns {Promise<void>}
+   * @throws {Error} If `uploadId` is empty.
    */
   async abortUpload(): Promise<void> {
-    const url = `${this.baseUrl}?uploadId=${this.uploadId}`;
-    await assertUniverseDomain(this.authClient, this.universeDomain, {
-      showCustomEndpointHint: this.showCustomEndpointHint,
-    });
+    this.#assertValidUploadId();
+    const url = this.#buildRequestUrl({uploadId: this.uploadId});
+    await this.#assertAuth();
     return AsyncRetry(async bail => {
       try {
-        const res = await this.authClient.request<MultiPartUploadErrorResponse>(
-          {
-            url,
-            method: 'DELETE',
-          },
-        );
+        const res = await this.#request<MultiPartUploadErrorResponse>({
+          url,
+          method: 'DELETE',
+        });
         if (res.data && res.data.error) {
           throw res.data.error;
         }
@@ -424,12 +775,13 @@ class XMLMultiPartUploadHelper implements MultiPartUploadHelper {
    */
   #handleErrorResponse(err: Error, bail: Function) {
     if (
+      this.retryOptions.retries !== 0 &&
       this.bucket.storage.retryOptions.autoRetry &&
       this.bucket.storage.retryOptions.retryableErrorFn!(err as GaxiosError)
     ) {
-      throw err;
+      throw augmentError(err);
     } else {
-      bail(err);
+      bail(augmentError(err));
     }
   }
 }
@@ -466,9 +818,14 @@ export class TransferManager {
    * Upload multiple files in parallel to the bucket. This is a convenience method
    * that utilizes {@link Bucket#upload} to perform the upload.
    *
+   * Symbolic links (including top-level directory symbolic links, nested
+   * symbolic links encountered during directory traversal, and symbolic links
+   * provided in a file path array) are skipped and omitted from the returned
+   * {@link UploadResponse} array.
+   *
    * @param {array | string} [filePathsOrDirectory] An array of fully qualified paths to the files or a directory name.
-   * If a directory name is provided, the directory will be recursively walked and all files will be added to the upload list.
-   * to be uploaded to the bucket
+   * If a directory name is provided, the directory will be recursively walked and all files will be added to the upload list
+   * to be uploaded to the bucket.
    * @param {UploadManyFilesOptions} [options] Configuration options.
    * @returns {Promise<UploadResponse[]>}
    *
@@ -515,10 +872,21 @@ export class TransferManager {
     const promises: Promise<UploadResponse>[] = [];
     let allPaths: string[] = [];
     if (!Array.isArray(filePathsOrDirectory)) {
-      for await (const curPath of this.getPathsFromDirectory(
-        filePathsOrDirectory,
-      )) {
-        allPaths.push(curPath);
+      const parsedRoot = path.parse(filePathsOrDirectory).root;
+      const trailingSepPattern =
+        process.platform === 'win32' ? /[\\/]+$/ : /\/+$/;
+      const trimmedPath = filePathsOrDirectory.replace(trailingSepPattern, '');
+      const rootPath =
+        trimmedPath.length > parsedRoot.length
+          ? trimmedPath
+          : parsedRoot || filePathsOrDirectory;
+      const rootStat = await fsp.lstat(rootPath);
+      if (!rootStat.isSymbolicLink()) {
+        for await (const curPath of this.getPathsFromDirectory(
+          filePathsOrDirectory,
+        )) {
+          allPaths.push(curPath);
+        }
       }
     } else {
       allPaths = filePathsOrDirectory;
@@ -526,7 +894,7 @@ export class TransferManager {
 
     for (const filePath of allPaths) {
       const stat = await fsp.lstat(filePath);
-      if (stat.isDirectory()) {
+      if (stat.isDirectory() || stat.isSymbolicLink()) {
         continue;
       }
 
@@ -646,6 +1014,7 @@ export class TransferManager {
     const baseDestination = path.resolve(
       options.passthroughOptions?.destination || '.',
     );
+    const canonicalBase = await resolveCanonicalPath(baseDestination);
 
     if (!Array.isArray(filesOrFolder)) {
       const directoryFiles = await this.bucket.getFiles({
@@ -673,11 +1042,10 @@ export class TransferManager {
 
       const hasIllegalDrive = /^[a-zA-Z]:/.test(file.name);
       if (hasIllegalDrive) {
-        const skippedResult = [Buffer.alloc(0)] as DownloadResponseWithStatus;
-        skippedResult.skipped = true;
-        skippedResult.reason = SkipReason.ILLEGAL_CHARACTER;
-        skippedResult.fileName = file.name;
-        finalResults[i] = skippedResult;
+        finalResults[i] = createSkippedDownloadResult(
+          file.name,
+          SkipReason.ILLEGAL_CHARACTER,
+        );
         continue;
       }
 
@@ -688,31 +1056,17 @@ export class TransferManager {
       const dest = fileName.replace(/^[\\/]+/, '');
 
       const resolvedPath = path.resolve(baseDestination, dest);
-      const relativeFromBase = path.relative(baseDestination, resolvedPath);
-
-      const isOutside =
-        path.isAbsolute(relativeFromBase) ||
-        relativeFromBase.split(/[\\/]/).includes('..');
-
-      if (isOutside) {
-        const skippedResult = [Buffer.alloc(0)] as DownloadResponseWithStatus;
-        skippedResult.skipped = true;
-        skippedResult.reason = SkipReason.PATH_TRAVERSAL;
-        skippedResult.fileName = file.name;
-        skippedResult.localPath = resolvedPath;
-        finalResults[i] = skippedResult;
+      if (!isPathWithinBase(baseDestination, resolvedPath)) {
+        finalResults[i] = createSkippedDownloadResult(
+          file.name,
+          SkipReason.PATH_TRAVERSAL,
+          resolvedPath,
+        );
         continue;
       }
 
-      if (options.skipIfExists && existsSync(resolvedPath)) {
-        const skippedResult = [Buffer.alloc(0)] as DownloadResponseWithStatus;
-        skippedResult.skipped = true;
-        skippedResult.reason = SkipReason.ALREADY_EXISTS;
-        skippedResult.fileName = file.name;
-        skippedResult.localPath = resolvedPath;
-        finalResults[i] = skippedResult;
-        continue;
-      }
+      const isDirectory =
+        file.name.endsWith(path.sep) || file.name.endsWith('/');
 
       promises.push(
         limit(async () => {
@@ -723,19 +1077,51 @@ export class TransferManager {
           };
 
           try {
-            const destination = passThroughOptionsCopy.destination!;
+            const ensureDestinationWithinBase = async (): Promise<boolean> => {
+              if (
+                await isCanonicalDestinationWithinBase(
+                  canonicalBase,
+                  resolvedPath,
+                )
+              ) {
+                return true;
+              }
+              finalResults[i] = createSkippedDownloadResult(
+                file.name,
+                SkipReason.PATH_TRAVERSAL,
+                resolvedPath,
+              );
+              return false;
+            };
 
-            if (destination.endsWith(path.sep) || destination.endsWith('/')) {
-              await fsp.mkdir(destination, {recursive: true});
+            if (!(await ensureDestinationWithinBase())) {
+              return;
+            }
+
+            if (options.skipIfExists && existsSync(resolvedPath)) {
+              finalResults[i] = createSkippedDownloadResult(
+                file.name,
+                SkipReason.ALREADY_EXISTS,
+                resolvedPath,
+              );
+              return;
+            }
+
+            if (isDirectory) {
+              await fsp.mkdir(resolvedPath, {recursive: true});
               const dirResp = [Buffer.alloc(0)] as DownloadResponseWithStatus;
               dirResp.skipped = false;
               dirResp.fileName = file.name;
-              dirResp.localPath = destination;
+              dirResp.localPath = resolvedPath;
               finalResults[i] = dirResp;
               return;
             }
 
-            await fsp.mkdir(path.dirname(destination), {recursive: true});
+            await fsp.mkdir(path.dirname(resolvedPath), {recursive: true});
+
+            if (!(await ensureDestinationWithinBase())) {
+              return;
+            }
 
             const resp = (await file.download(
               passThroughOptionsCopy,
@@ -745,16 +1131,15 @@ export class TransferManager {
               ...resp,
               skipped: false,
               fileName: file.name,
-              localPath: destination,
+              localPath: resolvedPath,
             } as DownloadResponse;
           } catch (err) {
-            const errorResp = [Buffer.alloc(0)] as DownloadResponseWithStatus;
-            errorResp.skipped = true;
-            errorResp.reason = SkipReason.DOWNLOAD_ERROR;
-            errorResp.fileName = file.name;
-            errorResp.localPath = resolvedPath;
-            errorResp.error = err as Error;
-            finalResults[i] = errorResp;
+            finalResults[i] = createSkippedDownloadResult(
+              file.name,
+              SkipReason.DOWNLOAD_ERROR,
+              resolvedPath,
+              err instanceof Error ? err : new Error(String(err)),
+            );
           }
         }),
       );
@@ -915,6 +1300,8 @@ export class TransferManager {
    * @param {UploadFileInChunksOptions} [options] Configuration options.
    * @param {MultiPartHelperGenerator} [generator] A function that will return a type that implements the MPU interface. Most users will not need to use this.
    * @returns {Promise<void>} If successful a promise resolving to void, otherwise a error containing the message, uploadId, and parts map.
+   * @throws {Error} If `bucket.name`, `uploadName`, `apiEndpoint`, or a supplied `uploadId` fails upfront validation before reading chunks.
+   * @throws {MultiPartUploadError} If initiating, uploading parts, completing, or aborting the multipart upload fails.
    *
    * @example
    * ```
@@ -1008,10 +1395,15 @@ export class TransferManager {
       withFileTypes: true,
     });
     for (const curFileOrDirectory of filesAndSubdirectories) {
+      if (curFileOrDirectory.isSymbolicLink()) {
+        continue;
+      }
       const fullPath = path.join(directory, curFileOrDirectory.name);
-      curFileOrDirectory.isDirectory()
-        ? yield* this.getPathsFromDirectory(fullPath)
-        : yield fullPath;
+      if (curFileOrDirectory.isDirectory()) {
+        yield* this.getPathsFromDirectory(fullPath);
+      } else {
+        yield fullPath;
+      }
     }
   }
 }

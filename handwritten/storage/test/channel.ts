@@ -99,14 +99,18 @@ describe('Channel', () => {
       await channel.stop();
     });
 
-    it('should call the callback with an error if the promise rejects', () => {
+    it('should call the callback with an error if the request fails', done => {
       const error = new Error('Promise rejection');
       channel.storageTransport.makeRequest = sandbox
         .stub()
-        .returns(Promise.reject(error));
+        .callsFake((_reqOpts, callback) => {
+          callback(error as GaxiosError);
+          return Promise.resolve();
+        });
 
       channel.stop(err => {
         assert.strictEqual(err, error);
+        done();
       });
     });
   });

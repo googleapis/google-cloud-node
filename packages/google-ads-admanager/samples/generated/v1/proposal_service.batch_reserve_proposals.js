@@ -41,7 +41,7 @@ function main(parent, names) {
   /**
    *  Optional. Whether to allow overbooking when reserving inventory.
    */
-  // const overbookingAllowed = true
+  // const allowOverbook = true
 
   // Imports the Admanager library
   const {ProposalServiceClient} = require('@google-ads/admanager').v1;

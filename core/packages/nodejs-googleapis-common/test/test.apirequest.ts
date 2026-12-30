@@ -349,6 +349,168 @@ describe('createAPIRequest', () => {
       const expectedUrl = 'https://my.domain.cc/api/service';
       assert.deepStrictEqual(res.config.url.toString(), expectedUrl);
     });
+
+    it('should rewrite url using global rootUrl', async () => {
+      const rootUrl = 'https://global.example.com/';
+      const path = '/api/service';
+      const scope = nock(rootUrl).get(path).reply(200);
+      const res = await createAPIRequest<FakeParams>({
+        options: {
+          url: `https://www.googleapis.com${path}`,
+        },
+        params: {},
+        requiredParams: [],
+        pathParams: [],
+        context: {
+          _options: {},
+          google: {
+            _options: {
+              rootUrl,
+            },
+          },
+        },
+      });
+      scope.done();
+      assert.strictEqual(
+        res.config.url.toString(),
+        'https://global.example.com/api/service',
+      );
+    });
+
+    it('should prioritize call rootUrl over service rootUrl over global rootUrl', async () => {
+      const path = '/api/service';
+      const serviceScope = nock('https://service.example.com')
+        .get(path)
+        .reply(200);
+      const serviceRes = await createAPIRequest<FakeParams>({
+        options: {
+          url: `https://www.googleapis.com${path}`,
+        },
+        params: {},
+        requiredParams: [],
+        pathParams: [],
+        context: {
+          _options: {rootUrl: 'https://service.example.com/'},
+          google: {
+            _options: {rootUrl: 'https://global.example.com/'},
+          },
+        },
+      });
+      serviceScope.done();
+      assert.strictEqual(
+        serviceRes.config.url.toString(),
+        'https://service.example.com/api/service',
+      );
+
+      const callScope = nock('https://call.example.com').get(path).reply(200);
+      const callRes = await createAPIRequest<FakeParams>({
+        options: {
+          url: `https://www.googleapis.com${path}`,
+          rootUrl: 'https://call.example.com/',
+        },
+        params: {},
+        requiredParams: [],
+        pathParams: [],
+        context: {
+          _options: {rootUrl: 'https://service.example.com/'},
+          google: {
+            _options: {rootUrl: 'https://global.example.com/'},
+          },
+        },
+      });
+      callScope.done();
+      assert.strictEqual(
+        callRes.config.url.toString(),
+        'https://call.example.com/api/service',
+      );
+    });
+
+    it('should preserve rootUrl for simple and multipart media uploads', async () => {
+      const simpleScope = nock('https://service.example.com')
+        .post('/upload/drive/v3/files')
+        .query({uploadType: 'media'})
+        .reply(200);
+      const simpleRes = await createAPIRequest<FakeParams>({
+        options: {
+          url: 'https://www.googleapis.com/drive/v3/files',
+          method: 'POST',
+        },
+        mediaUrl: 'https://www.googleapis.com/upload/drive/v3/files',
+        params: {
+          media: {
+            mimeType: 'text/plain',
+            body: 'hello',
+          },
+        },
+        requiredParams: [],
+        pathParams: [],
+        context: {
+          _options: {
+            rootUrl: 'https://service.example.com/',
+          },
+        },
+      });
+      simpleScope.done();
+      assert.strictEqual(
+        simpleRes.config.url.toString(),
+        'https://service.example.com/upload/drive/v3/files?uploadType=media',
+      );
+
+      const multipartScope = nock('https://global.example.com')
+        .post('/upload/drive/v3/files')
+        .query({uploadType: 'multipart'})
+        .reply(200);
+      const multipartRes = await createAPIRequest<FakeParams>({
+        options: {
+          url: 'https://www.googleapis.com/drive/v3/files',
+          method: 'POST',
+        },
+        mediaUrl: 'https://www.googleapis.com/upload/drive/v3/files',
+        params: {
+          requestBody: {name: 'example.txt'},
+          media: {
+            mimeType: 'text/plain',
+            body: 'hello',
+          },
+        },
+        requiredParams: [],
+        pathParams: [],
+        context: {
+          _options: {},
+          google: {
+            _options: {
+              rootUrl: 'https://global.example.com/',
+            },
+          },
+        },
+      });
+      multipartScope.done();
+      assert.strictEqual(
+        multipartRes.config.url.toString(),
+        'https://global.example.com/upload/drive/v3/files?uploadType=multipart',
+      );
+    });
+
+    it('should not double-prefix path when call-level rootUrl includes a path prefix', async () => {
+      const scope = nock('https://proxy.example.com')
+        .get('/prefix/api/service')
+        .reply(200);
+      const res = await createAPIRequest<FakeParams>({
+        options: {
+          url: 'https://proxy.example.com/prefix/api/service',
+          rootUrl: 'https://proxy.example.com/prefix/',
+        },
+        params: {},
+        requiredParams: [],
+        pathParams: [],
+        context: fakeContext,
+      });
+      scope.done();
+      assert.strictEqual(
+        res.config.url.toString(),
+        'https://proxy.example.com/prefix/api/service',
+      );
+    });
   });
 
   describe('mock stream', () => {
@@ -760,6 +922,92 @@ describe('createAPIRequest', () => {
           );
           return true;
         },
+      );
+    });
+
+    it('should rewrite bare googleapis.com host for custom universeDomain', async () => {
+      const gduUrl = 'https://googleapis.com/v1/resource?param=value#frag';
+      const expectedUniverseUrl =
+        'https://universe.com/v1/resource?param=value#frag';
+      const auth = new GoogleAuth();
+      sandbox.stub(auth, 'getUniverseDomain').resolves('universe.com');
+      const requestStub = sandbox
+        .stub(auth, 'request')
+        .resolves({data: fakeResponse} as GaxiosResponse);
+      await createAPIRequest<FakeParams>({
+        options: {url: gduUrl},
+        params: {},
+        requiredParams: [],
+        pathParams: [],
+        context: {
+          _options: {
+            universeDomain: 'universe.com',
+            auth,
+          },
+        },
+      });
+      assert.ok(requestStub.calledOnce);
+      assert.strictEqual(
+        requestStub.getCall(0).args[0].url,
+        expectedUniverseUrl,
+      );
+    });
+
+    it('should not rewrite non-googleapis.com suffix hosts for custom universeDomain', async () => {
+      const customUrl = 'https://notgoogleapis.com/v1/resource';
+      const auth = new GoogleAuth();
+      sandbox.stub(auth, 'getUniverseDomain').resolves('universe.com');
+      const requestStub = sandbox
+        .stub(auth, 'request')
+        .resolves({data: fakeResponse} as GaxiosResponse);
+      await createAPIRequest<FakeParams>({
+        options: {url: customUrl},
+        params: {},
+        requiredParams: [],
+        pathParams: [],
+        context: {
+          _options: {
+            universeDomain: 'universe.com',
+            auth,
+          },
+        },
+      });
+      assert.ok(requestStub.calledOnce);
+      assert.strictEqual(requestStub.getCall(0).args[0].url, customUrl);
+    });
+
+    it('should apply rootUrl before universeDomain rewrite on media uploads', async () => {
+      const auth = new GoogleAuth();
+      sandbox.stub(auth, 'getUniverseDomain').resolves('universe.com');
+      const requestStub = sandbox
+        .stub(auth, 'request')
+        .resolves({data: fakeResponse} as GaxiosResponse);
+      await createAPIRequest<FakeParams>({
+        options: {
+          url: 'https://www.googleapis.com/drive/v3/files',
+          method: 'POST',
+        },
+        mediaUrl: 'https://www.googleapis.com/upload/drive/v3/files',
+        params: {
+          media: {
+            mimeType: 'text/plain',
+            body: 'hello',
+          },
+        },
+        requiredParams: [],
+        pathParams: [],
+        context: {
+          _options: {
+            rootUrl: 'https://storage-psc.p.googleapis.com/',
+            universeDomain: 'universe.com',
+            auth,
+          },
+        },
+      });
+      assert.ok(requestStub.calledOnce);
+      assert.strictEqual(
+        requestStub.getCall(0).args[0].url,
+        'https://storage-psc.p.universe.com/upload/drive/v3/files',
       );
     });
   });

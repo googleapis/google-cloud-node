@@ -34,6 +34,7 @@ function main(parent, names) {
   // const parent = 'abc123'
   /**
    *  Required. The resource names of the `Site` objects to submit for approval.
+   *  Format: `networks/{network_code}/sites/{site_id}`
    */
   // const names = ['abc','def']
 

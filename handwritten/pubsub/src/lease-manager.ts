@@ -28,10 +28,16 @@ import {logs as baseLogs, LoggingFunction} from './logs';
  * @private
  */
 export const logs = {
-  callbackDelivery: baseLogs.pubsub.sublog('callback-delivery') as LoggingFunction,
-  callbackExceptions: baseLogs.pubsub.sublog('callback-exceptions') as LoggingFunction,
+  callbackDelivery: baseLogs.pubsub.sublog(
+    'callback-delivery',
+  ) as LoggingFunction,
+  callbackExceptions: baseLogs.pubsub.sublog(
+    'callback-exceptions',
+  ) as LoggingFunction,
   expiry: baseLogs.pubsub.sublog('expiry') as LoggingFunction,
-  subscriberFlowControl: baseLogs.pubsub.sublog('subscriber-flow-control') as LoggingFunction,
+  subscriberFlowControl: baseLogs.pubsub.sublog(
+    'subscriber-flow-control',
+  ) as LoggingFunction,
 };
 
 export interface FlowControlOptions {
@@ -110,6 +116,12 @@ export class LeaseManager extends EventEmitter {
    * @private
    */
   add(message: Message): void {
+    if (!this._subscriber.isOpen) {
+      message.subSpans.shutdown();
+      message.nack();
+      return;
+    }
+
     const {allowExcessMessages} = this._options;
     const wasFull = this.isFull();
 
@@ -216,25 +228,31 @@ export class LeaseManager extends EventEmitter {
     this._messages.delete(message);
     this.bytes -= message.length;
 
-    if (wasFull && !this.isFull()) {
-      process.nextTick(() => this.emit('free'));
-    } else if (this._pending.includes(message)) {
+    if (this._pending.includes(message)) {
       const index = this._pending.indexOf(message);
       this._pending.splice(index, 1);
     } else if (this.pending > 0) {
-      if (this.pending > 1) {
-        logs.subscriberFlowControl.info(
-          'subscriber for %s dispensing one blocked message',
-          this._subscriber.name,
-        );
+      if (!this._subscriber.isOpen && !this._subscriber.hasMessageListeners()) {
+        this._nackPending();
       } else {
-        logs.subscriberFlowControl.info(
-          'subscriber for %s fully unblocked on client-side flow control',
-          this._subscriber.name,
-        );
-      }
+        if (this.pending > 1) {
+          logs.subscriberFlowControl.info(
+            'subscriber for %s dispensing one blocked message',
+            this._subscriber.name,
+          );
+        } else {
+          logs.subscriberFlowControl.info(
+            'subscriber for %s fully unblocked on client-side flow control',
+            this._subscriber.name,
+          );
+        }
 
-      this._dispense(this._pending.shift()!);
+        this._dispense(this._pending.shift()!);
+      }
+    }
+
+    if (wasFull && !this.isFull()) {
+      process.nextTick(() => this.emit('free'));
     }
 
     if (this.isEmpty()) {
@@ -276,6 +294,28 @@ export class LeaseManager extends EventEmitter {
       delete this._timer;
     }
   }
+
+  /**
+   * Iteratively nacks and removes all pending messages when the subscriber is
+   * closed with no message listeners left to receive them.
+   *
+   * @private
+   */
+  private _nackPending(): void {
+    const pending = this._pending;
+    this._pending = [];
+    for (const pendingMessage of pending) {
+      if (!this._messages.has(pendingMessage)) {
+        continue;
+      }
+      this._messages.delete(pendingMessage);
+      this.bytes -= pendingMessage.length;
+      pendingMessage.subSpans.flowEnd();
+      pendingMessage.subSpans.shutdown();
+      pendingMessage.nack();
+    }
+  }
+
   /**
    * Emits the message. Emitting messages is very slow, so to avoid it acting
    * as a bottleneck, we're wrapping it in nextTick.
@@ -287,9 +327,28 @@ export class LeaseManager extends EventEmitter {
    * @param {Message} message The message to emit.
    */
   private _dispense(message: Message): void {
-    if (this._subscriber.isOpen) {
+    if (this._messages.has(message)) {
+      if (!this._subscriber.isOpen && !this._subscriber.hasMessageListeners()) {
+        message.subSpans.flowEnd();
+        message.subSpans.shutdown();
+        message.nack();
+        this.remove(message);
+        return;
+      }
       message.subSpans.flowEnd();
       process.nextTick(() => {
+        if (!this._messages.has(message)) {
+          return;
+        }
+        if (
+          !this._subscriber.isOpen &&
+          !this._subscriber.hasMessageListeners()
+        ) {
+          message.subSpans.shutdown();
+          message.nack();
+          this.remove(message);
+          return;
+        }
         message.dispatched();
         logs.callbackDelivery.info(
           'message (ID %s, ackID %s) delivery to user callbacks',
@@ -333,6 +392,7 @@ export class LeaseManager extends EventEmitter {
         message.subSpans.modAckStart(deadline, false);
 
         if (this._subscriber.isExactlyOnceDelivery) {
+          // eslint-disable-next-line promise/catch-or-return
           message
             .modAckWithResponse(deadline.totalOf('second'))
             .catch(e => {

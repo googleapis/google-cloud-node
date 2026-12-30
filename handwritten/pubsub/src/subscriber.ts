@@ -854,6 +854,23 @@ export class Subscriber extends EventEmitter {
   }
 
   /**
+   * Indicates whether any 'message' event listeners are registered on the
+   * underlying Subscription (or directly on this Subscriber).
+   *
+   * @private
+   * @internal
+   */
+  hasMessageListeners(): boolean {
+    if (
+      this._subscription &&
+      typeof this._subscription.listenerCount === 'function'
+    ) {
+      return this._subscription.listenerCount('message') > 0;
+    }
+    return this.listenerCount('message') > 0;
+  }
+
+  /**
    * Acknowledges the supplied message.
    *
    * @param {Message} message The message to acknowledge.
@@ -1007,11 +1024,16 @@ export class Subscriber extends EventEmitter {
     ) {
       const waitTimeout = timeout.subtract(FINAL_NACK_TIMEOUT);
 
+      let onEmpty: (() => void) | undefined;
       const emptyPromise = new Promise<void>(resolve => {
-        this._inventory.on('empty', resolve);
+        onEmpty = resolve;
+        this._inventory.once('empty', resolve);
       });
 
       await this.#awaitTimeoutAndCheck(emptyPromise, waitTimeout);
+      if (onEmpty) {
+        this._inventory.removeListener('empty', onEmpty);
+      }
     }
 
     // Now we head into immediate shutdown mode with what time is left.
@@ -1310,17 +1332,23 @@ export class Subscriber extends EventEmitter {
             Duration.from({seconds: this.ackDeadline}),
             true,
           );
+          // eslint-disable-next-line promise/catch-or-return
           message
             .modAckWithResponse(this.ackDeadline)
             .then(() => {
               message.subSpans.modAckEnd();
-              this._inventory.add(message);
-              return;
+              if (this.isOpen) {
+                this._inventory.add(message);
+              } else {
+                message.subSpans.shutdown();
+                message.nack();
+              }
+              return undefined;
             })
             .catch(() => {
+              message.subSpans.modAckEnd();
               // Temporary failures will retry, so if an error reaches us
               // here, that means a permanent failure. Silently drop these.
-              message.subSpans.modAckEnd();
               this._discardMessage(message);
             });
         } else {
@@ -1352,29 +1380,52 @@ export class Subscriber extends EventEmitter {
    * @returns {Promise<void>}
    */
   private async _waitForFlush(): Promise<void> {
-    const promises: Array<Promise<void>> = [];
+    while (
+      this._acks.numPendingRequests ||
+      this._modAcks.numPendingRequests ||
+      this._acks.numInFlightRequests ||
+      this._modAcks.numInFlightRequests
+    ) {
+      const promises: Array<Promise<void>> = [];
 
-    // Flush any batched requests immediately.
-    if (this._acks.numPendingRequests) {
-      promises.push(this._acks.onFlush());
-      this._acks.flush('message count').catch(() => {});
+      // Flush any batched requests immediately.
+      if (this._acks.numPendingRequests) {
+        promises.push(this._acks.onFlush());
+        this._acks.flush('message count').catch(() => {});
+      }
+
+      if (this._modAcks.numPendingRequests) {
+        promises.push(this._modAcks.onFlush());
+        this._modAcks.flush('message count').catch(() => {});
+      }
+
+      // Now, prepare the drain promises.
+      if (this._acks.numInFlightRequests) {
+        promises.push(this._acks.onDrain());
+      }
+
+      if (this._modAcks.numInFlightRequests) {
+        promises.push(this._modAcks.onDrain());
+      }
+
+      const pendingAcksAfterFlush = this._acks.numPendingRequests;
+      const pendingModAcksAfterFlush = this._modAcks.numPendingRequests;
+
+      // Wait for the flush promises.
+      await Promise.all(promises);
+
+      // Allow microtask continuations (such as EOD receipt modAck .then()
+      // handlers that nack on a closing subscriber) to enqueue follow-up requests.
+      for (let i = 0; i < 4; i++) {
+        await Promise.resolve();
+      }
+
+      if (
+        this._acks.numPendingRequests <= pendingAcksAfterFlush &&
+        this._modAcks.numPendingRequests <= pendingModAcksAfterFlush
+      ) {
+        break;
+      }
     }
-
-    if (this._modAcks.numPendingRequests) {
-      promises.push(this._modAcks.onFlush());
-      this._modAcks.flush('message count').catch(() => {});
-    }
-
-    // Now, prepare the drain promises.
-    if (this._acks.numInFlightRequests) {
-      promises.push(this._acks.onDrain());
-    }
-
-    if (this._modAcks.numInFlightRequests) {
-      promises.push(this._modAcks.onDrain());
-    }
-
-    // Wait for the flush promises.
-    await Promise.all(promises);
   }
 }

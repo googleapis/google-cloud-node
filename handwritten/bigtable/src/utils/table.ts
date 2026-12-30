@@ -13,7 +13,7 @@
 // limitations under the License.
 
 import {GetRowsOptions, PrefixRange} from '../tabular-api-surface';
-import {Mutation} from '../mutation';
+import {Bytes, Mutation} from '../mutation';
 
 export class TableUtils {
   static getRanges(options: GetRowsOptions) {
@@ -50,37 +50,46 @@ export class TableUtils {
     return ranges;
   }
 
-  // TODO: lhs and rhs type shouldn't be string, it could be
-  // string, number, Uint8Array, boolean. Fix the type
-  // and clean up the casting.
-  static lessThan(lhs: string, rhs: string) {
+  static compare(lhs: Bytes, rhs: Bytes) {
     const lhsBytes = Mutation.convertToBytes(lhs);
     const rhsBytes = Mutation.convertToBytes(rhs);
-    return (lhsBytes as Buffer).compare(rhsBytes as Uint8Array) === -1;
+    return (lhsBytes as Buffer).compare(rhsBytes as Uint8Array);
   }
 
-  static greaterThan(lhs: string, rhs: string) {
+  static lessThan(lhs: Bytes, rhs: Bytes) {
+    return this.compare(lhs, rhs) === -1;
+  }
+
+  static greaterThan(lhs: Bytes, rhs: Bytes) {
     return this.lessThan(rhs, lhs);
   }
 
-  static lessThanOrEqualTo(lhs: string, rhs: string) {
+  static lessThanOrEqualTo(lhs: Bytes, rhs: Bytes) {
     return !this.greaterThan(lhs, rhs);
   }
 
   static createPrefixRange(start: string): PrefixRange {
-    const prefix = start.replace(new RegExp('[\xff]+$'), '');
-    let endKey = '';
-    if (prefix) {
-      const position = prefix.length - 1;
-      const charCode = prefix.charCodeAt(position);
-      const nextChar = String.fromCharCode(charCode + 1);
-      endKey = prefix.substring(0, position) + nextChar;
+    const startBytes = Mutation.convertToBytes(start) as Buffer;
+    const startBound = {
+      value: startBytes,
+      inclusive: true,
+    };
+    let endIdx = startBytes.length - 1;
+    while (endIdx >= 0 && startBytes[endIdx] === 0xff) {
+      endIdx--;
     }
+    if (endIdx < 0) {
+      return {
+        start: startBound,
+      };
+    }
+    const endBytes = Buffer.from(startBytes.subarray(0, endIdx + 1));
+    endBytes[endIdx] += 1;
     return {
-      start,
+      start: startBound,
       end: {
-        value: endKey,
-        inclusive: !endKey,
+        value: endBytes,
+        inclusive: false,
       },
     };
   }

@@ -1684,8 +1684,25 @@ Please use the format 'my-instance' or '${bigtable.projectName}/instances/my-ins
    *   - retryOptions.retry.backoffSettings.initialRetryDelayMillis
    * @returns {ExecuteQueryStreamWithMetadata}
    *
-   * @example <caption>include:samples/api-reference-doc-snippets/instance.js</caption>
-   * region_tag:bigtable_api_create_query_stream
+   * @example
+   * ```
+   * const {Bigtable} = require('@google-cloud/bigtable');
+   * const bigtable = new Bigtable();
+   * const instance = bigtable.instance('my-instance');
+   *
+   * const [preparedStatement] = await instance.prepareStatement({
+   *   query: 'SELECT * FROM `my-table`',
+   * });
+   *
+   * instance.createExecuteQueryStream({preparedStatement})
+   *   .on('error', console.error)
+   *   .on('data', row => {
+   *     // `row` is a `QueryResultRow` object.
+   *   })
+   *   .on('end', () => {
+   *     // All rows retrieved.
+   *   });
+   * ```
    */
   createExecuteQueryStream(
     opts: ExecuteQueryOptions,

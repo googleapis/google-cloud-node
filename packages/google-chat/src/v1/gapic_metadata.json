@@ -35,6 +35,31 @@
                 "deleteMessage"
               ]
             },
+            "CreateStreamMessage": {
+              "methods": [
+                "createStreamMessage"
+              ]
+            },
+            "AppendStreamMessageContent": {
+              "methods": [
+                "appendStreamMessageContent"
+              ]
+            },
+            "UpdateStreamMessage": {
+              "methods": [
+                "updateStreamMessage"
+              ]
+            },
+            "CommitStreamMessage": {
+              "methods": [
+                "commitStreamMessage"
+              ]
+            },
+            "DeleteStreamMessage": {
+              "methods": [
+                "deleteStreamMessage"
+              ]
+            },
             "GetAttachment": {
               "methods": [
                 "getAttachment"
@@ -148,6 +173,16 @@
             "GetThreadReadState": {
               "methods": [
                 "getThreadReadState"
+              ]
+            },
+            "GetThread": {
+              "methods": [
+                "getThread"
+              ]
+            },
+            "UpdateThread": {
+              "methods": [
+                "updateThread"
               ]
             },
             "GetAvailability": {
@@ -281,6 +316,13 @@
                 "listCustomEmojis",
                 "listCustomEmojisStream",
                 "listCustomEmojisAsync"
+              ]
+            },
+            "ListThreads": {
+              "methods": [
+                "listThreads",
+                "listThreadsStream",
+                "listThreadsAsync"
               ]
             },
             "ListSpaceEvents": {
@@ -334,6 +376,31 @@
                 "deleteMessage"
               ]
             },
+            "CreateStreamMessage": {
+              "methods": [
+                "createStreamMessage"
+              ]
+            },
+            "AppendStreamMessageContent": {
+              "methods": [
+                "appendStreamMessageContent"
+              ]
+            },
+            "UpdateStreamMessage": {
+              "methods": [
+                "updateStreamMessage"
+              ]
+            },
+            "CommitStreamMessage": {
+              "methods": [
+                "commitStreamMessage"
+              ]
+            },
+            "DeleteStreamMessage": {
+              "methods": [
+                "deleteStreamMessage"
+              ]
+            },
             "GetAttachment": {
               "methods": [
                 "getAttachment"
@@ -447,6 +514,16 @@
             "GetThreadReadState": {
               "methods": [
                 "getThreadReadState"
+              ]
+            },
+            "GetThread": {
+              "methods": [
+                "getThread"
+              ]
+            },
+            "UpdateThread": {
+              "methods": [
+                "updateThread"
               ]
             },
             "GetAvailability": {
@@ -580,6 +657,13 @@
                 "listCustomEmojis",
                 "listCustomEmojisStream",
                 "listCustomEmojisAsync"
+              ]
+            },
+            "ListThreads": {
+              "methods": [
+                "listThreads",
+                "listThreadsStream",
+                "listThreadsAsync"
               ]
             },
             "ListSpaceEvents": {

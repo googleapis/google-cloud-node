@@ -30,6 +30,8 @@ import {
 } from '../src/signer.js';
 import {encodeURI, formatAsUTCISO, qsStringify} from '../src/util.js';
 import {ExceptionMessages, Storage} from '../src/storage.js';
+import {BucketExceptionMessages} from '../src/bucket.js';
+import {FileExceptionMessages} from '../src/file.js';
 import {OutgoingHttpHeaders} from 'http';
 import {
   Compute,
@@ -152,6 +154,9 @@ describe('signer', () => {
           });
 
           it(`should not sign ${version} URLs with credentials of another universe domain`, async () => {
+            const mismatchMessage = (configured: string, found: string) =>
+              `The configured universe domain (${configured}) does not match the universe domain found in the credentials (${found}). ` +
+              "If you haven't configured the universe domain explicitly, googleapis.com is the default.";
             const {sign: optionSign, urlSigner: optionSigner} = createSignerFor(
               new GoogleAuth({
                 authClient: new Compute(),
@@ -161,7 +166,14 @@ describe('signer', () => {
 
             await assert.rejects(
               optionSigner.getSignedUrl({...CONFIG, version}),
-              /does not match the universe domain found in the credentials/,
+              (err: Error) => {
+                assert.ok(err instanceof SigningError);
+                assert.strictEqual(
+                  err.message,
+                  mismatchMessage(OTHER_UNIVERSE, DEFAULT_UNIVERSE),
+                );
+                return true;
+              },
             );
             assert.strictEqual(optionSign.called, false);
 
@@ -176,7 +188,14 @@ describe('signer', () => {
 
             await assert.rejects(
               computeSigner.getSignedUrl({...CONFIG, version}),
-              /does not match the universe domain found in the credentials/,
+              (err: Error) => {
+                assert.ok(err instanceof SigningError);
+                assert.strictEqual(
+                  err.message,
+                  mismatchMessage(OTHER_UNIVERSE, 'another-universe.test'),
+                );
+                return true;
+              },
             );
             assert.strictEqual(computeSign.called, false);
             assert.strictEqual(lookup.called, false);
@@ -1149,6 +1168,76 @@ describe('signer', () => {
       it('returns expiration date in seconds', () => {
         const expires = signer.parseExpires(NOW);
         assert.strictEqual(expires, Math.floor(NOW.valueOf() / 1000));
+      });
+    });
+
+    describe('file name validation', () => {
+      for (const invalidName of ['.', '..']) {
+        it(`should reject dot-only file name "${invalidName}" before signing`, () => {
+          const signStub = sinon.stub().resolves('sig');
+          const credsStub = sinon
+            .stub()
+            .resolves({client_email: 'test@example.com'});
+          const signer = new URLSigner(
+            {sign: signStub, getCredentials: credsStub},
+            bucket,
+            {name: invalidName},
+          );
+
+          assert.throws(
+            () =>
+              signer.getSignedUrl({
+                method: 'GET',
+                expires: Date.now() + 60_000,
+              }),
+            {
+              message: FileExceptionMessages.INVALID_FILE_NAME,
+            },
+          );
+          assert.strictEqual(signStub.called, false);
+          assert.strictEqual(credsStub.called, false);
+        });
+      }
+
+      it('should reject empty and coerced dot-only file names before signing', () => {
+        const signStub = sinon.stub().resolves('sig');
+        const credsStub = sinon
+          .stub()
+          .resolves({client_email: 'test@example.com'});
+
+        const emptySigner = new URLSigner(
+          {sign: signStub, getCredentials: credsStub},
+          bucket,
+          {name: ''},
+        );
+        assert.throws(
+          () =>
+            emptySigner.getSignedUrl({
+              method: 'GET',
+              expires: Date.now() + 60_000,
+            }),
+          {
+            message: BucketExceptionMessages.SPECIFY_FILE_NAME,
+          },
+        );
+
+        const coercedSigner = new URLSigner(
+          {sign: signStub, getCredentials: credsStub},
+          bucket,
+          {name: ['..'] as unknown as string},
+        );
+        assert.throws(
+          () =>
+            coercedSigner.getSignedUrl({
+              method: 'GET',
+              expires: Date.now() + 60_000,
+            }),
+          {
+            message: FileExceptionMessages.INVALID_FILE_NAME,
+          },
+        );
+        assert.strictEqual(signStub.called, false);
+        assert.strictEqual(credsStub.called, false);
       });
     });
   });

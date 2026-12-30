@@ -4305,7 +4305,7 @@
                               "type": "google.protobuf.Duration",
                               "id": 1,
                               "options": {
-                                "(google.api.field_behavior)": "REQUIRED"
+                                "(google.api.field_behavior)": "OPTIONAL"
                               }
                             },
                             "frequency": {

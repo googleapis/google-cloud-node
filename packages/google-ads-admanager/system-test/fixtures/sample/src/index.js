@@ -21,7 +21,8 @@
 const admanager = require('@google-ads/admanager');
 
 function main() {
-  const adBreakServiceClient = new admanager.AdBreakServiceClient();
+  const adCategoryServiceClient = new admanager.AdCategoryServiceClient();
+  const adProductServiceClient = new admanager.AdProductServiceClient();
   const adReviewCenterAdServiceClient = new admanager.AdReviewCenterAdServiceClient();
   const adRuleServiceClient = new admanager.AdRuleServiceClient();
   const adSpotServiceClient = new admanager.AdSpotServiceClient();
@@ -30,6 +31,7 @@ function main() {
   const audienceSegmentCategoryServiceClient = new admanager.AudienceSegmentCategoryServiceClient();
   const audienceSegmentServiceClient = new admanager.AudienceSegmentServiceClient();
   const bandwidthGroupServiceClient = new admanager.BandwidthGroupServiceClient();
+  const bidderServiceClient = new admanager.BidderServiceClient();
   const breakTemplateServiceClient = new admanager.BreakTemplateServiceClient();
   const browserLanguageServiceClient = new admanager.BrowserLanguageServiceClient();
   const browserServiceClient = new admanager.BrowserServiceClient();
@@ -57,6 +59,8 @@ function main() {
   const deviceCategoryServiceClient = new admanager.DeviceCategoryServiceClient();
   const deviceManufacturerServiceClient = new admanager.DeviceManufacturerServiceClient();
   const entitySignalsMappingServiceClient = new admanager.EntitySignalsMappingServiceClient();
+  const exchangeAdvertiserServiceClient = new admanager.ExchangeAdvertiserServiceClient();
+  const exchangeBrandServiceClient = new admanager.ExchangeBrandServiceClient();
   const forecastAdjustmentServiceClient = new admanager.ForecastAdjustmentServiceClient();
   const forecastServiceClient = new admanager.ForecastServiceClient();
   const geoTargetServiceClient = new admanager.GeoTargetServiceClient();
@@ -77,9 +81,11 @@ function main() {
   const orderServiceClient = new admanager.OrderServiceClient();
   const partnerServiceClient = new admanager.PartnerServiceClient();
   const placementServiceClient = new admanager.PlacementServiceClient();
+  const pricingRuleServiceClient = new admanager.PricingRuleServiceClient();
   const privateAuctionDealServiceClient = new admanager.PrivateAuctionDealServiceClient();
   const privateAuctionServiceClient = new admanager.PrivateAuctionServiceClient();
   const programmaticBuyerServiceClient = new admanager.ProgrammaticBuyerServiceClient();
+  const proposalLineItemServiceClient = new admanager.ProposalLineItemServiceClient();
   const proposalServiceClient = new admanager.ProposalServiceClient();
   const reportServiceClient = new admanager.ReportServiceClient();
   const richMediaAdsCompanyServiceClient = new admanager.RichMediaAdsCompanyServiceClient();

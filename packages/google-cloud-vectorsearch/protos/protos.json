@@ -2678,7 +2678,7 @@
                     "DataObjectSearchService": {
                       "options": {
                         "(google.api.default_host)": "vectorsearch.googleapis.com",
-                        "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/cloud-platform"
+                        "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/vectorsearch,https://www.googleapis.com/auth/vectorsearch.readonly"
                       },
                       "methods": {
                         "SearchDataObjects": {
@@ -3097,6 +3097,106 @@
                           "options": {
                             "(google.api.field_behavior)": "OPTIONAL"
                           }
+                        },
+                        "sorts": {
+                          "rule": "repeated",
+                          "type": "SortSpec",
+                          "id": 7,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "facets": {
+                          "rule": "repeated",
+                          "type": "FacetSpec",
+                          "id": 8,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        },
+                        "returnTotalCount": {
+                          "type": "bool",
+                          "id": 9,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "SortSpec": {
+                          "oneofs": {
+                            "key": {
+                              "oneof": [
+                                "field",
+                                "relevance"
+                              ]
+                            }
+                          },
+                          "fields": {
+                            "field": {
+                              "type": "string",
+                              "id": 1,
+                              "options": {
+                                "(google.api.field_behavior)": "OPTIONAL"
+                              }
+                            },
+                            "relevance": {
+                              "type": "bool",
+                              "id": 2,
+                              "options": {
+                                "(google.api.field_behavior)": "OPTIONAL"
+                              }
+                            },
+                            "direction": {
+                              "type": "Direction",
+                              "id": 3,
+                              "options": {
+                                "(google.api.field_behavior)": "OPTIONAL"
+                              }
+                            }
+                          },
+                          "nested": {
+                            "Direction": {
+                              "values": {
+                                "DIRECTION_UNSPECIFIED": 0,
+                                "ASC": 1,
+                                "DESC": 2
+                              }
+                            }
+                          }
+                        },
+                        "FacetSpec": {
+                          "oneofs": {
+                            "facetType": {
+                              "oneof": [
+                                "value",
+                                "range"
+                              ]
+                            }
+                          },
+                          "fields": {
+                            "value": {
+                              "type": "ValueFacet",
+                              "id": 2,
+                              "options": {
+                                "(google.api.field_behavior)": "OPTIONAL"
+                              }
+                            },
+                            "range": {
+                              "type": "RangeFacet",
+                              "id": 3,
+                              "options": {
+                                "(google.api.field_behavior)": "OPTIONAL"
+                              }
+                            },
+                            "field": {
+                              "type": "string",
+                              "id": 1,
+                              "options": {
+                                "(google.api.field_behavior)": "REQUIRED"
+                              }
+                            }
+                          }
                         }
                       }
                     },
@@ -3255,6 +3355,63 @@
                         }
                       }
                     },
+                    "ValueFacet": {
+                      "fields": {
+                        "maxBucketCount": {
+                          "type": "int32",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OPTIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "RangeFacet": {
+                      "fields": {
+                        "ranges": {
+                          "rule": "repeated",
+                          "type": "Range",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "REQUIRED"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "Range": {
+                          "oneofs": {
+                            "_startValue": {
+                              "oneof": [
+                                "startValue"
+                              ]
+                            },
+                            "_endValue": {
+                              "oneof": [
+                                "endValue"
+                              ]
+                            }
+                          },
+                          "fields": {
+                            "startValue": {
+                              "type": "double",
+                              "id": 1,
+                              "options": {
+                                "(google.api.field_behavior)": "OPTIONAL",
+                                "proto3_optional": true
+                              }
+                            },
+                            "endValue": {
+                              "type": "double",
+                              "id": 2,
+                              "options": {
+                                "(google.api.field_behavior)": "OPTIONAL",
+                                "proto3_optional": true
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
                     "SearchDataObjectsRequest": {
                       "oneofs": {
                         "searchType": {
@@ -3365,62 +3522,110 @@
                           },
                           "nested": {
                             "SearchDistance": {
+                              "oneofs": {
+                                "_searchIndex": {
+                                  "oneof": [
+                                    "searchIndex"
+                                  ]
+                                },
+                                "_rank": {
+                                  "oneof": [
+                                    "rank"
+                                  ]
+                                },
+                                "_distance": {
+                                  "oneof": [
+                                    "distance"
+                                  ]
+                                }
+                              },
                               "fields": {
                                 "searchIndex": {
                                   "type": "int32",
                                   "id": 1,
                                   "options": {
-                                    "(google.api.field_behavior)": "OUTPUT_ONLY"
+                                    "(google.api.field_behavior)": "OUTPUT_ONLY",
+                                    "proto3_optional": true
                                   }
                                 },
                                 "rank": {
                                   "type": "int32",
                                   "id": 2,
                                   "options": {
-                                    "(google.api.field_behavior)": "OUTPUT_ONLY"
+                                    "(google.api.field_behavior)": "OUTPUT_ONLY",
+                                    "proto3_optional": true
                                   }
                                 },
                                 "distance": {
                                   "type": "double",
                                   "id": 3,
                                   "options": {
-                                    "(google.api.field_behavior)": "OUTPUT_ONLY"
+                                    "(google.api.field_behavior)": "OUTPUT_ONLY",
+                                    "proto3_optional": true
                                   }
                                 }
                               }
                             },
                             "RrfRankerResult": {
+                              "oneofs": {
+                                "_rank": {
+                                  "oneof": [
+                                    "rank"
+                                  ]
+                                },
+                                "_score": {
+                                  "oneof": [
+                                    "score"
+                                  ]
+                                }
+                              },
                               "fields": {
                                 "rank": {
                                   "type": "int32",
                                   "id": 1,
                                   "options": {
-                                    "(google.api.field_behavior)": "OUTPUT_ONLY"
+                                    "(google.api.field_behavior)": "OUTPUT_ONLY",
+                                    "proto3_optional": true
                                   }
                                 },
                                 "score": {
                                   "type": "double",
                                   "id": 2,
                                   "options": {
-                                    "(google.api.field_behavior)": "OUTPUT_ONLY"
+                                    "(google.api.field_behavior)": "OUTPUT_ONLY",
+                                    "proto3_optional": true
                                   }
                                 }
                               }
                             },
                             "VertexRankerResult": {
+                              "oneofs": {
+                                "_rank": {
+                                  "oneof": [
+                                    "rank"
+                                  ]
+                                },
+                                "_score": {
+                                  "oneof": [
+                                    "score"
+                                  ]
+                                }
+                              },
                               "fields": {
                                 "rank": {
                                   "type": "int32",
                                   "id": 1,
                                   "options": {
-                                    "(google.api.field_behavior)": "OUTPUT_ONLY"
+                                    "(google.api.field_behavior)": "OUTPUT_ONLY",
+                                    "proto3_optional": true
                                   }
                                 },
                                 "score": {
                                   "type": "double",
                                   "id": 2,
                                   "options": {
-                                    "(google.api.field_behavior)": "OUTPUT_ONLY"
+                                    "(google.api.field_behavior)": "OUTPUT_ONLY",
+                                    "proto3_optional": true
                                   }
                                 }
                               }
@@ -3474,6 +3679,60 @@
                         }
                       }
                     },
+                    "FacetResult": {
+                      "fields": {
+                        "field": {
+                          "type": "string",
+                          "id": 1,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "buckets": {
+                          "rule": "repeated",
+                          "type": "Bucket",
+                          "id": 2,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        }
+                      },
+                      "nested": {
+                        "Bucket": {
+                          "oneofs": {
+                            "key": {
+                              "oneof": [
+                                "value",
+                                "range"
+                              ]
+                            }
+                          },
+                          "fields": {
+                            "value": {
+                              "type": "string",
+                              "id": 1,
+                              "options": {
+                                "(google.api.field_behavior)": "OUTPUT_ONLY"
+                              }
+                            },
+                            "range": {
+                              "type": "RangeFacet.Range",
+                              "id": 2,
+                              "options": {
+                                "(google.api.field_behavior)": "OUTPUT_ONLY"
+                              }
+                            },
+                            "count": {
+                              "type": "int64",
+                              "id": 3,
+                              "options": {
+                                "(google.api.field_behavior)": "OUTPUT_ONLY"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
                     "SearchDataObjectsResponse": {
                       "fields": {
                         "results": {
@@ -3494,6 +3753,21 @@
                         "searchResponseMetadata": {
                           "type": "SearchResponseMetadata",
                           "id": 3,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "facetResults": {
+                          "rule": "repeated",
+                          "type": "FacetResult",
+                          "id": 4,
+                          "options": {
+                            "(google.api.field_behavior)": "OUTPUT_ONLY"
+                          }
+                        },
+                        "totalCount": {
+                          "type": "int64",
+                          "id": 5,
                           "options": {
                             "(google.api.field_behavior)": "OUTPUT_ONLY"
                           }
@@ -3652,6 +3926,50 @@
                               "id": 3,
                               "options": {
                                 "(google.api.field_behavior)": "OPTIONAL"
+                              }
+                            },
+                            "sorts": {
+                              "rule": "repeated",
+                              "type": "SortSpec",
+                              "id": 4,
+                              "options": {
+                                "(google.api.field_behavior)": "OPTIONAL"
+                              }
+                            }
+                          },
+                          "nested": {
+                            "SortSpec": {
+                              "oneofs": {
+                                "key": {
+                                  "oneof": [
+                                    "field"
+                                  ]
+                                }
+                              },
+                              "fields": {
+                                "field": {
+                                  "type": "string",
+                                  "id": 1,
+                                  "options": {
+                                    "(google.api.field_behavior)": "OPTIONAL"
+                                  }
+                                },
+                                "direction": {
+                                  "type": "Direction",
+                                  "id": 2,
+                                  "options": {
+                                    "(google.api.field_behavior)": "OPTIONAL"
+                                  }
+                                }
+                              },
+                              "nested": {
+                                "Direction": {
+                                  "values": {
+                                    "DIRECTION_UNSPECIFIED": 0,
+                                    "ASC": 1,
+                                    "DESC": 2
+                                  }
+                                }
                               }
                             }
                           }
@@ -3817,7 +4135,7 @@
                     "DataObjectService": {
                       "options": {
                         "(google.api.default_host)": "vectorsearch.googleapis.com",
-                        "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/cloud-platform"
+                        "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/vectorsearch,https://www.googleapis.com/auth/vectorsearch.readonly"
                       },
                       "methods": {
                         "CreateDataObject": {
@@ -4119,7 +4437,7 @@
                     "VectorSearchService": {
                       "options": {
                         "(google.api.default_host)": "vectorsearch.googleapis.com",
-                        "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/cloud-platform"
+                        "(google.api.oauth_scopes)": "https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/vectorsearch,https://www.googleapis.com/auth/vectorsearch.readonly"
                       },
                       "methods": {
                         "ListCollections": {

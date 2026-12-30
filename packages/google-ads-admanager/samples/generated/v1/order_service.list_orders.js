@@ -69,7 +69,6 @@ function main(parent) {
    *  * `externalOrderId`
    *  * `impressionsDelivered`
    *  * `name`
-   *  * `orderId`
    *  * `poNumber`
    *  * `programmatic`
    *  * `salesperson`

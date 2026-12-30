@@ -34,6 +34,7 @@ function main(parent, names) {
   // const parent = 'abc123'
   /**
    *  Required. The resource names of the `User` objects to deactivate.
+   *  Format: `networks/{network_code}/users/{user_id}`
    */
   // const names = ['abc','def']
 

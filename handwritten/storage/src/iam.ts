@@ -29,7 +29,8 @@ export type GetPolicyResponse = [Policy, unknown];
  * @callback GetPolicyCallback
  * @param {?Error} err Request error, if any.
  * @param {object} acl The policy.
- * @param {object} apiResponse The full API response.
+ * @param {object} apiResponse The full HTTP API response, with payload
+ *     properties nested under `apiResponse.data`.
  */
 export interface GetPolicyCallback {
   (err?: Error | null, acl?: Policy, apiResponse?: unknown): void;
@@ -47,7 +48,8 @@ export interface SetPolicyOptions {
 /**
  * @typedef {array} SetPolicyResponse
  * @property {object} 0 The policy.
- * @property {object} 1 The full API response.
+ * @property {object} 1 The full HTTP API response, with payload properties
+ *     nested under `apiResponse.data`.
  */
 export type SetPolicyResponse = [Policy, unknown];
 
@@ -55,7 +57,8 @@ export type SetPolicyResponse = [Policy, unknown];
  * @callback SetPolicyCallback
  * @param {?Error} err Request error, if any.
  * @param {object} acl The policy.
- * @param {object} apiResponse The full API response.
+ * @param {object} apiResponse The full HTTP API response, with payload
+ *     properties nested under `apiResponse.data`.
  */
 export interface SetPolicyCallback {
   (err?: Error | null, acl?: Policy, apiResponse?: object): void;
@@ -82,7 +85,8 @@ export interface Expr {
 /**
  * @typedef {array} TestIamPermissionsResponse
  * @property {object} 0 A subset of permissions that the caller is allowed.
- * @property {object} 1 The full API response.
+ * @property {object} 1 The full HTTP API response, with payload properties
+ *     nested under `apiResponse.data`.
  */
 export type TestIamPermissionsResponse = [{[key: string]: boolean}, unknown];
 
@@ -90,7 +94,8 @@ export type TestIamPermissionsResponse = [{[key: string]: boolean}, unknown];
  * @callback TestIamPermissionsCallback
  * @param {?Error} err Request error, if any.
  * @param {object} acl A subset of permissions that the caller is allowed.
- * @param {object} apiResponse The full API response.
+ * @param {object} apiResponse The full HTTP API response, with payload
+ *     properties nested under `apiResponse.data`.
  */
 export interface TestIamPermissionsCallback {
   (
@@ -169,7 +174,8 @@ class Iam {
   /**
    * @typedef {array} GetPolicyResponse
    * @property {Policy} 0 The policy.
-   * @property {object} 1 The full API response.
+   * @property {object} 1 The full HTTP API response, with payload properties
+   *     nested under `apiResponse.data`.
    */
   /**
    * @typedef {object} Policy
@@ -206,7 +212,8 @@ class Iam {
    *
    * @param {GetPolicyOptions} [options] Request options.
    * @param {GetPolicyCallback} [callback] Callback function.
-   * @returns {Promise<GetPolicyResponse>}
+   * @returns {Promise<GetPolicyResponse>} Resolves with `[policy, apiResponse]`,
+   *     where payload properties are nested under `apiResponse.data`.
    *
    * See {@link https://cloud.google.com/storage/docs/json_api/v1/buckets/getIamPolicy| Buckets: setIamPolicy API Documentation}
    *
@@ -258,24 +265,20 @@ class Iam {
       qs.optionsRequestedPolicyVersion = options.requestedPolicyVersion;
     }
 
-    this.storageTransport
-      .makeRequest(
-        {
-          method: 'GET',
-          url: `/storage/v1/b/${this.bucket.name}/iam`,
-          queryParameters: qs as unknown as StorageQueryParameters,
-        },
-        (err, data, resp) => {
-          if (err) {
-            cb(err);
-            return;
-          }
-          cb(null, data as Policy, resp);
-        },
-      )
-      .catch(err => {
-        callback!(err);
-      });
+    void this.storageTransport.makeRequest(
+      {
+        method: 'GET',
+        url: `/storage/v1/b/${this.bucket.name}/iam`,
+        queryParameters: qs as unknown as StorageQueryParameters,
+      },
+      (err, data, resp) => {
+        if (err) {
+          cb(err);
+          return;
+        }
+        cb(null, data as Policy, resp);
+      },
+    );
   }
 
   setPolicy(
@@ -296,7 +299,8 @@ class Iam {
    * @param {Policy} policy The policy.
    * @param {SetPolicyOptions} [options] Configuration options.
    * @param {SetPolicyCallback} callback Callback function.
-   * @returns {Promise<SetPolicyResponse>}
+   * @returns {Promise<SetPolicyResponse>} Resolves with `[policy, apiResponse]`,
+   *     where payload properties are nested under `apiResponse.data`.
    *
    * See {@link https://cloud.google.com/storage/docs/json_api/v1/buckets/setIamPolicy| Buckets: setIamPolicy API Documentation}
    * See {@link https://cloud.google.com/iam/docs/understanding-roles| IAM Roles}
@@ -355,26 +359,23 @@ class Iam {
       maxRetries = 0;
     }
 
-    this.storageTransport
-      .makeRequest(
-        {
-          method: 'PUT',
-          url: `/storage/v1/b/${this.bucket.name}/iam`,
-          maxRetries,
-          body: JSON.stringify(policy),
-          headers: {'Content-Type': 'application/json'},
-          queryParameters: options as unknown as StorageQueryParameters,
-        },
-        (err, data, resp) => {
-          if (err) {
-            cb(err);
-            return;
-          }
-          cb(null, data as Policy, resp);
-        },
-      )
-      // eslint-disable-next-line promise/no-callback-in-promise
-      .catch(err => cb(err));
+    void this.storageTransport.makeRequest(
+      {
+        method: 'PUT',
+        url: `/storage/v1/b/${this.bucket.name}/iam`,
+        maxRetries,
+        body: JSON.stringify(policy),
+        headers: {'Content-Type': 'application/json'},
+        queryParameters: options as unknown as StorageQueryParameters,
+      },
+      (err, data, resp) => {
+        if (err) {
+          cb(err);
+          return;
+        }
+        cb(null, data as Policy, resp);
+      },
+    );
   }
 
   testPermissions(
@@ -398,7 +399,8 @@ class Iam {
    * @param {string|string[]} permissions The permission(s) to test for.
    * @param {TestIamPermissionsOptions} [options] Configuration object.
    * @param {TestIamPermissionsCallback} [callback] Callback function.
-   * @returns {Promise<TestIamPermissionsResponse>}
+   * @returns {Promise<TestIamPermissionsResponse>} Resolves with `[permissions, apiResponse]`,
+   *     where payload properties are nested under `apiResponse.data`.
    *
    * See {@link https://cloud.google.com/storage/docs/json_api/v1/buckets/testIamPermissions| Buckets: testIamPermissions API Documentation}
    *
@@ -470,34 +472,32 @@ class Iam {
       req.userProject = options.userProject;
     }
 
-    this.storageTransport
-      .makeRequest<TestPermissionsResponse>(
-        {
-          method: 'GET',
-          url: `/storage/v1/b/${this.bucket.name}/iam/testPermissions`,
-          queryParameters: req as unknown as StorageQueryParameters,
-        },
-        (err, data, resp) => {
-          if (err) {
-            cb!(err, null, resp);
-            return;
-          }
-          const availablePermissions = Array.isArray(data?.permissions)
-            ? data?.permissions
-            : [];
+    void this.storageTransport.makeRequest<TestPermissionsResponse>(
+      {
+        method: 'GET',
+        url: `/storage/v1/b/${this.bucket.name}/iam/testPermissions`,
+        queryParameters: req as unknown as StorageQueryParameters,
+      },
+      (err, data, resp) => {
+        if (err) {
+          cb!(err, null, resp);
+          return;
+        }
+        const availablePermissions = Array.isArray(data?.permissions)
+          ? data?.permissions
+          : [];
 
-          const permissionsHash = permissionsArray.reduce(
-            (acc: {[index: string]: boolean}, permission) => {
-              acc[permission] = availablePermissions.indexOf(permission) > -1;
-              return acc;
-            },
-            {},
-          );
+        const permissionsHash = permissionsArray.reduce(
+          (acc: {[index: string]: boolean}, permission) => {
+            acc[permission] = availablePermissions.indexOf(permission) > -1;
+            return acc;
+          },
+          {},
+        );
 
-          cb!(null, permissionsHash, resp);
-        },
-      )
-      .catch(err => cb!(err));
+        cb!(null, permissionsHash, resp);
+      },
+    );
   }
 }
 

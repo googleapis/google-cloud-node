@@ -979,6 +979,681 @@ describe('v1.ChatServiceClient', () => {
     });
   });
 
+  describe('createStreamMessage', () => {
+    it('invokes createStreamMessage without error', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.CreateStreamMessageRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.CreateStreamMessageRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.chat.v1.StreamMessage(),
+      );
+      client.innerApiCalls.createStreamMessage =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.createStreamMessage(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.createStreamMessage as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createStreamMessage as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes createStreamMessage without error using callback', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.CreateStreamMessageRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.CreateStreamMessageRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.chat.v1.StreamMessage(),
+      );
+      client.innerApiCalls.createStreamMessage =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.createStreamMessage(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.chat.v1.IStreamMessage | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.createStreamMessage as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createStreamMessage as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes createStreamMessage with error', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.CreateStreamMessageRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.CreateStreamMessageRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.createStreamMessage = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.createStreamMessage(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.createStreamMessage as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.createStreamMessage as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes createStreamMessage with closed client', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.CreateStreamMessageRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.CreateStreamMessageRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(client.createStreamMessage(request), expectedError);
+    });
+  });
+
+  describe('appendStreamMessageContent', () => {
+    it('invokes appendStreamMessageContent without error', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.AppendStreamMessageContentRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.AppendStreamMessageContentRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.chat.v1.StreamMessage(),
+      );
+      client.innerApiCalls.appendStreamMessageContent =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.appendStreamMessageContent(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.appendStreamMessageContent as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.appendStreamMessageContent as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes appendStreamMessageContent without error using callback', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.AppendStreamMessageContentRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.AppendStreamMessageContentRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.chat.v1.StreamMessage(),
+      );
+      client.innerApiCalls.appendStreamMessageContent =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.appendStreamMessageContent(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.chat.v1.IStreamMessage | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.appendStreamMessageContent as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.appendStreamMessageContent as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes appendStreamMessageContent with error', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.AppendStreamMessageContentRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.AppendStreamMessageContentRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.appendStreamMessageContent = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(
+        client.appendStreamMessageContent(request),
+        expectedError,
+      );
+      const actualRequest = (
+        client.innerApiCalls.appendStreamMessageContent as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.appendStreamMessageContent as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes appendStreamMessageContent with closed client', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.AppendStreamMessageContentRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.AppendStreamMessageContentRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(
+        client.appendStreamMessageContent(request),
+        expectedError,
+      );
+    });
+  });
+
+  describe('updateStreamMessage', () => {
+    it('invokes updateStreamMessage without error', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.UpdateStreamMessageRequest(),
+      );
+      request.streamMessage ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.UpdateStreamMessageRequest',
+        ['streamMessage', 'name'],
+      );
+      request.streamMessage.name = defaultValue1;
+      const expectedHeaderRequestParams = `stream_message.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.chat.v1.StreamMessage(),
+      );
+      client.innerApiCalls.updateStreamMessage =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.updateStreamMessage(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateStreamMessage as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateStreamMessage as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateStreamMessage without error using callback', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.UpdateStreamMessageRequest(),
+      );
+      request.streamMessage ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.UpdateStreamMessageRequest',
+        ['streamMessage', 'name'],
+      );
+      request.streamMessage.name = defaultValue1;
+      const expectedHeaderRequestParams = `stream_message.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.chat.v1.StreamMessage(),
+      );
+      client.innerApiCalls.updateStreamMessage =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.updateStreamMessage(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.chat.v1.IStreamMessage | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateStreamMessage as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateStreamMessage as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateStreamMessage with error', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.UpdateStreamMessageRequest(),
+      );
+      request.streamMessage ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.UpdateStreamMessageRequest',
+        ['streamMessage', 'name'],
+      );
+      request.streamMessage.name = defaultValue1;
+      const expectedHeaderRequestParams = `stream_message.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateStreamMessage = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.updateStreamMessage(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.updateStreamMessage as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateStreamMessage as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateStreamMessage with closed client', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.UpdateStreamMessageRequest(),
+      );
+      request.streamMessage ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.UpdateStreamMessageRequest',
+        ['streamMessage', 'name'],
+      );
+      request.streamMessage.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(client.updateStreamMessage(request), expectedError);
+    });
+  });
+
+  describe('commitStreamMessage', () => {
+    it('invokes commitStreamMessage without error', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.CommitStreamMessageRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.CommitStreamMessageRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.chat.v1.CommitStreamMessageResponse(),
+      );
+      client.innerApiCalls.commitStreamMessage =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.commitStreamMessage(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.commitStreamMessage as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.commitStreamMessage as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes commitStreamMessage without error using callback', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.CommitStreamMessageRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.CommitStreamMessageRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.chat.v1.CommitStreamMessageResponse(),
+      );
+      client.innerApiCalls.commitStreamMessage =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.commitStreamMessage(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.chat.v1.ICommitStreamMessageResponse | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.commitStreamMessage as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.commitStreamMessage as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes commitStreamMessage with error', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.CommitStreamMessageRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.CommitStreamMessageRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.commitStreamMessage = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.commitStreamMessage(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.commitStreamMessage as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.commitStreamMessage as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes commitStreamMessage with closed client', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.CommitStreamMessageRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.CommitStreamMessageRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(client.commitStreamMessage(request), expectedError);
+    });
+  });
+
+  describe('deleteStreamMessage', () => {
+    it('invokes deleteStreamMessage without error', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.DeleteStreamMessageRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.DeleteStreamMessageRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.protobuf.Empty(),
+      );
+      client.innerApiCalls.deleteStreamMessage =
+        stubSimpleCall(expectedResponse);
+      const [response] = await client.deleteStreamMessage(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.deleteStreamMessage as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteStreamMessage as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes deleteStreamMessage without error using callback', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.DeleteStreamMessageRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.DeleteStreamMessageRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.protobuf.Empty(),
+      );
+      client.innerApiCalls.deleteStreamMessage =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.deleteStreamMessage(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.protobuf.IEmpty | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.deleteStreamMessage as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteStreamMessage as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes deleteStreamMessage with error', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.DeleteStreamMessageRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.DeleteStreamMessageRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.deleteStreamMessage = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.deleteStreamMessage(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.deleteStreamMessage as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.deleteStreamMessage as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes deleteStreamMessage with closed client', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.DeleteStreamMessageRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.DeleteStreamMessageRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(client.deleteStreamMessage(request), expectedError);
+    });
+  });
+
   describe('getAttachment', () => {
     it('invokes getAttachment without error', async () => {
       const client = new chatserviceModule.v1.ChatServiceClient({
@@ -3847,6 +4522,271 @@ describe('v1.ChatServiceClient', () => {
         throw err;
       });
       await assert.rejects(client.getThreadReadState(request), expectedError);
+    });
+  });
+
+  describe('getThread', () => {
+    it('invokes getThread without error', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.GetThreadRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.GetThreadRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.chat.v1.Thread(),
+      );
+      client.innerApiCalls.getThread = stubSimpleCall(expectedResponse);
+      const [response] = await client.getThread(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getThread as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getThread as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getThread without error using callback', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.GetThreadRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.GetThreadRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.chat.v1.Thread(),
+      );
+      client.innerApiCalls.getThread =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.getThread(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.chat.v1.IThread | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.getThread as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getThread as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getThread with error', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.GetThreadRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.GetThreadRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedHeaderRequestParams = `name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.getThread = stubSimpleCall(undefined, expectedError);
+      await assert.rejects(client.getThread(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.getThread as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.getThread as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes getThread with closed client', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.GetThreadRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.GetThreadRequest',
+        ['name'],
+      );
+      request.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(client.getThread(request), expectedError);
+    });
+  });
+
+  describe('updateThread', () => {
+    it('invokes updateThread without error', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.UpdateThreadRequest(),
+      );
+      request.thread ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.UpdateThreadRequest',
+        ['thread', 'name'],
+      );
+      request.thread.name = defaultValue1;
+      const expectedHeaderRequestParams = `thread.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.chat.v1.Thread(),
+      );
+      client.innerApiCalls.updateThread = stubSimpleCall(expectedResponse);
+      const [response] = await client.updateThread(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateThread as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateThread as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateThread without error using callback', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.UpdateThreadRequest(),
+      );
+      request.thread ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.UpdateThreadRequest',
+        ['thread', 'name'],
+      );
+      request.thread.name = defaultValue1;
+      const expectedHeaderRequestParams = `thread.name=${defaultValue1 ?? ''}`;
+      const expectedResponse = generateSampleMessage(
+        new protos.google.chat.v1.Thread(),
+      );
+      client.innerApiCalls.updateThread =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.updateThread(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.chat.v1.IThread | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.updateThread as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateThread as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateThread with error', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.UpdateThreadRequest(),
+      );
+      request.thread ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.UpdateThreadRequest',
+        ['thread', 'name'],
+      );
+      request.thread.name = defaultValue1;
+      const expectedHeaderRequestParams = `thread.name=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.updateThread = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.updateThread(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.updateThread as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.updateThread as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes updateThread with closed client', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.UpdateThreadRequest(),
+      );
+      request.thread ??= {};
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.UpdateThreadRequest',
+        ['thread', 'name'],
+      );
+      request.thread.name = defaultValue1;
+      const expectedError = new Error('The client has already been closed.');
+      client.close().catch(err => {
+        throw err;
+      });
+      await assert.rejects(client.updateThread(request), expectedError);
     });
   });
 
@@ -8020,6 +8960,305 @@ describe('v1.ChatServiceClient', () => {
     });
   });
 
+  describe('listThreads', () => {
+    it('invokes listThreads without error', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.ListThreadsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.ListThreadsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.chat.v1.Thread()),
+        generateSampleMessage(new protos.google.chat.v1.Thread()),
+        generateSampleMessage(new protos.google.chat.v1.Thread()),
+      ];
+      client.innerApiCalls.listThreads = stubSimpleCall(expectedResponse);
+      const [response] = await client.listThreads(request);
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listThreads as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listThreads as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listThreads without error using callback', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.ListThreadsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.ListThreadsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.chat.v1.Thread()),
+        generateSampleMessage(new protos.google.chat.v1.Thread()),
+        generateSampleMessage(new protos.google.chat.v1.Thread()),
+      ];
+      client.innerApiCalls.listThreads =
+        stubSimpleCallWithCallback(expectedResponse);
+      const promise = new Promise((resolve, reject) => {
+        client.listThreads(
+          request,
+          (
+            err?: Error | null,
+            result?: protos.google.chat.v1.IThread[] | null,
+          ) => {
+            if (err) {
+              reject(err);
+            } else {
+              resolve(result);
+            }
+          },
+        );
+      });
+      const response = await promise;
+      assert.deepStrictEqual(response, expectedResponse);
+      const actualRequest = (
+        client.innerApiCalls.listThreads as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listThreads as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listThreads with error', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.ListThreadsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.ListThreadsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.innerApiCalls.listThreads = stubSimpleCall(
+        undefined,
+        expectedError,
+      );
+      await assert.rejects(client.listThreads(request), expectedError);
+      const actualRequest = (
+        client.innerApiCalls.listThreads as SinonStub
+      ).getCall(0).args[0];
+      assert.deepStrictEqual(actualRequest, request);
+      const actualHeaderRequestParams = (
+        client.innerApiCalls.listThreads as SinonStub
+      ).getCall(0).args[1].otherArgs.headers['x-goog-request-params'];
+      assert(actualHeaderRequestParams.includes(expectedHeaderRequestParams));
+    });
+
+    it('invokes listThreadsStream without error', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.ListThreadsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.ListThreadsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.chat.v1.Thread()),
+        generateSampleMessage(new protos.google.chat.v1.Thread()),
+        generateSampleMessage(new protos.google.chat.v1.Thread()),
+      ];
+      client.descriptors.page.listThreads.createStream =
+        stubPageStreamingCall(expectedResponse);
+      const stream = client.listThreadsStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.chat.v1.Thread[] = [];
+        stream.on('data', (response: protos.google.chat.v1.Thread) => {
+          responses.push(response);
+        });
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      const responses = await promise;
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert(
+        (client.descriptors.page.listThreads.createStream as SinonStub)
+          .getCall(0)
+          .calledWith(client.innerApiCalls.listThreads, request),
+      );
+      assert(
+        (client.descriptors.page.listThreads.createStream as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('invokes listThreadsStream with error', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.ListThreadsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.ListThreadsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.listThreads.createStream = stubPageStreamingCall(
+        undefined,
+        expectedError,
+      );
+      const stream = client.listThreadsStream(request);
+      const promise = new Promise((resolve, reject) => {
+        const responses: protos.google.chat.v1.Thread[] = [];
+        stream.on('data', (response: protos.google.chat.v1.Thread) => {
+          responses.push(response);
+        });
+        stream.on('end', () => {
+          resolve(responses);
+        });
+        stream.on('error', (err: Error) => {
+          reject(err);
+        });
+      });
+      await assert.rejects(promise, expectedError);
+      assert(
+        (client.descriptors.page.listThreads.createStream as SinonStub)
+          .getCall(0)
+          .calledWith(client.innerApiCalls.listThreads, request),
+      );
+      assert(
+        (client.descriptors.page.listThreads.createStream as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listThreads without error', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.ListThreadsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.ListThreadsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedResponse = [
+        generateSampleMessage(new protos.google.chat.v1.Thread()),
+        generateSampleMessage(new protos.google.chat.v1.Thread()),
+        generateSampleMessage(new protos.google.chat.v1.Thread()),
+      ];
+      client.descriptors.page.listThreads.asyncIterate =
+        stubAsyncIterationCall(expectedResponse);
+      const responses: protos.google.chat.v1.IThread[] = [];
+      const iterable = client.listThreadsAsync(request);
+      for await (const resource of iterable) {
+        responses.push(resource!);
+      }
+      assert.deepStrictEqual(responses, expectedResponse);
+      assert.deepStrictEqual(
+        (client.descriptors.page.listThreads.asyncIterate as SinonStub).getCall(
+          0,
+        ).args[1],
+        request,
+      );
+      assert(
+        (client.descriptors.page.listThreads.asyncIterate as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+
+    it('uses async iteration with listThreads with error', async () => {
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      const request = generateSampleMessage(
+        new protos.google.chat.v1.ListThreadsRequest(),
+      );
+      const defaultValue1 = getTypeDefaultValue(
+        '.google.chat.v1.ListThreadsRequest',
+        ['parent'],
+      );
+      request.parent = defaultValue1;
+      const expectedHeaderRequestParams = `parent=${defaultValue1 ?? ''}`;
+      const expectedError = new Error('expected');
+      client.descriptors.page.listThreads.asyncIterate = stubAsyncIterationCall(
+        undefined,
+        expectedError,
+      );
+      const iterable = client.listThreadsAsync(request);
+      await assert.rejects(async () => {
+        const responses: protos.google.chat.v1.IThread[] = [];
+        for await (const resource of iterable) {
+          responses.push(resource!);
+        }
+      });
+      assert.deepStrictEqual(
+        (client.descriptors.page.listThreads.asyncIterate as SinonStub).getCall(
+          0,
+        ).args[1],
+        request,
+      );
+      assert(
+        (client.descriptors.page.listThreads.asyncIterate as SinonStub)
+          .getCall(0)
+          .args[2].otherArgs.headers['x-goog-request-params'].includes(
+            expectedHeaderRequestParams,
+          ),
+      );
+    });
+  });
+
   describe('listSpaceEvents', () => {
     it('invokes listSpaceEvents without error', async () => {
       const client = new chatserviceModule.v1.ChatServiceClient({
@@ -9645,6 +10884,58 @@ describe('v1.ChatServiceClient', () => {
         assert.strictEqual(result, 'spaceValue');
         assert(
           (client.pathTemplates.spaceReadStatePathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+    });
+
+    describe('streamMessage', async () => {
+      const fakePath = '/rendered/path/streamMessage';
+      const expectedParameters = {
+        space: 'spaceValue',
+        stream_message: 'streamMessageValue',
+      };
+      const client = new chatserviceModule.v1.ChatServiceClient({
+        credentials: {client_email: 'bogus', private_key: 'bogus'},
+        projectId: 'bogus',
+      });
+      await client.initialize();
+      client.pathTemplates.streamMessagePathTemplate.render = sinon
+        .stub()
+        .returns(fakePath);
+      client.pathTemplates.streamMessagePathTemplate.match = sinon
+        .stub()
+        .returns(expectedParameters);
+
+      it('streamMessagePath', () => {
+        const result = client.streamMessagePath(
+          'spaceValue',
+          'streamMessageValue',
+        );
+        assert.strictEqual(result, fakePath);
+        assert(
+          (client.pathTemplates.streamMessagePathTemplate.render as SinonStub)
+            .getCall(-1)
+            .calledWith(expectedParameters),
+        );
+      });
+
+      it('matchSpaceFromStreamMessageName', () => {
+        const result = client.matchSpaceFromStreamMessageName(fakePath);
+        assert.strictEqual(result, 'spaceValue');
+        assert(
+          (client.pathTemplates.streamMessagePathTemplate.match as SinonStub)
+            .getCall(-1)
+            .calledWith(fakePath),
+        );
+      });
+
+      it('matchStreamMessageFromStreamMessageName', () => {
+        const result = client.matchStreamMessageFromStreamMessageName(fakePath);
+        assert.strictEqual(result, 'streamMessageValue');
+        assert(
+          (client.pathTemplates.streamMessagePathTemplate.match as SinonStub)
             .getCall(-1)
             .calledWith(fakePath),
         );

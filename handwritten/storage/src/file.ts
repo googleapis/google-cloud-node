@@ -32,6 +32,7 @@ import {randomUUID} from 'crypto';
 import {
   ExceptionMessages,
   IdempotencyStrategy,
+  isExplicitRetryConditional,
   PreconditionOptions,
   Storage,
 } from './storage.js';
@@ -59,9 +60,12 @@ import {
   PassThroughShim,
   handleContextValidation,
   getMime,
+  assertNoDotPathSegments,
   assertUniverseDomain,
   assertUniverseDomainIfKnown,
   signBlob,
+  encodeObjectName,
+  normalizeObjectName,
 } from './util.js';
 import {CRC32C, CRC32CValidatorGenerator} from './crc32c.js';
 import {HashStreamValidator} from './hash-stream-validator.js';
@@ -81,13 +85,14 @@ import {
   Gaxios,
   GaxiosError,
   GaxiosInterceptor,
-  GaxiosOptions,
   GaxiosOptionsPrepared,
   GaxiosResponse,
 } from 'gaxios';
 import {
   StorageQueryParameters,
   StorageRequestOptions,
+  buildAsyncRetryOptions,
+  buildGaxiosRetryConfig,
 } from './storage-transport.js';
 
 export type GetExpirationDateResponse = [Date];
@@ -361,6 +366,7 @@ export interface CreateWriteStreamOptions extends CreateResumableUploadOptions {
  */
 export interface CreateWriteStreamOptionsInternal extends CreateWriteStreamOptions {
   invocationId?: string;
+  maxRetries?: number;
 }
 
 export interface MakeFilePrivateOptions {
@@ -670,9 +676,8 @@ export interface RewriteResponse {
 }
 
 const SEVEN_DAYS = 7 * 24 * 60 * 60;
-const GS_UTIL_URL_REGEX = /(gs):\/\/([a-z0-9_.-]+)\/(.+)/g;
 const HTTPS_PUBLIC_URL_REGEX =
-  /(https):\/\/(storage\.googleapis\.com)\/([a-z0-9_.-]+)\/(.+)/g;
+  /^https:\/\/storage\.googleapis\.com\/([a-z0-9_.-]+)\/(.+)$/;
 
 export enum FileExceptionMessages {
   EXPIRATION_TIME_NA = 'An expiration time is not available.',
@@ -694,6 +699,7 @@ export enum FileExceptionMessages {
   MD5_RESUMED_UPLOAD = 'MD5 cannot be used with a continued resumable upload as MD5 cannot be extended from an existing value',
   MISSING_RESUME_CRC32C_FINAL_UPLOAD = 'The CRC32C is missing for the final portion of a resumed upload, which is required for validation. Please provide `resumeCRC32C` if validation is required, or disable `validation`.',
   STREAM_NOT_AVAILABLE = 'Stream was not provided.',
+  INVALID_FILE_NAME = "Invalid file name: object names cannot be '.' or '..'.",
 }
 
 /**
@@ -720,7 +726,6 @@ class File extends ServiceObject<File, FileMetadata> {
   private encryptionKeyBase64?: string;
   private encryptionKeyHash?: string;
   private encryptionKeyInterceptor?: GaxiosInterceptor<GaxiosOptionsPrepared>;
-  private instanceRetryValue?: boolean;
   instancePreconditionOpts?: PreconditionOptions;
 
   /**
@@ -872,6 +877,9 @@ class File extends ServiceObject<File, FileMetadata> {
    * ```
    */
   constructor(bucket: Bucket, name: string, options: FileOptions = {}) {
+    const normalizedName = normalizeObjectName(name);
+    const encodedName = encodeURIComponent(normalizedName);
+
     const requestQueryObject: {
       generation?: number;
       userProject?: string;
@@ -903,12 +911,14 @@ class File extends ServiceObject<File, FileMetadata> {
     const methods: Methods = {
       /**
        * @typedef {array} DeleteFileResponse
-       * @property {object} 0 The full API response.
+       * @property {object} 0 The full HTTP API response, with payload properties
+       *     nested under `apiResponse.data`.
        */
       /**
        * @callback DeleteFileCallback
        * @param {?Error} err Request error, if any.
-       * @param {object} apiResponse The full API response.
+       * @param {object} apiResponse The full HTTP API response, with payload
+       *     properties nested under `apiResponse.data`.
        */
       /**
        * Delete the file.
@@ -922,7 +932,8 @@ class File extends ServiceObject<File, FileMetadata> {
        * @param {string} [options.userProject] The ID of the project which will be
        *     billed for the request.
        * @param {DeleteFileCallback} [callback] Callback function.
-       * @returns {Promise<DeleteFileResponse>}
+       * @returns {Promise<DeleteFileResponse>} Resolves with `[apiResponse]`,
+       *     where payload properties are nested under `apiResponse.data`.
        *
        * @example
        * ```
@@ -1047,13 +1058,15 @@ class File extends ServiceObject<File, FileMetadata> {
       /**
        * @typedef {array} GetFileMetadataResponse
        * @property {object} 0 The {@link File} metadata.
-       * @property {object} 1 The full API response.
+       * @property {object} 1 The full HTTP API response, with payload properties
+       *     nested under `apiResponse.data`.
        */
       /**
        * @callback GetFileMetadataCallback
        * @param {?Error} err Request error, if any.
        * @param {object} metadata The {@link File} metadata.
-       * @param {object} apiResponse The full API response.
+       * @param {object} apiResponse The full HTTP API response, with payload
+       *     properties nested under `apiResponse.data`.
        */
       /**
        * Get the file's metadata.
@@ -1065,7 +1078,8 @@ class File extends ServiceObject<File, FileMetadata> {
        * @param {string} [options.userProject] The ID of the project which will be
        *     billed for the request.
        * @param {GetFileMetadataCallback} [callback] Callback function.
-       * @returns {Promise<GetFileMetadataResponse>}
+       * @returns {Promise<GetFileMetadataResponse>} Resolves with `[metadata, apiResponse]`,
+       *     where payload properties are nested under `apiResponse.data`.
        *
        * @example
        * ```
@@ -1194,7 +1208,7 @@ class File extends ServiceObject<File, FileMetadata> {
       storageTransport: bucket.storage.storageTransport,
       parent: bucket,
       baseUrl: '/o',
-      id: encodeURIComponent(name),
+      id: encodedName,
       methods,
     });
 
@@ -1217,7 +1231,7 @@ class File extends ServiceObject<File, FileMetadata> {
     this.kmsKeyName = options.kmsKeyName;
     this.userProject = userProject;
 
-    this.name = name;
+    this.name = normalizedName;
 
     if (options.encryptionKey !== undefined) {
       this.setEncryptionKey(options.encryptionKey);
@@ -1232,7 +1246,6 @@ class File extends ServiceObject<File, FileMetadata> {
     this.crc32cGenerator =
       options.crc32cGenerator || this.bucket.crc32cGenerator;
 
-    this.instanceRetryValue = this.storage?.retryOptions?.autoRetry;
     this.instancePreconditionOpts = options?.preconditionOpts;
   }
 
@@ -1251,9 +1264,10 @@ class File extends ServiceObject<File, FileMetadata> {
    * ```
    */
   get cloudStorageURI(): URL {
+    const normalizedName = normalizeObjectName(this.name);
     const uri = this.bucket.cloudStorageURI;
 
-    uri.pathname = this.name;
+    uri.pathname = normalizedName;
 
     return uri;
   }
@@ -1270,12 +1284,19 @@ class File extends ServiceObject<File, FileMetadata> {
    */
   private shouldRetryBasedOnPreconditionAndIdempotencyStrat(
     options?: PreconditionOptions,
+    defaultRetryAlways = false,
   ): boolean {
+    const isConditional = defaultRetryAlways
+      ? isExplicitRetryConditional(this.storage.retryOptions)
+      : this.storage.retryOptions.idempotencyStrategy ===
+        IdempotencyStrategy.RetryConditional;
+    const hasGenerationPin =
+      defaultRetryAlways && this.generation !== undefined;
     return !(
       (options?.ifGenerationMatch === undefined &&
         this.instancePreconditionOpts?.ifGenerationMatch === undefined &&
-        this.storage.retryOptions.idempotencyStrategy ===
-          IdempotencyStrategy.RetryConditional) ||
+        !hasGenerationPin &&
+        isConditional) ||
       this.storage.retryOptions.idempotencyStrategy ===
         IdempotencyStrategy.RetryNever
     );
@@ -1294,13 +1315,15 @@ class File extends ServiceObject<File, FileMetadata> {
   /**
    * @typedef {array} CopyResponse
    * @property {File} 0 The copied {@link File}.
-   * @property {object} 1 The full API response.
+   * @property {object} 1 The full HTTP API response, with payload properties
+   *     nested under `apiResponse.data`.
    */
   /**
    * @callback CopyCallback
    * @param {?Error} err Request error, if any.
    * @param {File} copiedFile The copied {@link File}.
-   * @param {object} apiResponse The full API response.
+   * @param {object} apiResponse The full HTTP API response, with payload
+   *     properties nested under `apiResponse.data`.
    */
   /**
    * @typedef {object} CopyOptions Configuration options for File#copy(). See an
@@ -1335,7 +1358,8 @@ class File extends ServiceObject<File, FileMetadata> {
    * @param {string|Bucket|File} destination Destination file.
    * @param {CopyOptions} [options] Configuration options. See an
    * @param {CopyCallback} [callback] Callback function.
-   * @returns {Promise<CopyResponse>}
+   * @returns {Promise<CopyResponse>} Resolves with `[copiedFile, apiResponse]`,
+   *     where payload properties (such as `resource` and `totalBytesRewritten`) are nested under `apiResponse.data`.
    *
    * @example
    * ```
@@ -1418,6 +1442,7 @@ class File extends ServiceObject<File, FileMetadata> {
    * file.copy(newLocation).then(function(data) {
    *   const newFile = data[0];
    *   const apiResponse = data[1];
+   *   // Payload properties (e.g., `resource`) are nested under `apiResponse.data`.
    * });
    *
    * ```
@@ -1453,6 +1478,7 @@ class File extends ServiceObject<File, FileMetadata> {
       if (validationError) return validationError;
     }
 
+    const userCallback = callback;
     callback = callback || util.noop;
 
     let destBucket: Bucket;
@@ -1495,7 +1521,19 @@ class File extends ServiceObject<File, FileMetadata> {
       delete options.predefinedAcl;
     }
 
-    newFile = newFile! || destBucket.file(destName);
+    let encodedSourceName: string;
+    let encodedDestName: string;
+    try {
+      newFile = newFile! || destBucket.file(destName);
+      encodedSourceName = encodeObjectName(this.name);
+      encodedDestName = encodeObjectName(newFile.name);
+    } catch (err) {
+      if (userCallback) {
+        userCallback(err as Error);
+        return;
+      }
+      throw err;
+    }
 
     const headers = new Headers();
 
@@ -1550,57 +1588,53 @@ class File extends ServiceObject<File, FileMetadata> {
       }
     }
 
-    if (
-      !this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(
-        options?.preconditionOpts,
-      )
-    ) {
-      this.storage.retryOptions.autoRetry = false;
-    }
+    const maxRetries = !this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(
+      options?.preconditionOpts,
+    )
+      ? 0
+      : undefined;
 
     if (options.preconditionOpts?.ifGenerationMatch !== undefined) {
       query.ifGenerationMatch = options.preconditionOpts?.ifGenerationMatch;
       delete options.preconditionOpts;
     }
 
-    this.storageTransport
-      .makeRequest<RewriteResponse>(
-        {
-          method: 'POST',
-          url: `/storage/v1/b/${this.bucket.name}/o/${encodeURIComponent(this.name)}/rewriteTo/b/${
-            destBucket.name
-          }/o/${encodeURIComponent(newFile.name)}`,
-          queryParameters: query as unknown as StorageQueryParameters,
-          body: JSON.stringify(options),
-          headers,
-        },
-        (err, data, resp) => {
-          this.storage.retryOptions.autoRetry = this.instanceRetryValue;
-          if (err) {
-            callback!(err, null, resp);
-            return;
-          }
-          if (data && data.rewriteToken) {
-            const options = {
-              token: data.rewriteToken,
-            } as CopyOptions;
+    void this.storageTransport.makeRequest<RewriteResponse>(
+      {
+        method: 'POST',
+        url: `/storage/v1/b/${this.bucket.name}/o/${encodedSourceName}/rewriteTo/b/${
+          destBucket.name
+        }/o/${encodedDestName}`,
+        ...(maxRetries !== undefined ? {maxRetries} : {}),
+        queryParameters: query as unknown as StorageQueryParameters,
+        body: JSON.stringify(options),
+        headers,
+      },
+      (err, data, resp) => {
+        if (err) {
+          callback!(err, null, resp);
+          return;
+        }
+        if (data && data.rewriteToken) {
+          const options = {
+            token: data.rewriteToken,
+          } as CopyOptions;
 
-            if (query.userProject) {
-              options.userProject = query.userProject;
-            }
-
-            if (query.destinationKmsKeyName) {
-              options.destinationKmsKeyName = query.destinationKmsKeyName;
-            }
-
-            this.copy(newFile, options, callback!);
-            return;
+          if (query.userProject) {
+            options.userProject = query.userProject;
           }
 
-          callback!(null, newFile, resp);
-        },
-      )
-      .catch(err => callback!(err));
+          if (query.destinationKmsKeyName) {
+            options.destinationKmsKeyName = query.destinationKmsKeyName;
+          }
+
+          this.copy(newFile, options, callback!);
+          return;
+        }
+
+        callback!(null, newFile, resp);
+      },
+    );
   }
 
   /**
@@ -1891,8 +1925,16 @@ class File extends ServiceObject<File, FileMetadata> {
         headers.Range = `bytes=${tailRequest ? end : `${start}-${end}`}`;
       }
 
+      let encodedName: string;
+      try {
+        encodedName = encodeObjectName(this.name);
+      } catch (err) {
+        throughStream.destroy(err as Error);
+        return;
+      }
+
       const reqOpts: StorageRequestOptions = {
-        url: `/storage/v1/b/${this.bucket.name}/o/${encodeURIComponent(this.name)}`,
+        url: `/storage/v1/b/${this.bucket.name}/o/${encodedName}`,
         headers,
         queryParameters: query as unknown as StorageQueryParameters,
         responseType: 'stream',
@@ -1905,8 +1947,9 @@ class File extends ServiceObject<File, FileMetadata> {
         reqOpts[GCCL_GCS_CMD_KEY] = options[GCCL_GCS_CMD_KEY];
       }
 
-      this.storageTransport
-        .makeRequest(reqOpts, async (err, stream, rawResponse) => {
+      void this.storageTransport.makeRequest(
+        reqOpts,
+        async (err, stream, rawResponse) => {
           if (err || !stream) {
             throughStream.destroy(
               err || new Error(FileExceptionMessages.STREAM_NOT_AVAILABLE),
@@ -1919,8 +1962,8 @@ class File extends ServiceObject<File, FileMetadata> {
           });
           throughStream.emit('response', rawResponse);
           await onResponse(err, rawResponse!, stream as Readable);
-        })
-        .catch(err => throughStream.destroy(err));
+        },
+      );
     };
     throughStream.on('reading', makeRequest);
 
@@ -2029,18 +2072,6 @@ class File extends ServiceObject<File, FileMetadata> {
     callback =
       typeof optionsOrCallback === 'function' ? optionsOrCallback : callback;
 
-    const retryOptions = this.storage.retryOptions;
-    if (
-      (options?.preconditionOpts?.ifGenerationMatch === undefined &&
-        this.instancePreconditionOpts?.ifGenerationMatch === undefined &&
-        this.storage.retryOptions.idempotencyStrategy ===
-          IdempotencyStrategy.RetryConditional) ||
-      this.storage.retryOptions.idempotencyStrategy ===
-        IdempotencyStrategy.RetryNever
-    ) {
-      retryOptions.autoRetry = false;
-    }
-
     resumableUpload.createURI(
       {
         authClient: this.storage.storageTransport.authClient,
@@ -2057,16 +2088,22 @@ class File extends ServiceObject<File, FileMetadata> {
         private: options.private,
         public: options.public,
         userProject: options.userProject || this.userProject,
-        retryOptions: retryOptions,
+        retryOptions: {
+          ...this.storage.retryOptions,
+          autoRetry: this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(
+            options?.preconditionOpts,
+            true,
+          )
+            ? this.storage.retryOptions.autoRetry
+            : false,
+        },
         params: options?.preconditionOpts || this.instancePreconditionOpts,
         universeDomain: this.bucket.storage.universeDomain,
-        showCustomEndpointHint: this.storage.showCustomEndpointHint,
         useAuthWithCustomEndpoint: this.storage.useAuthWithCustomEndpoint,
         [GCCL_GCS_CMD_KEY]: options[GCCL_GCS_CMD_KEY],
       },
       callback!,
     );
-    this.storage.retryOptions.autoRetry = this.instanceRetryValue;
   }
 
   /**
@@ -2322,11 +2359,14 @@ class File extends ServiceObject<File, FileMetadata> {
         // A simple upload reports a failed request as a stream error, so its
         // credentials are verified before the stream is used. A resumable
         // upload verifies its own.
-        if (options.resumable === false) {
+        if (
+          options.resumable === false &&
+          (!this.storage.customEndpoint ||
+            this.storage.useAuthWithCustomEndpoint)
+        ) {
           await assertUniverseDomain(
             this.storageTransport.authClient,
             this.storage.universeDomain,
-            {showCustomEndpointHint: this.storage.showCustomEndpointHint},
           );
         }
 
@@ -2483,7 +2523,8 @@ class File extends ServiceObject<File, FileMetadata> {
    *
    * @param {function=} callback - The callback function.
    * @param {?error} callback.err - An error returned while making this request.
-   * @param {object} callback.apiResponse - The full API response.
+   * @param {object} callback.apiResponse - The full HTTP API response, with
+   *     payload properties nested under `apiResponse.data`.
    */
   delete(options?: DeleteOptions): Promise<[GaxiosResponse]>;
   delete(options: DeleteOptions, callback: DeleteCallback): void;
@@ -2496,52 +2537,16 @@ class File extends ServiceObject<File, FileMetadata> {
       typeof optionsOrCallback === 'object' ? {...optionsOrCallback} : {};
     cb = typeof optionsOrCallback === 'function' ? optionsOrCallback : cb;
 
-    this.disableAutoRetryConditionallyIdempotent_(
+    const disableRetry = this.shouldDisableAutoRetryConditionallyIdempotent_(
       this.methods.delete,
       AvailableServiceObjectMethods.delete,
       options,
     );
+    const reqOpts: DeleteOptions & {maxRetries?: number} = disableRetry
+      ? {...options, maxRetries: 0}
+      : options;
 
-    const reqOpts: GaxiosOptions = {
-      ...options,
-      responseType: 'text',
-      validateStatus: (status: number) => {
-        return (
-          (status >= 200 && status < 300) || status === 404 || status === 403
-        );
-      },
-    };
-
-    const promise = (async (): Promise<[GaxiosResponse]> => {
-      let respTuple: [GaxiosResponse];
-      try {
-        respTuple = await super.delete(reqOpts);
-        const resp = respTuple[0];
-
-        if (resp.data && typeof resp.data.resume === 'function') {
-          resp.data.resume();
-        }
-
-        if (resp.status === 404) {
-          if (options.ignoreNotFound) {
-            return respTuple;
-          }
-          const err: Error & {code?: number} = new Error('Not Found');
-          err.code = 404;
-          throw err;
-        }
-
-        if (resp.status === 403) {
-          const err: Error & {code?: number} = new Error('Permission Denied');
-          err.code = 403;
-          throw err;
-        }
-
-        return respTuple;
-      } finally {
-        this.storage.retryOptions.autoRetry = this.instanceRetryValue;
-      }
-    })();
+    const promise = super.delete(reqOpts);
 
     if (cb) {
       promise
@@ -2747,13 +2752,6 @@ class File extends ServiceObject<File, FileMetadata> {
    * });
    *
    * ```
-   * @example <caption>include:samples/encryption.js</caption>
-   * region_tag:storage_upload_encrypted_file
-   * Example of uploading an encrypted file:
-   *
-   * @example <caption>include:samples/encryption.js</caption>
-   * region_tag:storage_download_encrypted_file
-   * Example of downloading an encrypted file:
    */
   setEncryptionKey(encryptionKey: string | Buffer | null) {
     if (this.encryptionKeyInterceptor) {
@@ -2815,20 +2813,17 @@ class File extends ServiceObject<File, FileMetadata> {
     storageInstance: Storage,
     options?: FileOptions,
   ): File {
-    const gsMatches = [...publicUrlOrGsUrl.matchAll(GS_UTIL_URL_REGEX)];
-    const httpsMatches = [...publicUrlOrGsUrl.matchAll(HTTPS_PUBLIC_URL_REGEX)];
-
-    if (gsMatches.length > 0) {
-      const bucket = new Bucket(storageInstance, gsMatches[0][2]);
-      return new File(bucket, gsMatches[0][3], options);
-    } else if (httpsMatches.length > 0) {
-      const bucket = new Bucket(storageInstance, httpsMatches[0][3]);
-      return new File(bucket, httpsMatches[0][4], options);
-    } else {
-      throw new Error(
-        'URL string must be of format gs://bucket/file or https://storage.googleapis.com/bucket/file',
-      );
+    const match =
+      GS_URL_REGEXP.exec(publicUrlOrGsUrl) ??
+      HTTPS_PUBLIC_URL_REGEX.exec(publicUrlOrGsUrl);
+    if (match) {
+      const bucket = new Bucket(storageInstance, match[1]);
+      return new File(bucket, match[2], options);
     }
+
+    throw new Error(
+      'URL string must be of format gs://bucket/file or https://storage.googleapis.com/bucket/file',
+    );
   }
 
   get(options?: GetFileOptions): Promise<GetResponse<File>>;
@@ -3110,7 +3105,6 @@ class File extends ServiceObject<File, FileMetadata> {
       this.storage.universeDomain,
       policyBase64,
       options.signingEndpoint,
-      {showCustomEndpointHint: this.storage.showCustomEndpointHint},
     ).then(
       // eslint-disable-next-line promise/always-return
       signature => {
@@ -3302,9 +3296,6 @@ class File extends ServiceObject<File, FileMetadata> {
           this.storage.universeDomain,
           policyBase64,
           options.signingEndpoint,
-          {
-            showCustomEndpointHint: this.storage.showCustomEndpointHint,
-          },
         );
         const signatureHex = Buffer.from(signature, 'base64').toString('hex');
         const universe = this.parent.storage.universeDomain;
@@ -3663,8 +3654,6 @@ class File extends ServiceObject<File, FileMetadata> {
       ? this.storage.apiEndpoint
       : `https://${this.storage.apiEndpoint}`;
 
-    const url = `${baseUrl}/storage/v1/b/${this.bucket.name}/o/${encodeURIComponent(this.name)}`;
-
     const gaxios = new Gaxios();
     const storageInterceptors = this.storage?.interceptors || [];
     const fileInterceptors = this.interceptors || [];
@@ -3676,25 +3665,23 @@ class File extends ServiceObject<File, FileMetadata> {
     // eslint-disable-next-line @typescript-eslint/no-floating-promises
     (async () => {
       try {
-        // The request is sent without credentials, but credentials of another
-        // universe domain are still reported like for the other requests.
-        await assertUniverseDomainIfKnown(
-          this.storageTransport.authClient,
-          this.storage.universeDomain,
-          {showCustomEndpointHint: this.storage.showCustomEndpointHint},
-        );
+        const url = `${baseUrl}/storage/v1/b/${this.bucket.name}/o/${encodeObjectName(this.name)}`;
+        assertNoDotPathSegments(url);
+        if (
+          !this.storage.customEndpoint ||
+          this.storage.useAuthWithCustomEndpoint
+        ) {
+          // The request is sent without credentials, but credentials of another
+          // universe domain are still reported like for the other requests.
+          await assertUniverseDomainIfKnown(
+            this.storageTransport.authClient,
+            this.storage.universeDomain,
+          );
+        }
         await gaxios.request({
           method: 'GET',
           url,
-          retryConfig: {
-            retry: this.storage.retryOptions.maxRetries,
-            noResponseRetries: this.storage.retryOptions.maxRetries,
-            maxRetryDelay: this.storage.retryOptions.maxRetryDelay,
-            retryDelayMultiplier:
-              this.storage.retryOptions.retryDelayMultiplier,
-            shouldRetry: this.storage.retryOptions.retryableErrorFn,
-            totalTimeout: this.storage.retryOptions.totalTimeout,
-          },
+          retryConfig: buildGaxiosRetryConfig(this.storage?.retryOptions),
         });
         cb(null, true);
       } catch (err: unknown) {
@@ -3881,7 +3868,7 @@ class File extends ServiceObject<File, FileMetadata> {
   publicUrl(): string {
     return `${this.storage.apiEndpoint}/${
       this.bucket.name
-    }/${encodeURIComponent(this.name)}`;
+    }/${encodeObjectName(this.name)}`;
   }
 
   moveFileAtomic(
@@ -3900,13 +3887,15 @@ class File extends ServiceObject<File, FileMetadata> {
   /**
    * @typedef {array} MoveFileAtomicResponse
    * @property {File} 0 The moved {@link File}.
-   * @property {object} 1 The full API response.
+   * @property {object} 1 The full HTTP API response, with payload properties
+   *     nested under `apiResponse.data`.
    */
   /**
    * @callback MoveFileAtomicCallback
    * @param {?Error} err Request error, if any.
    * @param {File} movedFile The moved {@link File}.
-   * @param {object} apiResponse The full API response.
+   * @param {object} apiResponse The full HTTP API response, with payload
+   *     properties nested under `apiResponse.data`.
    */
   /**
    * @typedef {object} MoveFileAtomicOptions Configuration options for File#moveFileAtomic(). See an
@@ -3931,7 +3920,8 @@ class File extends ServiceObject<File, FileMetadata> {
    * @param {string|File} destination Destination file name or File object within the same bucket..
    * @param {MoveFileAtomicOptions} [options] Configuration options. See an
    * @param {MoveFileAtomicCallback} [callback] Callback function.
-   * @returns {Promise<MoveFileAtomicResponse>}
+   * @returns {Promise<MoveFileAtomicResponse>} Resolves with `[movedFile, apiResponse]`,
+   *     where payload properties are nested under `apiResponse.data`.
    *
    * @example
    * ```
@@ -4012,6 +4002,7 @@ class File extends ServiceObject<File, FileMetadata> {
       options = {...optionsOrCallback};
     }
 
+    const userCallback = callback;
     callback = callback || util.noop;
 
     let destName: string;
@@ -4031,15 +4022,25 @@ class File extends ServiceObject<File, FileMetadata> {
       throw noDestinationError;
     }
 
-    newFile = newFile! || this.bucket.file(destName);
-
-    if (
-      !this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(
-        options?.preconditionOpts,
-      )
-    ) {
-      this.storage.retryOptions.autoRetry = false;
+    let encodedSourceName: string;
+    let encodedDestName: string;
+    try {
+      newFile = newFile! || this.bucket.file(destName);
+      encodedSourceName = encodeObjectName(this.name);
+      encodedDestName = encodeObjectName(newFile.name);
+    } catch (err) {
+      if (userCallback) {
+        userCallback(err as Error);
+        return;
+      }
+      throw err;
     }
+
+    const maxRetries = !this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(
+      options?.preconditionOpts,
+    )
+      ? 0
+      : undefined;
     const query = {} as MoveFileAtomicQuery;
     if (options.userProject !== undefined) {
       query.userProject = options.userProject;
@@ -4050,25 +4051,23 @@ class File extends ServiceObject<File, FileMetadata> {
       delete options.preconditionOpts;
     }
 
-    this.storageTransport
-      .makeRequest(
-        {
-          method: 'POST',
-          url: `/storage/v1/b/${this.bucket.name}/o/${encodeURIComponent(this.name)}/moveTo/o/${encodeURIComponent(newFile.name)}`,
-          queryParameters: query as StorageQueryParameters,
-          body: JSON.stringify(options),
-        },
-        (err, data, resp) => {
-          this.storage.retryOptions.autoRetry = this.instanceRetryValue;
-          if (err) {
-            callback!(err, null, resp);
-            return;
-          }
+    void this.storageTransport.makeRequest(
+      {
+        method: 'POST',
+        url: `/storage/v1/b/${this.bucket.name}/o/${encodedSourceName}/moveTo/o/${encodedDestName}`,
+        ...(maxRetries !== undefined ? {maxRetries} : {}),
+        queryParameters: query as StorageQueryParameters,
+        body: JSON.stringify(options),
+      },
+      (err, data, resp) => {
+        if (err) {
+          callback!(err, null, resp);
+          return;
+        }
 
-          callback!(null, newFile, resp);
-        },
-      )
-      .catch(err => callback!(err));
+        callback!(null, newFile, resp);
+      },
+    );
   }
 
   move(
@@ -4084,13 +4083,15 @@ class File extends ServiceObject<File, FileMetadata> {
   /**
    * @typedef {array} MoveResponse
    * @property {File} 0 The destination File.
-   * @property {object} 1 The full API response.
+   * @property {object} 1 The full HTTP API response, with payload properties
+   *     nested under `apiResponse.data`.
    */
   /**
    * @callback MoveCallback
    * @param {?Error} err Request error, if any.
    * @param {?File} destinationFile The destination File.
-   * @param {object} apiResponse The full API response.
+   * @param {object} apiResponse The full HTTP API response, with payload
+   *     properties nested under `apiResponse.data`.
    */
   /**
    * @typedef {object} MoveOptions Configuration options for File#move(). See an
@@ -4119,7 +4120,8 @@ class File extends ServiceObject<File, FileMetadata> {
    *
    * @param {string|Bucket|File} destination Destination file.
    * @param {MoveCallback} [callback] Callback function.
-   * @returns {Promise<MoveResponse>}
+   * @returns {Promise<MoveResponse>} Resolves with `[destinationFile, apiResponse]`,
+   *     where payload properties are nested under `apiResponse.data`.
    *
    * @example
    * ```
@@ -4261,13 +4263,15 @@ class File extends ServiceObject<File, FileMetadata> {
   /**
    * @typedef {array} RenameResponse
    * @property {File} 0 The destination File.
-   * @property {object} 1 The full API response.
+   * @property {object} 1 The full HTTP API response, with payload properties
+   *     nested under `apiResponse.data`.
    */
   /**
    * @callback RenameCallback
    * @param {?Error} err Request error, if any.
    * @param {?File} destinationFile The destination File.
-   * @param {object} apiResponse The full API response.
+   * @param {object} apiResponse The full HTTP API response, with payload
+   *     properties nested under `apiResponse.data`.
    */
   /**
    * @typedef {object} RenameOptions Configuration options for File#move(). See an
@@ -4290,7 +4294,8 @@ class File extends ServiceObject<File, FileMetadata> {
    *
    * @param {string|File} destinationFile Destination file.
    * @param {RenameCallback} [callback] Callback function.
-   * @returns {Promise<RenameResponse>}
+   * @returns {Promise<RenameResponse>} Resolves with `[renamedFile, apiResponse]`,
+   *     where payload properties are nested under `apiResponse.data`.
    *
    * @example
    * ```
@@ -4385,7 +4390,7 @@ class File extends ServiceObject<File, FileMetadata> {
   async restore(options: RestoreOptions): Promise<File> {
     const response = await this.storageTransport.makeRequest<File>({
       method: 'POST',
-      url: `/storage/v1/b/${this.bucket.name}/o/${encodeURIComponent(this.name)}/restore`,
+      url: `/storage/v1/b/${this.bucket.name}/o/${encodeObjectName(this.name)}/restore`,
       queryParameters: options as unknown as StorageQueryParameters,
     });
     return response.data as File;
@@ -4425,7 +4430,8 @@ class File extends ServiceObject<File, FileMetadata> {
    *
    * @param {RotateEncryptionKeyOptions} [options] - Configuration options.
    * @param {RotateEncryptionKeyCallback} [callback]
-   * @returns {Promise<File>}
+   * @returns {Promise<RotateEncryptionKeyResponse>} Resolves with `[file, apiResponse]`,
+   *     where payload properties are nested under `apiResponse.data`.
    *
    * @example <caption>include:samples/encryption.js</caption>
    * region_tag:storage_rotate_encryption_key
@@ -4546,74 +4552,83 @@ class File extends ServiceObject<File, FileMetadata> {
     );
     if (validationError) return validationError;
 
-    let maxRetries = this.storage.retryOptions.maxRetries;
-    if (
-      !this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(
+    const allowRetry =
+      this.storage.retryOptions.autoRetry !== false &&
+      this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(
         options?.preconditionOpts,
-      )
-    ) {
-      maxRetries = 0;
-    }
-    const persistentInvocationId = randomUUID();
-    const returnValue = AsyncRetry(
-      async (bail: (err: Error) => void) => {
-        return new Promise<void>((resolve, reject) => {
-          if (maxRetries === 0) {
-            this.storage.retryOptions.autoRetry = false;
-          }
-          const writable = this.createWriteStream({
-            ...options,
-            invocationId: persistentInvocationId,
-          } as CreateWriteStreamOptionsInternal);
-
-          if (options.onUploadProgress) {
-            writable.on('progress', options.onUploadProgress);
-          }
-
-          const handleError = (err: GaxiosError | Error) => {
-            if (
-              this.storage.retryOptions.autoRetry &&
-              this.storage.retryOptions.retryableErrorFn!(err as GaxiosError)
-            ) {
-              return reject(err);
-            }
-
-            return bail(err);
-          };
-
-          if (
-            typeof data === 'string' ||
-            Buffer.isBuffer(data) ||
-            data instanceof Uint8Array
-          ) {
-            writable
-              .on('error', handleError)
-              .on('finish', () => resolve())
-              .end(data);
-          } else {
-            pipeline(data, writable, err => {
-              if (err) {
-                if (typeof data !== 'function') {
-                  // Only PipelineSourceFunction can be retried. Async-iterables
-                  // and Readable streams can only be consumed once.
-                  return bail(err);
-                }
-
-                handleError(err);
-              } else {
-                resolve();
-              }
-            });
-          }
-        });
-      },
-      {
-        retries: maxRetries,
-        factor: this.storage.retryOptions.retryDelayMultiplier,
-        maxTimeout: this.storage.retryOptions.maxRetryDelay! * 1000, //convert to milliseconds
-        maxRetryTime: this.storage.retryOptions.totalTimeout! * 1000, //convert to milliseconds
-      },
+        true,
+      );
+    const isSimpleUpload = options.resumable === false;
+    const isReplayableData =
+      typeof data === 'string' ||
+      Buffer.isBuffer(data) ||
+      data instanceof Uint8Array ||
+      typeof data === 'function';
+    // For resumable uploads (`resumable !== false`), Upload handles its own
+    // session/chunk retries; only let outer AsyncRetry retry replayable simple uploads.
+    const outerRetries =
+      allowRetry && isSimpleUpload && isReplayableData
+        ? this.storage.retryOptions.maxRetries
+        : 0;
+    const innerMaxRetries =
+      !allowRetry || (isSimpleUpload && isReplayableData) ? 0 : undefined;
+    const asyncRetryOptions = buildAsyncRetryOptions(
+      this.storage.retryOptions,
+      outerRetries,
     );
+    const persistentInvocationId = randomUUID();
+    const returnValue = AsyncRetry(async (bail: (err: Error) => void) => {
+      return new Promise<void>((resolve, reject) => {
+        const writable = this.createWriteStream({
+          ...options,
+          invocationId: persistentInvocationId,
+          ...(innerMaxRetries !== undefined
+            ? {maxRetries: innerMaxRetries}
+            : {}),
+        } as CreateWriteStreamOptionsInternal);
+
+        if (options.onUploadProgress) {
+          writable.on('progress', options.onUploadProgress);
+        }
+
+        const handleError = (err: GaxiosError | Error) => {
+          if (
+            Boolean(asyncRetryOptions.retries) &&
+            this.storage.retryOptions.autoRetry &&
+            this.storage.retryOptions.retryableErrorFn!(err as GaxiosError)
+          ) {
+            return reject(err);
+          }
+
+          return bail(err);
+        };
+
+        if (
+          typeof data === 'string' ||
+          Buffer.isBuffer(data) ||
+          data instanceof Uint8Array
+        ) {
+          writable
+            .on('error', handleError)
+            .on('finish', () => resolve())
+            .end(data);
+        } else {
+          pipeline(data, writable, err => {
+            if (err) {
+              if (typeof data !== 'function') {
+                // Only PipelineSourceFunction can be retried. Async-iterables
+                // and Readable streams can only be consumed once.
+                return bail(err);
+              }
+
+              handleError(err);
+            } else {
+              resolve();
+            }
+          });
+        }
+      });
+    }, asyncRetryOptions);
     if (!callback) {
       return returnValue;
     }
@@ -4657,21 +4672,20 @@ class File extends ServiceObject<File, FileMetadata> {
     const validationError = handleContextValidation(metadata.contexts, cb);
     if (validationError) return validationError;
 
-    this.disableAutoRetryConditionallyIdempotent_(
+    const disableRetry = this.shouldDisableAutoRetryConditionallyIdempotent_(
       this.methods.setMetadata,
       AvailableServiceObjectMethods.setMetadata,
       options,
     );
+    const reqOpts = disableRetry ? {...options, maxRetries: 0} : options;
 
     void (async () => {
       let resp;
       try {
-        resp = await super.setMetadata(metadata, options);
+        resp = await super.setMetadata(metadata, reqOpts);
       } catch (err) {
         cb!(err as GaxiosError);
         return;
-      } finally {
-        this.storage.retryOptions.autoRetry = this.instanceRetryValue;
       }
       cb!(null, ...resp);
     })();
@@ -4692,7 +4706,8 @@ class File extends ServiceObject<File, FileMetadata> {
   ): void;
   /**
    * @typedef {array} SetStorageClassResponse
-   * @property {object} 0 The full API response.
+   * @property {object} 0 The full HTTP API response, with payload properties
+   *     nested under `apiResponse.data`.
    */
   /**
    * @typedef {object} SetStorageClassOptions Configuration options for File#setStorageClass().
@@ -4702,7 +4717,8 @@ class File extends ServiceObject<File, FileMetadata> {
   /**
    * @callback SetStorageClassCallback
    * @param {?Error} err Request error, if any.
-   * @param {object} apiResponse The full API response.
+   * @param {object} apiResponse The full HTTP API response, with payload
+   *     properties nested under `apiResponse.data`.
    */
   /**
    * Set the storage class for this file.
@@ -4718,7 +4734,8 @@ class File extends ServiceObject<File, FileMetadata> {
    * @param {string} [options.userProject] The ID of the project which will be
    *     billed for the request.
    * @param {SetStorageClassCallback} [callback] Callback function.
-   * @returns {Promise<SetStorageClassResponse>}
+   * @returns {Promise<SetStorageClassResponse>} Resolves with `[apiResponse]`,
+   *     where payload properties are nested under `apiResponse.data`.
    *
    * @example
    * ```
@@ -4802,15 +4819,14 @@ class File extends ServiceObject<File, FileMetadata> {
     options: CreateResumableUploadOptions = {},
   ): void {
     options.metadata ??= {};
-
-    const retryOptions = this.storage.retryOptions;
-    if (
-      !this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(
+    const internalOptions = options as CreateWriteStreamOptionsInternal;
+    const allowRetry =
+      internalOptions.maxRetries !== 0 &&
+      this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(
         options.preconditionOpts,
-      )
-    ) {
-      retryOptions.autoRetry = false;
-    }
+        true,
+      );
+
     const cfg = {
       authClient: this.storage.storageTransport.authClient,
       apiEndpoint: this.storage.apiEndpoint,
@@ -4827,12 +4843,17 @@ class File extends ServiceObject<File, FileMetadata> {
       public: options.public,
       uri: options.uri,
       userProject: options.userProject || this.userProject,
-      retryOptions: {...retryOptions},
+      retryOptions: {
+        ...this.storage.retryOptions,
+        ...(internalOptions.maxRetries !== undefined
+          ? {maxRetries: internalOptions.maxRetries}
+          : {}),
+        autoRetry: allowRetry ? this.storage.retryOptions.autoRetry : false,
+      },
       params: options?.preconditionOpts || this.instancePreconditionOpts,
       chunkSize: options?.chunkSize,
       highWaterMark: options?.highWaterMark,
       universeDomain: this.bucket.storage.universeDomain,
-      showCustomEndpointHint: this.storage.showCustomEndpointHint,
       useAuthWithCustomEndpoint: this.storage.useAuthWithCustomEndpoint,
       [GCCL_GCS_CMD_KEY]: options[GCCL_GCS_CMD_KEY],
     };
@@ -4843,7 +4864,6 @@ class File extends ServiceObject<File, FileMetadata> {
       uploadStream = resumableUpload.upload(cfg);
     } catch (error) {
       dup.destroy(error as Error);
-      this.storage.retryOptions.autoRetry = this.instanceRetryValue;
       return;
     }
 
@@ -4864,7 +4884,6 @@ class File extends ServiceObject<File, FileMetadata> {
       .on('progress', evt => dup.emit('progress', evt));
 
     dup.setWritable(uploadStream);
-    this.storage.retryOptions.autoRetry = this.instanceRetryValue;
   }
 
   /**
@@ -4931,6 +4950,19 @@ class File extends ServiceObject<File, FileMetadata> {
       options.preconditionOpts,
     );
 
+    if (typeof options.maxRetries === 'number') {
+      reqOpts.maxRetries = options.maxRetries;
+    }
+
+    if (
+      !this.shouldRetryBasedOnPreconditionAndIdempotencyStrat(
+        reqOpts.queryParameters as PreconditionOptions,
+        true,
+      )
+    ) {
+      reqOpts.maxRetries = 0;
+    }
+
     const writeStream = new ProgressStream();
     writeStream.on('progress', evt => dup.emit('progress', evt));
     dup.setWritable(writeStream);
@@ -4960,10 +4992,24 @@ class File extends ServiceObject<File, FileMetadata> {
       ...headers,
     };
 
-    this.storageTransport
-      .makeRequest(reqOpts as StorageRequestOptions, (err, body, resp) => {
+    void this.storageTransport.makeRequest(
+      reqOpts as StorageRequestOptions,
+      (err, body, resp) => {
         if (err) {
-          dup.destroy(err);
+          if (!dup.destroyed) {
+            if (dup.listenerCount('error') > 0) {
+              // Emit the request error immediately after marking `dup`
+              // destroyed so `pipeline()` receives the real error before any
+              // queued upstream write hits `ERR_STREAM_DESTROYED`.
+              dup.destroy();
+              dup.emit('error', err);
+            } else {
+              dup.destroy(err);
+            }
+          }
+          return;
+        }
+        if (dup.destroyed) {
           return;
         }
 
@@ -4971,8 +5017,46 @@ class File extends ServiceObject<File, FileMetadata> {
         dup.emit('metadata', body);
         dup.emit('response', resp);
         dup.emit('complete');
-      })
-      .catch(err => dup.destroy(err));
+      },
+    );
+  }
+
+  private shouldDisableAutoRetryConditionallyIdempotent_(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    coreOpts: any,
+    methodType: AvailableServiceObjectMethods,
+    localPreconditionOptions?: PreconditionOptions,
+  ): boolean {
+    if (
+      this.storage.retryOptions.idempotencyStrategy ===
+      IdempotencyStrategy.RetryNever
+    ) {
+      return true;
+    }
+
+    if (
+      !isExplicitRetryConditional(this.storage.retryOptions) ||
+      typeof coreOpts !== 'object'
+    ) {
+      return false;
+    }
+
+    const preconditionKey =
+      methodType === AvailableServiceObjectMethods.delete
+        ? 'ifGenerationMatch'
+        : methodType === AvailableServiceObjectMethods.setMetadata
+          ? 'ifMetagenerationMatch'
+          : undefined;
+    if (!preconditionKey) {
+      return false;
+    }
+
+    return (
+      coreOpts?.reqOpts?.queryParameters?.[preconditionKey] === undefined &&
+      coreOpts?.reqOpts?.qs?.[preconditionKey] === undefined &&
+      this.instancePreconditionOpts?.[preconditionKey] === undefined &&
+      localPreconditionOptions?.[preconditionKey] === undefined
+    );
   }
 
   disableAutoRetryConditionallyIdempotent_(
@@ -4982,27 +5066,11 @@ class File extends ServiceObject<File, FileMetadata> {
     localPreconditionOptions?: PreconditionOptions,
   ): void {
     if (
-      (typeof coreOpts === 'object' &&
-        coreOpts?.reqOpts?.qs?.ifGenerationMatch === undefined &&
-        localPreconditionOptions?.ifGenerationMatch === undefined &&
-        methodType === AvailableServiceObjectMethods.delete &&
-        this.storage.retryOptions.idempotencyStrategy ===
-          IdempotencyStrategy.RetryConditional) ||
-      this.storage.retryOptions.idempotencyStrategy ===
-        IdempotencyStrategy.RetryNever
-    ) {
-      this.storage.retryOptions.autoRetry = false;
-    }
-
-    if (
-      (typeof coreOpts === 'object' &&
-        coreOpts?.reqOpts?.qs?.ifMetagenerationMatch === undefined &&
-        localPreconditionOptions?.ifMetagenerationMatch === undefined &&
-        methodType === AvailableServiceObjectMethods.setMetadata &&
-        this.storage.retryOptions.idempotencyStrategy ===
-          IdempotencyStrategy.RetryConditional) ||
-      this.storage.retryOptions.idempotencyStrategy ===
-        IdempotencyStrategy.RetryNever
+      this.shouldDisableAutoRetryConditionallyIdempotent_(
+        coreOpts,
+        methodType,
+        localPreconditionOptions,
+      )
     ) {
       this.storage.retryOptions.autoRetry = false;
     }

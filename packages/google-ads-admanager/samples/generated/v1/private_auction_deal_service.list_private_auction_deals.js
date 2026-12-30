@@ -62,7 +62,6 @@ function main(parent) {
    *  (...)`).
    *  **Filterable fields:**
    *  * `archived`
-   *  * `auctionPriorityEnabled`
    *  * `blockOverrideEnabled`
    *  * `buyerAccountId`
    *  * `buyerPermissionType`
@@ -70,9 +69,10 @@ function main(parent) {
    *  * `externalDealId`
    *  * `floorPrice`
    *  * `name`
-   *  * `privateAuctionDealId`
+   *  * `privateAuction`
    *  * `privateAuctionDisplayName`
    *  * `privateAuctionId`
+   *  * `programmaticBuyer`
    *  * `publisherFloorExempt`
    *  * `status`
    *  * `updateTime`

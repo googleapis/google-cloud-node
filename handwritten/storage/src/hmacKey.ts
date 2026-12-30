@@ -84,7 +84,6 @@ export class HmacKey extends ServiceObject<HmacKey, HmacKeyMetadata> {
    * @type {Storage}
    */
   storage: Storage;
-  private instanceRetryValue?: boolean;
   secret?: string;
 
   /**
@@ -118,12 +117,14 @@ export class HmacKey extends ServiceObject<HmacKey, HmacKeyMetadata> {
        */
       /**
        * @typedef {array} DeleteHmacKeyResponse
-       * @property {object} 0 The full API response.
+       * @property {object} 0 The full HTTP API response, with payload properties
+       *     nested under `apiResponse.data`.
        */
       /**
        * @callback DeleteHmacKeyCallback
        * @param {?Error} err Request error, if any.
-       * @param {object} apiResponse The full API response.
+       * @param {object} apiResponse The full HTTP API response, with payload
+       *     properties nested under `apiResponse.data`.
        */
       /**
        * Deletes an HMAC key.
@@ -135,7 +136,8 @@ export class HmacKey extends ServiceObject<HmacKey, HmacKeyMetadata> {
        * @method HmacKey#delete
        * @param {DeleteHmacKeyOptions} [options] Configuration options.
        * @param {DeleteHmacKeyCallback} [callback] Callback function.
-       * @returns {Promise<DeleteHmacKeyResponse>}
+       * @returns {Promise<DeleteHmacKeyResponse>} Resolves with `[apiResponse]`,
+       *     where payload properties are nested under `apiResponse.data`.
        *
        * @example
        * ```
@@ -249,7 +251,8 @@ export class HmacKey extends ServiceObject<HmacKey, HmacKeyMetadata> {
        * @method HmacKey#getMetadata
        * @param {GetHmacKeyMetadataOptions} [options] Configuration options.
        * @param {HmacKeyMetadataCallback} [callback] Callback function.
-       * @returns {Promise<HmacKeyMetadataResponse>}
+       * @returns {Promise<HmacKeyMetadataResponse>} Resolves with `[metadata, apiResponse]`,
+       *     where payload properties are nested under `apiResponse.data`.
        *
        * @example
        * ```
@@ -295,12 +298,14 @@ export class HmacKey extends ServiceObject<HmacKey, HmacKeyMetadata> {
        * @callback HmacKeyMetadataCallback
        * @param {?Error} err Request error, if any.
        * @param {HmacKeyMetadata} metadata The updated {@link HmacKeyMetadata} object.
-       * @param {object} apiResponse The full API response.
+       * @param {object} apiResponse The full HTTP API response, with payload
+       *     properties nested under `apiResponse.data`.
        */
       /**
        * @typedef {array} HmacKeyMetadataResponse
        * @property {HmacKeyMetadata} 0 The updated {@link HmacKeyMetadata} object.
-       * @property {object} 1 The full API response.
+       * @property {object} 1 The full HTTP API response, with payload properties
+       *     nested under `apiResponse.data`.
        */
       /**
        * Updates the state of an HMAC key. See {@link SetHmacKeyMetadata} for
@@ -310,7 +315,8 @@ export class HmacKey extends ServiceObject<HmacKey, HmacKeyMetadata> {
        * @param {SetHmacKeyMetadata} metadata The new metadata.
        * @param {SetHmacKeyMetadataOptions} [options] Configuration options.
        * @param {HmacKeyMetadataCallback} [callback] Callback function.
-       * @returns {Promise<HmacKeyMetadataResponse>}
+       * @returns {Promise<HmacKeyMetadataResponse>} Resolves with `[metadata, apiResponse]`,
+       *     where payload properties are nested under `apiResponse.data`.
        *
        * @example
        * ```
@@ -360,7 +366,6 @@ export class HmacKey extends ServiceObject<HmacKey, HmacKeyMetadata> {
     });
 
     this.storage = storage;
-    this.instanceRetryValue = storage.retryOptions.autoRetry;
   }
 
   /**
@@ -370,7 +375,9 @@ export class HmacKey extends ServiceObject<HmacKey, HmacKeyMetadata> {
    * @param {object=} options - Configuration options.
    * @param {function=} callback - The callback function.
    * @param {?error} callback.err - An error returned while making this request.
-   * @param {object} callback.apiResponse - The full API response.
+   * @param {object} callback.metadata - The metadata for this object.
+   * @param {object} callback.apiResponse - The full HTTP API response, with
+   *     payload properties nested under `apiResponse.data`.
    */
   setMetadata(
     metadata: HmacKeyMetadata,
@@ -390,15 +397,15 @@ export class HmacKey extends ServiceObject<HmacKey, HmacKeyMetadata> {
     optionsOrCallback: SetMetadataOptions | MetadataCallback<HmacKeyMetadata>,
     cb?: MetadataCallback<HmacKeyMetadata>,
   ): Promise<SetMetadataResponse<HmacKeyMetadata>> | void {
-    // ETag preconditions are not currently supported. Retries should be disabled if the idempotency strategy is not set to RetryAlways
-    if (
-      this.storage.retryOptions.idempotencyStrategy !==
-      IdempotencyStrategy.RetryAlways
-    ) {
-      this.storage.retryOptions.autoRetry = false;
-    }
+    const disableRetry =
+      (!metadata?.etag &&
+        this.storage.retryOptions.idempotencyStrategy ===
+          IdempotencyStrategy.RetryConditional) ||
+      this.storage.retryOptions.idempotencyStrategy ===
+        IdempotencyStrategy.RetryNever;
     const options =
       typeof optionsOrCallback === 'object' ? optionsOrCallback : {};
+    const reqOpts = disableRetry ? {...options, maxRetries: 0} : options;
     cb =
       typeof optionsOrCallback === 'function'
         ? (optionsOrCallback as MetadataCallback<HmacKeyMetadata>)
@@ -407,12 +414,10 @@ export class HmacKey extends ServiceObject<HmacKey, HmacKeyMetadata> {
     void (async () => {
       let resp;
       try {
-        resp = await super.setMetadata(metadata, options);
+        resp = await super.setMetadata(metadata, reqOpts);
       } catch (err) {
         cb!(err as GaxiosError);
         return;
-      } finally {
-        this.storage.retryOptions.autoRetry = this.instanceRetryValue;
       }
       cb!(null, ...resp);
     })();

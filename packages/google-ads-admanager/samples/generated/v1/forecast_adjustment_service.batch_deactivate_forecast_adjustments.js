@@ -34,7 +34,8 @@ function main(parent, names) {
   // const parent = 'abc123'
   /**
    *  Required. The resource names of the `ForecastAdjustment` objects to
-   *  deactivate.
+   *  deactivate. Format:
+   *  `networks/{network_code}/forecastAdjustments/{forecastAdjustmentId}`
    */
   // const names = ['abc','def']
 
