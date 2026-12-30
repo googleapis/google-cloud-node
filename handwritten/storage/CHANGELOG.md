@@ -4,6 +4,33 @@
 
 [1]: https://www.npmjs.com/package/@google-cloud/storage?activeTab=versions
 
+## [9.2.0](https://github.com/googleapis/google-cloud-node/compare/storage-v9.1.0...storage-v9.2.0) (2026-12-30)
+
+
+### Features
+
+* **storage:** Append troubleshooting hints to fetch/TLS and 401 errors ([#9875](https://github.com/googleapis/google-cloud-node/issues/9875)) ([a3d9592](https://github.com/googleapis/google-cloud-node/commit/a3d9592cee55bf0c7ccb28c0e0361fc710fb990e))
+* **storage:** Enable retry by default for common object operations ([#9821](https://github.com/googleapis/google-cloud-node/issues/9821)) ([12379ea](https://github.com/googleapis/google-cloud-node/commit/12379eacb69791ed8d1d811ece3ce710212a338d))
+
+
+### Bug Fixes
+
+* **storage:** Defer clientOptions universe conflicts to request time ([#10152](https://github.com/googleapis/google-cloud-node/issues/10152)) ([9194db7](https://github.com/googleapis/google-cloud-node/commit/9194db7245125b82842785c264bc7600b3ef9d1b))
+* **storage:** Emit standard universe domain mismatch error ([#10135](https://github.com/googleapis/google-cloud-node/issues/10135)) ([4e76f40](https://github.com/googleapis/google-cloud-node/commit/4e76f401a77ff2ddd6688c9546d6fcefda5ed75e))
+* **storage:** Enforce retry limits and convert retry delays to ms ([#9990](https://github.com/googleapis/google-cloud-node/issues/9990)) ([8185919](https://github.com/googleapis/google-cloud-node/commit/8185919c18c0134398da057aeac736aaf663300d))
+* **storage:** Invoke callback once on failed requests ([#10082](https://github.com/googleapis/google-cloud-node/issues/10082)) ([d5c7596](https://github.com/googleapis/google-cloud-node/commit/d5c7596877f6d59826a1c63e2c5f07ffef2a0fd6))
+* **storage:** Make File.from URL matching consistent with GS_URL_REGEXP ([#9988](https://github.com/googleapis/google-cloud-node/issues/9988)) ([4bab4d3](https://github.com/googleapis/google-cloud-node/commit/4bab4d32e8da58bef276f2dd087db0bb861dd423))
+* **storage:** Normalize 404 status checks in ServiceObject ([#9922](https://github.com/googleapis/google-cloud-node/issues/9922)) ([ef7d520](https://github.com/googleapis/google-cloud-node/commit/ef7d5203319a138831bf7fd3263674f35644db3c))
+* **storage:** Pass file.name to bucket.file in rotateEncryptionKey ([#9986](https://github.com/googleapis/google-cloud-node/issues/9986)) ([3c0226b](https://github.com/googleapis/google-cloud-node/commit/3c0226be14d79293888fe5159b4312bfdf59b73f))
+* **storage:** Preserve whitespace-only and empty universe domain values ([#10124](https://github.com/googleapis/google-cloud-node/issues/10124)) ([00da617](https://github.com/googleapis/google-cloud-node/commit/00da6170529d2079d95bc621a67be843e6351335))
+* **storage:** Reject dot-only object names and path segments ([#10062](https://github.com/googleapis/google-cloud-node/issues/10062)) ([2a6a7d2](https://github.com/googleapis/google-cloud-node/commit/2a6a7d2862fa9ecf6c7838db44e1cacdab6073ec))
+* **storage:** Resolve symlinks when checking downloadManyFiles paths ([#9985](https://github.com/googleapis/google-cloud-node/issues/9985)) ([e5b6aaa](https://github.com/googleapis/google-cloud-node/commit/e5b6aaa1b6108c1384e56181bf13564b475d9a4e))
+* **storage:** Skip authentication for custom endpoints by default ([#9982](https://github.com/googleapis/google-cloud-node/issues/9982)) ([1cc7322](https://github.com/googleapis/google-cloud-node/commit/1cc7322e14a2e9094672144ef4e9afc191d99707))
+* **storage:** Skip symbolic links in TransferManager.uploadManyFiles ([#9987](https://github.com/googleapis/google-cloud-node/issues/9987)) ([33455b9](https://github.com/googleapis/google-cloud-node/commit/33455b9b3c438468cd2eae617a0f1d6552ba131c))
+* **storage:** Stop leaking transport options in File.delete() URL ([#9977](https://github.com/googleapis/google-cloud-node/issues/9977)) ([d87a1bc](https://github.com/googleapis/google-cloud-node/commit/d87a1bc64b1a5e1d788e36a70224c78b61ba8cdf))
+* **storage:** Stream non-resumable multipart uploads with random boundaries ([#9984](https://github.com/googleapis/google-cloud-node/issues/9984)) ([89d2dcf](https://github.com/googleapis/google-cloud-node/commit/89d2dcf060d234913cc12dcd9cd8136d43ec8482))
+* **storage:** Validate bucket name and safely construct XML multipart upload URLs ([#10051](https://github.com/googleapis/google-cloud-node/issues/10051)) ([643f799](https://github.com/googleapis/google-cloud-node/commit/643f79962d12815ec921f2a86158c1cc440ac6cb))
+
 ## [9.1.0](https://github.com/googleapis/google-cloud-node/compare/storage-v9.0.0...storage-v9.1.0) (2026-12-14)
 
 
