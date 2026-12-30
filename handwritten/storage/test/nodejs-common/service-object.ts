@@ -20,6 +20,7 @@ import * as sinon from 'sinon';
 import * as SO from '../../src/nodejs-common/service-object.js';
 import {util} from '../../src/nodejs-common/util.js';
 import {ServiceObject} from '../../src/nodejs-common/service-object.js';
+import {Bucket, File, Storage} from '../../src/index.js';
 import {StorageTransport} from '../../src/storage-transport.js';
 import {GaxiosError, GaxiosOptionsPrepared, GaxiosResponse} from 'gaxios';
 import {GoogleAuth, PassThroughClient} from 'google-auth-library';
@@ -1061,5 +1062,116 @@ describe('ServiceObject', () => {
       setMetadataReq.queryParameters.userProject,
       'test-project',
     );
+  });
+
+  describe('resource ID path validation and encoding', () => {
+    const ok = {data: {}, headers: new Headers(), status: 200} as never;
+    const BASE = 'https://storage.googleapis.com/storage/v1/b';
+    const setup = () => {
+      const s = new Storage({projectId: 'p', retryOptions: {autoRetry: false}});
+      const auth = s.storageTransport.authClient;
+      sandbox.stub(auth, 'getClient').resolves();
+      const req = sandbox.stub(auth, 'request').resolves(ok);
+      const urls = () => req.getCalls().map(c => c.args[0].url);
+      return {s, t: s.storageTransport, req, urls};
+    };
+    const mkBucket = (id: string) => ({
+      id,
+      name: id,
+      baseUrl: '/storage/v1/b',
+      getFiles: util.noop,
+      upload: util.noop,
+      exists: util.noop,
+    });
+    const mkObj = (t: StorageTransport, id: string, o = {}) =>
+      new ServiceObject({
+        baseUrl: '/storage/v1/b',
+        id,
+        parent: {},
+        storageTransport: t,
+        ...o,
+      });
+    const runOps = async (o: SO.ServiceObject<any, any>) => {
+      await o.delete();
+      await o.getMetadata();
+      await o.setMetadata({a: 1});
+    };
+    const failOps = async (o: SO.ServiceObject<any, any>, re: RegExp) => {
+      await assert.rejects(o.delete(), re);
+      await assert.rejects(o.getMetadata(), re);
+      await assert.rejects(o.setMetadata({}), re);
+    };
+
+    it('should encode reserved characters in id and parent bucket id', async () => {
+      const {t, urls} = setup();
+      const id = 'a/../b?x=1#frag';
+      const pId = 'parent/../other?p=1#h';
+      const d = `${BASE}/${encodeURIComponent(id)}`;
+      const n = `${BASE}/${encodeURIComponent(pId)}/notificationConfigs/${encodeURIComponent(id)}`;
+      await runOps(mkObj(t, id));
+      await runOps(
+        mkObj(t, id, {baseUrl: '/notificationConfigs', parent: mkBucket(pId)}),
+      );
+      assert.deepStrictEqual(urls(), [d, d, d, n, n, n]);
+    });
+
+    it('should preserve encoded File id and reject raw delimiters or invalid ids', async () => {
+      const {s, req, urls} = setup();
+      const raw = 'folder/../file?x=1#frag';
+      const file = new File(new Bucket(s, 'my-bucket'), raw);
+      const u = `${BASE}/my-bucket/o/${encodeURIComponent(raw)}`;
+      await runOps(file);
+      assert.deepStrictEqual(urls(), [u, u, u]);
+      req.resetHistory();
+      const bads = ['a/b', 'a\\b', 'a?x=1', 'a#frag', '', '.', '..', '\uD800'];
+      for (const bad of bads) {
+        file.id = bad;
+        await failOps(file, /Invalid resource ID/);
+      }
+      assert.strictEqual(req.called, false);
+    });
+
+    it('should fall back to name or reject when create() returns no id', async () => {
+      const {t, req, urls} = setup();
+      const cm = (_id: string, cb: Function) => cb(null, {metadata: {}});
+      const named = mkObj(t, 'my-bucket', {createMethod: cm});
+      named.name = 'my-bucket';
+      await named.create();
+      assert.strictEqual(named.id, undefined);
+      await runOps(named);
+      const u = `${BASE}/my-bucket`;
+      assert.deepStrictEqual(urls(), [u, u, u]);
+      req.resetHistory();
+      const unnamed = mkObj(t, 'temp-id', {createMethod: cm});
+      await unnamed.create();
+      await failOps(unnamed, /Invalid resource ID/);
+      assert.strictEqual(req.called, false);
+    });
+
+    it('should reject invalid ids for Promise and async callbacks', async () => {
+      const {t, req} = setup();
+      for (const bad of ['', '.', '..', '\uD800']) {
+        const obj = mkObj(t, bad);
+        await failOps(obj, /Invalid resource ID/);
+        for (const call of [
+          (cb: (e?: Error | null) => void) => obj.delete(cb),
+          (cb: (e?: Error | null) => void) => obj.getMetadata(cb),
+          (cb: (e?: Error | null) => void) => obj.setMetadata({}, cb),
+        ]) {
+          let sync = true;
+          const err = await new Promise<Error | null>(resolve => {
+            call(e => {
+              assert.strictEqual(sync, false);
+              resolve(e ?? null);
+            });
+            sync = false;
+          });
+          assert.match(err!.message, /Invalid resource ID/);
+        }
+        const opts = {baseUrl: '/notificationConfigs', parent: mkBucket(bad)};
+        await failOps(mkObj(t, '1', opts), /Invalid parent resource ID/);
+      }
+      assert.strictEqual(req.called, false);
+    });
   });
 });

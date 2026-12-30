@@ -1233,6 +1233,7 @@ class File extends ServiceObject<File, FileMetadata> {
     this.userProject = userProject;
 
     this.name = normalizedName;
+    this.idIsEncoded = true;
 
     if (options.encryptionKey !== undefined) {
       this.setEncryptionKey(options.encryptionKey);

@@ -23,6 +23,7 @@ import {
   BaseMetadata,
   SetMetadataOptions,
 } from './nodejs-common/service-object.js';
+import {encodeResourceIdSegment} from './util.js';
 import {IdempotencyStrategy, Storage} from './storage.js';
 import {promisifyAll} from '@google-cloud/promisify';
 
@@ -355,7 +356,15 @@ export class HmacKey extends ServiceObject<HmacKey, HmacKeyMetadata> {
       },
     } as Methods;
 
-    const projectId = (options && options.projectId) || storage.projectId;
+    const rawProjectId =
+      options?.projectId || storage.projectId || '{{projectId}}';
+    const projectId =
+      rawProjectId === '{{projectId}}'
+        ? rawProjectId
+        : encodeResourceIdSegment(rawProjectId, 'projectId').replace(
+            /%3A/g,
+            ':',
+          );
 
     super({
       storageTransport: storage.storageTransport,

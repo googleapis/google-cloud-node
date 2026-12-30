@@ -111,6 +111,37 @@ export function encodePathSegment(
 }
 
 /**
+ * Validates and percent-encodes a single resource identifier path segment.
+ * Rejects missing, empty, or dot-only (`.` / `..`) identifiers and wraps
+ * malformed Unicode `URIError`s.
+ *
+ * @param id The raw resource identifier to encode.
+ * @param label Human-readable name used in the error message.
+ * @private
+ * @internal
+ */
+export function encodeResourceIdSegment(
+  id: unknown,
+  label = 'resource ID',
+): string {
+  if (id === undefined || id === null) {
+    throw new Error(`Invalid ${label}: value cannot be empty, '.', or '..'.`);
+  }
+  const normalized = typeof id === 'string' ? id : String(id);
+  if (normalized === '') {
+    throw new Error(`Invalid ${label}: value cannot be empty, '.', or '..'.`);
+  }
+  try {
+    return encodePathSegment(normalized, label);
+  } catch (err) {
+    if (err instanceof URIError) {
+      throw new Error(`Invalid ${label}: malformed URI component.`);
+    }
+    throw err;
+  }
+}
+
+/**
  * Validates and normalizes a Cloud Storage object name into a primitive string.
  * Rejects empty names as well as `.` and `..`, which are prohibited by Cloud
  * Storage and collapsed by WHATWG URL resolution.
