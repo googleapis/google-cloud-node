@@ -94,6 +94,13 @@ Use the format:
 This helps provide context for future readers and keeps the TODO relevant and
 actionable as the project evolves.
 
+## Changing the Node.js runtime
+
+Before you raise, add, or drop a supported Node.js version, follow
+[go/sdk-platform:language-runtime](http://go/sdk-platform:language-runtime)
+(Google internal). It lists every place to update, in order, so presubmits and
+releases keep working. The language team decides when to change the runtime.
+
 ## Sending a pull request
 
 All code changes must go through a pull request. First-time contributors should
