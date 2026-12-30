@@ -51,6 +51,7 @@ const generateRequestOptions = (tokenOptions: TokenOptions): GaxiosOptions => {
       assertion: getJwsSign(tokenOptions),
     }),
     responseType: 'json',
+    redirect: 'manual',
     retryConfig: {
       httpMethodsToRetry: ['POST'],
     },

@@ -200,6 +200,7 @@ export class GdchClient extends OAuth2Client {
       },
       data,
       responseType: 'json',
+      redirect: 'manual',
       timeout: 10000,
       retry: true,
       retryConfig: {

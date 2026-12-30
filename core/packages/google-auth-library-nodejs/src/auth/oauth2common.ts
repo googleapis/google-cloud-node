@@ -90,10 +90,11 @@ export abstract class OAuthClientAuthHandler {
   constructor(options?: ClientAuthentication | OAuthClientAuthHandlerOptions) {
     if (options && 'clientId' in options) {
       this.#clientAuthentication = options;
-      this.transporter = new Gaxios();
+      this.transporter = new Gaxios({redirect: 'manual'});
     } else {
       this.#clientAuthentication = options?.clientAuthentication;
-      this.transporter = options?.transporter || new Gaxios();
+      this.transporter =
+        options?.transporter || new Gaxios({redirect: 'manual'});
     }
   }
 
@@ -213,6 +214,7 @@ export abstract class OAuthClientAuthHandler {
   protected static get RETRY_CONFIG(): GaxiosOptions {
     return {
       retry: true,
+      redirect: 'manual',
       retryConfig: {
         httpMethodsToRetry: ['GET', 'PUT', 'POST', 'HEAD', 'OPTIONS', 'DELETE'],
       },

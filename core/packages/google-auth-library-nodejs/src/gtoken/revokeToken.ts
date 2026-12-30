@@ -30,6 +30,7 @@ async function revokeToken(accessToken: string, transporter: Transporter) {
   return await transporter.request({
     url,
     retry: DEFAULT_RETRY_VALUE,
+    redirect: 'manual',
   });
 }
 

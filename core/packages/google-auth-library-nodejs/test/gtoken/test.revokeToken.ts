@@ -39,6 +39,7 @@ describe('revokeToken', () => {
     const expectedOptions = {
       url: expectedUrl,
       retry: true,
+      redirect: 'manual',
     };
     assert.deepStrictEqual(requestStub.firstCall.args[0], expectedOptions);
   });

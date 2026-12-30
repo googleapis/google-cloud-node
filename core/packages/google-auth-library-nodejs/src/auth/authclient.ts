@@ -257,7 +257,9 @@ export abstract class AuthClient
     this.universeDomain = options.get('universe_domain') ?? DEFAULT_UNIVERSE;
 
     // Shared client options
-    this.transporter = opts.transporter ?? new Gaxios(opts.transporterOptions);
+    this.transporter =
+      opts.transporter ??
+      new Gaxios({redirect: 'manual', ...opts.transporterOptions});
 
     if (options.get('useAuthRequestParameters') !== false) {
       this.transporter.interceptors.request.add(
@@ -421,6 +423,7 @@ export abstract class AuthClient
     Gaxios['interceptors']['request']['add']
   >[0] = {
     resolved: async config => {
+      config.redirect ??= 'manual';
       // Set `x-goog-api-client`, if not already set
       if (!config.headers.has('x-goog-api-client')) {
         const nodeVersion = process.version.replace(/^v/, '');
@@ -545,6 +548,7 @@ export abstract class AuthClient
   protected static get RETRY_CONFIG(): GaxiosOptions {
     return {
       retry: true,
+      redirect: 'manual',
       retryConfig: {
         httpMethodsToRetry: ['GET', 'PUT', 'POST', 'HEAD', 'OPTIONS', 'DELETE'],
       },

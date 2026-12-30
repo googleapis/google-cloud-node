@@ -15,6 +15,7 @@
 import * as assert from 'assert';
 import {afterEach, describe, it} from 'mocha';
 import * as fs from 'fs';
+import {Gaxios} from 'gaxios';
 import * as nock from 'nock';
 import {createCrypto} from '../src/crypto/crypto';
 import {
@@ -22,6 +23,7 @@ import {
   IdentityPoolClientOptions,
   SubjectTokenSupplier,
 } from '../src/auth/identitypoolclient';
+import {UrlSubjectTokenSupplier} from '../src/auth/urlsubjecttokensupplier';
 import {StsSuccessfulResponse} from '../src/auth/stscredentials';
 import {BaseExternalAccountClient} from '../src/auth/baseexternalclient';
 import {
@@ -1894,6 +1896,65 @@ describe('IdentityPoolClient', () => {
           ),
         );
       });
+    });
+  });
+
+  describe('UrlSubjectTokenSupplier', () => {
+    it('should default redirect to manual for direct callers', async () => {
+      const transporter = new Gaxios();
+      const supplier = new UrlSubjectTokenSupplier({
+        url: 'https://metadata.example.com/token',
+        formatType: 'text',
+      });
+      const context = {
+        audience,
+        subjectTokenType: 'urn:ietf:params:oauth:token-type:jwt',
+        transporter,
+      };
+
+      const metadataScope = nock('https://metadata.example.com')
+        .get('/token')
+        .reply(302, '', {
+          location: 'http://other.example.com/redirect-target',
+        });
+      const redirectTargetScope = nock('http://other.example.com')
+        .get('/redirect-target')
+        .reply(200, 'subject-token');
+
+      await assert.rejects(
+        supplier.getSubjectToken(context),
+        (err: Error & {status?: number}) => {
+          assert.strictEqual(err.status, 302);
+          return true;
+        },
+      );
+      metadataScope.done();
+      assert.strictEqual(redirectTargetScope.isDone(), false);
+    });
+
+    it('should allow overriding redirect via additionalGaxiosOptions', async () => {
+      const transporter = new Gaxios();
+      const requestSpy = sinon.spy(transporter, 'request');
+      const supplier = new UrlSubjectTokenSupplier({
+        url: 'https://metadata.example.com/token',
+        formatType: 'text',
+        additionalGaxiosOptions: {redirect: 'follow'},
+      });
+      const context = {
+        audience,
+        subjectTokenType: 'urn:ietf:params:oauth:token-type:jwt',
+        transporter,
+      };
+
+      const scope = nock('https://metadata.example.com')
+        .get('/token')
+        .reply(200, 'subject-token');
+
+      const token = await supplier.getSubjectToken(context);
+      assert.strictEqual(token, 'subject-token');
+      scope.done();
+      assert.strictEqual(requestSpy.callCount, 1);
+      assert.strictEqual(requestSpy.firstCall.args[0]?.redirect, 'follow');
     });
   });
 });

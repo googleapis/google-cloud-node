@@ -16,7 +16,9 @@ import * as assert from 'assert';
 import {describe, it, afterEach, beforeEach} from 'mocha';
 import * as nock from 'nock';
 import * as sinon from 'sinon';
+import {Gaxios} from 'gaxios';
 import {AwsClient, AwsSecurityCredentialsSupplier} from '../src/auth/awsclient';
+import {DefaultAwsSecurityCredentialsSupplier} from '../src/auth/defaultawssecuritycredentialssupplier';
 import {StsSuccessfulResponse} from '../src/auth/stscredentials';
 import {BaseExternalAccountClient} from '../src/auth/baseexternalclient';
 import {
@@ -1054,6 +1056,42 @@ describe('AwsClient', () => {
         assert.deepEqual(subjectToken, expectedSubjectToken);
         scopes.forEach(scope => scope.done());
       });
+
+      it('should reject 302 redirects on AWS metadata endpoints without leaking x-aws-ec2-metadata-token', async () => {
+        process.env.AWS_DEFAULT_REGION = awsRegion;
+
+        const imdsTokenScope = nock(metadataBaseUrl, {
+          reqheaders: {'x-aws-ec2-metadata-token-ttl-seconds': '300'},
+        })
+          .put('/latest/api/token')
+          .reply(200, awsSessionToken);
+
+        const imdsRedirectScope = nock(metadataBaseUrl, {
+          reqheaders: {'x-aws-ec2-metadata-token': awsSessionToken},
+        })
+          .get('/latest/meta-data/iam/security-credentials')
+          .reply(302, '', {
+            location: 'http://other.example.com/redirect-target',
+          });
+
+        const redirectTargetScope = nock('http://other.example.com')
+          .get('/redirect-target')
+          .reply(200, awsRole);
+
+        const client = new AwsClient(awsOptionsWithImdsv2);
+        await assert.rejects(
+          client.retrieveSubjectToken(),
+          (err: Error & {status?: number}) => {
+            assert.strictEqual(err.status, 302);
+            assert(!err.message.includes('other.example.com'));
+            assert(!err.message.includes(awsSessionToken));
+            return true;
+          },
+        );
+        imdsTokenScope.done();
+        imdsRedirectScope.done();
+        assert.strictEqual(redirectTargetScope.isDone(), false);
+      });
     });
 
     describe('getAccessToken()', () => {
@@ -1357,6 +1395,128 @@ describe('AwsClient', () => {
         });
         scopes.forEach(scope => scope.done());
       });
+    });
+  });
+
+  describe('DefaultAwsSecurityCredentialsSupplier', () => {
+    const awsEnvVars = [
+      'AWS_REGION',
+      'AWS_DEFAULT_REGION',
+      'AWS_ACCESS_KEY_ID',
+      'AWS_SECRET_ACCESS_KEY',
+      'AWS_SESSION_TOKEN',
+    ];
+    let savedEnv: Record<string, string | undefined>;
+
+    beforeEach(() => {
+      savedEnv = {};
+      for (const key of awsEnvVars) {
+        savedEnv[key] = process.env[key];
+        delete process.env[key];
+      }
+    });
+
+    afterEach(() => {
+      for (const key of awsEnvVars) {
+        if (savedEnv[key] === undefined) {
+          delete process.env[key];
+        } else {
+          process.env[key] = savedEnv[key];
+        }
+      }
+    });
+
+    it('should default redirect to manual for direct callers', async () => {
+      const transporter = new Gaxios();
+      const requestSpy = sinon.spy(transporter, 'request');
+      const context = {
+        audience,
+        subjectTokenType: 'urn:ietf:params:aws:token-type:aws4_request',
+        transporter,
+      };
+      const supplier = new DefaultAwsSecurityCredentialsSupplier({
+        regionUrl: awsCredentialSourceWithImdsv2.region_url,
+        securityCredentialsUrl: awsCredentialSourceWithImdsv2.url,
+        imdsV2SessionTokenUrl:
+          awsCredentialSourceWithImdsv2.imdsv2_session_token_url,
+      });
+
+      const regionRedirectScope = nock(metadataBaseUrl)
+        .put('/latest/api/token')
+        .reply(200, awsSessionToken)
+        .get('/latest/meta-data/placement/availability-zone')
+        .reply(302, '', {
+          location: 'http://other.example.com/redirect-target',
+        });
+      const redirectTargetScope = nock('http://other.example.com')
+        .get('/redirect-target')
+        .reply(200, `${awsRegion}b`);
+
+      await assert.rejects(
+        supplier.getAwsRegion(context),
+        (err: Error & {status?: number}) => {
+          assert.strictEqual(err.status, 302);
+          return true;
+        },
+      );
+      regionRedirectScope.done();
+      assert.strictEqual(redirectTargetScope.isDone(), false);
+
+      const credsScope = nock(metadataBaseUrl)
+        .put('/latest/api/token')
+        .reply(200, awsSessionToken)
+        .get('/latest/meta-data/iam/security-credentials')
+        .reply(200, awsRole)
+        .get(`/latest/meta-data/iam/security-credentials/${awsRole}`)
+        .reply(200, awsSecurityCredentials);
+
+      const creds = await supplier.getAwsSecurityCredentials(context);
+      assert.strictEqual(creds.accessKeyId, accessKeyId);
+      credsScope.done();
+
+      assert.strictEqual(requestSpy.callCount, 5);
+      for (const call of requestSpy.getCalls()) {
+        assert.strictEqual(call.args[0]?.redirect, 'manual');
+      }
+    });
+
+    it('should allow overriding redirect via additionalGaxiosOptions', async () => {
+      const transporter = new Gaxios();
+      const requestSpy = sinon.spy(transporter, 'request');
+      const context = {
+        audience,
+        subjectTokenType: 'urn:ietf:params:aws:token-type:aws4_request',
+        transporter,
+      };
+      const supplier = new DefaultAwsSecurityCredentialsSupplier({
+        regionUrl: awsCredentialSourceWithImdsv2.region_url,
+        securityCredentialsUrl: awsCredentialSourceWithImdsv2.url,
+        imdsV2SessionTokenUrl:
+          awsCredentialSourceWithImdsv2.imdsv2_session_token_url,
+        additionalGaxiosOptions: {redirect: 'follow'},
+      });
+
+      const scope = nock(metadataBaseUrl)
+        .put('/latest/api/token')
+        .reply(200, awsSessionToken)
+        .get('/latest/meta-data/placement/availability-zone')
+        .reply(200, `${awsRegion}b`)
+        .put('/latest/api/token')
+        .reply(200, awsSessionToken)
+        .get('/latest/meta-data/iam/security-credentials')
+        .reply(200, awsRole)
+        .get(`/latest/meta-data/iam/security-credentials/${awsRole}`)
+        .reply(200, awsSecurityCredentials);
+
+      assert.strictEqual(await supplier.getAwsRegion(context), awsRegion);
+      const creds = await supplier.getAwsSecurityCredentials(context);
+      assert.strictEqual(creds.accessKeyId, accessKeyId);
+      scope.done();
+
+      assert.strictEqual(requestSpy.callCount, 5);
+      for (const call of requestSpy.getCalls()) {
+        assert.strictEqual(call.args[0]?.redirect, 'follow');
+      }
     });
   });
 });
