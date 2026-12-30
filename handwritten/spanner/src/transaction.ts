@@ -3339,6 +3339,8 @@ export class Transaction extends Dml {
         transactionId,
       };
 
+      const database = this.session?.parent as Database;
+
       if (this._affinityKey) {
         if (!gaxOpts || Object.keys(gaxOpts).length === 0) {
           gaxOpts = this._unbindGaxOpts as any;
@@ -3353,7 +3355,12 @@ export class Transaction extends Dml {
           method: 'rollback',
           reqOpts,
           gaxOpts,
-          headers: {...this.commonHeaders_},
+          headers: injectRequestIDIntoHeaders(
+            this.commonHeaders_,
+            this.session,
+            nextNthRequest(database),
+            1,
+          ),
         },
         (err: null | ServiceError) => {
           if (err) {

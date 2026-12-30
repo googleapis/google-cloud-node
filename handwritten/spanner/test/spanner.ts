@@ -295,6 +295,9 @@ describe('Spanner with mock server', () => {
 
   beforeEach(() => {
     resetNthClientId();
+    // Some tests (e.g. isolationLevel) reassign `instance` to a local Spanner
+    // client, so reset `instance.parent` rather than the outer `spanner`.
+    (instance?.parent as Spanner | undefined)?._resetNthRequest();
     xGoogReqIDInterceptor.reset();
   });
 
@@ -470,7 +473,7 @@ describe('Spanner with mock server', () => {
               database: databaseName,
             },
             headers: {
-              'x-goog-spanner-request-id': `1.${randIdForProcess}.1.1.1.1`,
+              'x-goog-spanner-request-id': `1.${randIdForProcess}.1.0.1.1`,
             },
           },
           async (err: Error | null, requestFn: Function) => {
@@ -576,7 +579,7 @@ describe('Spanner with mock server', () => {
         assert.strictEqual((e as ServiceError).code, Status.UNKNOWN);
         assert.deepStrictEqual(
           (e as RequestIDError).requestID,
-          `1.${randIdForProcess}.1.1.3.1`,
+          `1.${randIdForProcess}.1.0.3.1`,
         );
       } finally {
         snapshot.end();
@@ -737,7 +740,7 @@ describe('Spanner with mock server', () => {
             assert.strictEqual((e as ServiceError).code, Status.UNKNOWN);
             assert.deepStrictEqual(
               (e as RequestIDError).requestID,
-              `1.${randIdForProcess}.1.1.2.1`,
+              `1.${randIdForProcess}.1.0.2.1`,
             );
             return undefined;
           } finally {
@@ -1407,11 +1410,11 @@ describe('Spanner with mock server', () => {
             const wantStreamingCalls = [
               {
                 method: '/google.spanner.v1.Spanner/ExecuteStreamingSql',
-                reqId: `1.${randIdForProcess}.1.1.2.1`,
+                reqId: `1.${randIdForProcess}.1.0.2.1`,
               },
               {
                 method: '/google.spanner.v1.Spanner/ExecuteStreamingSql',
-                reqId: `1.${randIdForProcess}.1.1.2.2`,
+                reqId: `1.${randIdForProcess}.1.0.2.2`,
               },
             ];
             assert.deepStrictEqual(gotStreamingCalls, wantStreamingCalls);
@@ -1506,7 +1509,7 @@ describe('Spanner with mock server', () => {
         );
         assert.deepStrictEqual(
           (e as RequestIDError).requestID,
-          `1.${randIdForProcess}.1.1.2.1`,
+          `1.${randIdForProcess}.1.0.2.1`,
         );
       } finally {
         await database.close();
@@ -1565,7 +1568,7 @@ describe('Spanner with mock server', () => {
         // Ensure that we have a requestID returned and it was on the 2nd request.
         assert.deepStrictEqual(
           (e as RequestIDError).requestID,
-          `1.${randIdForProcess}.1.1.2.1`,
+          `1.${randIdForProcess}.1.0.2.1`,
         );
       } finally {
         await database.close();
@@ -1876,7 +1879,7 @@ describe('Spanner with mock server', () => {
             );
             assert.deepStrictEqual(
               (e as RequestIDError).requestID,
-              `1.${randIdForProcess}.1.1.2.1`,
+              `1.${randIdForProcess}.1.0.2.1`,
             );
           }
           await database.close();
@@ -1918,7 +1921,7 @@ describe('Spanner with mock server', () => {
             assert.strictEqual(err!.message, '2 UNKNOWN: Non-retryable error');
             assert.deepStrictEqual(
               (err as RequestIDError).requestID,
-              `1.${randIdForProcess}.1.1.2.1`,
+              `1.${randIdForProcess}.1.0.2.1`,
             );
             database
               .close()
@@ -1945,7 +1948,7 @@ describe('Spanner with mock server', () => {
               assert.strictEqual(receivedRows.length, index);
               assert.deepStrictEqual(
                 (err as RequestIDError).requestID,
-                `1.${randIdForProcess}.1.1.2.1`,
+                `1.${randIdForProcess}.1.0.2.1`,
               );
               database
                 .close()
@@ -2032,7 +2035,7 @@ describe('Spanner with mock server', () => {
           assert.ok(err, 'Missing expected error');
           assert.deepStrictEqual(
             (err as RequestIDError).requestID,
-            `1.${randIdForProcess}.1.1.2.1`,
+            `1.${randIdForProcess}.1.0.2.1`,
           );
           assert.strictEqual(err!.code, grpc.status.INVALID_ARGUMENT);
           // Only the update RPC should be retried and not the entire
@@ -2270,7 +2273,7 @@ describe('Spanner with mock server', () => {
         const multiplexedSession = (database.sessionFactory_ as SessionFactory)
           .multiplexedSession_ as MultiplexedSession;
         database.commonHeaders_ = {
-          'x-goog-spanner-request-id': `1.${randIdForProcess}.1.1.5.1`,
+          'x-goog-spanner-request-id': `1.${randIdForProcess}.1.0.5.1`,
         };
         database
           .batchWriteAtLeastOnce([mutationGroup])
@@ -3545,7 +3548,7 @@ describe('Spanner with mock server', () => {
           );
           assert.deepStrictEqual(
             (err as RequestIDError).requestID,
-            `1.${randIdForProcess}.1.1.3.1`,
+            `1.${randIdForProcess}.1.0.3.1`,
           );
         } finally {
           await database.close();
@@ -4304,7 +4307,7 @@ describe('Spanner with mock server', () => {
           assert.match((err as Error).message, /Table FOO not found/);
           assert.deepStrictEqual(
             (err as RequestIDError).requestID,
-            `1.${randIdForProcess}.1.1.3.1`,
+            `1.${randIdForProcess}.1.0.3.1`,
           );
         }
       });
@@ -4970,7 +4973,7 @@ describe('Spanner with mock server', () => {
           );
           assert.deepStrictEqual(
             (e as RequestIDError).requestID,
-            `1.${randIdForProcess}.1.1.2.1`,
+            `1.${randIdForProcess}.1.0.2.1`,
           );
         }
         await tx.run(selectSql);
@@ -5031,7 +5034,7 @@ describe('Spanner with mock server', () => {
           );
           assert.deepStrictEqual(
             (e as RequestIDError).requestID,
-            `1.${randIdForProcess}.1.1.2.1`,
+            `1.${randIdForProcess}.1.0.2.1`,
           );
         }
         await tx.run(selectSql);
@@ -5063,7 +5066,7 @@ describe('Spanner with mock server', () => {
             );
             assert.deepStrictEqual(
               (e as RequestIDError).requestID,
-              `1.${randIdForProcess}.1.1.2.1`,
+              `1.${randIdForProcess}.1.0.2.1`,
             );
           }
           await tx.run(selectSql);
@@ -5107,7 +5110,7 @@ describe('Spanner with mock server', () => {
         );
         assert.deepStrictEqual(
           (e as RequestIDError).requestID,
-          `1.${randIdForProcess}.1.1.4.1`,
+          `1.${randIdForProcess}.1.0.4.1`,
         );
       } finally {
         await database.close();
@@ -5199,7 +5202,7 @@ describe('Spanner with mock server', () => {
         );
         assert.deepStrictEqual(
           (e as RequestIDError).requestID,
-          `1.${randIdForProcess}.1.1.2.1`,
+          `1.${randIdForProcess}.1.0.2.1`,
         );
       } finally {
         await database.close();
@@ -6404,19 +6407,19 @@ describe('Spanner with mock server', () => {
       const wantUnaryCallsWithoutBatchCreateSessions = [
         {
           method: '/google.spanner.v1.Spanner/BeginTransaction',
-          reqId: `1.${randIdForProcess}.1.1.3.1`,
+          reqId: `1.${randIdForProcess}.1.0.3.1`,
         },
         {
           method: '/google.spanner.v1.Spanner/BeginTransaction',
-          reqId: `1.${randIdForProcess}.1.1.5.1`,
+          reqId: `1.${randIdForProcess}.1.0.5.1`,
         },
         {
           method: '/google.spanner.v1.Spanner/BeginTransaction',
-          reqId: `1.${randIdForProcess}.1.1.7.1`,
+          reqId: `1.${randIdForProcess}.1.0.7.1`,
         },
         {
           method: '/google.spanner.v1.Spanner/Commit',
-          reqId: `1.${randIdForProcess}.1.1.9.1`,
+          reqId: `1.${randIdForProcess}.1.0.9.1`,
         },
       ];
       const gotUnaryCalls = xGoogReqIDInterceptor.getUnaryCalls();
@@ -6435,19 +6438,19 @@ describe('Spanner with mock server', () => {
       const wantStreamingCalls = [
         {
           method: '/google.spanner.v1.Spanner/ExecuteStreamingSql',
-          reqId: `1.${randIdForProcess}.1.1.2.1`,
+          reqId: `1.${randIdForProcess}.1.0.2.1`,
         },
         {
           method: '/google.spanner.v1.Spanner/ExecuteStreamingSql',
-          reqId: `1.${randIdForProcess}.1.1.4.1`,
+          reqId: `1.${randIdForProcess}.1.0.4.1`,
         },
         {
           method: '/google.spanner.v1.Spanner/ExecuteStreamingSql',
-          reqId: `1.${randIdForProcess}.1.1.6.1`,
+          reqId: `1.${randIdForProcess}.1.0.6.1`,
         },
         {
           method: '/google.spanner.v1.Spanner/ExecuteStreamingSql',
-          reqId: `1.${randIdForProcess}.1.1.8.1`,
+          reqId: `1.${randIdForProcess}.1.0.8.1`,
         },
       ];
       assert.deepStrictEqual(gotStreamingCalls, wantStreamingCalls);
@@ -6480,6 +6483,146 @@ describe('Spanner with mock server', () => {
           );
         }
       });
+    });
+
+    it('header attached to transaction rollback', async () => {
+      const database = newTestDatabase();
+      xGoogReqIDInterceptor.reset();
+      await database.runTransactionAsync(async transaction => {
+        await transaction!.run(selectSql);
+        await transaction!.rollback();
+      });
+      const rollbackCall = xGoogReqIDInterceptor
+        .getUnaryCalls()
+        .find(c => c.method === '/google.spanner.v1.Spanner/Rollback');
+      assert.ok(rollbackCall, 'Expected Rollback call');
+      assert.match(rollbackCall.reqId, X_GOOG_REQ_ID_REGEX);
+      await database.close();
+    });
+
+    it('header attached to session getMetadata', async () => {
+      const database = newTestDatabase();
+      const [session] = await database.createSession({});
+      xGoogReqIDInterceptor.reset();
+      await session.getMetadata();
+      const getSessionCall = xGoogReqIDInterceptor
+        .getUnaryCalls()
+        .find(c => c.method === '/google.spanner.v1.Spanner/GetSession');
+      assert.ok(getSessionCall, 'Expected GetSession call');
+      assert.match(getSessionCall.reqId, X_GOOG_REQ_ID_REGEX);
+      await database.close();
+    });
+
+    it('header attached to database getSessionsStream', async () => {
+      const database = newTestDatabase();
+      xGoogReqIDInterceptor.reset();
+      await new Promise<void>((resolve, reject) => {
+        database
+          .getSessionsStream()
+          .on('error', reject)
+          .on('data', () => {})
+          .on('end', resolve);
+      });
+      const listSessionsCall = xGoogReqIDInterceptor
+        .getUnaryCalls()
+        .find(c => c.method === '/google.spanner.v1.Spanner/ListSessions');
+      assert.ok(listSessionsCall, 'Expected ListSessions call');
+      assert.match(listSessionsCall.reqId, X_GOOG_REQ_ID_REGEX);
+      await database.close();
+    });
+
+    it('uses a consistent 16-char lowercase hex process ID across API calls', async () => {
+      assert.match(randIdForProcess, /^[0-9a-f]{16}$/);
+      const database = newTestDatabase();
+      xGoogReqIDInterceptor.reset();
+      await database.run(selectSql);
+      await database.run(selectSql);
+
+      const execCalls = xGoogReqIDInterceptor
+        .getStreamingCalls()
+        .filter(
+          c => c.method === '/google.spanner.v1.Spanner/ExecuteStreamingSql',
+        );
+      assert.strictEqual(execCalls.length, 2);
+      for (const call of execCalls) {
+        assert.match(call.reqId, X_GOOG_REQ_ID_REGEX);
+        assert.ok(
+          call.reqId.startsWith(`1.${randIdForProcess}.`),
+          `Expected request ID to start with '1.${randIdForProcess}.', got ${call.reqId}`,
+        );
+      }
+      await database.close();
+    });
+
+    it('parallel execution: concurrent Spanner API calls assign unique request IDs without duplicates', async () => {
+      const database = newTestDatabase();
+      xGoogReqIDInterceptor.reset();
+      const CONCURRENT_REQUESTS = 25;
+      await Promise.all(
+        Array.from({length: CONCURRENT_REQUESTS}, () =>
+          database.run(selectSql),
+        ),
+      );
+
+      const execCalls = xGoogReqIDInterceptor
+        .getStreamingCalls()
+        .filter(
+          c => c.method === '/google.spanner.v1.Spanner/ExecuteStreamingSql',
+        );
+      assert.strictEqual(execCalls.length, CONCURRENT_REQUESTS);
+
+      const reqIds = execCalls.map(c => c.reqId);
+      assert.strictEqual(
+        new Set(reqIds).size,
+        CONCURRENT_REQUESTS,
+        'All concurrent request IDs must be unique',
+      );
+      const requestNumbers = reqIds.map(id => {
+        const parts = id.split('.');
+        assert.strictEqual(parts.length, 6, `Invalid request ID format: ${id}`);
+        assert.strictEqual(parts[5], '1', `Initial attempt should be 1: ${id}`);
+        return parseInt(parts[4], 10);
+      });
+      assert.strictEqual(
+        new Set(requestNumbers).size,
+        CONCURRENT_REQUESTS,
+        'All <request> sequence numbers must be distinct',
+      );
+
+      await database.close();
+    });
+
+    it('multiple databases and roles under one Spanner client share one request counter without duplicate request IDs', async () => {
+      const db1 = newTestDatabase();
+      const db2 = newTestDatabase();
+      const db1WithRole = instance.database(db1.id, {databaseRole: 'reader'});
+      xGoogReqIDInterceptor.reset();
+
+      await Promise.all([
+        db1.run(selectSql),
+        db2.run(selectSql),
+        db1WithRole.run(selectSql),
+        db1.run(selectSql),
+      ]);
+
+      const execCalls = xGoogReqIDInterceptor
+        .getStreamingCalls()
+        .filter(
+          c => c.method === '/google.spanner.v1.Spanner/ExecuteStreamingSql',
+        );
+      assert.strictEqual(execCalls.length, 4);
+
+      const reqIds = execCalls.map(c => c.reqId);
+      assert.strictEqual(
+        new Set(reqIds).size,
+        4,
+        `Expected 4 unique request IDs across databases/roles, got: ${reqIds.join(', ')}`,
+      );
+      for (const reqId of reqIds) {
+        assert.match(reqId, X_GOOG_REQ_ID_REGEX);
+      }
+
+      await Promise.all([db1.close(), db2.close(), db1WithRole.close()]);
     });
   });
 

@@ -30,6 +30,7 @@ import {
   CLOUD_RESOURCE_HEADER,
   LEADER_AWARE_ROUTING_HEADER,
 } from '../src/common';
+import {X_GOOG_SPANNER_REQUEST_ID_HEADER} from '../src/request_id_header';
 import {ExecuteSqlRequest} from '../src/transaction';
 import {CallOptions} from 'google-gax';
 
@@ -383,6 +384,41 @@ describe('BatchTransaction', () => {
         assert.strictEqual(reqOpts.partitionOptions, partitionOptions);
         parts.forEach(part => {
           assert.strictEqual('partitionOptions' in part, false);
+        });
+        done();
+      });
+    });
+
+    it('should shallow-copy config and headers and inject request ID', done => {
+      batchTransaction.session = {
+        ...SESSION,
+        parent: {
+          ...SESSION.parent,
+          _requestIdPrefix: '1.0123456789abcdef.1.0.',
+          _nextNthRequest: () => 9,
+        },
+      } as unknown as Session;
+      const originalHeaders = {'x-custom': 'value'};
+      const config = {
+        reqOpts: {sql: 'SELECT 1'},
+        headers: originalHeaders,
+      };
+
+      batchTransaction.createPartitions_(config, err => {
+        assert.ifError(err);
+        const sentConfig = REQUEST.lastCall.args[0];
+        assert.notStrictEqual(sentConfig, config);
+        assert.notStrictEqual(sentConfig.headers, originalHeaders);
+        assert.strictEqual(originalHeaders[CLOUD_RESOURCE_HEADER], undefined);
+        assert.strictEqual(
+          originalHeaders[X_GOOG_SPANNER_REQUEST_ID_HEADER],
+          undefined,
+        );
+        assert.deepStrictEqual(sentConfig.headers, {
+          [CLOUD_RESOURCE_HEADER]: (batchTransaction.session.parent as Database)
+            .formattedName_,
+          'x-custom': 'value',
+          [X_GOOG_SPANNER_REQUEST_ID_HEADER]: '1.0123456789abcdef.1.0.9.1',
         });
         done();
       });

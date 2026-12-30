@@ -611,7 +611,7 @@ export class MockSpanner {
     this.pushRequest(call.request!, call.metadata);
     this.simulateExecutionTime(this.getSession.name)
       .then(() => {
-        const session = this.sessions[call.request!.name];
+        const session = this.sessions.get(call.request!.name);
         if (session) {
           callback(null, session);
         } else {

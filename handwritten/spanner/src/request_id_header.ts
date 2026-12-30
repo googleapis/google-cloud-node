@@ -18,10 +18,7 @@ import {randomBytes} from 'crypto';
 // eslint-disable-next-line n/no-extraneous-import
 import * as grpc from '@grpc/grpc-js';
 import {getActiveOrNoopSpan} from './instrument';
-const randIdForProcess = randomBytes(8)
-  .readUint32LE(0)
-  .toString(16)
-  .padStart(8, '0');
+const randIdForProcess = randomBytes(8).toString('hex');
 const REQUEST_HEADER_VERSION = 1;
 const PROCESS_PREFIX = `${REQUEST_HEADER_VERSION}.${randIdForProcess}.`;
 const X_GOOG_SPANNER_REQUEST_ID_HEADER = 'x-goog-spanner-request-id';
@@ -51,8 +48,8 @@ class AtomicCounter {
   }
 }
 
-function getRequestIdPrefix(clientId = 1, channelId = 1): string {
-  return `${PROCESS_PREFIX}${clientId ?? 1}.${channelId ?? 1}.`;
+function getRequestIdPrefix(clientId = 1, channelId = 0): string {
+  return `${PROCESS_PREFIX}${clientId ?? 1}.${channelId ?? 0}.`;
 }
 
 function craftRequestId(
@@ -61,7 +58,7 @@ function craftRequestId(
   nthRequest: number,
   attempt: number,
 ) {
-  return `${PROCESS_PREFIX}${nthClientId ?? 1}.${channelId ?? 1}.${nthRequest ?? 1}.${attempt ?? 1}`;
+  return `${getRequestIdPrefix(nthClientId, channelId)}${nthRequest ?? 1}.${attempt ?? 1}`;
 }
 
 const nthClientId = new AtomicCounter();
@@ -120,12 +117,13 @@ function injectRequestIDIntoHeaders(
   attempt?: number,
 ) {
   if (!session) {
-    return headers;
+    // Always return a copy so callers can never mutate shared headers.
+    return {...headers};
   }
   const database = session.parent;
   if (nthRequest === undefined || nthRequest === null) {
     if (!database || typeof database._nextNthRequest !== 'function') {
-      return headers;
+      return {...headers};
     }
     nthRequest = database._nextNthRequest();
   }
@@ -137,7 +135,7 @@ function injectRequestIDIntoHeaders(
     ? `${database._requestIdPrefix}${requestCount}.${attemptCount}`
     : craftRequestId(
         database?._clientId ?? database?._nthClientId ?? 1,
-        database?._channelId ?? 1,
+        database?._channelId ?? 0,
         requestCount,
         attemptCount,
       );
@@ -172,7 +170,7 @@ function attributeXGoogSpannerRequestIdToActiveSpan(config: any) {
   span.setAttribute(X_GOOG_SPANNER_REQUEST_ID_SPAN_ATTR, reqId);
 }
 
-const X_GOOG_REQ_ID_REGEX = /^1\.[0-9A-Fa-f]{8}(\.\d+){3}\.\d+/;
+const X_GOOG_REQ_ID_REGEX = /^1\.[0-9a-f]{16}(\.\d+){3}\.\d+$/;
 
 export {
   AtomicCounter,

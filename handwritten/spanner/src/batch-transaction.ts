@@ -209,7 +209,7 @@ class BatchTransaction extends Snapshot {
             method: 'partitionQuery',
             reqOpts,
             gaxOpts: request.gaxOptions,
-            headers: injectRequestIDIntoHeaders(headers, this.session),
+            headers,
           },
           (err, partitions, resp) => {
             if (err) {
@@ -252,18 +252,24 @@ class BatchTransaction extends Snapshot {
           session: this.session.formattedName_,
           transaction: {id: this.id},
         });
-        config.reqOpts = baseRequest;
-        const headers = {
-          [CLOUD_RESOURCE_HEADER]: (this.session.parent as Database)
-            .formattedName_,
+        const requestConfig = {
+          ...config,
+          reqOpts: baseRequest,
+          headers: injectRequestIDIntoHeaders(
+            {
+              [CLOUD_RESOURCE_HEADER]: (this.session.parent as Database)
+                .formattedName_,
+              ...config.headers,
+            },
+            this.session,
+          ),
         };
-        config.headers = injectRequestIDIntoHeaders(headers, this.session);
         const {
           partitionOptions: _omittedPartitionOptions,
           ...baseRequestWithoutPartitionOptions
         } = baseRequest;
         void _omittedPartitionOptions;
-        this.session.request(config, (err, resp) => {
+        this.session.request(requestConfig, (err, resp) => {
           if (err) {
             setSpanError(span, err);
             span.end();
@@ -371,7 +377,7 @@ class BatchTransaction extends Snapshot {
             method: 'partitionRead',
             reqOpts,
             gaxOpts: options.gaxOptions,
-            headers: injectRequestIDIntoHeaders(headers, this.session),
+            headers,
           },
           (err, partitions, resp) => {
             if (err) {
