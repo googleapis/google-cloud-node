@@ -20,7 +20,7 @@ import * as https from 'https';
 import {AgentOptions as HttpAgentOptions} from 'http';
 import * as http from 'http';
 import type * as f from 'node-fetch' with {'resolution-mode': 'import'};
-import {PassThrough, Readable, pipeline} from 'stream';
+import {PassThrough, Readable} from 'stream';
 import * as zlib from 'zlib';
 import {getAgent} from './agents';
 import {TeenyStatistics} from './TeenyStatistics';
@@ -574,12 +574,21 @@ function teenyRequest(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let responseStream: any;
     requestStream.once('reading', () => {
+      // Pipe instead of pipeline(): the response body stream is shared with any
+      // consumer that pipes the returned stream again (google-cloud/storage
+      // does exactly that), and each pipeline() call adds an error listener and
+      // a close listener to that body. With the ones node-fetch and the caller
+      // add, a large download reaches 11 listeners against the default limit of
+      // 10 and Node prints MaxListenersExceededWarning on every download.
+      // pipe() moves the same bytes without adding those listeners; the error
+      // handler below still fails the returned stream.
+      const pipeResponse = () => {
+        responseStream.pipe(requestStream);
+      };
       if (responseStream) {
-        pipeline(responseStream, requestStream, () => {});
+        pipeResponse();
       } else {
-        requestStream.once('response', () => {
-          pipeline(responseStream, requestStream, () => {});
-        });
+        requestStream.once('response', pipeResponse);
       }
     });
     options.compress = false;
@@ -591,7 +600,16 @@ function teenyRequest(
         responseStream = res.body;
 
         responseStream.on('error', (err: Error) => {
-          requestStream.emit('error', err);
+          requestStream.destroy(err);
+        });
+
+        // pipeline() used to destroy the body stream when the caller destroyed
+        // the returned stream. Keep that cleanup now that the two are only
+        // joined by pipe().
+        requestStream.once('close', () => {
+          if (!responseStream.destroyed) {
+            responseStream.destroy();
+          }
         });
 
         const response = fetchToRequestResponse(options, res);
