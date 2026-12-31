@@ -463,6 +463,7 @@ async function ensurePackageDependencies(packages) {
       pnpmCmd,
       [
         'install',
+        '--frozen-lockfile',
         '--ignore-scripts',
         '--prefer-offline',
         ...workspaceFilterArgs,
@@ -478,7 +479,13 @@ async function ensurePackageDependencies(packages) {
     console.log(`  Installing standalone dependencies in ${pkg}...`);
     await execFileAsync(
       pnpmCmd,
-      ['install', '--ignore-workspace', '--ignore-scripts', '--prefer-offline'],
+      [
+        'install',
+        '--frozen-lockfile',
+        '--ignore-workspace',
+        '--ignore-scripts',
+        '--prefer-offline',
+      ],
       {
         cwd: pkg,
         shell: isWin,

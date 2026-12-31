@@ -1,4 +1,5 @@
 packages:
+  - '.github/scripts'
   - 'core/common'
   - 'core/paginator'
   - 'core/precise-date'
