@@ -4284,6 +4284,7 @@ describe('storage', function () {
         'x-goog-custom-header': ['value1', 'value2'],
       };
       const [signedReadUrl] = await file.getSignedUrl({
+        version: 'v2',
         action: 'read',
         expires: Date.now() + 5000,
         extensionHeaders: HEADERS,

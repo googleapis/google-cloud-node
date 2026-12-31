@@ -95,14 +95,15 @@ export interface SignerGetSignedUrlConfig {
   accessibleAt?: string | number | Date;
   virtualHostedStyle?: boolean;
   /**
-   * The signing version to use.
+   * The signing version to use, either `'v2'` or `'v4'`.
    *
-   * Warning: The legacy V2 signing process isn't considered secure and lacks
-   * the security protections of V4 signing. For stronger security, use the
+   * Warning: The legacy V2 signing process (`'v2'`) isn't considered secure
+   * and lacks the security protections of V4 signing. For stronger security,
+   * use the default
    * {@link https://cloud.google.com/storage/docs/access-control/signed-urls| V4 signing process}
-   * instead and migrate any existing V2 signed URL workflows to V4.
+   * and migrate any existing V2 signed URL workflows to V4.
    *
-   * @default 'v2'
+   * @default 'v4'
    */
   version?: 'v2' | 'v4';
   cname?: string;
@@ -110,10 +111,11 @@ export interface SignerGetSignedUrlConfig {
   /**
    * Additional query parameters to include in the generated signed URL.
    *
-   * Warning: The legacy V2 signing process isn't considered secure and lacks
-   * the security protections of V4 signing. For stronger security, use the
+   * Warning: The legacy V2 signing process (`'v2'`) isn't considered secure
+   * and lacks the security protections of V4 signing. For stronger security,
+   * use the default
    * {@link https://cloud.google.com/storage/docs/access-control/signed-urls| V4 signing process}
-   * instead and migrate any existing V2 signed URL workflows to V4.
+   * and migrate any existing V2 signed URL workflows to V4.
    */
   queryParams?: Query;
   contentMd5?: string;
@@ -151,9 +153,9 @@ export enum SignerExceptionMessages {
 }
 
 /*
- * Default signing version for getSignedUrl is 'v2'.
+ * Default signing version for getSignedUrl is 'v4'.
  */
-const DEFAULT_SIGNING_VERSION = 'v2';
+const DEFAULT_SIGNING_VERSION = 'v4';
 
 const SEVEN_DAYS = 7 * 24 * 60 * 60;
 
@@ -181,13 +183,14 @@ export class URLSigner {
   ) {}
 
   /**
-   * Generates a signed URL using either V2 or V4 signing.
-   *
-   * Warning: This method defaults to the legacy V2 signing process (`'v2'`),
-   * which isn't considered secure and lacks the security protections of V4
-   * signing. For stronger security, use the
+   * Generates a signed URL. Defaults to the
    * {@link https://cloud.google.com/storage/docs/access-control/signed-urls| V4 signing process}
-   * instead and migrate any existing V2 signed URL workflows to V4.
+   * (`'v4'`).
+   *
+   * Warning: The legacy V2 signing process (`'v2'`) isn't considered secure
+   * and lacks the security protections of V4 signing. For stronger security,
+   * use the default V4 signing process and migrate any existing V2 signed URL
+   * workflows to V4.
    */
   getSignedUrl(
     cfg: SignerGetSignedUrlConfig,
