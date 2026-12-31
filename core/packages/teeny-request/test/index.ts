@@ -144,6 +144,42 @@ describe('teeny', () => {
     });
   });
 
+  it('should fail when response headers take longer than timeout', async () => {
+    const scope = nock(uri).get('/').delay(1000).reply(200, {hello: '🌍'});
+    const err = await new Promise<Error | null>(resolve => {
+      teenyRequest({uri, timeout: 50}, err => resolve(err));
+    });
+    assert.ok(err, 'expected the request to time out');
+    assert.match(err!.message, /aborted/);
+    scope.done();
+  });
+
+  it('should not cut off a body that streams after the timeout', async () => {
+    // nock delays headers along with the body, so use a real server that sends
+    // headers immediately and the body later.
+    const {createServer} = await import('http');
+    const server = createServer((_req, res) => {
+      res.writeHead(200, {'content-type': 'application/json'});
+      res.flushHeaders();
+      setTimeout(() => res.end('{"hello":"🌍"}'), 300);
+    });
+    await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+    const port = (server.address() as {port: number}).port;
+    nock.enableNetConnect('127.0.0.1');
+    try {
+      const body = await new Promise<unknown>((resolve, reject) => {
+        teenyRequest(
+          {uri: `http://127.0.0.1:${port}/`, timeout: 50},
+          (err, _response, body) => (err ? reject(err) : resolve(body)),
+        );
+      });
+      assert.deepStrictEqual(body, {hello: '🌍'});
+    } finally {
+      nock.disableNetConnect();
+      await new Promise(resolve => server.close(resolve));
+    }
+  });
+
   it('should include headers in the response', async () => {
     const headers = {dinner: 'tacos'};
     const body = {hello: '🌍'};
