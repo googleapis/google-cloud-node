@@ -35,6 +35,9 @@ import {
   assertUniverseDomain,
   augmentError,
   buildGoogleAuthOptions,
+  DEFAULT_PROJECT_ID_TOKEN,
+  encodeProjectIdPathSegment,
+  isUnsetProjectId,
   normalizeUniverseDomain,
   setErrorProperty,
 } from './util.js';
@@ -957,7 +960,6 @@ export interface StorageRequestOptions extends GaxiosOptions {
   explicitRetryConditional?: boolean;
 }
 
-const DEFAULT_PROJECT_ID_TOKEN = '{{projectId}}';
 const ENCODED_PROJECT_ID_TOKEN = encodeURIComponent(DEFAULT_PROJECT_ID_TOKEN);
 const MISSING_PROJECT_ID_ERROR =
   'A projectId is required to resolve the {{projectId}} placeholder in this request.';
@@ -1216,7 +1218,7 @@ export class StorageTransport {
         },
         configuredUniverse,
       );
-      if (authOptions.projectId === DEFAULT_PROJECT_ID_TOKEN) {
+      if (isUnsetProjectId(authOptions.projectId)) {
         delete authOptions.projectId;
       }
       this.authClient = new GoogleAuth(authOptions);
@@ -1253,10 +1255,9 @@ export class StorageTransport {
     }
     this.baseUrl = options.baseUrl;
     this.timeout = options.timeout;
-    this.projectId =
-      options.projectId === DEFAULT_PROJECT_ID_TOKEN
-        ? undefined
-        : options.projectId;
+    this.projectId = isUnsetProjectId(options.projectId)
+      ? undefined
+      : options.projectId;
     this.projectIdRequired = options.projectIdRequired !== false;
     this.customEndpoint = Boolean(options.customEndpoint);
     this.useAuthWithCustomEndpoint = Boolean(options.useAuthWithCustomEndpoint);
@@ -1697,10 +1698,7 @@ export class StorageTransport {
     const hasProjectParamPlaceholder = Boolean(
       queryParameters &&
       'project' in queryParameters &&
-      (queryParameters.project === undefined ||
-        queryParameters.project === null ||
-        queryParameters.project === '' ||
-        queryParameters.project === DEFAULT_PROJECT_ID_TOKEN),
+      isUnsetProjectId(queryParameters.project),
     );
     const hasUrlToken =
       urlString.includes(DEFAULT_PROJECT_ID_TOKEN) ||
@@ -1709,42 +1707,47 @@ export class StorageTransport {
       queryParameters && Object.values(queryParameters).some(hasProjectIdToken),
     );
 
-    const explicitReqProjectId =
-      reqOpts.projectId && reqOpts.projectId !== DEFAULT_PROJECT_ID_TOKEN
-        ? reqOpts.projectId
-        : undefined;
-    let projectId = explicitReqProjectId || this.projectId;
-    const needsProjectId =
-      this.projectIdRequired ||
-      hasProjectParamPlaceholder ||
-      hasUrlToken ||
-      hasParamToken;
+    const explicitReqProjectId = isUnsetProjectId(reqOpts.projectId)
+      ? undefined
+      : reqOpts.projectId;
+    // Use ?? so falsy invalid values (e.g. 0 or false from untyped JS callers)
+    // are rejected instead of silently falling back to this.projectId.
+    let projectId = explicitReqProjectId ?? this.projectId;
+    const usesProjectIdPlaceholder =
+      hasProjectParamPlaceholder || hasUrlToken || hasParamToken;
+    const needsProjectId = this.projectIdRequired || usesProjectIdPlaceholder;
 
-    if (!projectId && useAuth && needsProjectId) {
+    let encodedProjectId: string | undefined;
+    if (projectId === undefined && useAuth && needsProjectId) {
       const detected = await this.authClient.getProjectId();
-      if (detected) {
+      if (!isUnsetProjectId(detected)) {
+        if (usesProjectIdPlaceholder) {
+          encodedProjectId = encodeProjectIdPathSegment(detected);
+        }
         this.projectId = detected;
         projectId = detected;
       }
     }
 
-    if (projectId) {
-      if (hasProjectParamPlaceholder && queryParameters) {
-        queryParameters.project = projectId;
-      }
+    if (projectId !== undefined) {
+      const encoded = usesProjectIdPlaceholder
+        ? (encodedProjectId ?? encodeProjectIdPathSegment(projectId))
+        : undefined;
       if (hasUrlToken) {
-        const encoded = projectId.split(':').map(encodeURIComponent).join(':');
         urlString = urlString
           .split(DEFAULT_PROJECT_ID_TOKEN)
-          .join(encoded)
+          .join(encoded!)
           .split(ENCODED_PROJECT_ID_TOKEN)
-          .join(encoded);
+          .join(encoded!);
+      }
+      if (hasProjectParamPlaceholder && queryParameters) {
+        queryParameters.project = String(projectId);
       }
       if (hasParamToken && queryParameters) {
         for (const [key, value] of Object.entries(queryParameters)) {
           if (hasProjectIdToken(value)) {
             (queryParameters as Record<string, unknown>)[key] =
-              replaceProjectIdToken(value, projectId);
+              replaceProjectIdToken(value, String(projectId));
           }
         }
       }

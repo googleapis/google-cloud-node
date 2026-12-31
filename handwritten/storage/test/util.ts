@@ -32,10 +32,13 @@ import {
   buildGoogleAuthOptions,
   encodeObjectName,
   encodePathSegment,
+  encodeProjectIdPathSegment,
   isCustomEndpoint,
+  isUnsetProjectId,
   normalizeObjectName,
   normalizeUniverseDomain,
   resolveConfiguredUniverseDomain,
+  resolveProjectIdPathSegment,
   sanitizeEndpoint,
   assertUniverseDomainIfKnown,
   setErrorProperty,
@@ -2291,6 +2294,97 @@ describe('path segment encoding and validation', () => {
       assert.strictEqual(
         encodePathSegment('domain-example.com', 'ACL entity'),
         'domain-example.com',
+      );
+    });
+  });
+
+  describe('encodeProjectIdPathSegment', () => {
+    for (const invalid of [
+      undefined,
+      null,
+      false,
+      0,
+      -1,
+      1.5,
+      NaN,
+      Infinity,
+      {},
+      '',
+      '   ',
+      '\t',
+    ]) {
+      it(`should reject non-string or blank projectId: ${String(invalid)}`, () => {
+        assert.throws(() => encodeProjectIdPathSegment(invalid), {
+          message: 'Invalid project ID: value must be a non-empty string.',
+        });
+      });
+    }
+
+    for (const invalid of [
+      '.',
+      '..',
+      '%2E%2E',
+      '\x00..',
+      'proj\nect',
+      'proj\x7fect',
+      ' .. ',
+      ' my-project',
+      'a/b',
+      'a\\b',
+      '../b/my-bucket/o?prefix=',
+      'proj?x=1',
+      'proj#frag',
+      '{{projectId}}',
+      'prefix-{{projectId}}',
+      '\uD800',
+    ]) {
+      it(`should reject invalid path segment projectId: ${JSON.stringify(invalid)}`, () => {
+        assert.throws(() => encodeProjectIdPathSegment(invalid), {
+          message:
+            'Invalid project ID: value must be a single URI path segment.',
+        });
+      });
+    }
+
+    for (const [validId, expected] of [
+      ['my-project-123', 'my-project-123'],
+      ['123456789012', '123456789012'],
+      [123, '123'],
+      ['example.com:project', 'example.com:project'],
+      ['proj+1', 'proj%2B1'],
+    ] as const) {
+      it(`should accept and encode valid projectId: ${JSON.stringify(validId)}`, () => {
+        const encoded = encodeProjectIdPathSegment(validId);
+        assert.strictEqual(encoded, expected);
+        const resolved = new URL(
+          `/storage/v1/projects/${encoded}/hmacKeys`,
+          'https://storage.googleapis.com/storage/v1',
+        );
+        assert.strictEqual(
+          resolved.pathname,
+          `/storage/v1/projects/${encoded}/hmacKeys`,
+        );
+      });
+    }
+  });
+
+  describe('resolveProjectIdPathSegment', () => {
+    for (const unset of [undefined, null, '', '{{projectId}}']) {
+      it(`should treat ${JSON.stringify(unset)} as unset and return {{projectId}}`, () => {
+        assert.strictEqual(isUnsetProjectId(unset), true);
+        assert.strictEqual(resolveProjectIdPathSegment(unset), '{{projectId}}');
+      });
+    }
+
+    it('should encode valid project IDs and reject invalid ones', () => {
+      assert.strictEqual(isUnsetProjectId('example.com:project'), false);
+      assert.strictEqual(
+        resolveProjectIdPathSegment('example.com:project'),
+        'example.com:project',
+      );
+      assert.throws(
+        () => resolveProjectIdPathSegment('p/hmacKeys/OTHER?'),
+        /Invalid project ID/i,
       );
     });
   });
