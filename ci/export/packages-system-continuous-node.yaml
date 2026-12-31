@@ -7,6 +7,19 @@ github:
   push:
     branch: ^main$
 id: fd4aae74-7fdd-4ef7-a523-ed196ed4ef09
+ignoredFiles:
+- '**/CHANGELOG.md'
+- '**/README.md'
+- .release-please-manifest.json
+includedFiles:
+- packages/google-cloud-billing-budgets/**
+- packages/google-cloud-speech/**
+- packages/google-cloud-vision/**
+- packages/google-cloud-webrisk/**
+- packages/google-devtools-cloudbuild/**
+- ci/cloudbuild.yaml
+- ci/run_conditional_tests.sh
+- ci/run_single_test.sh
 name: packages-system-continuous-node
 resourceName: projects/long-door-651/locations/global/triggers/fd4aae74-7fdd-4ef7-a523-ed196ed4ef09
 serviceAccount: projects/long-door-651/serviceAccounts/kokoro-system-test@long-door-651.iam.gserviceaccount.com

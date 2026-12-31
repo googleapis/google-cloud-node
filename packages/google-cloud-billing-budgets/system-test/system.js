@@ -15,7 +15,8 @@
 
 'use strict';
 
-const {assert} = require('chai');
+const assert = require('assert');
+const {describe, it} = require('mocha');
 const {BudgetServiceClient} = require('../');
 const budget = new BudgetServiceClient();
 
@@ -26,7 +27,7 @@ describe('Integration Tests', () => {
         parent: 'billingAccounts/000000-000000-000000',
       });
     } catch (err) {
-      assert.include(err.message, 'PERMISSION_DENIED');
+      assert.match(err.message, /PERMISSION_DENIED/);
     }
   });
 });

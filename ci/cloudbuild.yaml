@@ -14,7 +14,7 @@
 
 options:
   dynamic_substitutions: true
-  machineType: 'E2_HIGHCPU_32'
+  machineType: 'E2_STANDARD_2'
   diskSizeGb: '100'
 
 substitutions:
@@ -68,6 +68,7 @@ steps:
     - 'TEST_TYPE=${_TEST_TYPE}'
     - 'BUILD_ID=$BUILD_ID'
     - 'PROJECT_ID=$PROJECT_ID'
+    - 'GCLOUD_PROJECT=$PROJECT_ID'
     - 'REPO_OWNER=${_REPO_OWNER}'
     - 'REPO_NAME=${_REPO_NAME}'
     - 'COMMIT_SHA=$COMMIT_SHA'

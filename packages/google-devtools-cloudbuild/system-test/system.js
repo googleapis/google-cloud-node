@@ -15,10 +15,10 @@
 
 'use strict';
 
-const {assert} = require('chai');
+const assert = require('assert');
 const {describe, it} = require('mocha');
 const {CloudBuildClient} = require('../');
-const PROJECT_ID = process.env.GCLOUD_PROJECT;
+const PROJECT_ID = process.env.GCLOUD_PROJECT || process.env.PROJECT_ID;
 const cb = new CloudBuildClient();
 
 describe('Integration Tests', () => {
