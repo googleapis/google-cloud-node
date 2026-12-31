@@ -2,6 +2,12 @@
   "name": "jsdoc-fresh",
   "version": "6.2.0",
   "description": "Fresh JSDoc 3 Template",
+  "main": "publish.js",
+  "files": [
+    "publish.js",
+    "static",
+    "tmpl"
+  ],
   "scripts": {
     "prelint": "echo no prelint needed",
     "lint": "gts check",
