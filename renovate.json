@@ -1,19 +1,14 @@
 {
-  "extends": [
-    "config:best-practices",
-    "docker:disable"
-  ],
+  "extends": ["config:best-practices", "docker:disable"],
   "constraintsFiltering": "strict",
   "minimumReleaseAge": "21 days",
-  "pinVersions": false,
-  "rebaseStalePrs": false,
-  "schedule": [
-    "* 9 * * 1"
-  ],
+  "rangeStrategy": "replace",
+  "rebaseWhen": "conflicted",
+  "schedule": ["* 9 * * 1"],
   "gitAuthor": null,
   "packageRules": [
     {
-      "extends": "packages:linters",
+      "extends": ["packages:linters"],
       "groupName": "linters"
     },
     {
@@ -27,7 +22,5 @@
     "schedule": ["* 9 * * 1"],
     "groupName": "lockfile maintenance"
   },
-  "ignoreDeps": [
-    "typescript"
-  ]
+  "ignoreDeps": ["typescript"]
 }
