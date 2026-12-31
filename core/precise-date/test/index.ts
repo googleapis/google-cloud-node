@@ -157,6 +157,22 @@ describe('PreciseDate', () => {
       assert.strictEqual(date.getMicroseconds(), MICROSECONDS);
       assert.strictEqual(date.getUTCMilliseconds(), MILLISECONDS);
     });
+
+    it('should accept number 0', () => {
+      const date = new PreciseDate(0);
+      assert.strictEqual(date.getTime(), 0);
+      assert.strictEqual(date.getFullTimeString(), '0000000000');
+      assert.strictEqual(date.toISOString(), '1970-01-01T00:00:00.000000000Z');
+      assert.deepStrictEqual(date.toStruct(), {seconds: 0, nanos: 0});
+    });
+
+    (hasNativeBigInt ? it : it.skip)('should accept BigInt(0)', () => {
+      const date = new PreciseDate(RealBigInt(0));
+      assert.strictEqual(date.getTime(), 0);
+      assert.strictEqual(date.getFullTimeString(), '0000000000');
+      assert.strictEqual(date.toISOString(), '1970-01-01T00:00:00.000000000Z');
+      assert.deepStrictEqual(date.toStruct(), {seconds: 0, nanos: 0});
+    });
   });
 
   describe('#getFullTime()', () => {
@@ -490,6 +506,11 @@ describe('PreciseDate', () => {
       const bigIntTimestamp = RealBigInt(TIME_STRING);
       const timestamp = PreciseDate.parseFull(bigIntTimestamp);
       assert.strictEqual(timestamp, TIME_STRING);
+    });
+
+    (hasNativeBigInt ? it : it.skip)('should parse BigInt(0)', () => {
+      const timestamp = PreciseDate.parseFull(RealBigInt(0));
+      assert.strictEqual(timestamp, '0000000000');
     });
 
     it('should parse a date struct', () => {
