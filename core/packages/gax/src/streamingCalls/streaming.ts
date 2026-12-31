@@ -148,10 +148,11 @@ export class StreamProxy extends duplexify implements GRPCCallResult {
   }
 
   cancel() {
+    // Always record the cancel: with server-streaming retries `this.stream` is
+    // the retry stream, which stays set while a retry is scheduled or pending.
+    this._isCancelCalled = true;
     if (this.stream) {
       this.stream.cancel();
-    } else {
-      this._isCancelCalled = true;
     }
   }
 
@@ -435,7 +436,13 @@ export class StreamProxy extends duplexify implements GRPCCallResult {
 
       // make the request
       const requestStream = newopts.request!(requestOps);
-      retryStream.cancel = requestStream.cancel; // make sure the retryStream is also cancellable by the user
+      if (!requestStream) {
+        // the call was cancelled before this attempt started, so do not dispatch it
+        retryStream.end();
+        return retryStream;
+      }
+      // make sure the retryStream is also cancellable by the user, bound to this attempt
+      retryStream.cancel = () => requestStream.cancel();
 
       const eventsToForward = ['metadata', 'response', 'status'];
       eventsToForward.forEach(event => {
