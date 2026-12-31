@@ -17,6 +17,15 @@ import * as assert from 'assert';
 import {logger} from './logger';
 
 /**
+ * Returns the elapsed time of a clock that never goes backwards. `Date.now()`
+ * follows the system clock, which can be set back while a BulkWriter is running
+ * (for example by NTP).
+ */
+function monotonicNowMillis(): number {
+  return performance.now();
+}
+
+/**
  * A helper that uses the Token Bucket algorithm to rate limit the number of
  * operations that can be made in a second.
  *
@@ -49,15 +58,15 @@ export class RateLimiter {
    * milliseconds.
    * @param maximumCapacity Maximum number of allowed operations per second.
    * The number of tokens added per second will never exceed this number.
-   * @param startTimeMillis The starting time in epoch milliseconds that the
-   * rate limit is based on. Used for testing the limiter.
+   * @param startTimeMillis The starting time in milliseconds that the rate limit
+   * is based on, read from a monotonic clock. Used for testing the limiter.
    */
   constructor(
     private readonly initialCapacity: number,
     private readonly multiplier: number,
     private readonly multiplierMillis: number,
     readonly maximumCapacity: number,
-    private readonly startTimeMillis = Date.now(),
+    private readonly startTimeMillis = monotonicNowMillis(),
   ) {
     this.availableTokens = initialCapacity;
     this.lastRefillTimeMillis = startTimeMillis;
@@ -75,7 +84,7 @@ export class RateLimiter {
    */
   tryMakeRequest(
     numOperations: number,
-    requestTimeMillis = Date.now(),
+    requestTimeMillis = monotonicNowMillis(),
   ): boolean {
     this.refillTokens(requestTimeMillis);
     if (numOperations <= this.availableTokens) {
@@ -98,7 +107,7 @@ export class RateLimiter {
    */
   getNextRequestDelayMs(
     numOperations: number,
-    requestTimeMillis = Date.now(),
+    requestTimeMillis = monotonicNowMillis(),
   ): number {
     this.refillTokens(requestTimeMillis);
     if (numOperations < this.availableTokens) {
@@ -143,7 +152,7 @@ export class RateLimiter {
   }
 
   /**
-   * Calculates the maximum capacity based on the provided date.
+   * Calculates the maximum capacity based on the provided time.
    *
    * @private
    * @internal
