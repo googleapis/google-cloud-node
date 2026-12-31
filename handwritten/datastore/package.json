@@ -69,7 +69,7 @@
     "gapic-tools": "^2.2.0",
     "google-test-utils": "^0.4.0",
     "gts": "^6.0.2",
-    "js-yaml": "^4.1.0",
+    "js-yaml": "^4.3.3",
     "jsdoc": "^4.0.4",
     "jsdoc-fresh": "^6.1.0",
     "jsdoc-region-tag": "^5.1.0",
