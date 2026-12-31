@@ -7,11 +7,21 @@ github:
   push:
     branch: ^main$
 id: e0dc1c0a-aac4-49c0-ba4c-78fdafdea75e
+ignoredFiles:
+- '**/CHANGELOG.md'
+- '**/README.md'
+- .release-please-manifest.json
+- release-please-config.json
+- ci/export/**
+includedFiles:
+- core/**
+- ci/**
 name: core-system-continuous-node
 resourceName: projects/long-door-651/locations/global/triggers/e0dc1c0a-aac4-49c0-ba4c-78fdafdea75e
 serviceAccount: projects/long-door-651/serviceAccounts/kokoro-system-test@long-door-651.iam.gserviceaccount.com
 substitutions:
   _BUILD_TYPE: continuous
+  _CORE_SYSTEM_LEG: all
   _IS_CORE: 'true'
   _LOGS_BUCKET: cloud-node-public-logs
   _TEST_TYPE: system

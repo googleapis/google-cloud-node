@@ -75,6 +75,8 @@
     "fix": "gts fix",
     "prepare": "npm run compile",
     "system-test": "node ../../../bin/run-test.cjs build/test/system-test --timeout 600000 && pnpm run test-application && pnpm run showcase-resumable-upload",
+    "presystem-test:hermetic": "pnpm run compile",
+    "system-test:hermetic": "node ../../../bin/run-test.cjs build/test/system-test/resumableUpload.js --timeout 600000 && pnpm run test-application && pnpm run showcase-resumable-upload",
     "samples-test": "cd samples/ && pnpm link ../ && pnpm test && cd ../",
     "browser-test": "cd test/browser-test && pnpm run prefetch && pnpm install && pnpm test",
     "test-application": "cd test/test-application && pnpm run prefetch && pnpm install && pnpm start",

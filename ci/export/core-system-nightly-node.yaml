@@ -4,7 +4,7 @@ gitFileSource:
   path: ci/cloudbuild_with_gapic_showcase.yaml
   repoType: GITHUB
   revision: refs/heads/main
-  uri: https://github.com/googleapis/google-cloud-node-core
+  uri: https://github.com/googleapis/google-cloud-node
 id: 51a3532e-42b5-452f-acd5-b286fd57cd1d
 name: core-system-nightly-node
 resourceName: projects/long-door-651/locations/global/triggers/51a3532e-42b5-452f-acd5-b286fd57cd1d
@@ -12,9 +12,10 @@ serviceAccount: projects/long-door-651/serviceAccounts/kokoro-system-test@long-d
 sourceToBuild:
   ref: refs/heads/main
   repoType: GITHUB
-  uri: https://github.com/googleapis/google-cloud-node-core
+  uri: https://github.com/googleapis/google-cloud-node
 substitutions:
   _BUILD_TYPE: nightly
+  _CORE_SYSTEM_LEG: all
   _IS_CORE: 'true'
   _LOGS_BUCKET: cloud-node-public-logs
   _TEST_TYPE: system
