@@ -43,7 +43,20 @@ interface ErrorCallbackFunction {
 import {PubSub, Subscription, Topic} from '@google-cloud/pubsub';
 import {getDirName} from '../src/util.js';
 import {GoogleAuth} from 'google-auth-library';
-import { BucketMetadata } from '../src/bucket.js';
+import {BucketMetadata} from '../src/bucket.js';
+import {
+  KMS_PRIMARY_CRYPTO_KEY_ID,
+  KMS_ROTATED_CRYPTO_KEY_ID,
+  KmsRequestFn,
+  KmsRequestOptions,
+  KmsResourceConfig,
+  buildKmsKeyName,
+  ensureCryptoKey,
+  ensureCryptoKeyIamBinding,
+  ensureKeyRing,
+  getHttpErrorStatus,
+  resolveKmsKeyRingId,
+} from './kms-helper.js';
 
 class HTTPError extends Error {
   code: number;
@@ -140,14 +153,12 @@ describe('storage', function () {
     let storageWithoutAuth: Storage;
 
     let GOOGLE_APPLICATION_CREDENTIALS: string | undefined;
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     let GOOGLE_CLOUD_PROJECT: string | undefined;
 
     before(async () => {
       // CI authentication is done with ADC. Cache it here, restore it `after`
       GOOGLE_APPLICATION_CREDENTIALS =
         process.env.GOOGLE_APPLICATION_CREDENTIALS;
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       GOOGLE_CLOUD_PROJECT = process.env.GOOGLE_CLOUD_PROJECT;
 
       privateBucket = bucket; // `bucket` was created in the global `before`
@@ -171,9 +182,17 @@ describe('storage', function () {
     });
 
     after(() => {
-      process.env.GOOGLE_APPLICATION_CREDENTIALS =
-        GOOGLE_APPLICATION_CREDENTIALS;
-      process.env.GOOGLE_CLOUD_PROJECT = GOOGLE_APPLICATION_CREDENTIALS;
+      if (GOOGLE_APPLICATION_CREDENTIALS !== undefined) {
+        process.env.GOOGLE_APPLICATION_CREDENTIALS =
+          GOOGLE_APPLICATION_CREDENTIALS;
+      } else {
+        delete process.env.GOOGLE_APPLICATION_CREDENTIALS;
+      }
+      if (GOOGLE_CLOUD_PROJECT !== undefined) {
+        process.env.GOOGLE_CLOUD_PROJECT = GOOGLE_CLOUD_PROJECT;
+      } else {
+        delete process.env.GOOGLE_CLOUD_PROJECT;
+      }
     });
 
     describe('public data', () => {
@@ -2960,11 +2979,10 @@ describe('storage', function () {
       let PROJECT_ID: string;
       let SERVICE_ACCOUNT_EMAIL: string;
 
-      const keyRingId = generateName();
-      const cryptoKeyId = generateName();
+      const keyRingId = resolveKmsKeyRingId();
+      let kmsConfig: KmsResourceConfig;
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const request = (opts: any) => {
+      const request: KmsRequestFn = <T = unknown>(opts: KmsRequestOptions) => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const reqOpts: any = {
           method: opts.method,
@@ -2984,16 +3002,16 @@ describe('storage', function () {
         } else if (opts.headers) {
           reqOpts.headers = opts.headers;
         }
-        return new Promise((resolve, reject) => {
+        return new Promise<T>((resolve, reject) => {
           // We use the storageTransport we've been fixing to ensure
           // headers and Node 18 compatibility are handled correctly.
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           (storage as any).storageTransport.makeRequest(
             reqOpts,
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            async (err: Error, body: any) => {
+            (err: Error | null, body: any) => {
               if (err) reject(err);
-              else resolve(body);
+              else resolve(body as T);
             },
           );
         });
@@ -3001,67 +3019,60 @@ describe('storage', function () {
 
       let bucket: Bucket;
       let kmsKeyName: string;
-      let keyRingsBaseUrl: string;
+      let rotatedKmsKeyName: string;
+      let primaryKmsKeyVersionName: string;
+      let primaryKmsKeyVersionId: string;
 
       function setProjectId(projectId: string) {
         PROJECT_ID = projectId;
-        keyRingsBaseUrl = `https://cloudkms.googleapis.com/v1/projects/${PROJECT_ID}/locations/${BUCKET_LOCATION}/keyRings`;
-        kmsKeyName = generateKmsKeyName(cryptoKeyId);
-      }
-
-      function generateKmsKeyName(cryptoKeyId: string) {
-        return `projects/${PROJECT_ID}/locations/${BUCKET_LOCATION}/keyRings/${keyRingId}/cryptoKeys/${cryptoKeyId}`;
-      }
-
-      async function createCryptoKeyAsync(cryptoKeyId: string) {
-        // createCryptoKeyId
-        await request({
-          method: 'POST',
-          uri: `${keyRingsBaseUrl}/${keyRingId}/cryptoKeys`,
-          qs: {cryptoKeyId},
-          json: {purpose: 'ENCRYPT_DECRYPT'},
-        });
-
-        // getServiceAccountEmail
-        if (!SERVICE_ACCOUNT_EMAIL) {
-          const [serviceAccount] = await storage.getServiceAccount();
-          SERVICE_ACCOUNT_EMAIL = serviceAccount!.emailAddress!;
-        }
-
-        await request({
-          method: 'POST',
-          uri: `${keyRingsBaseUrl}/${keyRingId}/cryptoKeys/${cryptoKeyId}:setIamPolicy`,
-          json: {
-            policy: {
-              bindings: [
-                {
-                  role: 'roles/cloudkms.cryptoKeyEncrypterDecrypter',
-                  members: `serviceAccount:${SERVICE_ACCOUNT_EMAIL}`,
-                },
-              ],
-            },
-          },
-        });
+        kmsConfig = {
+          projectId: PROJECT_ID,
+          location: BUCKET_LOCATION,
+          keyRingId,
+        };
+        kmsKeyName = buildKmsKeyName(kmsConfig, KMS_PRIMARY_CRYPTO_KEY_ID);
+        rotatedKmsKeyName = buildKmsKeyName(
+          kmsConfig,
+          KMS_ROTATED_CRYPTO_KEY_ID,
+        );
       }
 
       before(async () => {
         bucket = storage.bucket(generateName());
 
-        setProjectId(await storage.storageTransport.authClient.getProjectId());
+        const projectId =
+          await storage.storageTransport.authClient.getProjectId();
+        storage.projectId ||= projectId;
+        setProjectId(projectId);
         await bucket.create({location: BUCKET_LOCATION});
 
-        if (!keyRingId || keyRingId.length === 0) {
-          throw new Error('FATAL: keyRingId is empty before KMS request.');
+        await ensureKeyRing(request, kmsConfig);
+
+        if (!SERVICE_ACCOUNT_EMAIL) {
+          const [serviceAccount] = await storage.getServiceAccount();
+          SERVICE_ACCOUNT_EMAIL = serviceAccount!.emailAddress!;
         }
 
-        // create keyRing
-        await request({
-          method: 'POST',
-          uri: keyRingsBaseUrl,
-          qs: {keyRingId},
-        });
+        primaryKmsKeyVersionName = await ensureCryptoKey(
+          request,
+          kmsConfig,
+          KMS_PRIMARY_CRYPTO_KEY_ID,
+        );
+        primaryKmsKeyVersionId = primaryKmsKeyVersionName.split('/').pop()!;
+        await ensureCryptoKeyIamBinding(
+          request,
+          kmsConfig,
+          KMS_PRIMARY_CRYPTO_KEY_ID,
+          SERVICE_ACCOUNT_EMAIL,
+        );
 
-        await createCryptoKeyAsync(cryptoKeyId);
+        await ensureCryptoKey(request, kmsConfig, KMS_ROTATED_CRYPTO_KEY_ID);
+        await ensureCryptoKeyIamBinding(
+          request,
+          kmsConfig,
+          KMS_ROTATED_CRYPTO_KEY_ID,
+          SERVICE_ACCOUNT_EMAIL,
+        );
       });
 
       describe('files', () => {
@@ -3085,10 +3096,10 @@ describe('storage', function () {
             projectIdRegExp,
             '',
           );
-          let expectedKmsKeyName = kmsKeyName.replace(projectIdRegExp, '');
-
-          // Upstream attaches a version.
-          expectedKmsKeyName = `${expectedKmsKeyName}/cryptoKeyVersions/1`;
+          const expectedKmsKeyName = primaryKmsKeyVersionName.replace(
+            projectIdRegExp,
+            '',
+          );
 
           assert.strictEqual(actualKmsKeyName, expectedKmsKeyName);
         });
@@ -3105,20 +3116,16 @@ describe('storage', function () {
             projectIdRegExp,
             '',
           );
-          let expectedKmsKeyName = kmsKeyName.replace(projectIdRegExp, '');
-
-          // Upstream attaches a version.
-          expectedKmsKeyName = `${expectedKmsKeyName}/cryptoKeyVersions/1`;
+          const expectedKmsKeyName = primaryKmsKeyVersionName.replace(
+            projectIdRegExp,
+            '',
+          );
 
           assert.strictEqual(actualKmsKeyName, expectedKmsKeyName);
         });
 
         it('should rotate encryption keys', async () => {
-          const cryptoKeyId = generateName();
-          const newKmsKeyName = generateKmsKeyName(cryptoKeyId);
-
-          await createCryptoKeyAsync(cryptoKeyId);
-          await file.rotateEncryptionKey({kmsKeyName: newKmsKeyName});
+          await file.rotateEncryptionKey({kmsKeyName: rotatedKmsKeyName});
           const [contents] = await file.download();
           assert.strictEqual(contents.toString(), FILE_CONTENTS);
         });
@@ -3146,7 +3153,7 @@ describe('storage', function () {
 
         before(async () => {
           bucket = storage.bucket(generateName(), {kmsKeyName});
-          await bucket.create();
+          await bucket.create({location: BUCKET_LOCATION});
         });
 
         beforeEach(async () => {
@@ -3184,16 +3191,12 @@ describe('storage', function () {
         });
 
         it('should update the defaultKmsKeyName', async () => {
-          const cryptoKeyId = generateName();
-          const newKmsKeyName = generateKmsKeyName(cryptoKeyId);
-
-          await createCryptoKeyAsync(cryptoKeyId);
           await new Promise(res =>
             setTimeout(res, BUCKET_METADATA_UPDATE_WAIT_TIME),
           );
           await bucket.setMetadata({
             encryption: {
-              defaultKmsKeyName: newKmsKeyName,
+              defaultKmsKeyName: rotatedKmsKeyName,
             },
           });
         });
@@ -3206,7 +3209,7 @@ describe('storage', function () {
 
           assert.strictEqual(
             fileMetadata.kmsKeyName,
-            `${metadata!.encryption!.defaultKmsKeyName}/cryptoKeyVersions/1`,
+            `${metadata!.encryption!.defaultKmsKeyName}/cryptoKeyVersions/${primaryKmsKeyVersionId}`,
           );
         });
 
@@ -3301,7 +3304,7 @@ describe('storage', function () {
       const opts = {destination: 'CloudLogo'};
       const [file] = await bucket.upload(FILES.logo.path, opts);
       const [copiedFile] = await file.copy('CloudLogoCopy');
-      await Promise.all([file.delete, copiedFile.delete()]);
+      await Promise.all([file.delete(), copiedFile.delete()]);
     });
 
     it('should copy an existing file and overwrite custom metadata', async () => {
@@ -3322,7 +3325,7 @@ describe('storage', function () {
         'undefined',
       );
       assert.strictEqual(metadata!.metadata!.newProperty, 'true');
-      await Promise.all([file.delete, copiedFile.delete()]);
+      await Promise.all([file.delete(), copiedFile.delete()]);
     });
 
     it('should copy an existing file and overwrite metadata', async () => {
@@ -3343,7 +3346,7 @@ describe('storage', function () {
       assert.strictEqual(metadata.contentEncoding, CONTENT_ENCODING);
       assert.strictEqual(metadata.cacheControl, CACHE_CONTROL);
       assert.strictEqual(metadata.contentType, CONTENT_TYPE);
-      await Promise.all([file.delete, copiedFile.delete()]);
+      await Promise.all([file.delete(), copiedFile.delete()]);
     });
 
     /**
@@ -3358,7 +3361,7 @@ describe('storage', function () {
       const [copiedFile] = await file.copy('CloudLogoCopy', copyOpts);
       const publicAcl = await isFilePublicAsync(copiedFile);
       assert.strictEqual(publicAcl, true);
-      await Promise.all([file.delete, copiedFile.delete()]);
+      await Promise.all([file.delete(), copiedFile.delete()]);
     });
 
     it('should copy a large file', async () => {
@@ -4588,6 +4591,7 @@ describe('storage', function () {
     });
 
     after(async () => {
+      await subscription?.close().catch(() => {});
       await subscription?.delete().catch(() => {});
       const notifications = await bucket.getNotifications();
       const notificationsToDelete = notifications[0].map(notification => {
@@ -4623,19 +4627,36 @@ describe('storage', function () {
     });
 
     it('should emit events to a subscription', done => {
-      subscription
-        .on('error', err => {
-          done(err);
-        })
-        .on('message', message => {
+      let finished = false;
+      const finish = (err?: Error) => {
+        if (finished) {
+          return;
+        }
+        finished = true;
+        subscription.removeListener('error', onError);
+        subscription.removeListener('message', onMessage);
+        done(err);
+      };
+      const onError = (err: Error) => {
+        finish(err);
+      };
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const onMessage = (message: any) => {
+        message.ack();
+        try {
           const attrs = message.attributes;
           assert.strictEqual(attrs.eventType, 'OBJECT_FINALIZE');
-          done();
-        });
+          finish();
+        } catch (err) {
+          finish(err as Error);
+        }
+      };
+
+      subscription.on('error', onError).on('message', onMessage);
 
       bucket.upload(FILES.logo.path, (err: Error | null) => {
         if (err) {
-          done(err);
+          finish(err);
         }
       });
     });
@@ -4700,6 +4721,7 @@ describe('storage', function () {
     let universeDomainStorage: Storage;
     const bucketName = generateName();
     const localFile = fs.readFileSync(FILES.logo.path);
+    let universeBucket: Bucket;
     let file: File;
 
     before(async () => {
@@ -4718,17 +4740,21 @@ describe('storage', function () {
         universeDomain: TEST_UNIVERSE_DOMAIN,
       });
 
-      const [bucket] = await universeDomainStorage.createBucket(bucketName, {
+      [universeBucket] = await universeDomainStorage.createBucket(bucketName, {
         location: TEST_UNIVERSE_LOCATION,
       });
 
-      file = bucket.file('LogoToSign.jpg');
+      file = universeBucket.file('LogoToSign.jpg');
       fs.createReadStream(FILES.logo.path).pipe(file.createWriteStream());
     });
 
     after(async () => {
-      await deleteFileAsync(file);
-      await deleteBucketAsync(bucket);
+      if (file) {
+        await deleteFileAsync(file).catch(() => {});
+      }
+      if (universeBucket) {
+        await deleteBucketAsync(universeBucket);
+      }
     });
 
     it.skip('should get bucket', async () => {
@@ -4760,19 +4786,58 @@ describe('storage', function () {
     });
   });
 
-  async function deleteBucketAsync(bucket: Bucket, options?: {}) {
+  function isOnlyNotFoundError(err: unknown): boolean {
+    if (Array.isArray(err)) {
+      return (
+        err.length > 0 && err.every(item => getHttpErrorStatus(item) === 404)
+      );
+    }
+    return getHttpErrorStatus(err) === 404;
+  }
+
+  async function deleteBucketAsync(
+    bucket: Bucket,
+    options?: {userProject?: string},
+  ) {
     // After files are deleted, eventual consistency may require a bit of a
     // delay to ensure that the bucket recognizes that the files don't exist
     // anymore.
     const CONSISTENCY_DELAY_MS = 250;
+    const MAX_DELETE_ATTEMPTS = 5;
 
-    options = Object.assign({}, options, {
+    const deleteFilesOptions = Object.assign({}, options, {
+      force: true,
       versions: true,
     });
+    const deleteBucketOptions = Object.assign({}, options, {
+      ignoreNotFound: true,
+    });
 
-    await bucket.deleteFiles(options);
-    await new Promise(resolve => setTimeout(resolve, CONSISTENCY_DELAY_MS));
-    await bucket.delete();
+    for (let attempt = 1; attempt <= MAX_DELETE_ATTEMPTS; attempt++) {
+      try {
+        await bucket.deleteFiles(deleteFilesOptions);
+      } catch (err) {
+        if (!isOnlyNotFoundError(err)) {
+          throw err;
+        }
+      }
+      await new Promise(resolve =>
+        setTimeout(resolve, CONSISTENCY_DELAY_MS * attempt),
+      );
+      try {
+        await bucket.delete(deleteBucketOptions);
+        return;
+      } catch (err) {
+        const status = getHttpErrorStatus(err);
+        if (status === 404) {
+          return;
+        }
+        if (status === 409 && attempt < MAX_DELETE_ATTEMPTS) {
+          continue;
+        }
+        throw err;
+      }
+    }
   }
 
   function deleteBucket(
@@ -4836,17 +4901,27 @@ describe('storage', function () {
     await new Promise(resolve =>
       setTimeout(resolve, RETENTION_DURATION_SECONDS * 1000),
     );
-    return Promise.all(
+    const results = await Promise.allSettled(
       buckets.map(bucket =>
         limit(() =>
           deleteBucketAsync(bucket).catch((err: GaxiosError) => {
-            if (err.status !== 404) {
+            if (getHttpErrorStatus(err) !== 404) {
               throw err;
             }
-          })
-        )
-      )
+          }),
+        ),
+      ),
     );
+    const failures = results.filter(
+      (result): result is PromiseRejectedResult => result.status === 'rejected',
+    );
+    if (failures.length > 0) {
+      console.error(
+        `Failed to delete ${failures.length} test bucket(s):`,
+        failures.map(f => f.reason),
+      );
+      throw failures[0].reason;
+    }
   }
 
   async function deleteAllTopicsAsync() {
