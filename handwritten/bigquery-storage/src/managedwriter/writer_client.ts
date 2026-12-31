@@ -333,13 +333,26 @@ export class WriterClient {
     );
   }
 
+  /**
+   * Remove a closed connection from the tracked connection list.
+   * @private
+   * @internal
+   */
+  _removeConnection(connection: StreamConnection): void {
+    const index = this._connections.connectionList.indexOf(connection);
+    if (index !== -1) {
+      this._connections.connectionList.splice(index, 1);
+    }
+  }
+
   close() {
-    this._connections.connectionList.map(conn => {
-      conn.close();
-    });
+    const connections = this._connections.connectionList;
     this._connections = {
       connectionList: [],
     };
+    connections.forEach(conn => {
+      conn.close();
+    });
     this._open = false;
   }
 
