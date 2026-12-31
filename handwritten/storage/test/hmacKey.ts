@@ -17,7 +17,12 @@ import {proxyquire} from 'google-test-utils';
 import assert from 'assert';
 import {describe, it, beforeEach, afterEach} from 'mocha';
 import {util, ServiceObject} from '../src/nodejs-common/index.js';
-import {HmacKey, HmacKeyMetadata, IdempotencyStrategy} from '../src/index.js';
+import {
+  HmacKey,
+  HmacKeyMetadata,
+  IdempotencyStrategy,
+  Storage,
+} from '../src/index.js';
 
 const sandbox = sinon.createSandbox();
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -147,6 +152,74 @@ describe('HmacKey', () => {
       assert.strictEqual(storage.retryOptions.autoRetry, true);
 
       assert.deepStrictEqual(seenMaxRetries, [0, undefined, undefined, 0]);
+    });
+  });
+
+  describe('resource ID and projectId path validation and encoding', () => {
+    const BASE = 'https://storage.googleapis.com/storage/v1/projects';
+    const base = (p: string) => `/storage/v1/projects/${p}/hmacKeys`;
+    const stub = (projectId?: string) => {
+      const s = new Storage({projectId, retryOptions: {autoRetry: false}});
+      const auth = s.storageTransport.authClient;
+      sandbox.stub(auth, 'getClient').resolves();
+      const ok = {data: {}, headers: new Headers(), status: 200} as never;
+      return {s, auth, req: sandbox.stub(auth, 'request').resolves(ok)};
+    };
+
+    it('should encode reserved chars and preserve colons in projectId', async () => {
+      const {s, req} = stub('default-project');
+      const p = 'proj/../other?p=1#h';
+      const id = 'key/../other?x=1#frag';
+      const k = new HmacKey(s, id, {projectId: p});
+      await Promise.all([
+        k.delete(),
+        k.getMetadata(),
+        k.setMetadata({state: 'INACTIVE'}),
+      ]);
+      const u = `${BASE}/${encodeURIComponent(p)}/hmacKeys/${encodeURIComponent(id)}`;
+      const scoped = new HmacKey(s, ACCESS_ID, {projectId: 'example.com:proj'});
+      assert.strictEqual(scoped.baseUrl, base('example.com:proj'));
+      await scoped.getMetadata();
+      const sUrl = `${BASE}/example.com:proj/hmacKeys/${ACCESS_ID}`;
+      assert.deepStrictEqual(
+        req.getCalls().map(c => c.args[0].url),
+        [u, u, u, sUrl],
+      );
+    });
+
+    it('should fall back on empty/null projectId and resolve {{projectId}}', async () => {
+      const {s} = stub('client-project');
+      for (const projectId of ['', null as unknown as string, undefined]) {
+        const k = new HmacKey(s, ACCESS_ID, {projectId});
+        assert.strictEqual(k.baseUrl, base('client-project'));
+      }
+      for (const pid of [undefined, '']) {
+        const {s: unset, auth, req} = stub(pid);
+        sandbox.stub(auth, 'getProjectId').resolves('detected-project');
+        const k = new HmacKey(unset, ACCESS_ID);
+        assert.strictEqual(k.baseUrl, base('{{projectId}}'));
+        await k.getMetadata();
+        const url = req.firstCall.args[0].url;
+        assert.strictEqual(
+          url,
+          `${BASE}/detected-project/hmacKeys/${ACCESS_ID}`,
+        );
+      }
+    });
+
+    it('should reject invalid projectId and accessId values', async () => {
+      const {s, req} = stub('valid-project');
+      for (const bad of ['.', '..', '\uD800']) {
+        assert.throws(() => s.hmacKey(ACCESS_ID, {projectId: bad}), /project/);
+        assert.throws(() => new HmacKey(stub(bad).s, ACCESS_ID), /project/);
+      }
+      for (const bad of ['', '.', '..']) {
+        const k = new HmacKey(s, bad);
+        await assert.rejects(k.delete(), /Invalid resource ID/);
+        await assert.rejects(k.getMetadata(), /Invalid resource ID/);
+        await assert.rejects(k.setMetadata({}), /Invalid resource ID/);
+      }
+      assert.strictEqual(req.called, false);
     });
   });
 });

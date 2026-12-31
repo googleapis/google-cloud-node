@@ -4264,4 +4264,30 @@ describe('Bucket', () => {
       });
     });
   });
+
+  describe('resource ID path validation and encoding', () => {
+    const stub = () => {
+      const s = new Storage({projectId: 'p', retryOptions: {autoRetry: false}});
+      const auth = s.storageTransport.authClient;
+      sandbox.stub(auth, 'getClient').resolves();
+      const ok = {data: {}, headers: new Headers(), status: 200} as never;
+      return {s, req: sandbox.stub(auth, 'request').resolves(ok)};
+    };
+    it('should encode reserved characters in bucket name', async () => {
+      const {s, req} = stub();
+      const raw = 'my-bucket/../other?x=1#frag';
+      const b = new Bucket(s, raw);
+      await Promise.all([b.delete(), b.getMetadata(), b.setMetadata({})]);
+      const u = `https://storage.googleapis.com/storage/v1/b/${encodeURIComponent(raw)}`;
+      const urls = req.getCalls().map(c => c.args[0].url);
+      assert.deepStrictEqual(urls, [u, u, u]);
+    });
+    it('should reject empty and dot-only bucket names', async () => {
+      const {s, req} = stub();
+      for (const bad of ['', '.', '..']) {
+        await assert.rejects(new Bucket(s, bad).delete(), /Invalid resource/);
+      }
+      assert.strictEqual(req.called, false);
+    });
+  });
 });

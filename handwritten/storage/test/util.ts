@@ -32,6 +32,7 @@ import {
   buildGoogleAuthOptions,
   encodeObjectName,
   encodePathSegment,
+  encodeResourceIdSegment,
   isCustomEndpoint,
   normalizeObjectName,
   normalizeUniverseDomain,
@@ -2291,6 +2292,31 @@ describe('path segment encoding and validation', () => {
       assert.strictEqual(
         encodePathSegment('domain-example.com', 'ACL entity'),
         'domain-example.com',
+      );
+    });
+  });
+
+  describe('encodeResourceIdSegment', () => {
+    for (const invalid of [undefined, null, '', '.', '..']) {
+      it(`should reject invalid resource ID ${JSON.stringify(invalid)}`, () => {
+        assert.throws(
+          () => encodeResourceIdSegment(invalid),
+          /Invalid resource ID/,
+        );
+      });
+    }
+
+    it('should wrap malformed Unicode URIError with Invalid resource ID', () => {
+      assert.throws(
+        () => encodeResourceIdSegment('\uD800'),
+        /Invalid resource ID/,
+      );
+    });
+
+    it('should encode reserved characters', () => {
+      assert.strictEqual(
+        encodeResourceIdSegment('a/../b?x=1#frag'),
+        encodeURIComponent('a/../b?x=1#frag'),
       );
     });
   });

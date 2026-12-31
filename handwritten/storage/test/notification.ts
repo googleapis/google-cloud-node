@@ -258,4 +258,34 @@ describe('Notification', () => {
       });
     });
   });
+
+  describe('resource ID path validation and encoding', () => {
+    const stub = () => {
+      const s = new Storage({projectId: 'p', retryOptions: {autoRetry: false}});
+      const auth = s.storageTransport.authClient;
+      sandbox.stub(auth, 'getClient').resolves();
+      const ok = {data: {}, headers: new Headers(), status: 200} as never;
+      return {s, req: sandbox.stub(auth, 'request').resolves(ok)};
+    };
+    it('should encode reserved chars in bucket and notification IDs', async () => {
+      const {s, req} = stub();
+      const rawB = 'my-bucket/../other?b=1#h';
+      const rawId = 'notif/../1?x=1#frag';
+      const n = new Notification(new Bucket(s, rawB), rawId);
+      await Promise.all([n.delete(), n.getMetadata()]);
+      const u = `https://storage.googleapis.com/storage/v1/b/${encodeURIComponent(rawB)}/notificationConfigs/${encodeURIComponent(rawId)}`;
+      const urls = req.getCalls().map(c => c.args[0].url);
+      assert.deepStrictEqual(urls, [u, u]);
+    });
+    it('should reject empty and dot-only notification or bucket IDs', async () => {
+      const {s, req} = stub();
+      for (const bad of ['', '.', '..']) {
+        const n1 = new Notification(new Bucket(s, 'valid'), bad);
+        const n2 = new Notification(new Bucket(s, bad), '1');
+        await assert.rejects(n1.delete(), /Invalid resource ID/);
+        await assert.rejects(n2.getMetadata(), /Invalid parent resource ID/);
+      }
+      assert.strictEqual(req.called, false);
+    });
+  });
 });

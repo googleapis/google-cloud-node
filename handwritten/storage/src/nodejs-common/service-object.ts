@@ -16,6 +16,7 @@
 import {promisifyAll} from '@google-cloud/promisify';
 import {EventEmitter} from 'events';
 import {util} from './util.js';
+import {encodeResourceIdSegment} from '../util.js';
 import {StorageRequestOptions, StorageTransport} from '../storage-transport.js';
 import {
   GaxiosError,
@@ -199,6 +200,49 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
   protected methods: Methods;
   interceptors: GaxiosInterceptor<GaxiosOptionsPrepared>[];
   projectId?: string;
+  /** @internal */
+  protected idIsEncoded?: boolean;
+
+  #buildResourceUrl(): string {
+    let encodedId: string;
+    if (this.idIsEncoded && typeof this.id === 'string' && this.id) {
+      if (this.id === '.' || this.id === '..') {
+        throw new Error("Invalid resource ID: value cannot be '.' or '..'.");
+      }
+      if (/[/\\?#]/.test(this.id)) {
+        throw new Error(
+          'Invalid resource ID: expected a percent-encoded value.',
+        );
+      }
+      if (/\p{Surrogate}/u.test(this.id)) {
+        throw new Error('Invalid resource ID: malformed URI component.');
+      }
+      encodedId = this.id;
+    } else {
+      encodedId = encodeResourceIdSegment(this.id ?? this.name);
+    }
+    const url = `${this.baseUrl}/${encodedId}`;
+    if (!isBucket(this.parent)) {
+      return url;
+    }
+    const {baseUrl, name, id} = this.parent;
+    return `${baseUrl}/${encodeResourceIdSegment(name ?? id, 'parent resource ID')}${url}`;
+  }
+
+  #resolveResourceUrl(
+    callback?: (err: GaxiosError) => void,
+  ): string | Promise<never> | void {
+    try {
+      return this.#buildResourceUrl();
+    } catch (err) {
+      const error = err instanceof Error ? err : new Error(String(err));
+      if (callback) {
+        queueMicrotask(() => callback(error as GaxiosError));
+        return;
+      }
+      return Promise.reject(error);
+    }
+  }
 
   /*
    * @constructor
@@ -331,11 +375,9 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
     const methodConfig =
       (typeof this.methods.delete === 'object' && this.methods.delete) || {};
 
-    let url = `${this.baseUrl}/${this.id}`;
-    if (isBucket(this.parent)) {
-      // TODO: remove any suppression during follow up PR to improve type safety.
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      url = `${this.parent.baseUrl}/${(this.parent as any).id}${url}`;
+    const url = this.#resolveResourceUrl(callback);
+    if (typeof url !== 'string') {
+      return url;
     }
 
     const {maxRetries, ...queryOptions} = options as DeleteOptions & {
@@ -496,11 +538,9 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
         this.methods.getMetadata) ||
       {};
 
-    let url = `${this.baseUrl}/${this.id}`;
-    if (isBucket(this.parent)) {
-      // TODO: remove any suppression during follow up PR to improve type safety.
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      url = `${this.parent.baseUrl}/${(this.parent as any).id}${url}`;
+    const url = this.#resolveResourceUrl(callback);
+    if (typeof url !== 'string') {
+      return url;
     }
 
     // TODO: remove any suppression during follow up PR to improve type safety.
@@ -582,11 +622,9 @@ class ServiceObject<T, K extends BaseMetadata> extends EventEmitter {
         this.methods.setMetadata) ||
       {};
 
-    let url = `${this.baseUrl}/${this.id || this.name}`;
-    if (isBucket(this.parent)) {
-      // TODO: remove any suppression during follow up PR to improve type safety.
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      url = `${this.parent.baseUrl}/${(this.parent as any).name}${url}`;
+    const url = this.#resolveResourceUrl(callback);
+    if (typeof url !== 'string') {
+      return url;
     }
 
     const body = Object.assign({}, methodConfig.reqOpts?.body, metadata);
