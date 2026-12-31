@@ -5268,13 +5268,42 @@ describe('File', () => {
     it('should create new File correctly', done => {
       const options = {};
 
-      file.bucket.file = sandbox.stub().callsFake((id: {}, options_: {}) => {
-        assert.strictEqual(id, file.id);
-        assert.strictEqual(options_, options);
-        done();
-      });
+      file.bucket.file = sandbox
+        .stub()
+        .callsFake((name: string, options_: {}) => {
+          assert.strictEqual(name, file.name);
+          assert.strictEqual(options_, options);
+          done();
+        });
 
       file.rotateEncryptionKey(options, assert.ifError);
+    });
+
+    it('should create new File with file.name for nested paths', done => {
+      const expectedPath = `/storage/v1/b/${BUCKET.name}/o/${encodeURIComponent(
+        directoryFile.name,
+      )}/rewriteTo/b/${BUCKET.name}/o/${encodeURIComponent(
+        directoryFile.name,
+      )}`;
+      const bucketFileSpy = sandbox.spy(directoryFile.bucket, 'file');
+      let capturedUrl: string | undefined;
+
+      directoryFile.storageTransport.makeRequest = sandbox
+        .stub()
+        .callsFake((reqOpts, callback) => {
+          capturedUrl = reqOpts.url;
+          callback(null, {done: true}, {});
+          return Promise.resolve();
+        });
+
+      directoryFile.rotateEncryptionKey({}, (err, newFile) => {
+        assert.ifError(err);
+        assert.strictEqual(bucketFileSpy.firstCall.args[0], directoryFile.name);
+        assert.strictEqual(capturedUrl, expectedPath);
+        assert.strictEqual(newFile?.name, directoryFile.name);
+        assert.strictEqual(newFile?.id, directoryFile.id);
+        done();
+      });
     });
 
     it('should default to customer-supplied encryption key', done => {
@@ -7599,6 +7628,76 @@ describe('File', () => {
             message: FileExceptionMessages.INVALID_FILE_NAME,
           },
         );
+      });
+    }
+
+    it('should pass FileOptions to the created File', () => {
+      const result = File.from(
+        'https://storage.googleapis.com/mybucket/myfile',
+        STORAGE,
+        {generation: 1},
+      );
+
+      assert(result);
+      assert.strictEqual(result.bucket.name, 'mybucket');
+      assert.strictEqual(result.name, 'myfile');
+      assert.strictEqual(result.generation, 1);
+    });
+
+    it('should parse an https url whose object name contains a gs scheme', () => {
+      const httpsUrl =
+        'https://storage.googleapis.com/mybucket/dir/gs://otherbucket/otherfile';
+      const result = File.from(httpsUrl, STORAGE);
+
+      assert(result);
+      assert.strictEqual(result.bucket.name, 'mybucket');
+      assert.strictEqual(result.name, 'dir/gs://otherbucket/otherfile');
+    });
+
+    const expectedInvalidUrlError =
+      /URL string must be of format gs:\/\/bucket\/file or https:\/\/storage\.googleapis\.com\/bucket\/file/;
+    const invalidUrlCases = [
+      {
+        description: 'a leading prefix before a gs:// url',
+        url: 'https://example.com/gs://mybucket/myfile',
+      },
+      {
+        description: 'a leading prefix before an https:// url',
+        url: 'https://example.com/https://storage.googleapis.com/mybucket/myfile',
+      },
+      {
+        description: 'trailing newline content after a gs:// url',
+        url: 'gs://mybucket/myfile\nextra',
+      },
+      {
+        description: 'trailing newline content after an https:// url',
+        url: 'https://storage.googleapis.com/mybucket/myfile\nextra',
+      },
+      {
+        description: 'an empty object name in a gs:// url',
+        url: 'gs://mybucket/',
+      },
+      {
+        description: 'an empty object name in an https:// url',
+        url: 'https://storage.googleapis.com/mybucket/',
+      },
+      {
+        description: 'an http:// scheme',
+        url: 'http://storage.googleapis.com/mybucket/myfile',
+      },
+      {
+        description: 'non-literal dot characters in the host',
+        url: 'https://storageXgoogleapisXcom/mybucket/myfile',
+      },
+      {
+        description: 'uppercase characters in the bucket name',
+        url: 'gs://MyBucket/myfile',
+      },
+    ];
+
+    for (const {description, url} of invalidUrlCases) {
+      it(`should reject a url with ${description}`, () => {
+        assert.throws(() => File.from(url, STORAGE), expectedInvalidUrlError);
       });
     }
   });
