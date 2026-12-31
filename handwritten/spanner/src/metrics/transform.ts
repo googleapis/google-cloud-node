@@ -35,7 +35,15 @@ import {
   MONITORED_RES_LABEL_KEY_LOCATION,
   UNKNOWN_ATTRIBUTE,
 } from './constants';
-import {MetricsTracerFactory} from './metrics-tracer-factory';
+
+/**
+ * Per-client metadata attached to exported metrics and monitored resources.
+ */
+export interface MetricsClientMetadata {
+  readonly clientUid: string;
+  readonly clientName: string;
+  readonly location: string;
+}
 
 /** Transforms a OpenTelemetry instrument type to a GCM MetricKind. */
 function _transformMetricKind(metric: MetricData): MetricKind {
@@ -90,9 +98,7 @@ function _transformValueType(metric: MetricData): ValueType {
  */
 export function transformResourceMetricToTimeSeriesArray(
   resourceMetrics: ResourceMetrics,
-  projectId: string,
-  universeDomain?: string,
-  monitoringEndpoint?: string,
+  clientMetadata: MetricsClientMetadata,
 ) {
   const resource = resourceMetrics?.resource;
   const scopeMetrics = resourceMetrics?.scopeMetrics;
@@ -110,14 +116,7 @@ export function transformResourceMetricToTimeSeriesArray(
       // Flatmap the data points in each metric to create a TimeSeries for each point
       .flatMap(metric =>
         metric.dataPoints.flatMap(dataPoint =>
-          _createTimeSeries(
-            metric,
-            dataPoint,
-            resource,
-            projectId,
-            universeDomain,
-            monitoringEndpoint,
-          ),
+          _createTimeSeries(metric, dataPoint, resource, clientMetadata),
         ),
       )
   );
@@ -130,28 +129,14 @@ function _createTimeSeries<T>(
   metric: MetricData,
   dataPoint: DataPoint<T>,
   resource: Resource,
-  projectId: string,
-  universeDomain?: string,
-  monitoringEndpoint?: string,
+  clientMetadata: MetricsClientMetadata,
 ) {
   const type = path.posix.join(CLIENT_METRICS_PREFIX, metric.descriptor.name);
   const resourceLabels = resource
-    ? _extractLabels(
-        resource,
-        projectId,
-        true,
-        universeDomain,
-        monitoringEndpoint,
-      )
+    ? _extractLabels(resource, true, clientMetadata)
     : {metricLabels: {}, monitoredResourceLabels: {}};
 
-  const dataLabels = _extractLabels(
-    dataPoint,
-    projectId,
-    false,
-    universeDomain,
-    monitoringEndpoint,
-  );
+  const dataLabels = _extractLabels(dataPoint, false, clientMetadata);
 
   const labels = {
     ...resourceLabels.metricLabels,
@@ -232,28 +217,24 @@ function _transformPoint<T>(metric: MetricData, dataPoint: DataPoint<T>) {
 /** Extracts metric and monitored resource labels from data point or resource */
 function _extractLabels<T>(
   {attributes = {}}: DataPoint<T> | Resource,
-  projectId: string,
-  isResource = false,
-  universeDomain?: string,
-  monitoringEndpoint?: string,
+  isResource: boolean,
+  clientMetadata: MetricsClientMetadata,
 ) {
-  const factory = MetricsTracerFactory.getInstance(
-    projectId,
-    universeDomain,
-    monitoringEndpoint,
-  );
   const combinedAttributes: Record<string, unknown> = {
     ...attributes,
-    [METRIC_LABEL_KEY_CLIENT_UID]: factory?.clientUid ?? UNKNOWN_ATTRIBUTE,
-    [METRIC_LABEL_KEY_CLIENT_NAME]: factory?.clientName ?? UNKNOWN_ATTRIBUTE,
+    [METRIC_LABEL_KEY_CLIENT_UID]:
+      clientMetadata.clientUid || UNKNOWN_ATTRIBUTE,
+    [METRIC_LABEL_KEY_CLIENT_NAME]:
+      clientMetadata.clientName || UNKNOWN_ATTRIBUTE,
   };
   if (
     isResource &&
-    factory?.location &&
+    clientMetadata.location &&
     (!combinedAttributes[MONITORED_RES_LABEL_KEY_LOCATION] ||
       combinedAttributes[MONITORED_RES_LABEL_KEY_LOCATION] === 'global')
   ) {
-    combinedAttributes[MONITORED_RES_LABEL_KEY_LOCATION] = factory.location;
+    combinedAttributes[MONITORED_RES_LABEL_KEY_LOCATION] =
+      clientMetadata.location;
   }
   return Object.entries(combinedAttributes).reduce(
     (result, [key, value]) => {
@@ -370,6 +351,7 @@ function exhaust(switchValue: never) {
   return switchValue;
 }
 
+/** @internal */
 export const _TEST_ONLY = {
   _normalizeLabelKey,
   _transformMetricKind,

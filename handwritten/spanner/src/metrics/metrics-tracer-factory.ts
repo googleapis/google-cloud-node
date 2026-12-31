@@ -30,17 +30,22 @@ const version = require('../../../package.json').version;
  * Factory class for creating and managing MetricsTracer instances and OTEL metric instruments.
  *
  * The MetricsTracerFactory is responsible for:
- * - Creating and managing a singleton instance for metrics collection.
+ * - Creating and managing per-client instances for metrics collection.
  * - Initializing and providing OTEL MeterProvider.
  * - Generating and storing client-specific metadata (UID, hash, name, location, projectId).
  * - Creating and tracking MetricsTracer instances for individual gRPC Spanner operations.
  * - Providing utility methods for extracting resource attributes and managing tracers.
  *
- * This class is designed to be used as a singleton. Metrics collection can be enabled or disabled
- * globally via the static `enabled` property, that is set from the SpannerClient.
+ * Each `Spanner` client owns its own `MetricsTracerFactory` instance so that
+ * projects, credentials, and metric lifecycles remain isolated within a
+ * process. Metrics collection can be enabled or disabled globally via the
+ * static `enabled` property, that is set from the SpannerClient.
  */
 export class MetricsTracerFactory {
-  private static _instances: Map<string, MetricsTracerFactory> = new Map();
+  private static _activeInstances: Set<MetricsTracerFactory> = new Set();
+  private static _sharedLocation: string | null = null;
+  private static _sharedLocationPromise: Promise<string> | null = null;
+  private static _locationErrorLogged = false;
   private _meterProvider: MeterProvider | null = null;
   private _instrumentAttemptCounter!: Counter;
   private _instrumentAttemptLatency!: Histogram;
@@ -62,7 +67,8 @@ export class MetricsTracerFactory {
   public static enabled = true;
 
   /**
-   * Private constructor to enforce singleton pattern.
+   * Private constructor; use {@link MetricsTracerFactory.create} to create a
+   * client-scoped factory instance.
    * Initializes client metadata and detects client location if metrics are enabled.
    * Location will default to global if host machine is not a GCE or GKE instance.
    * @param projectId The GCP project ID used by the Spanner Client.
@@ -73,19 +79,44 @@ export class MetricsTracerFactory {
     this._clientName = `${Constants.SPANNER_METER_NAME}/${version}`;
 
     // Only perform async call to retrieve location if metrics are enabled.
+    // Host location is identical across all clients in the same process, so
+    // share the metadata lookup once and cache the resolved value.
     if (MetricsTracerFactory.enabled) {
-      this._locationPromise = MetricsTracerFactory._detectClientLocation()
-        .then(location => {
-          this._location = location.length > 0 ? location : 'global';
-          return this._location;
-        })
-        .catch(error => {
-          console.warn('Unable to detect location.', error);
-          return this._location;
-        })
-        .finally(() => {
-          this._locationPromise = null;
-        });
+      if (MetricsTracerFactory._sharedLocation !== null) {
+        this._location = MetricsTracerFactory._sharedLocation;
+      } else {
+        if (!MetricsTracerFactory._sharedLocationPromise) {
+          MetricsTracerFactory._sharedLocationPromise =
+            MetricsTracerFactory._detectClientLocation();
+        }
+        const locationPromise = MetricsTracerFactory._sharedLocationPromise;
+        this._locationPromise = locationPromise
+          .then(location => {
+            const resolved = location.length > 0 ? location : 'global';
+            if (
+              MetricsTracerFactory._sharedLocationPromise === locationPromise
+            ) {
+              MetricsTracerFactory._sharedLocation = resolved;
+            }
+            this._location = resolved;
+            return this._location;
+          })
+          .catch(error => {
+            if (
+              MetricsTracerFactory._sharedLocationPromise === locationPromise
+            ) {
+              MetricsTracerFactory._sharedLocation = 'global';
+              if (!MetricsTracerFactory._locationErrorLogged) {
+                MetricsTracerFactory._locationErrorLogged = true;
+                console.warn('Unable to detect location.', error);
+              }
+            }
+            return this._location;
+          })
+          .finally(() => {
+            this._locationPromise = null;
+          });
+      }
     }
 
     this._clientHash = MetricsTracerFactory._generateClientHash(
@@ -94,52 +125,19 @@ export class MetricsTracerFactory {
   }
 
   /**
-   * Builds a deterministic cache key for scoping factory instances by universe
-   * domain and optional monitoring endpoint override.
-   *
-   * @param universeDomain Resolved universe domain.
-   * @param monitoringEndpoint Optional normalized monitoring endpoint override.
-   * @returns Cache key string.
-   */
-  private static _getInstanceKey(
-    universeDomain = 'googleapis.com',
-    monitoringEndpoint?: string,
-  ): string {
-    return monitoringEndpoint
-      ? `${universeDomain}|${monitoringEndpoint}`
-      : universeDomain;
-  }
-
-  /**
-   * Returns the MetricsTracerFactory instance scoped to the given universe domain
-   * and optional monitoring endpoint override. Returns null if metrics are disabled.
+   * Creates a new client-scoped MetricsTracerFactory instance and registers it
+   * for process-exit cleanup. Returns null if metrics are disabled.
    *
    * @param projectId Optional GCP project ID for factory instantiation.
-   * @param universeDomain Optional universe domain (defaults to `'googleapis.com'`).
-   * @param monitoringEndpoint Optional normalized monitoring endpoint override.
-   * @returns The scoped MetricsTracerFactory instance or null if disabled.
+   * @returns A new MetricsTracerFactory instance or null if disabled.
    */
-  public static getInstance(
-    projectId?: string,
-    universeDomain = 'googleapis.com',
-    monitoringEndpoint?: string,
-  ): MetricsTracerFactory | null {
+  public static create(projectId = ''): MetricsTracerFactory | null {
     if (!MetricsTracerFactory.enabled) {
       return null;
     }
 
-    const key = MetricsTracerFactory._getInstanceKey(
-      universeDomain,
-      monitoringEndpoint,
-    );
-    let instance = MetricsTracerFactory._instances.get(key);
-    if (!instance) {
-      instance = new MetricsTracerFactory(projectId || '');
-      MetricsTracerFactory._instances.set(key, instance);
-    } else if (projectId && !instance._projectId) {
-      instance._projectId = projectId;
-    }
-
+    const instance = new MetricsTracerFactory(projectId);
+    MetricsTracerFactory._activeInstances.add(instance);
     return instance;
   }
 
@@ -194,13 +192,40 @@ export class MetricsTracerFactory {
   }
 
   /**
-   * Resets all cached MetricsTracerFactory instances.
+   * Shuts down all active MetricsTracerFactory instances concurrently and
+   * resets the cached process-level location lookup. Each factory is removed
+   * from active tracking only when its shutdown succeeds, so any factory whose
+   * shutdown throws remains tracked while all other factories still shut down.
+   *
+   * @internal
    */
   public static async resetInstance() {
-    for (const instance of MetricsTracerFactory._instances.values()) {
-      await instance.resetMeterProvider();
+    const instances = Array.from(MetricsTracerFactory._activeInstances);
+    try {
+      const results = await Promise.allSettled(
+        instances.map(instance => instance.shutdown()),
+      );
+      const firstRejected = results.find(
+        (result): result is PromiseRejectedResult =>
+          result.status === 'rejected',
+      );
+      if (firstRejected) {
+        throw firstRejected.reason;
+      }
+    } finally {
+      MetricsTracerFactory._sharedLocation = null;
+      MetricsTracerFactory._sharedLocationPromise = null;
+      MetricsTracerFactory._locationErrorLogged = false;
     }
-    MetricsTracerFactory._instances.clear();
+  }
+
+  /**
+   * Shuts down this client-scoped factory's MeterProvider and unregisters it
+   * from active process-exit tracking once shutdown completes.
+   */
+  public async shutdown(): Promise<void> {
+    await this.resetMeterProvider();
+    MetricsTracerFactory._activeInstances.delete(this);
   }
 
   /**
@@ -279,7 +304,18 @@ export class MetricsTracerFactory {
   }
 
   /**
+   * Returns the GCP project ID associated with this factory.
+   *
+   * @internal
+   */
+  get projectId(): string {
+    return this._projectId;
+  }
+
+  /**
    * Returns true if the MeterProvider is initialized with at least one MetricReader.
+   *
+   * @internal
    */
   public hasMetricReaders(): boolean {
     return this._metricReaders.length > 0;

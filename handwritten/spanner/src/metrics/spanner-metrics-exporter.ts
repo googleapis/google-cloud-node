@@ -17,7 +17,10 @@ import {PushMetricExporter, ResourceMetrics} from '@opentelemetry/sdk-metrics';
 import {ExportResult, ExportResultCode} from '@opentelemetry/core';
 import {ExporterOptions} from './external-types';
 import {MetricServiceClient} from '@google-cloud/monitoring';
-import {transformResourceMetricToTimeSeriesArray} from './transform';
+import {
+  MetricsClientMetadata,
+  transformResourceMetricToTimeSeriesArray,
+} from './transform';
 import {status} from '@grpc/grpc-js';
 import {MIN_EXPORT_FREQUENCY_MS} from './constants';
 
@@ -317,20 +320,23 @@ export class CloudMonitoringMetricsExporter implements PushMetricExporter {
   private _projectId: string;
   private _lastExported: Date = new Date(0);
   private readonly _client: MetricServiceClient;
-  private readonly _universeDomain?: string;
-  private readonly _monitoringEndpoint?: string;
+  private readonly _clientMetadata: MetricsClientMetadata;
   private _metricsExportFailureLogged = false;
+  private _isShutdown = false;
 
   constructor(
     options: ExporterOptions,
     projectId: string,
+    clientMetadata: MetricsClientMetadata,
     resolvedConfig?: ResolvedExporterConfig,
   ) {
+    if (!clientMetadata) {
+      throw new Error('clientMetadata is required.');
+    }
     const resolved = resolvedConfig ?? resolveExporterConfig(options);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     this._client = new MetricServiceClient(resolved.clientOptions as any);
-    this._universeDomain = resolved.universeDomain;
-    this._monitoringEndpoint = resolved.monitoringEndpoint;
+    this._clientMetadata = clientMetadata;
     this._projectId = projectId;
   }
 
@@ -346,6 +352,14 @@ export class CloudMonitoringMetricsExporter implements PushMetricExporter {
     metrics: ResourceMetrics,
     resultCallback: (result: ExportResult) => void,
   ): void {
+    if (this._isShutdown) {
+      resultCallback({
+        code: ExportResultCode.FAILED,
+        error: new Error('CloudMonitoringMetricsExporter has been shut down.'),
+      });
+      return;
+    }
+
     // Do not export metrics if we've already exported within the last 30s
     const now = new Date();
     if (
@@ -364,7 +378,20 @@ export class CloudMonitoringMetricsExporter implements PushMetricExporter {
       });
   }
 
-  async shutdown(): Promise<void> {}
+  async shutdown(): Promise<void> {
+    if (this._isShutdown) {
+      return;
+    }
+    this._isShutdown = true;
+    if (typeof this._client.close === 'function') {
+      try {
+        await this._client.close();
+      } catch {
+        // Ignore close errors if the underlying MetricServiceClient never
+        // finished initializing (e.g., credential or universe-domain mismatch).
+      }
+    }
+  }
   async forceFlush(): Promise<void> {}
 
   /**
@@ -380,11 +407,15 @@ export class CloudMonitoringMetricsExporter implements PushMetricExporter {
     if (resourceMetrics?.resource?.asyncAttributesPending) {
       await resourceMetrics.resource.waitForAsyncAttributes?.();
     }
+    if (this._isShutdown) {
+      return {
+        code: ExportResultCode.FAILED,
+        error: new Error('CloudMonitoringMetricsExporter has been shut down.'),
+      };
+    }
     const timeSeriesList = transformResourceMetricToTimeSeriesArray(
       resourceMetrics,
-      this._projectId,
-      this._universeDomain,
-      this._monitoringEndpoint,
+      this._clientMetadata,
     );
 
     let failure: {sendFailed: false} | {sendFailed: true; error: Error} = {

@@ -622,7 +622,9 @@ describe('RequestStreamCoordinator with in-memory mock Spanner server', () => {
     database = instance.database(`mock-db-${++databaseCounter}`);
 
     MetricsTracerFactory.enabled = true;
-    factory = MetricsTracerFactory.getInstance(PROJECT_ID);
+    factory = MetricsTracerFactory.create(PROJECT_ID);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (spanner as any)._metricsTracerFactory = factory;
     await factory!.resetMeterProvider();
     reader = new InMemoryMetricReader();
     factory!.getMeterProvider([reader]);

@@ -81,7 +81,7 @@ describe('transform', () => {
     mockFactory = sandbox.createStubInstance(MetricsTracerFactory);
     sandbox.stub(mockFactory, 'clientUid').get(() => 'test_uid');
     sandbox.stub(mockFactory, 'clientName').get(() => 'test_name');
-    sandbox.stub(MetricsTracerFactory, 'getInstance').returns(mockFactory);
+    sandbox.stub(mockFactory, 'location').get(() => 'test_location');
 
     reader = new InMemoryMetricReader();
     resource = resourceFromAttributes({
@@ -243,8 +243,8 @@ describe('transform', () => {
   });
 
   it('should extract metric and resource labels', () => {
-    const dataLabels = _extractLabels(sumDataPoint, 'project_id');
-    const resourceLabels = _extractLabels(resource, 'project_id', true);
+    const dataLabels = _extractLabels(sumDataPoint, false, mockFactory);
+    const resourceLabels = _extractLabels(resource, true, mockFactory);
 
     // Metric Labels
     assert.strictEqual(dataLabels.metricLabels['client_uid'], 'test_uid');
@@ -418,7 +418,7 @@ describe('transform', () => {
     }
     const timeseries = transformResourceMetricToTimeSeriesArray(
       resourceMetrics,
-      'project_id',
+      mockFactory,
     );
     assert.strictEqual(timeseries.length, 1);
 
@@ -461,38 +461,48 @@ describe('transform', () => {
     }
     const timeseries = transformResourceMetricToTimeSeriesArray(
       resourceMetrics,
-      'project_id',
+      mockFactory,
     );
 
     assert.strictEqual(timeseries.length, 0);
   });
 
-  it('should resolve the universe-scoped factory for labels when transforming', async () => {
+  it('should attach per-client metadata labels directly without a global lookup', async () => {
     reader = new InMemoryMetricReader();
     meterProvider = new MeterProvider({
+      resource: resourceFromAttributes({
+        ['project_id']: 'project-b',
+        ['location']: 'global',
+      }),
       readers: [reader],
     });
-    const getInstanceStub = MetricsTracerFactory.getInstance as sinon.SinonStub;
     const meter: Meter = meterProvider.getMeter(SPANNER_METER_NAME);
     meter.createCounter(METRIC_NAME_ATTEMPT_COUNT).add(1, {});
     const {errors, resourceMetrics} = await reader.collect();
     if (errors.length !== 0) {
       throw errors;
     }
-    getInstanceStub.resetHistory();
-    transformResourceMetricToTimeSeriesArray(
+    const clientMetadata = {
+      clientUid: 'client-b-uid',
+      clientName: 'spanner-nodejs/test',
+      location: 'europe-west1',
+    };
+    const timeseries = transformResourceMetricToTimeSeriesArray(
       resourceMetrics,
-      'project_id',
-      'custom-universe.example',
-      'monitoring.custom-universe.example:8443',
+      clientMetadata,
     );
-    assert.ok(getInstanceStub.called);
-    for (const call of getInstanceStub.getCalls()) {
-      assert.deepStrictEqual(call.args, [
-        'project_id',
-        'custom-universe.example',
-        'monitoring.custom-universe.example:8443',
-      ]);
-    }
+    assert.strictEqual(timeseries.length, 1);
+    assert.strictEqual(
+      (timeseries[0].metric.labels as Record<string, string>).client_uid,
+      'client-b-uid',
+    );
+    assert.strictEqual(
+      (timeseries[0].metric.labels as Record<string, string>).client_name,
+      'spanner-nodejs/test',
+    );
+    assert.strictEqual(
+      (timeseries[0].resource.labels as Record<string, string>).location,
+      'europe-west1',
+    );
   });
 });
