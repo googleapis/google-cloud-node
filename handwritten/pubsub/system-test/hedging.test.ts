@@ -32,7 +32,7 @@ import {
 } from '../src';
 import {google} from '../protos/protos';
 import * as tracing from '../src/telemetry-tracing';
-import {waitForMessages} from './common';
+import {deleteIgnoreNotFound, waitForMessages} from './common';
 
 interface TopicWithSubscription {
   readonly topic: Topic;
@@ -135,12 +135,16 @@ describe('Publish Hedging System Tests', () => {
   async function cleanupResources(): Promise<void> {
     const [subscriptions] = await pubsub.getSubscriptions();
     await Promise.all(
-      resources.filterForCleanup(subscriptions).map(x => x.delete?.()),
+      resources
+        .filterForCleanup(subscriptions)
+        .map(x => deleteIgnoreNotFound(() => x.delete?.())),
     );
 
     const [topics] = await pubsub.getTopics();
     await Promise.all(
-      resources.filterForCleanup(topics).map(x => x.delete?.()),
+      resources
+        .filterForCleanup(topics)
+        .map(x => deleteIgnoreNotFound(() => x.delete?.())),
     );
   }
 

@@ -12,13 +12,13 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import {Message, PubSub, Schema} from '../src';
+import {ISchema, PubSub, Schema} from '../src';
 import * as assert from 'assert';
-import {describe, it, after, before} from 'mocha';
+import {describe, it, after} from 'mocha';
 import {TestResources} from 'google-test-utils';
 import * as protobuf from 'protobufjs';
 import * as fs from 'fs';
-import {waitForMessage} from './common';
+import {deleteIgnoreNotFound, waitForMessage} from './common';
 
 describe('Protobuf Samples System Tests', () => {
   const pubsub = new PubSub();
@@ -27,20 +27,29 @@ describe('Protobuf Samples System Tests', () => {
   after(async () => {
     const [subscriptions] = await pubsub.getSubscriptions();
     await Promise.all(
-      resources.filterForCleanup(subscriptions).map(x => x.delete?.())
+      resources
+        .filterForCleanup(subscriptions)
+        .map(x => deleteIgnoreNotFound(() => x.delete?.())),
     );
 
     const [topics] = await pubsub.getTopics();
     await Promise.all(
-      resources.filterForCleanup(topics).map((x: any) => x.delete?.())
+      resources
+        .filterForCleanup(topics)
+        .map(x => deleteIgnoreNotFound(() => x.delete?.())),
     );
 
-    const schemas: any[] = [];
+    const schemas: ISchema[] = [];
     for await (const s of pubsub.listSchemas()) {
-      schemas.push(pubsub.schema(s.name!));
+      schemas.push(s);
     }
     await Promise.all(
-      resources.filterForCleanup(schemas).map(x => x.delete?.())
+      resources
+        .filterForCleanup(schemas)
+        .filter(
+          (x): x is ISchema & {name: string} => typeof x.name === 'string',
+        )
+        .map(x => deleteIgnoreNotFound(() => pubsub.schema(x.name).delete())),
     );
   });
 
@@ -81,15 +90,14 @@ describe('Protobuf Samples System Tests', () => {
     const received = await waitForMessage(subscription, {
       timeoutMs: 15000,
       timeoutErrorMessage: 'Timeout waiting for Proto message',
+      closeWhenDone: true,
     });
 
     const schemaMetadata = Schema.metadataFromMessage(received.attributes);
     assert.strictEqual(schemaMetadata.encoding, 'BINARY');
 
-    for (let i = 0; i < received.length; i++) {
-      const result = Province.decode(received.data) as any;
-      assert.strictEqual(result.name, 'Ontario');
-      assert.strictEqual(result.postAbbr || result.post_abbr, 'ON');
-    }
+    const result = Province.toObject(Province.decode(received.data));
+    assert.strictEqual(result.name, 'Ontario');
+    assert.strictEqual(result.postAbbr || result.post_abbr, 'ON');
   });
 });
