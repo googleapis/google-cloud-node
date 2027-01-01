@@ -133,11 +133,12 @@ export class UptimeCheckServiceClient {
       typeof process === 'object' && typeof process.env === 'object'
         ? process.env['GOOGLE_CLOUD_UNIVERSE_DOMAIN']
         : undefined;
+    // Treat an empty GOOGLE_CLOUD_UNIVERSE_DOMAIN env var as unset, while
+    // keeping an explicit empty universeDomain option so validation catches it.
     this._universeDomain =
       opts?.universeDomain ??
       opts?.universe_domain ??
-      universeDomainEnvVar ??
-      'googleapis.com';
+      (universeDomainEnvVar || 'googleapis.com');
     this._servicePath = 'monitoring.' + this._universeDomain;
     const servicePath =
       opts?.servicePath || opts?.apiEndpoint || this._servicePath;
